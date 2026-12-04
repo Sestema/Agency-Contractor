@@ -259,7 +259,6 @@ namespace Win11DesktopApp.Views
                     "Agency" => "agency",
                     "VisaStartDate" => "visaStartDate",
                     "StartDate" => "startDate",
-                    "EndDate" => "endDate",
                     "Phone" => "phone",
                     "BankAccountNumber" => "bankAccount",
                     "BankName" => "bankName",
@@ -276,6 +275,8 @@ namespace Win11DesktopApp.Views
                     return "visaExpiry";
                 if (string.Equals(template.SortMemberPath, "InsuranceExpiry", System.StringComparison.Ordinal))
                     return "insuranceExpiry";
+                if (string.Equals(template.SortMemberPath, "EndDate", System.StringComparison.Ordinal))
+                    return "endDate";
             }
 
             return null;
@@ -422,6 +423,10 @@ namespace Win11DesktopApp.Views
             foreach (var grid in FindEmployeeGrids(this))
                 ApplyColumnLayout(grid);
         }
+
+        /// <summary>Keeps the table inside the rounded corners of its frame.</summary>
+        private void GridFrame_SizeChanged(object sender, SizeChangedEventArgs e)
+            => ((FrameworkElement)sender).Clip = new RectangleGeometry(new Rect(e.NewSize), 9, 9);
 
         private void EmployeeGrid_Loaded(object sender, RoutedEventArgs e)
         {

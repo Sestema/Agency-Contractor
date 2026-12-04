@@ -1,10 +1,8 @@
 using System;
-using System.Collections.ObjectModel;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Data;
 using Win11DesktopApp.Services;
 
 namespace Win11DesktopApp.Views
@@ -35,136 +33,64 @@ namespace Win11DesktopApp.Views
         public event PropertyChangedEventHandler? PropertyChanged;
     }
 
+    /// <summary>Report, employee list: which columns are shown. Their order is changed in the table itself.</summary>
     public partial class ReportColumnSettingsWindow : Window
     {
-        private readonly ObservableCollection<ReportColumnDisplayItem> _items = new();
-        private readonly ICollectionView _itemsView;
+        private static readonly (string TitleKey, string[] Columns)[] Groups =
+        {
+            ("ReportColumnsGroupPerson", new[] { "name", "phone", "birthDate", "gender", "citizenship", "rodneCislo", "birthCity", "birthCountry", "highestEducation" }),
+            ("ReportColumnsGroupDocuments", new[] { "type", "documentType", "passportExpiry", "visaExpiry", "insuranceExpiry", "passportNumber", "passportIssuedBy", "visaNumber", "visaStartDate", "visaAuthority" }),
+            ("ReportColumnsGroupWork", new[] { "startDate", "endDate", "position", "positionCode", "agency", "workAddress" }),
+            ("ReportColumnsGroupAddressBank", new[] { "addressCz", "addressAbroad", "bankAccount", "bankName" })
+        };
+
         private readonly ReportColumnLayoutService _reportColumnLayoutService;
-        private string _searchQuery = string.Empty;
+
+        /// <summary>In the order of the table.</summary>
+        private List<ReportColumnDisplayItem> _items = new();
 
         public ReportColumnSettingsWindow(ReportColumnLayoutService reportColumnLayoutService)
         {
             _reportColumnLayoutService = reportColumnLayoutService ?? throw new ArgumentNullException(nameof(reportColumnLayoutService));
             InitializeComponent();
-            _itemsView = CollectionViewSource.GetDefaultView(_items);
-            _itemsView.Filter = MatchesSearch;
-            ColumnsList.ItemsSource = _itemsView;
-            LoadItems();
+            ShowColumns(_reportColumnLayoutService.GetEffectiveEmployeeColumns());
         }
 
-        private void LoadItems()
+        private void ShowColumns(IEnumerable<AppSettingsService.ReportColumnSetting> columns)
         {
-            _items.Clear();
-            foreach (var col in _reportColumnLayoutService.GetEffectiveEmployeeColumns())
+            _items = columns.Select(col => new ReportColumnDisplayItem
             {
-                _items.Add(new ReportColumnDisplayItem
-                {
-                    Key = col.Key,
-                    DisplayName = TryL(_reportColumnLayoutService.GetEmployeeColumnHeaderResourceKey(col.Key)) ?? col.Key,
-                    CanToggle = !string.Equals(col.Key, "name", StringComparison.OrdinalIgnoreCase),
-                    IsVisible = string.Equals(col.Key, "name", StringComparison.OrdinalIgnoreCase) || col.IsVisible,
-                    Width = col.Width
-                });
-            }
+                Key = col.Key,
+                DisplayName = L(_reportColumnLayoutService.GetEmployeeColumnHeaderResourceKey(col.Key)),
+                CanToggle = !string.Equals(col.Key, "name", StringComparison.OrdinalIgnoreCase),
+                IsVisible = col.IsVisible,
+                Width = col.Width
+            }).ToList();
 
-            _itemsView.Refresh();
-        }
-
-        private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
-        {
-            _searchQuery = (SearchBox.Text ?? string.Empty).Trim();
-            SearchPlaceholder.Visibility = string.IsNullOrEmpty(SearchBox.Text)
-                ? Visibility.Visible
-                : Visibility.Collapsed;
-            _itemsView.Refresh();
-        }
-
-        private bool MatchesSearch(object obj)
-        {
-            if (obj is not ReportColumnDisplayItem item)
-                return false;
-            if (string.IsNullOrEmpty(_searchQuery))
-                return true;
-
-            return ContainsQuery(item.DisplayName, _searchQuery)
-                || ContainsQuery(item.Key, _searchQuery);
-        }
-
-        private static bool ContainsQuery(string? text, string query)
-        {
-            return !string.IsNullOrEmpty(text)
-                && text.Contains(query, StringComparison.CurrentCultureIgnoreCase);
-        }
-
-        private void Move(string key, int delta)
-        {
-            var index = _items.ToList().FindIndex(x => x.Key == key);
-            if (index < 0)
-                return;
-
-            var targetIndex = index + delta;
-            if (targetIndex < 0 || targetIndex >= _items.Count)
-                return;
-
-            _items.Move(index, targetIndex);
-            ColumnsList.SelectedItem = _items[targetIndex];
-        }
-
-        private void SaveLayout()
-        {
-            var layout = _items.Select((item, index) => new AppSettingsService.ReportColumnSetting
+            GroupsList.ItemsSource = Groups.Select(group => new
             {
-                Key = item.Key,
-                IsVisible = string.Equals(item.Key, "name", StringComparison.OrdinalIgnoreCase) || item.IsVisible,
-                DisplayIndex = index,
-                Width = item.Width
-            });
-
-            _reportColumnLayoutService.SaveEmployeeColumnLayout(layout);
-        }
-
-        private void MoveUp_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string key)
-                Move(key, -1);
-        }
-
-        private void MoveDown_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string key)
-                Move(key, 1);
+                Title = L(group.TitleKey),
+                Columns = group.Columns.Select(key => _items.First(item => item.Key == key)).ToList()
+            }).ToList();
         }
 
         private void Reset_Click(object sender, RoutedEventArgs e)
-        {
-            _reportColumnLayoutService.ResetEmployeeColumnsToDefaults();
-            SearchBox.Text = string.Empty;
-            LoadItems();
-        }
+            => ShowColumns(_reportColumnLayoutService.GetDefaultEmployeeColumns());
 
-        private void Cancel_Click(object sender, RoutedEventArgs e)
-        {
-            DialogResult = false;
-            Close();
-        }
+        private void Cancel_Click(object sender, RoutedEventArgs e) => DialogResult = false;
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            SaveLayout();
+            _reportColumnLayoutService.SaveEmployeeColumnLayout(_items.Select((item, index) => new AppSettingsService.ReportColumnSetting
+            {
+                Key = item.Key,
+                IsVisible = item.IsVisible,
+                DisplayIndex = index,
+                Width = item.Width
+            }));
             DialogResult = true;
-            Close();
         }
 
-        private static string? TryL(string key)
-        {
-            try
-            {
-                return Application.Current.FindResource(key) as string;
-            }
-            catch
-            {
-                return null;
-            }
-        }
+        private static string L(string key) => Application.Current?.TryFindResource(key) as string ?? key;
     }
 }

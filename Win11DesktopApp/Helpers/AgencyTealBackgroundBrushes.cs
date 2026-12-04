@@ -14,7 +14,7 @@ namespace Win11DesktopApp.Helpers
         private const int BakeHeight = 1080;
 
         private static readonly Uri GrainUri = new("pack://application:,,,/Resources/Themes/Assets/agency-teal-grain.png");
-        private static readonly string[] OverrideKeys = { "PageBackgroundBrush" };
+        private static readonly string[] OverrideKeys = { "PageBackgroundBrush", "HeaderStatChipBackgroundBrush" };
 
         private static Brush? _pageBackgroundBrush;
         private static ImageBrush? _grainBrush;
@@ -23,6 +23,8 @@ namespace Win11DesktopApp.Helpers
         {
             resources ??= Application.Current.Resources;
             resources["PageBackgroundBrush"] = GetPageBackgroundBrush();
+            // The header chips always showed the textured page background; keep them that way.
+            resources["HeaderStatChipBackgroundBrush"] = GetPageBackgroundBrush();
         }
 
         public static void ClearOverrides(ResourceDictionary? resources = null)

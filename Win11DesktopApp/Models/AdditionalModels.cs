@@ -342,6 +342,7 @@ namespace Win11DesktopApp.EmployeeModels
         public string PassportExpiryStatus => ComputeExpiryStatus(PassportExpiry);
         public string VisaExpiryStatus => ComputeExpiryStatus(VisaExpiry);
         public string InsuranceExpiryStatus => ComputeExpiryStatus(InsuranceExpiry);
+        public string EndDateStatus => IsArchived && !string.IsNullOrWhiteSpace(EndDate) ? "expired" : "none";
 
         private static string ComputeExpiryStatus(string dateStr)
         {

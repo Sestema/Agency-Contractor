@@ -163,10 +163,6 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="ReportDataGridRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}">
-            <Setter Property="MinHeight" Value="34"/>
-        </Style>
-
         <Style x:Key="ReportDataGridCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource ModernDataGridCell}">
             <Setter Property="Padding" Value="12,6"/>
             <Setter Property="BorderThickness" Value="0,0,1,1"/>
@@ -207,6 +203,12 @@
 
         <Style x:Key="ReportNumberCell" TargetType="TextBlock" BasedOn="{StaticResource ReportCenteredCell}">
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value="0">
+                    <Setter Property="FontWeight" Value="Normal"/>
+                    <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}"/>
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="ExpiryText" TargetType="TextBlock">
@@ -222,6 +224,112 @@
                 </DataTrigger>
                 <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="ok">
                     <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- All tables of the report: one clear grid in every theme. Lines are on the left of cells, so the last column runs to the edge. -->
+        <SolidColorBrush x:Key="ReportGridLineBrush" Color="#55808A9C"/>
+
+        <Style x:Key="ReportGridHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ReportDataGridColumnHeaderStyle}">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ReportGridLineBrush}"/>
+            <Setter Property="BorderThickness" Value="1,0,0,0"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Column, RelativeSource={RelativeSource Self}}" Value="{x:Null}">
+                    <Setter Property="BorderThickness" Value="0"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReportGridLeftHeader" TargetType="DataGridColumnHeader" BasedOn="{StaticResource ReportGridHeader}">
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+        </Style>
+
+        <Style x:Key="ReportGridRow" TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridRow">
+                        <Border x:Name="RowRoot" Background="{TemplateBinding Background}"
+                                BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="0,1,0,0"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <DataGridCellsPresenter ItemsPanel="{TemplateBinding ItemsPanel}"
+                                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                <Rectangle x:Name="AccentStripe" Width="3" Fill="{DynamicResource AccentBrush}"
+                                           HorizontalAlignment="Left" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="RowRoot" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="RowRoot" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                <Setter TargetName="AccentStripe" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ReportGridCell" TargetType="DataGridCell" BasedOn="{StaticResource ReportDataGridCellStyle}">
+            <Setter Property="BorderThickness" Value="1,0,0,0"/>
+            <Setter Property="BorderBrush" Value="{StaticResource ReportGridLineBrush}"/>
+        </Style>
+
+        <Style x:Key="ReportNameText" TargetType="TextBlock" BasedOn="{StaticResource ReportTextCell}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+
+        <!-- A date or number that stands out only when its Tag says so. -->
+        <Style x:Key="ReportChip" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Margin" Value="-9,0"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Border x:Name="Chip" CornerRadius="6" Padding="6,2">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Tag" Value="expired">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource ErrorChipBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorChipForegroundBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <Trigger Property="Tag" Value="warning">
+                                <Setter TargetName="Chip" Property="Background" Value="{DynamicResource WarningChipBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ReportNoPermitCount" TargetType="ContentControl" BasedOn="{StaticResource ReportChip}">
+            <Setter Property="Tag" Value="warning"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding PassportOnlyCount}" Value="0">
+                    <Setter Property="Tag" Value="none"/>
+                    <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ReportEndedCount" TargetType="ContentControl" BasedOn="{StaticResource ReportChip}">
+            <Setter Property="Tag" Value="expired"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding ArchivedEmployees}" Value="0">
+                    <Setter Property="Tag" Value="none"/>
+                    <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
@@ -940,64 +1048,84 @@
                                            Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="12,0,0,0"/>
                             </StackPanel>
 
-                            <DataGrid ItemsSource="{Binding FirmDetails}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                      SelectionUnit="FullRow" RowHeaderWidth="0"
-                                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                      BorderThickness="0" Background="Transparent"
-                                      RowBackground="{DynamicResource CardBackgroundBrush}"
-                                      AlternatingRowBackground="{DynamicResource WindowBackgroundBrush}"
-                                      HorizontalGridLinesBrush="{DynamicResource CardBorderBrush}"
-                                      Foreground="{DynamicResource ForegroundBrush}">
-                                <DataGrid.RowStyle>
-                                    <StaticResource ResourceKey="ReportDataGridRowStyle"/>
-                                </DataGrid.RowStyle>
-                                <DataGrid.ColumnHeaderStyle>
-                                    <StaticResource ResourceKey="ReportDataGridColumnHeaderStyle"/>
-                                </DataGrid.ColumnHeaderStyle>
-                                <DataGrid.CellStyle>
-                                    <StaticResource ResourceKey="ReportDataGridCellStyle"/>
-                                </DataGrid.CellStyle>
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColFirm}" Binding="{Binding FirmName}" Width="*"
-                                                        ElementStyle="{StaticResource ReportTextCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColTotal}" Binding="{Binding TotalEmployees}" Width="100"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColActive}" Binding="{Binding ActiveEmployees}" Width="100"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColNoPermit}" Binding="{Binding PassportOnlyCount}" Width="120"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColArchived}" Binding="{Binding ArchivedEmployees}" Width="120"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-
-                            <!-- ВСЬОГО summary row -->
-                            <Border Background="{DynamicResource SuccessChipBackgroundBrush}"
-                                    BorderBrush="{DynamicResource SuccessChipForegroundBrush}"
-                                    BorderThickness="0,1,0,0"
-                                    CornerRadius="0,0,8,8" Padding="0">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="100"/>
-                                        <ColumnDefinition Width="100"/>
-                                        <ColumnDefinition Width="120"/>
-                                        <ColumnDefinition Width="120"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBlock Grid.Column="0" Text="{DynamicResource ReportTotal}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessChipForegroundBrush}" Padding="12,8" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" Text="{Binding SummaryTotal}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessChipForegroundBrush}" Padding="12,8" VerticalAlignment="Center" TextAlignment="Center"/>
-                                    <TextBlock Grid.Column="2" Text="{Binding SummaryActive}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessChipForegroundBrush}" Padding="12,8" VerticalAlignment="Center" TextAlignment="Center"/>
-                                    <TextBlock Grid.Column="3" Text="{Binding SummaryPassportOnly}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessChipForegroundBrush}" Padding="12,8" VerticalAlignment="Center" TextAlignment="Center"/>
-                                    <TextBlock Grid.Column="4" Text="{Binding SummaryArchived}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessChipForegroundBrush}" Padding="12,8" VerticalAlignment="Center" TextAlignment="Center"/>
-                                </Grid>
+                            <Border Margin="0" BorderThickness="1" CornerRadius="10" SnapsToDevicePixels="True"
+                                    BorderBrush="{StaticResource ReportGridLineBrush}">
+                                <StackPanel SizeChanged="GridFrame_SizeChanged">
+                                    <DataGrid ItemsSource="{Binding FirmDetails}" AutoGenerateColumns="False"
+                                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                                              HeadersVisibility="Column" GridLinesVisibility="None"
+                                              SelectionUnit="FullRow" RowHeaderWidth="0"
+                                              EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                              BorderThickness="0" Background="Transparent"
+                                              Foreground="{DynamicResource ForegroundBrush}" Margin="-1,0,0,0">
+                                        <DataGrid.RowStyle>
+                                            <StaticResource ResourceKey="ReportGridRow"/>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.ColumnHeaderStyle>
+                                            <StaticResource ResourceKey="ReportGridHeader"/>
+                                        </DataGrid.ColumnHeaderStyle>
+                                        <DataGrid.CellStyle>
+                                            <StaticResource ResourceKey="ReportGridCell"/>
+                                        </DataGrid.CellStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColFirm}" Binding="{Binding FirmName}" Width="2.4*"
+                                                                ElementStyle="{StaticResource ReportNameText}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColTotal}" Binding="{Binding TotalEmployees}" Width="*"
+                                                                ElementStyle="{StaticResource ReportNumberCell}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColActive}" Binding="{Binding ActiveEmployees}" Width="*"
+                                                                ElementStyle="{StaticResource ReportNumberCell}"/>
+                                            <DataGridTemplateColumn Header="{DynamicResource ReportColNoPermit}" Width="*" SortMemberPath="PassportOnlyCount" ClipboardContentBinding="{Binding PassportOnlyCount}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ContentControl Content="{Binding PassportOnlyCount}" Style="{StaticResource ReportNoPermitCount}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTemplateColumn Header="{DynamicResource ReportColArchived}" Width="*" SortMemberPath="ArchivedEmployees" ClipboardContentBinding="{Binding ArchivedEmployees}">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ContentControl Content="{Binding ArchivedEmployees}" Style="{StaticResource ReportEndedCount}"/>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <Grid Margin="-1,0,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2.4*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="1,1,0,0" Padding="12,10"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <TextBlock Text="{DynamicResource ReportTotal}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Left"/>
+                                        </Border>
+                                        <Border Grid.Column="1" BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="1,1,0,0" Padding="12,10"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <TextBlock Text="{Binding SummaryTotal}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center"/>
+                                        </Border>
+                                        <Border Grid.Column="2" BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="1,1,0,0" Padding="12,10"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <TextBlock Text="{Binding SummaryActive}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center"/>
+                                        </Border>
+                                        <Border Grid.Column="3" BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="1,1,0,0" Padding="12,10"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <TextBlock Text="{Binding SummaryPassportOnly}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center"/>
+                                        </Border>
+                                        <Border Grid.Column="4" BorderBrush="{StaticResource ReportGridLineBrush}" BorderThickness="1,1,0,0" Padding="12,10"
+                                                Background="{DynamicResource SurfaceBrush}">
+                                            <TextBlock Text="{Binding SummaryArchived}" FontSize="{DynamicResource FS12}" FontWeight="Bold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center"/>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
                             </Border>
                         </StackPanel>
                     </Border>
@@ -1020,37 +1148,39 @@
                                 </Border>
                             </StackPanel>
 
-                            <DataGrid ItemsSource="{Binding AgencyDetails}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                      SelectionUnit="FullRow" RowHeaderWidth="0"
-                                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                      BorderThickness="0" Background="Transparent"
-                                      RowBackground="{DynamicResource CardBackgroundBrush}"
-                                      AlternatingRowBackground="{DynamicResource WindowBackgroundBrush}"
-                                      HorizontalGridLinesBrush="{DynamicResource CardBorderBrush}"
-                                      Foreground="{DynamicResource ForegroundBrush}">
-                                <DataGrid.RowStyle>
-                                    <StaticResource ResourceKey="ReportDataGridRowStyle"/>
-                                </DataGrid.RowStyle>
-                                <DataGrid.ColumnHeaderStyle>
-                                    <StaticResource ResourceKey="ReportDataGridColumnHeaderStyle"/>
-                                </DataGrid.ColumnHeaderStyle>
-                                <DataGrid.CellStyle>
-                                    <StaticResource ResourceKey="ReportDataGridCellStyle"/>
-                                </DataGrid.CellStyle>
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColAgency}" Binding="{Binding AgencyName}" Width="*"
-                                                        ElementStyle="{StaticResource ReportTextCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColFirmCount}" Binding="{Binding FirmCount}" Width="120"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColTotal}" Binding="{Binding TotalEmployees}" Width="140"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColActive}" Binding="{Binding ActiveEmployees}" Width="100"
-                                                        ElementStyle="{StaticResource ReportNumberCell}"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border Margin="0" BorderThickness="1" CornerRadius="10" SnapsToDevicePixels="True"
+                                    BorderBrush="{StaticResource ReportGridLineBrush}">
+                                <StackPanel SizeChanged="GridFrame_SizeChanged">
+                                    <DataGrid ItemsSource="{Binding AgencyDetails}" AutoGenerateColumns="False"
+                                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                                              HeadersVisibility="Column" GridLinesVisibility="None"
+                                              SelectionUnit="FullRow" RowHeaderWidth="0"
+                                              EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                              BorderThickness="0" Background="Transparent"
+                                              Foreground="{DynamicResource ForegroundBrush}" Margin="-1,0,0,0">
+                                        <DataGrid.RowStyle>
+                                            <StaticResource ResourceKey="ReportGridRow"/>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.ColumnHeaderStyle>
+                                            <StaticResource ResourceKey="ReportGridHeader"/>
+                                        </DataGrid.ColumnHeaderStyle>
+                                        <DataGrid.CellStyle>
+                                            <StaticResource ResourceKey="ReportGridCell"/>
+                                        </DataGrid.CellStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColAgency}" Binding="{Binding AgencyName}" Width="2.4*"
+                                                                ElementStyle="{StaticResource ReportNameText}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColFirmCount}" Binding="{Binding FirmCount}" Width="*"
+                                                                ElementStyle="{StaticResource ReportNumberCell}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColTotal}" Binding="{Binding TotalEmployees}" Width="*"
+                                                                ElementStyle="{StaticResource ReportNumberCell}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColActive}" Binding="{Binding ActiveEmployees}" Width="*"
+                                                                ElementStyle="{StaticResource ReportNumberCell}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Border>
 
@@ -1074,39 +1204,41 @@
                                 </StackPanel>
                             </Expander.Header>
 
-                            <DataGrid ItemsSource="{Binding ArchiveHistory}" AutoGenerateColumns="False"
-                                      IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
-                                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                      SelectionUnit="FullRow" RowHeaderWidth="0"
-                                      EnableRowVirtualization="True" EnableColumnVirtualization="True"
-                                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                      BorderThickness="0" Background="Transparent" MaxHeight="300"
-                                      RowBackground="{DynamicResource CardBackgroundBrush}"
-                                      AlternatingRowBackground="{DynamicResource WindowBackgroundBrush}"
-                                      HorizontalGridLinesBrush="{DynamicResource CardBorderBrush}"
-                                      Foreground="{DynamicResource ForegroundBrush}" Margin="0,12,0,0">
-                                <DataGrid.RowStyle>
-                                    <StaticResource ResourceKey="ReportDataGridRowStyle"/>
-                                </DataGrid.RowStyle>
-                                <DataGrid.ColumnHeaderStyle>
-                                    <StaticResource ResourceKey="ReportDataGridColumnHeaderStyle"/>
-                                </DataGrid.ColumnHeaderStyle>
-                                <DataGrid.CellStyle>
-                                    <StaticResource ResourceKey="ReportDataGridCellStyle"/>
-                                </DataGrid.CellStyle>
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColEmployee}" Binding="{Binding EmployeeName}" Width="*"
-                                                        ElementStyle="{StaticResource ReportTextCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColFirm}" Binding="{Binding FirmName}" Width="180"
-                                                        ElementStyle="{StaticResource ReportTextCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColAction}" Binding="{Binding Action}" Width="100"
-                                                        ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColDate}" Binding="{Binding Date}" Width="110"
-                                                        ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                    <DataGridTextColumn Header="{DynamicResource ReportColTimestamp}" Binding="{Binding Timestamp}" Width="160"
-                                                        ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
+                            <Border Margin="0,12,0,0" BorderThickness="1" CornerRadius="10" SnapsToDevicePixels="True"
+                                    BorderBrush="{StaticResource ReportGridLineBrush}">
+                                <StackPanel SizeChanged="GridFrame_SizeChanged">
+                                    <DataGrid ItemsSource="{Binding ArchiveHistory}" AutoGenerateColumns="False"
+                                              IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                                              HeadersVisibility="Column" GridLinesVisibility="None"
+                                              SelectionUnit="FullRow" RowHeaderWidth="0"
+                                              EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                              BorderThickness="0" Background="Transparent" MaxHeight="300"
+                                              Foreground="{DynamicResource ForegroundBrush}" Margin="-1,0,0,0">
+                                        <DataGrid.RowStyle>
+                                            <StaticResource ResourceKey="ReportGridRow"/>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.ColumnHeaderStyle>
+                                            <StaticResource ResourceKey="ReportGridHeader"/>
+                                        </DataGrid.ColumnHeaderStyle>
+                                        <DataGrid.CellStyle>
+                                            <StaticResource ResourceKey="ReportGridCell"/>
+                                        </DataGrid.CellStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColEmployee}" Binding="{Binding EmployeeName}" Width="1.4*"
+                                                                ElementStyle="{StaticResource ReportNameText}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColFirm}" Binding="{Binding FirmName}" Width="1.4*"
+                                                                ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColAction}" Binding="{Binding Action}" Width="*"
+                                                                ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColDate}" Binding="{Binding Date}" Width="*"
+                                                                ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                            <DataGridTextColumn Header="{DynamicResource ReportColTimestamp}" Binding="{Binding Timestamp}" Width="*"
+                                                                ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
                         </Expander>
                     </Border>
 
@@ -1171,190 +1303,129 @@
                                             </StackPanel>
                                         </Expander.Header>
 
-                                        <DataGrid ItemsSource="{Binding Employees}" AutoGenerateColumns="False"
-                                                  IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
-                                                  CanUserReorderColumns="True" CanUserResizeColumns="True"
-                                                  HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                                                  SelectionUnit="FullRow" RowHeaderWidth="0"
-                                                  EnableRowVirtualization="True" EnableColumnVirtualization="True"
-                                                  ScrollViewer.HorizontalScrollBarVisibility="Auto"
-                                                  BorderThickness="0" Background="Transparent"
-                                                  RowBackground="{DynamicResource CardBackgroundBrush}"
-                                                  AlternatingRowBackground="{DynamicResource WindowBackgroundBrush}"
-                                                  HorizontalGridLinesBrush="{DynamicResource CardBorderBrush}"
-                                                  Foreground="{DynamicResource ForegroundBrush}" Margin="0,12,0,0"
+                                        <Border Margin="0,12,0,0" BorderThickness="1" CornerRadius="10" SnapsToDevicePixels="True"
+                                                BorderBrush="{StaticResource ReportGridLineBrush}">
+                                            <Grid SizeChanged="GridFrame_SizeChanged">
+                                                <DataGrid ItemsSource="{Binding Employees}" AutoGenerateColumns="False"
+                                                          IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
+                                                          CanUserReorderColumns="True" CanUserResizeColumns="True"
+                                                          HeadersVisibility="Column" GridLinesVisibility="None"
+                                                          SelectionUnit="FullRow" RowHeaderWidth="0"
+                                                          EnableRowVirtualization="True" EnableColumnVirtualization="True"
+                                                          ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                                          BorderThickness="0" Background="Transparent"
+                                                          Foreground="{DynamicResource ForegroundBrush}" Margin="-1,0,0,0"
 
-                                                  Loaded="EmployeeGrid_Loaded"
-                                                  Unloaded="EmployeeGrid_Unloaded"
-                                                  ColumnReordered="EmployeeGrid_ColumnReordered"
-                                                  Tag="EmployeeReportGrid">
-                                            <DataGrid.ColumnHeaderStyle>
-                                                <StaticResource ResourceKey="ReportDataGridColumnHeaderStyle"/>
-                                            </DataGrid.ColumnHeaderStyle>
-                                            <DataGrid.RowStyle>
-                                                <Style TargetType="DataGridRow" BasedOn="{StaticResource ReportDataGridRowStyle}">
-                                                    <Setter Property="Cursor" Value="Hand"/>
-                                                    <EventSetter Event="MouseDoubleClick" Handler="EmployeeRow_DoubleClick"/>
-                                                </Style>
-                                            </DataGrid.RowStyle>
-                                            <DataGrid.CellStyle>
-                                                <Style TargetType="DataGridCell" BasedOn="{StaticResource ReportDataGridCellStyle}">
-                                                    <Setter Property="Padding" Value="12,6"/>
-                                                    <Setter Property="BorderThickness" Value="0,0,1,1"/>
-                                                    <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
-                                                    <Setter Property="Background" Value="Transparent"/>
-                                                    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
-                                                    <Style.Triggers>
-                                                        <Trigger Property="IsSelected" Value="True">
-                                                            <Setter Property="Background" Value="Transparent"/>
-                                                            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
-                                                        </Trigger>
-                                                        <DataTrigger Binding="{Binding IsArchived}" Value="True">
-                                                            <Setter Property="Background" Value="{DynamicResource ErrorChipBackgroundBrush}"/>
-                                                            <Setter Property="Foreground" Value="{DynamicResource ErrorChipForegroundBrush}"/>
-                                                            <Setter Property="FontStyle" Value="Italic"/>
-                                                        </DataTrigger>
-                                                        <MultiDataTrigger>
-                                                            <MultiDataTrigger.Conditions>
-                                                                <Condition Binding="{Binding IsArchived}" Value="True"/>
-                                                                <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource Self}}" Value="True"/>
-                                                            </MultiDataTrigger.Conditions>
-                                                            <Setter Property="Background" Value="Transparent"/>
-                                                            <Setter Property="Foreground" Value="{DynamicResource ErrorChipForegroundBrush}"/>
-                                                        </MultiDataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </DataGrid.CellStyle>
-                                            <DataGrid.Columns>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColName}" Binding="{Binding FullName}" Width="200" SortMemberPath="FullName"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColType}" Binding="{Binding EmployeeType}" Width="180" SortMemberPath="EmployeeType"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColDocumentType}" Binding="{Binding DocumentType}" Width="130" SortMemberPath="DocumentType"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColPassportNumber}" Binding="{Binding PassportNumber}" Width="170" SortMemberPath="PassportNumber"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColVisaNumber}" Binding="{Binding VisaNumber}" Width="170" SortMemberPath="VisaNumber"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColVisaAuthority}" Binding="{Binding VisaAuthority}" Width="220" SortMemberPath="VisaAuthority"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColWorkAddress}" Binding="{Binding WorkAddress}" Width="220" SortMemberPath="WorkAddress"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColHighestEducation}" Binding="{Binding HighestEducation}" Width="220" SortMemberPath="HighestEducation"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColBirthDate}" Binding="{Binding BirthDate}" Width="100" SortMemberPath="BirthDate"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColRodneCislo}" Binding="{Binding RodneCislo}" Width="150" SortMemberPath="RodneCislo"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColCitizenship}" Binding="{Binding Citizenship}" Width="140" SortMemberPath="Citizenship"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColBirthCity}" Binding="{Binding BirthCity}" Width="150" SortMemberPath="BirthCity"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColBirthCountry}" Binding="{Binding BirthCountry}" Width="150" SortMemberPath="BirthCountry"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColGender}" Binding="{Binding Gender}" Width="90" SortMemberPath="Gender"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColAddressCz}" Binding="{Binding AddressCz}" Width="220" SortMemberPath="AddressCz"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColAddressAbroad}" Binding="{Binding AddressAbroad}" Width="220" SortMemberPath="AddressAbroad"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColPassportIssuedBy}" Binding="{Binding PassportIssuedBy}" Width="180" SortMemberPath="PassportIssuedBy"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColPositionCode}" Binding="{Binding PositionCode}" Width="110" SortMemberPath="PositionCode"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColAgency}" Binding="{Binding Agency}" Width="150" SortMemberPath="Agency"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTemplateColumn Header="{DynamicResource ReportColPassportExp}" Width="100" SortMemberPath="PassportExpiry">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock Text="{Binding PassportExpiry}" Padding="2,0" VerticalAlignment="Center" FontSize="{DynamicResource FS12}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource ReportCenteredCell}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="expired">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="warning">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="ok">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColVisaStartDate}" Binding="{Binding VisaStartDate}" Width="110" SortMemberPath="VisaStartDate"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTemplateColumn Header="{DynamicResource ReportColVisaExp}" Width="100" SortMemberPath="VisaExpiry">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock Text="{Binding VisaExpiry}" Padding="2,0" VerticalAlignment="Center" FontSize="{DynamicResource FS12}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource ReportCenteredCell}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding VisaExpiryStatus}" Value="expired">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding VisaExpiryStatus}" Value="warning">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding VisaExpiryStatus}" Value="ok">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="{DynamicResource ReportColInsExp}" Width="100" SortMemberPath="InsuranceExpiry">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <TextBlock Text="{Binding InsuranceExpiry}" Padding="2,0" VerticalAlignment="Center" FontSize="{DynamicResource FS12}">
-                                                                <TextBlock.Style>
-                                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource ReportCenteredCell}">
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding InsuranceExpiryStatus}" Value="expired">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding InsuranceExpiryStatus}" Value="warning">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
-                                                                                <Setter Property="FontWeight" Value="Bold"/>
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding InsuranceExpiryStatus}" Value="ok">
-                                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </TextBlock.Style>
-                                                            </TextBlock>
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColStartDate}" Binding="{Binding StartDate}" Width="90" SortMemberPath="StartDate"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColEndDate}" Binding="{Binding EndDate}" Width="90" SortMemberPath="EndDate"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColPhone}" Binding="{Binding Phone}" Width="110" SortMemberPath="Phone"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource EmployeeBankAccountNumber}" Binding="{Binding BankAccountNumber}" Width="150" SortMemberPath="BankAccountNumber"
-                                                                    ElementStyle="{StaticResource ReportCenteredCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource EmployeeBankName}" Binding="{Binding BankName}" Width="150" SortMemberPath="BankName"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                                <DataGridTextColumn Header="{DynamicResource ReportColPosition}" Binding="{Binding Position}" Width="110" SortMemberPath="Position"
-                                                                    ElementStyle="{StaticResource ReportTextCell}"/>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
+                                                          Loaded="EmployeeGrid_Loaded"
+                                                          Unloaded="EmployeeGrid_Unloaded"
+                                                          ColumnReordered="EmployeeGrid_ColumnReordered"
+                                                          Tag="EmployeeReportGrid">
+                                                    <DataGrid.ColumnHeaderStyle>
+                                                        <StaticResource ResourceKey="ReportGridHeader"/>
+                                                    </DataGrid.ColumnHeaderStyle>
+                                                    <DataGrid.RowStyle>
+                                                        <Style TargetType="DataGridRow" BasedOn="{StaticResource ReportGridRow}">
+                                                            <Setter Property="Cursor" Value="Hand"/>
+                                                            <EventSetter Event="MouseDoubleClick" Handler="EmployeeRow_DoubleClick"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                                    <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </DataGrid.RowStyle>
+                                                    <DataGrid.CellStyle>
+                                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource ReportGridCell}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsArchived}" Value="True">
+                                                                    <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </DataGrid.CellStyle>
+                                                    <DataGrid.Columns>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColName}" Binding="{Binding FullName}" Width="200" SortMemberPath="FullName"
+                                                                            ElementStyle="{StaticResource ReportNameText}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColType}" Binding="{Binding EmployeeType}" Width="180" SortMemberPath="EmployeeType"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColDocumentType}" Binding="{Binding DocumentType}" Width="130" SortMemberPath="DocumentType"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColPassportNumber}" Binding="{Binding PassportNumber}" Width="170" SortMemberPath="PassportNumber"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColVisaNumber}" Binding="{Binding VisaNumber}" Width="170" SortMemberPath="VisaNumber"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColVisaAuthority}" Binding="{Binding VisaAuthority}" Width="220" SortMemberPath="VisaAuthority"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColWorkAddress}" Binding="{Binding WorkAddress}" Width="220" SortMemberPath="WorkAddress"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColHighestEducation}" Binding="{Binding HighestEducation}" Width="220" SortMemberPath="HighestEducation"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColBirthDate}" Binding="{Binding BirthDate}" Width="100" SortMemberPath="BirthDate"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColRodneCislo}" Binding="{Binding RodneCislo}" Width="150" SortMemberPath="RodneCislo"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColCitizenship}" Binding="{Binding Citizenship}" Width="140" SortMemberPath="Citizenship"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColBirthCity}" Binding="{Binding BirthCity}" Width="150" SortMemberPath="BirthCity"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColBirthCountry}" Binding="{Binding BirthCountry}" Width="150" SortMemberPath="BirthCountry"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColGender}" Binding="{Binding Gender}" Width="90" SortMemberPath="Gender"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColAddressCz}" Binding="{Binding AddressCz}" Width="220" SortMemberPath="AddressCz"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColAddressAbroad}" Binding="{Binding AddressAbroad}" Width="220" SortMemberPath="AddressAbroad"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColPassportIssuedBy}" Binding="{Binding PassportIssuedBy}" Width="180" SortMemberPath="PassportIssuedBy"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColPositionCode}" Binding="{Binding PositionCode}" Width="110" SortMemberPath="PositionCode"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColAgency}" Binding="{Binding Agency}" Width="150" SortMemberPath="Agency"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTemplateColumn Header="{DynamicResource ReportColPassportExp}" Width="100" SortMemberPath="PassportExpiry">
+                                                            <DataGridTemplateColumn.CellTemplate>
+                                                                <DataTemplate>
+                                                                    <ContentControl Content="{Binding PassportExpiry}" Tag="{Binding PassportExpiryStatus}" Style="{StaticResource ReportChip}"/>
+                                                                </DataTemplate>
+                                                            </DataGridTemplateColumn.CellTemplate>
+                                                        </DataGridTemplateColumn>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColVisaStartDate}" Binding="{Binding VisaStartDate}" Width="110" SortMemberPath="VisaStartDate"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTemplateColumn Header="{DynamicResource ReportColVisaExp}" Width="100" SortMemberPath="VisaExpiry">
+                                                            <DataGridTemplateColumn.CellTemplate>
+                                                                <DataTemplate>
+                                                                    <ContentControl Content="{Binding VisaExpiry}" Tag="{Binding VisaExpiryStatus}" Style="{StaticResource ReportChip}"/>
+                                                                </DataTemplate>
+                                                            </DataGridTemplateColumn.CellTemplate>
+                                                        </DataGridTemplateColumn>
+                                                        <DataGridTemplateColumn Header="{DynamicResource ReportColInsExp}" Width="100" SortMemberPath="InsuranceExpiry">
+                                                            <DataGridTemplateColumn.CellTemplate>
+                                                                <DataTemplate>
+                                                                    <ContentControl Content="{Binding InsuranceExpiry}" Tag="{Binding InsuranceExpiryStatus}" Style="{StaticResource ReportChip}"/>
+                                                                </DataTemplate>
+                                                            </DataGridTemplateColumn.CellTemplate>
+                                                        </DataGridTemplateColumn>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColStartDate}" Binding="{Binding StartDate}" Width="90" SortMemberPath="StartDate"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTemplateColumn Header="{DynamicResource ReportColEndDate}" Width="90" SortMemberPath="EndDate" ClipboardContentBinding="{Binding EndDate}">
+                                                            <DataGridTemplateColumn.CellTemplate>
+                                                                <DataTemplate>
+                                                                    <ContentControl Content="{Binding EndDate}" Tag="{Binding EndDateStatus}" Style="{StaticResource ReportChip}"/>
+                                                                </DataTemplate>
+                                                            </DataGridTemplateColumn.CellTemplate>
+                                                        </DataGridTemplateColumn>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColPhone}" Binding="{Binding Phone}" Width="110" SortMemberPath="Phone"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource EmployeeBankAccountNumber}" Binding="{Binding BankAccountNumber}" Width="150" SortMemberPath="BankAccountNumber"
+                                                                            ElementStyle="{StaticResource ReportCenteredCell}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource EmployeeBankName}" Binding="{Binding BankName}" Width="150" SortMemberPath="BankName"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                        <DataGridTextColumn Header="{DynamicResource ReportColPosition}" Binding="{Binding Position}" Width="110" SortMemberPath="Position"
+                                                                            ElementStyle="{StaticResource ReportTextCell}" HeaderStyle="{StaticResource ReportGridLeftHeader}"/>
+                                                    </DataGrid.Columns>
+                                                </DataGrid>
+                                            </Grid>
+                                        </Border>
                                     </Expander>
                                 </Border>
                             </DataTemplate>

@@ -10,6 +10,10 @@
         <GradientStop Color="#6AEEF3FC" Offset="0"/>
         <GradientStop Color="#6AE3EAF6" Offset="1"/>
     </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeaderStatChipBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#6AEEF3FC" Offset="0"/>
+        <GradientStop Color="#6AE3EAF6" Offset="1"/>
+    </LinearGradientBrush>
     <LinearGradientBrush x:Key="CardBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#D9FFFFFF" Offset="0"/>
         <GradientStop Color="#A6EAF1FB" Offset="1"/>

@@ -7,6 +7,7 @@
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="#6B7280"/>
     <SolidColorBrush x:Key="TertiaryForegroundBrush" Color="#9CA3AF"/>
     <SolidColorBrush x:Key="PageBackgroundBrush" Color="#00000000"/>
+    <SolidColorBrush x:Key="HeaderStatChipBackgroundBrush" Color="#00000000"/>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFFFF"/>
     <SolidColorBrush x:Key="CardHoverBrush" Color="#F8FAFC"/>
     <SolidColorBrush x:Key="CardBorderBrush" Color="#E5E7EB"/>

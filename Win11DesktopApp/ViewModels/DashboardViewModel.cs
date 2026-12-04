@@ -56,18 +56,18 @@ namespace Win11DesktopApp.ViewModels
 
         public string NotStartedText { get; set; } = "";
 
-        public string GrossCell => IsNotStarted ? "—" : SalaryViewModel.FormatMoney(TotalGross);
-        public string AdvancesCell => IsNotStarted ? "—" : TotalAdvances == 0m ? "0" : "\u2212" + SalaryViewModel.FormatMoney(TotalAdvances);
+        public string GrossCell => IsNotStarted ? "—" : SalaryViewModel.FormatMoneyWhole(TotalGross);
+        public string AdvancesCell => IsNotStarted ? "—" : TotalAdvances == 0m ? "0" : "\u2212" + SalaryViewModel.FormatMoneyWhole(TotalAdvances);
         public string AdjustmentsCell => IsNotStarted ? "—" : Signed(TotalAdjustments);
-        public string NetCell => IsNotStarted ? NotStartedText : SalaryViewModel.FormatMoney(TotalNet);
-        public string ExpensesCell => TotalExpenses == 0m ? "0" : "+" + SalaryViewModel.FormatMoney(TotalExpenses);
-        public string TotalCell => IsNotStarted && TotalExpenses == 0m ? "—" : SalaryViewModel.FormatMoney(IsNotStarted ? TotalExpenses : GrandTotal);
+        public string NetCell => IsNotStarted ? NotStartedText : SalaryViewModel.FormatMoneyWhole(TotalNet);
+        public string ExpensesCell => TotalExpenses == 0m ? "0" : "+" + SalaryViewModel.FormatMoneyWhole(TotalExpenses);
+        public string TotalCell => IsNotStarted && TotalExpenses == 0m ? "—" : SalaryViewModel.FormatMoneyWhole(IsNotStarted ? TotalExpenses : GrandTotal);
         public string StatusCell => IsFullyPaid ? $"\u2713 {TotalEntries}" : $"{PaidEntries}/{TotalEntries}";
         public bool IsAdjustmentNegative => TotalAdjustments < 0m;
 
-        private static string Signed(decimal value) => value == 0m
+        private static string Signed(decimal value) => Math.Round(value, 0, MidpointRounding.AwayFromZero) == 0m
             ? "0"
-            : (value > 0m ? "+" : "\u2212") + SalaryViewModel.FormatMoney(Math.Abs(value));
+            : (value > 0m ? "+" : "\u2212") + SalaryViewModel.FormatMoneyWhole(Math.Abs(value));
     }
 
     public partial class DashboardViewModel : ViewModelBase, ICleanable

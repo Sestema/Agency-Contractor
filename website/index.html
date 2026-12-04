@@ -14,7 +14,16 @@
     <meta property="og:type" content="website">
     <meta property="og:title" content="Agency Contractor — Управління кадровим агентством">
     <meta property="og:description" content="Все для управління агентством: працівники, документи, фінанси, AI. Завантажте безкоштовно на 14 днів.">
-    <!-- <meta property="og:image" content="URL_до_вашої_картинки_превю.png"> -->
+    <meta property="og:image" content="assets/og-preview.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Agency Contractor — головний екран програми">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="assets/og-preview.jpg">
+
+    <link rel="icon" href="assets/favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
     
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -62,73 +71,36 @@
     </div>
     <div class="container hero-content">
         <div class="hero-text animate-fade-up">
-            <div class="hero-badge">v0.2.6 · Windows · Auto-update</div>
-            <h1 data-i18n="hero_title" class="typewriter-text">Працівники, документи, зарплати та AI<br><span class="gradient-text">в одній системі</span></h1>
-            <p class="hero-subtitle" data-i18n="hero_subtitle">Agency Contractor замінює Excel, Word, папки та ручний контроль термінів єдиною програмою для кадрових агентств, роботодавців, HR та бухгалтерії.</p>
+            <div class="hero-badge" data-i18n="hero_tag">Для кадрових агенцій у Чехії</div>
+            <h1 data-i18n="hero_title" class="typewriter-text">Працівники, візи, договори й зарплати<br><span class="gradient-text">в одній програмі</span></h1>
+            <ul class="hero-benefits">
+                <li><span class="hb-check" aria-hidden="true">✓</span><span data-i18n="hero_b1"><strong>Попередить заздалегідь</strong>, коли закінчується віза, паспорт чи страховка</span></li>
+                <li><span class="hb-check" aria-hidden="true">✓</span><span data-i18n="hero_b2"><strong>Договір з шаблону в 1 клік</strong> — навіть для 50 людей одразу</span></li>
+                <li><span class="hb-check" aria-hidden="true">✓</span><span data-i18n="hero_b3"><strong>Зарплати, аванси й фактури</strong> фірмам — без Excel</span></li>
+            </ul>
             <div class="hero-buttons">
-                <a href="https://github.com/Sestema/Agency-Contractor/releases/tag/v0.2.6" target="_blank" class="btn btn-primary" style="background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%); box-shadow: 0 4px 20px rgba(0,242,254,0.4);">
-                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" style="margin-right: 8px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    <span data-i18n="hero_btn_download">Завантажити безкоштовно (14 днів)</span>
+                <a href="https://github.com/Sestema/Agency-Contractor/releases/latest" target="_blank" rel="noopener" class="btn btn-primary hero-try">
+                    <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    <span data-i18n="hero_btn_try">Спробувати 14 днів безкоштовно</span>
                 </a>
-                <a href="#features" class="btn btn-secondary" data-i18n="hero_btn_features">Переглянути функції</a>
+                <a href="#day-tour" class="btn btn-secondary hero-how"><span class="play-ic" aria-hidden="true">▶</span><span data-i18n="hero_btn_how">Як це працює</span></a>
             </div>
-            <div class="hero-proof-row">
-                <span data-i18n="hero_proof_1">Локальна або Мережева БД</span>
-                <span data-i18n="hero_proof_2">Telegram-бот керівника</span>
-                <span data-i18n="hero_proof_3">14 днів безкоштовно</span>
-            </div>
-            <div class="hero-stats">
-                <div class="stat">
-                    <span class="stat-number">20+</span>
-                    <span class="stat-label" data-i18n="stat_modules">Модулів</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">4</span>
-                    <span class="stat-label" data-i18n="stat_languages">Мови</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">AI</span>
-                    <span class="stat-label">Gemini</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-number">TG</span>
-                    <span class="stat-label">Telegram</span>
-                </div>
+            <div class="hero-trust">
+                <span>Windows 10 / 11</span>
+                <span>UK · CS · EN · RU</span>
+                <span data-i18n="hero_trust_card">Без картки</span>
+                <span class="hero-ver">v0.2.19</span>
             </div>
         </div>
         <div class="hero-visual animate-fade-up" style="animation-delay: 0.2s">
-            <div class="hero-mockup">
-                <div class="mockup-header">
-                    <span class="dot red"></span>
-                    <span class="dot yellow"></span>
-                    <span class="dot green"></span>
-                    <span class="mockup-title">Agency Contractor</span>
-                </div>
-                <div class="mockup-body animated-system-map">
-                    <div class="mockup-sidebar">
-                        <div class="mockup-sidebar-item active"></div>
-                        <div class="mockup-sidebar-item"></div>
-                        <div class="mockup-sidebar-item"></div>
-                        <div class="mockup-sidebar-item"></div>
-                        <div class="mockup-sidebar-item"></div>
-                    </div>
-                    <div class="mockup-content">
-                        <div class="mockup-cards">
-                            <div class="mockup-card c1"><div class="mc-icon">👥</div><div class="mc-num">24</div></div>
-                            <div class="mockup-card c2"><div class="mc-icon">⚠️</div><div class="mc-num">3</div></div>
-                            <div class="mockup-card c3"><div class="mc-icon">📄</div><div class="mc-num">12</div></div>
-                            <div class="mockup-card c4"><div class="mc-icon">🏢</div><div class="mc-num">5</div></div>
-                        </div>
-                        <div class="data-flow">
-                            <span></span><span></span><span></span>
-                        </div>
-                        <div class="mockup-list">
-                            <div class="mockup-row"></div>
-                            <div class="mockup-row"></div>
-                            <div class="mockup-row"></div>
-                        </div>
-                    </div>
-                </div>
+            <div class="app-shot" data-steps='[{"f":0,"x":55,"y":55,"hold":900},{"f":0,"x":20,"y":38,"click":true,"hold":500},{"f":1,"x":30,"y":30,"hold":900},{"f":1,"x":10,"y":50,"click":true,"hold":500},{"f":2,"x":75,"y":39,"hold":2200,"box":[64,25,23,28]}]'>
+              <div class="shot-stage">
+                <img class="shot-frame active" src="assets/screens/home.webp" width="1440" height="900" alt="Agency Contractor — головний екран, список працівників і профіль" loading="eager" decoding="async">
+                <img class="shot-frame" src="assets/screens/employees.webp" width="1440" height="900" alt="" loading="eager" decoding="async">
+                <img class="shot-frame" src="assets/screens/profile-docs.webp" width="1440" height="900" alt="" loading="eager" decoding="async">
+                <div class="shot-box"></div>
+              </div>
+              <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
             </div>
         </div>
     </div>
@@ -177,9 +149,9 @@
                 <svg viewBox="0 0 24 24" width="40" height="40"><path fill="#8e24aa" d="M12 0c0 6.627-5.373 12-12 12 6.627 0 12 5.373 12 12 0-6.627 5.373-12 12-12-6.627 0-12-5.373-12-12z"/></svg>
                 <span>Gemini AI</span>
             </div>
-            <div class="integration-logo" title=".NET 8">
+            <div class="integration-logo" title=".NET 10">
                 <svg viewBox="0 0 24 24" width="40" height="40"><path fill="#512bd4" d="M2.1 16.5l3.2-9h3l1.8 5.2h.1L12 7.5h2.9l-3.3 9H8.7l-1.9-5.4h-.1l-1.8 5.4H2.1zm11.7 0v-9h5.6v2.4h-3v1.1h2.7v2.3h-2.7v1.1h3v2.1h-5.6z"/></svg>
-                <span>.NET 8</span>
+                <span>.NET 10</span>
             </div>
             <div class="integration-logo" title="OneDrive">
                 <svg viewBox="0 0 24 24" width="40" height="40"><path fill="#0078d4" d="M17.5 7.5c-1.3 0-2.4.9-2.8 2.1-.5-.4-1.1-.6-1.7-.6-1.7 0-3 1.3-3 3 0 .2 0 .4.1.5C9.5 12.2 9 12 8.5 12c-2.5 0-4.5 2-4.5 4.5S6 21 8.5 21h9c2.5 0 4.5-2 4.5-4.5s-2-4.5-4.5-4.5V12c0-2.5-2-4.5-4.5-4.5z"/></svg>
@@ -260,7 +232,7 @@
         <div class="section-header animate-fade-up">
             <span class="section-tag" data-i18n="feat_tag">Можливості</span>
             <h2 data-i18n="feat_title">Все для управління агентством</h2>
-            <p data-i18n="feat_subtitle">18 модулів, що покривають кожен аспект роботи кадрового агентства</p>
+            <p data-i18n="feat_subtitle">16 модулів, що покривають кожен аспект роботи кадрового агентства</p>
         </div>
         <div class="features-grid">
             <a href="#dashboard" class="feature-card animate-fade-up" data-delay="0">
@@ -326,9 +298,131 @@
                 <h3 data-i18n="feat_sec_title">Безпека</h3>
                 <p data-i18n="feat_sec_desc">Шифрування AES/DPAPI, паролі PBKDF2, підтвердження для небезпечних дій</p>
             </a>
+            <a href="#documents" class="feature-card animate-fade-up" data-delay="375">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #f6d365, #fda085);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                </div>
+                <h3 data-i18n="feat_docs_title">Документи та проблеми</h3>
+                <p data-i18n="feat_docs_desc">Терміни паспорта, візи, страховки й дозволу під контролем; проблеми всіх фірм на одному екрані</p>
+            </a>
+            <a href="#archive" class="feature-card animate-fade-up" data-delay="400">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #8e9eab, #6a85b6);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                </div>
+                <h3 data-i18n="feat_arch_title">Архів</h3>
+                <p data-i18n="feat_arch_desc">Завершення співпраці з датою, пошук і повернення людини в будь-яку фірму</p>
+            </a>
+            <a href="#archive" class="feature-card animate-fade-up" data-delay="425">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #ff758c, #ff7eb3);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                </div>
+                <h3 data-i18n="feat_del_title">Недавно видалені</h3>
+                <p data-i18n="feat_del_desc">М'яке видалення: працівника можна відновити або видалити остаточно</p>
+            </a>
+            <a href="#archive" class="feature-card animate-fade-up" data-delay="450">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #fccb90, #d57eeb);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><polyline points="12 7 12 12 15 15"/></svg>
+                </div>
+                <h3 data-i18n="feat_log_title">Історія дій</h3>
+                <p data-i18n="feat_log_desc">Журнал хто, коли і що змінив; відміна архівації та помилкового переведення</p>
+            </a>
+            <a href="#companies" class="feature-card animate-fade-up" data-delay="475">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #f78ca0, #f9748f);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                </div>
+                <h3 data-i18n="feat_cand_title">Кандидати</h3>
+                <p data-i18n="feat_cand_desc">База кандидатів з фото й документами, пошук по позиції</p>
+            </a>
+            <a href="#companies" class="feature-card animate-fade-up" data-delay="500">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #30cfd0, #330867);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                </div>
+                <h3 data-i18n="feat_vac_title">Вакансії</h3>
+                <p data-i18n="feat_vac_desc">Скільки людей потрібно кожній фірмі і хто з кандидатів підходить</p>
+            </a>
+            <a href="#more-features" class="feature-card animate-fade-up" data-delay="525">
+                <div class="feature-icon" style="background: linear-gradient(135deg, #c471f5, #fa71cd);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9h4"/><line x1="10" y1="7" x2="18" y2="7"/><line x1="10" y1="11" x2="18" y2="11"/><line x1="10" y1="15" x2="14" y2="15"/></svg>
+                </div>
+                <h3 data-i18n="feat_news_title">Новини</h3>
+                <p data-i18n="feat_news_desc">Стрічка новин трудового права та міграції з AI-перекладом</p>
+            </a>
         </div>
     </div>
 </section>
+
+<!-- A day in the agency: interactive tour over real screenshots -->
+<section class="detail-section tour-section" id="day-tour">
+    <div class="container">
+        <div class="section-header animate-fade-up">
+            <span class="section-tag" data-i18n="tour_tag">Як це працює</span>
+            <h2 data-i18n="tour_title">Один день в агенції</h2>
+            <p data-i18n="tour_subtitle">Подивіться, як виглядає звичайна робота в програмі — на справжніх екранах.</p>
+        </div>
+        <div class="tour">
+            <div class="tour-tabs" role="tablist">
+                <button type="button" class="tour-tab active" role="tab" data-tab="0"><span aria-hidden="true">☀️</span> <span data-i18n="tour_tab1">Ранок</span></button>
+                <button type="button" class="tour-tab" role="tab" data-tab="1"><span aria-hidden="true">👤</span> <span data-i18n="tour_tab2">Новий працівник</span></button>
+                <button type="button" class="tour-tab" role="tab" data-tab="2"><span aria-hidden="true">📅</span> <span data-i18n="tour_tab3">Кінець місяця</span></button>
+            </div>
+            <div class="tour-panel active" data-tab="0" role="tabpanel">
+                <div class="tour-grid">
+                    <div class="app-shot" data-steps='[{"f":0,"x":50,"y":22,"hold":700,"cap":0},{"f":0,"x":49.9,"y":37.8,"click":true,"hold":500,"cap":0},{"f":1,"x":30,"y":26,"hold":1500,"cap":1,"box":[4,18.5,91,13]},{"f":1,"x":91.1,"y":79,"click":true,"hold":500,"cap":1},{"f":2,"x":75,"y":39,"hold":2300,"cap":2,"box":[64,25,23,28]}]'>
+                      <div class="shot-stage">
+                        <img class="shot-frame active" src="assets/screens/home.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/problems.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/profile-docs.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <div class="shot-box"></div>
+                      </div>
+                      <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
+                    </div>
+                    <ol class="tour-steps">
+                        <li><span class="tour-num">1</span><span data-i18n="tour_s1_1"><strong>Відкрили програму</strong> — на головному екрані видно, скільки проблем чекає.</span></li>
+                        <li><span class="tour-num">2</span><span data-i18n="tour_s1_2"><strong>Проблеми всіх фірм</strong> на одному екрані: що прострочено і що закінчується найближчим часом.</span></li>
+                        <li><span class="tour-num">3</span><span data-i18n="tour_s1_3"><strong>Профіль працівника</strong> — віза підсвічена, її можна одразу продовжити.</span></li>
+                    </ol>
+                </div>
+            </div>
+            <div class="tour-panel" data-tab="1" role="tabpanel">
+                <div class="tour-grid">
+                    <div class="app-shot" data-steps='[{"f":0,"x":70,"y":30,"hold":700,"cap":0},{"f":0,"x":92.4,"y":7.9,"click":true,"hold":500,"cap":0},{"f":1,"x":50,"y":40,"hold":1600,"cap":0,"box":[18.5,27.5,63,37]},{"f":1,"x":80.2,"y":90.9,"click":true,"hold":500,"cap":1},{"f":2,"x":50,"y":30,"hold":1200,"cap":1,"box":[32,37.5,36,36]},{"f":2,"x":63.2,"y":40.9,"click":true,"hold":1800,"cap":2,"zoom":[55,45,1.2]}]'>
+                      <div class="shot-stage">
+                        <img class="shot-frame active" src="assets/screens/employees.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/wizard.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/generate.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <div class="shot-box"></div>
+                      </div>
+                      <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
+                    </div>
+                    <ol class="tour-steps">
+                        <li><span class="tour-num">1</span><span data-i18n="tour_s2_1"><strong>Майстер додавання</strong> — паспорт, віза, страховка; AI сам заповнює дані з фото документа.</span></li>
+                        <li><span class="tour-num">2</span><span data-i18n="tour_s2_2"><strong>Шаблон договору</strong> — вибираєте потрібний документ фірми.</span></li>
+                        <li><span class="tour-num">3</span><span data-i18n="tour_s2_3"><strong>Готово за секунди</strong> — договір заповнений і лежить у папці працівника.</span></li>
+                    </ol>
+                </div>
+            </div>
+            <div class="tour-panel" data-tab="2" role="tabpanel">
+                <div class="tour-grid">
+                    <div class="app-shot" data-steps='[{"f":0,"x":88,"y":17,"hold":1300,"cap":0,"box":[79.5,13,18.5,8]},{"f":0,"x":77.1,"y":8.8,"click":true,"hold":700,"cap":0},{"f":1,"x":65.5,"y":80,"hold":1600,"cap":1,"box":[61.5,72,8.5,26],"zoom":[60,80,1.15]},{"f":2,"x":25,"y":70,"hold":2000,"cap":2,"box":[2,57,49,19],"zoom":[26,66,1.18]}]'>
+                      <div class="shot-stage">
+                        <img class="shot-frame active" src="assets/screens/finance.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/invoices.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <img class="shot-frame" src="assets/screens/dashboard.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                        <div class="shot-box"></div>
+                      </div>
+                      <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
+                    </div>
+                    <ol class="tour-steps">
+                        <li><span class="tour-num">1</span><span data-i18n="tour_s3_1"><strong>Зарплати за місяць</strong> — години, аванси, хто вже отримав гроші; експорт в Excel.</span></li>
+                        <li><span class="tour-num">2</span><span data-i18n="tour_s3_2"><strong>Фактури фірмам</strong> — видно, що оплачено, а що прострочено.</span></li>
+                        <li><span class="tour-num">3</span><span data-i18n="tour_s3_3"><strong>Панель керування</strong> — підсумки місяця і рух людей на одному екрані.</span></li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 
 <!-- What We Replace Section -->
 <section class="replace-section">
@@ -363,45 +457,81 @@
     </div>
 </section>
 
+<!-- Comparison: spreadsheets and folders vs the app -->
+<section class="detail-section alt-bg cmp-section" id="compare">
+    <div class="container">
+        <div class="section-header animate-fade-up">
+            <span class="section-tag" data-i18n="cmp_tag">Порівняння</span>
+            <h2 data-i18n="cmp_title">Excel, Word і папки — чи Agency Contractor</h2>
+            <p data-i18n="cmp_subtitle">Те, що зараз забирає години ручної роботи, програма робить сама.</p>
+        </div>
+        <div class="cmp-table" role="table">
+            <div class="cmp-row cmp-head">
+                <div data-i18n="cmp_col_task">Задача</div>
+                <div data-i18n="cmp_col_old">Excel + Word + папки</div>
+                <div data-i18n="cmp_col_new">Agency Contractor</div>
+            </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r1_task">Терміни віз, паспортів, страховок</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r1_old">Вручну, легко пропустити</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r1_new">Автоматичний контроль і попередження заздалегідь</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r2_task">Договори та документи</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r2_old">Копіювати і правити кожен файл</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r2_new">Шаблон → готовий документ в 1 клік, навіть для 50 людей</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r3_task">Зарплати та аванси</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r3_old">Формули в Excel, помилки при копіюванні</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r3_new">Таблиця з підсумками по фірмах, PDF і Excel</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r4_task">Знайти людину чи документ</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r4_old">Шукати по папках і файлах</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r4_new">Глобальний пошук за секунду</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r5_task">Робота кількох людей</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r5_old">Файли перезаписують один одного</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r5_new">OneDrive або спільна база PostgreSQL</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r6_task">Хто і що змінив</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r6_old">Ніхто не знає</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r6_new">Журнал усіх дій і відміна помилок</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r7_task">Резервні копії</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r7_old">Якщо хтось не забув</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r7_new">Щодня автоматично</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r8_task">Фактури фірмам</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r8_old">Окрема програма або Word</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r8_new">Вбудовані, з QR-оплатою та ARES</span></div>
+                </div>
+                <div class="cmp-row">
+                    <div class="cmp-task" data-i18n="cmp_r9_task">Допомога AI</div>
+                    <div class="cmp-old"><span class="cmp-mark bad" aria-hidden="true">✕</span><span data-i18n="cmp_r9_old">Немає</span></div>
+                    <div class="cmp-new"><span class="cmp-mark good" aria-hidden="true">✓</span><span data-i18n="cmp_r9_new">Сканування документів і AI-помічник</span></div>
+                </div>
+        </div>
+    </div>
+</section>
+
+
 <!-- Dashboard Section -->
 <section class="detail-section" id="dashboard">
     <div class="container">
         <div class="detail-row">
-            <div class="detail-image animate-slide-left tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_dash_title">Дашборд</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div class="mock-input" style="border-radius:20px; display:flex; align-items:center; padding:0 15px;"><div class="mock-line w-50"></div></div>
-                        <div class="mock-dash-grid">
-                            <div class="mock-dash-card">
-                                <div class="mock-line w-80"></div>
-                                <div class="mock-num">1,248</div>
-                                <div class="mock-chart-container">
-                                    <div class="mock-bar"></div><div class="mock-bar"></div><div class="mock-bar"></div><div class="mock-bar"></div><div class="mock-bar"></div>
-                                </div>
-                            </div>
-                            <div class="mock-dash-card alert mock-pulse-alert">
-                                <div class="mock-line w-80" style="background:rgba(229,57,53,0.3)"></div>
-                                <div class="mock-num danger">24</div>
-                                <div style="font-size:10px; color:#ff5f57; margin-top:5px;" data-i18n="mock_dash_crit">Критичні документи</div>
-                            </div>
-                            <div class="mock-dash-card">
-                                <div class="mock-line w-50"></div>
-                                <div class="mock-num">15</div>
-                                <div class="mock-progress-track"><div class="mock-progress-fill" style="--target-width: 40%; background:#28ca41;"></div></div>
-                            </div>
-                            <div class="mock-dash-card">
-                                <div class="mock-line w-50"></div>
-                                <div class="mock-num">8</div>
-                                <div class="mock-progress-track"><div class="mock-progress-fill" style="--target-width: 60%; background:#ffbd2e;"></div></div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-left tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":32,"y":20,"hold":1600,"box":[26,12.5,24,15]},{"f":0,"x":25,"y":70,"hold":1600,"box":[2,57,49,19],"zoom":[26,66,1.18]},{"f":0,"x":80,"y":72,"hold":1800,"box":[54,64,43,17],"zoom":[76,72,1.18]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/dashboard.webp" width="1440" height="900" alt="Панель керування з показниками, графіками і документами, що закінчуються" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-right">
@@ -411,27 +541,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f1"><strong>Статистичні віджети</strong> — кількість працівників, проблем, шаблонів, компаній з трендами</strong> — кількість працівників, проблем, шаблонів, компаній з трендами</div>
+                        <div data-i18n="dash_f1"><strong>Статистичні віджети</strong> — кількість працівників, проблем, шаблонів, компаній з трендами</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f2"><strong>Прострочені документи</strong> — список з пріоритизацією: прострочені → критичні → попередження</strong> — список з пріоритизацією: прострочені → критичні → попередження</div>
+                        <div data-i18n="dash_f2"><strong>Прострочені документи</strong> — список з пріоритизацією: прострочені → критичні → попередження</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f3"><strong>Зарплатна панель</strong> — підсумки по місяцях: gross, net, виплачено, аванси</strong> — підсумки по місяцях: gross, net, виплачено, аванси</div>
+                        <div data-i18n="dash_f3"><strong>Зарплатна панель</strong> — підсумки по місяцях: gross, net, виплачено, аванси</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f4"><strong>Статистика компаній</strong> — порівняння фірм за кількістю працівників та проблем</strong> — порівняння фірм за кількістю працівників та проблем</div>
+                        <div data-i18n="dash_f4"><strong>Статистика компаній</strong> — порівняння фірм за кількістю працівників та проблем</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f5"><strong>AI-звіт</strong> — автоматична аналітична записка через Google Gemini</strong> — автоматична аналітична записка через Google Gemini</div>
+                        <div data-i18n="dash_f5"><strong>AI-звіт</strong> — автоматична аналітична записка через Google Gemini</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="dash_f6"><strong>Гнучке компонування</strong> — drag & drop віджетів, зміна пропорцій, збереження layout</strong> — drag & drop віджетів, зміна пропорцій, збереження layout</div>
+                        <div data-i18n="dash_f6"><strong>Гнучке компонування</strong> — drag & drop віджетів, зміна пропорцій, збереження layout</div>
                     </li>
                 </ul>
             </div>
@@ -443,52 +573,14 @@
 <section class="detail-section alt-bg" id="employees">
     <div class="container">
         <div class="detail-row reverse">
-            <div class="detail-image animate-slide-right tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_emp_title">Працівники</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div class="mock-wiz-progress">
-                            <div class="mock-wiz-step done">✓</div>
-                            <div class="mock-wiz-step done">✓</div>
-                            <div class="mock-wiz-step active" style="box-shadow: 0 0 10px var(--primary);">3</div>
-                            <div class="mock-wiz-step">4</div>
-                            <div class="mock-wiz-step">5</div>
-                        </div>
-                        <div style="display:flex; gap:15px;">
-                            <div style="flex:1;">
-                                <div style="font-size:11px; color:var(--text-muted); margin-bottom:5px;" data-i18n="mock_emp_scan">AI Сканування документу</div>
-                                <div class="mock-id-card">
-                                    <div class="mock-laser"></div>
-                                    <div class="mock-id-photo"></div>
-                                    <div class="mock-id-lines">
-                                        <div class="mock-id-line scanned" style="animation-delay: 0.5s;"></div>
-                                        <div class="mock-id-line scanned" style="animation-delay: 1s; width:80%;"></div>
-                                        <div class="mock-id-line scanned" style="animation-delay: 1.5s; width:60%;"></div>
-                                        <div class="mock-id-line scanned" style="animation-delay: 2s; width:90%;"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
-                                <div class="mock-scan-field" style="background: #f9f9f9; border-radius: 6px; padding: 8px 10px; border-left: 3px solid #ccc; position: relative; overflow: hidden; margin-bottom: 5px;">
-                                    <div style="font-size: 9px; color: #888; margin-bottom: 2px;">Ім'я:</div>
-                                    <div class="mock-scan-value value-1" style="font-size: 13px; font-weight: bold; color: #333; opacity: 0;">Іван</div>
-                                </div>
-                                <div class="mock-scan-field" style="background: #f9f9f9; border-radius: 6px; padding: 8px 10px; border-left: 3px solid #ccc; position: relative; overflow: hidden; margin-bottom: 5px;">
-                                    <div style="font-size: 9px; color: #888; margin-bottom: 2px;">Прізвище:</div>
-                                    <div class="mock-scan-value value-2" style="font-size: 13px; font-weight: bold; color: #333; opacity: 0;">Петренко</div>
-                                </div>
-                                <div class="mock-scan-field" style="background: #f9f9f9; border-radius: 6px; padding: 8px 10px; border-left: 3px solid #ccc; position: relative; overflow: hidden;">
-                                    <div style="font-size: 9px; color: #888; margin-bottom: 2px;">Дійсний до:</div>
-                                    <div class="mock-scan-value value-3" style="font-size: 13px; font-weight: bold; color: #333; opacity: 0;">12.05.2030</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-right tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":50,"y":30,"hold":900},{"f":0,"x":9,"y":13,"hold":900,"box":[2.5,11,29.5,4.5]},{"f":0,"x":10,"y":50,"click":true,"hold":500},{"f":1,"x":44,"y":15,"click":true,"hold":2200,"box":[31,25,30,45]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/employees.webp" width="1440" height="900" alt="Список працівників і анкета працівника" loading="lazy" decoding="async">
+                    <img class="shot-frame" src="assets/screens/profile-form.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-left">
@@ -498,27 +590,31 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f1"><strong>Покроковий wizard</strong> — 9 кроків: документи, фото, паспорт, страхівка, віза, дозвіл, адреси. Адаптується під тип працівника</strong> — 9 кроків: документи, фото, паспорт, страхівка, віза, дозвіл, адреси. Адаптується під тип працівника</div>
+                        <div data-i18n="emp_f1"><strong>Покроковий wizard</strong> — 9 кроків: документи, фото, паспорт, страхівка, віза, дозвіл, адреси. Адаптується під тип працівника</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f2"><strong>AI-сканування</strong> — автоматичне розпізнавання даних з документів через Gemini на кожному кроці</strong> — автоматичне розпізнавання даних з документів через Gemini на кожному кроці</div>
+                        <div data-i18n="emp_f2"><strong>AI-сканування</strong> — автоматичне розпізнавання даних з документів через Gemini на кожному кроці</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f3"><strong>Гнучкі звіти</strong> — налаштовуйте відображення колонок під себе: як у таблицях обліку, так і при експорті</strong> — таблиця, список, плитки, іконки з масштабуванням</div>
+                        <div data-i18n="emp_f3"><strong>Гнучкі звіти</strong> — налаштовуйте відображення колонок під себе: як у таблицях обліку, так і при експорті</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f4"><strong>Деталізоване досьє</strong> — номер та орган видачі візи, громадянство, дати документів, актуальна фірма, агенція та статус</strong> — по імені, номерах документів, статусу, проблемах, нових цього місяця</div>
+                        <div data-i18n="emp_f4"><strong>Деталізоване досьє</strong> — номер та орган видачі візи, громадянство, дати документів, актуальна фірма, агенція та статус</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f5"><strong>Масові операції</strong> — мультивибір, пакетна генерація документів, експорт в Excel</strong> — мультивибір, пакетна генерація документів, експорт в Excel</div>
+                        <div data-i18n="emp_f5"><strong>Масові операції</strong> — мультивибір, пакетна генерація документів, експорт в Excel</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="emp_f6"><strong>Профіль</strong> — 4 вкладки (документи, профіль, історія, зарплата), індикатор заповненості, попередження про терміни</strong> — 4 вкладки (документи, профіль, історія, зарплата), індикатор заповненості, попередження про терміни</div>
+                        <div data-i18n="emp_f6"><strong>Профіль</strong> — 4 вкладки (документи, профіль, історія, зарплата), індикатор заповненості, попередження про терміни</div>
+                    </li>
+                    <li>
+                        <span class="feature-check">✓</span>
+                        <div data-i18n="emp_f7"><strong>Переведення між фірмами</strong> — працівник переходить в іншу фірму з усіма документами та історією; помилкове переведення можна відмінити</div>
                     </li>
                 </ul>
             </div>
@@ -530,36 +626,13 @@
 <section class="detail-section" id="documents">
     <div class="container">
         <div class="detail-row">
-            <div class="detail-image animate-slide-left tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_doc_title">Документи</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area" style="position:relative;">
-                        <div class="mock-table">
-                            <div class="mock-th"><div data-i18n="mock_doc_th1">Документ</div><div data-i18n="mock_doc_th2">Працівник</div><div data-i18n="mock_doc_th3">Статус</div><div data-i18n="mock_doc_th4">Дія</div></div>
-                            <div class="mock-tr"><div data-i18n="mock_doc_pass">Паспорт</div><div data-i18n="name_ivan">Іван Петренко</div><div class="mock-status-change" data-i18n="mock_doc_st_exp">Прострочено</div><div><div class="mock-line w-50"></div></div></div>
-                            <div class="mock-tr"><div data-i18n="mock_doc_visa">Віза</div><div data-i18n="name_maria">Марія Коваль</div><div style="color:#ffbd2e" data-i18n="mock_doc_st_warn">Увага</div><div><div class="mock-line w-50"></div></div></div>
-                            <div class="mock-tr"><div data-i18n="mock_doc_ins">Страхівка</div><div data-i18n="name_oleg">Олег Сидор</div><div style="color:#28ca41" data-i18n="mock_doc_st_ok">Ок</div><div><div class="mock-line w-50"></div></div></div>
-                        </div>
-                        
-                        <!-- Анімація Popup -->
-                        <div class="mock-popup">
-                            <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
-                                <strong style="color:#ff5f57; font-size:12px;" data-i18n="mock_doc_pop_title">Увага: Документ прострочено!</strong>
-                                <span style="color:var(--text-muted);">✕</span>
-                            </div>
-                            <div style="font-size:10px; color:var(--text-muted); margin-bottom:15px;" data-i18n="mock_doc_pop_desc">Паспорт Івана Петренка закінчився 2 дні тому.</div>
-                            <div style="display:flex; justify-content:flex-end; gap:10px;">
-                                <div style="background:var(--surface-light); padding:4px 10px; border-radius:4px; font-size:10px;" data-i18n="mock_doc_pop_btn1">Ігнорувати</div>
-                                <div style="background:var(--primary); color:white; padding:4px 10px; border-radius:4px; font-size:10px;" data-i18n="mock_doc_pop_btn2">Подовжити</div>
-                            </div>
-                        </div>
-                        <div class="mock-cursor"></div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-left tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":9,"y":14,"hold":1300,"box":[2,11.5,27.5,4.5]},{"f":0,"x":33,"y":28,"hold":1500,"box":[4,18.5,91,13],"zoom":[40,30,1.2]},{"f":0,"x":91,"y":22.5,"click":true,"hold":1500,"zoom":[70,30,1.2]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/problems.webp" width="1440" height="900" alt="Екран проблем з документами по всіх фірмах" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-right">
@@ -569,27 +642,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f1"><strong>Паспорт, віза, страхівка, дозвіл</strong> — заміна, перегляд, подовження з діалогами</strong> — заміна, перегляд, подовження з діалогами</div>
+                        <div data-i18n="doc_f1"><strong>Паспорт, віза, страхівка, дозвіл</strong> — заміна, перегляд, подовження з діалогами</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f2"><strong>Кастомні документи</strong> — власні підписані документи з датою підпису та терміном дії</strong> — власні підписані документи з датою підпису та терміном дії</div>
+                        <div data-i18n="doc_f2"><strong>Кастомні документи</strong> — власні підписані документи з датою підпису та терміном дії</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f3"><strong>3 рівні серйозності</strong> — Warning, Critical, Expired з кольоровими індикаторами</strong> — Warning, Critical, Expired з кольоровими індикаторами</div>
+                        <div data-i18n="doc_f3"><strong>3 рівні серйозності</strong> — Warning, Critical, Expired з кольоровими індикаторами</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f4"><strong>Агрегація по всіх фірмах</strong> — єдиний екран для всіх проблем усіх компаній</strong> — єдиний екран для всіх проблем усіх компаній</div>
+                        <div data-i18n="doc_f4"><strong>Агрегація по всіх фірмах</strong> — єдиний екран для всіх проблем усіх компаній</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f5"><strong>Snooze</strong> — ігнорування проблеми на 7/14/30/60/90 днів з відновленням</strong> — ігнорування проблеми на 7/14/30/60/90 днів з відновленням</div>
+                        <div data-i18n="doc_f5"><strong>Snooze</strong> — ігнорування проблеми на 7/14/30/60/90 днів з відновленням</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="doc_f6"><strong>PDF-звіт</strong> — експорт проблем з кольоровим маркуванням і статистикою</strong> — експорт проблем з кольоровим маркуванням і статистикою</div>
+                        <div data-i18n="doc_f6"><strong>PDF-звіт</strong> — експорт проблем з кольоровим маркуванням і статистикою</div>
                     </li>
                 </ul>
             </div>
@@ -601,33 +674,14 @@
 <section class="detail-section alt-bg" id="templates">
     <div class="container">
         <div class="detail-row reverse">
-            <div class="detail-image animate-slide-right tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_tpl_title">Шаблони</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div class="mock-pdf-area">
-                            <div class="mock-pdf-sidebar" style="position: relative;">
-                                <div class="mock-line w-80" style="margin-bottom:15px"></div>
-                                <div class="mock-input" style="height:25px; margin-bottom:5px; border-left: 2px solid var(--primary); display:flex; align-items:center; padding-left:5px; font-size:10px; color:var(--text-muted);">{EmployeeName}</div>
-                                <div class="mock-input" style="height:25px; margin-bottom:5px; display:flex; align-items:center; padding-left:5px; font-size:10px; color:var(--text-muted);">{BirthDate}</div>
-                                <div class="mock-input" style="height:25px; margin-bottom:5px; display:flex; align-items:center; padding-left:5px; font-size:10px; color:var(--text-muted);">{Salary}</div>
-                            </div>
-                            <div class="mock-pdf-doc">
-                                <div class="mock-pdf-text" style="width:30%"></div>
-                                <div class="mock-pdf-text" style="width:80%"></div>
-                                <div class="mock-pdf-text" style="width:75%"></div>
-                                <!-- Анімований тег, що "летить" з бічної панелі -->
-                                <div class="mock-drag-tag" style="animation-delay: 0s;">{EmployeeName}</div>
-                                <div class="mock-drag-tag" style="animation-delay: 2s;">{Salary}</div>
-                                <div class="mock-tag" style="top:55%; left:60%">{Company}</div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-right tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":14,"y":22,"hold":1200,"box":[3.4,17.2,93.2,9.2]},{"f":0,"x":14,"y":56,"hold":1100,"box":[3.4,52.2,93.2,9.2]},{"f":1,"x":50,"y":30,"hold":900,"box":[32,37.5,36,36]},{"f":1,"x":63.2,"y":40.9,"click":true,"hold":1800,"zoom":[55,45,1.2]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/templates.webp" width="1440" height="900" alt="Шаблони документів фірми і вибір шаблону для генерації" loading="lazy" decoding="async">
+                    <img class="shot-frame" src="assets/screens/generate.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-left">
@@ -641,23 +695,23 @@
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tpl_f2"><strong>XLSX-редактор</strong> — табличний перегляд з об'єднаними комірками та вставкою тегів</strong> — табличний перегляд з об'єднаними комірками та вставкою тегів</div>
+                        <div data-i18n="tpl_f2"><strong>XLSX-редактор</strong> — табличний перегляд з об'єднаними комірками та вставкою тегів</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tpl_f3"><strong>PDF-редактор</strong> — візуальне розміщення тегів drag & drop з налаштуванням шрифту та позиції</strong> — візуальне розміщення тегів drag & drop з налаштуванням шрифту та позиції</div>
+                        <div data-i18n="tpl_f3"><strong>PDF-редактор</strong> — візуальне розміщення тегів drag & drop з налаштуванням шрифту та позиції</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tpl_f4"><strong>AI-вставка тегів</strong> — Gemini автоматично розміщує змінні в правильні місця</strong> — Gemini автоматично розміщує змінні в правильні місця</div>
+                        <div data-i18n="tpl_f4"><strong>AI-вставка тегів</strong> — Gemini автоматично розміщує змінні в правильні місця</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tpl_f5"><strong>Стартові шаблони</strong> — каталог готових шаблонів для швидкого старту</strong> — каталог готових шаблонів для швидкого старту</div>
+                        <div data-i18n="tpl_f5"><strong>Стартові шаблони</strong> — каталог готових шаблонів для швидкого старту</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tpl_f6"><strong>Копіювання між фірмами</strong> — перенесення шаблону в іншу компанію одним кліком</strong> — перенесення шаблону в іншу компанію одним кліком</div>
+                        <div data-i18n="tpl_f6"><strong>Копіювання між фірмами</strong> — перенесення шаблону в іншу компанію одним кліком</div>
                     </li>
                 </ul>
             </div>
@@ -669,30 +723,13 @@
 <section class="detail-section" id="finance">
     <div class="container">
         <div class="detail-row">
-            <div class="detail-image animate-slide-left tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_fin_title">Фінанси</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div class="mock-table" style="margin-bottom:15px;">
-                            <div class="mock-th"><div data-i18n="mock_fin_th1">Працівник</div><div data-i18n="mock_fin_th2">Години</div><div data-i18n="mock_fin_th3">Аванси</div><div data-i18n="mock_fin_th4">До виплати</div></div>
-                            <div class="mock-tr"><div data-i18n="name_ivan">Іван Петренко</div><div class="mock-td">160</div><div class="mock-td">2000</div><div class="mock-td net mock-td-animate v1" style="color:transparent;">0</div></div>
-                            <div class="mock-tr"><div data-i18n="name_maria">Марія Коваль</div><div class="mock-td">145</div><div class="mock-td">0</div><div class="mock-td net mock-td-animate v2" style="color:transparent;">0</div></div>
-                            <div class="mock-tr"><div data-i18n="name_oleg">Олег Сидор</div><div class="mock-td">180</div><div class="mock-td">5000</div><div class="mock-td net">28000</div></div>
-                        </div>
-                        
-                        <!-- Анімація Калькулятора -->
-                        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:15px; width:200px; margin-left:auto;">
-                            <div style="font-size:10px; color:var(--text-muted); margin-bottom:10px;" data-i18n="mock_fin_calc_title">Розрахунок: Іван Петренко</div>
-                            <div class="mock-calc-row mock-calc-step1"><span data-i18n="mock_fin_calc_h">Години:</span><span>160</span></div>
-                            <div class="mock-calc-row mock-calc-step2"><span data-i18n="mock_fin_calc_r">Ставка:</span><span>200 CZK</span></div>
-                            <div class="mock-calc-row mock-calc-step3"><span data-i18n="mock_fin_calc_t">Разом:</span><span>32 000 CZK</span></div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-left tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":88,"y":17,"hold":1400,"box":[79.5,13,18.5,8]},{"f":0,"x":60,"y":45,"hold":1500,"box":[2,28,70,37],"zoom":[38,45,1.15]},{"f":0,"x":86,"y":40,"hold":1700,"box":[76,32,21.5,16.5],"zoom":[85,42,1.2]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/finance.webp" width="1440" height="900" alt="Зарплатна таблиця за місяць з підсумками по фірмах" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-right">
@@ -702,27 +739,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f1"><strong>Зарплатна таблиця</strong> — gross, net, години, аванси, стан оплати по кожному працівнику</strong> — gross, net, години, аванси, стан оплати по кожному працівнику</div>
+                        <div data-i18n="fin_f1"><strong>Зарплатна таблиця</strong> — gross, net, години, аванси, стан оплати по кожному працівнику</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f2"><strong>Робота по різних фірмах</strong> — програма легко обробляє сценарії, коли працівник працював на кількох фірмах в одному місяці</strong> — перегляд зарплат окремо для кожної компанії</div>
+                        <div data-i18n="fin_f2"><strong>Робота по різних фірмах</strong> — програма легко обробляє сценарії, коли працівник працював на кількох фірмах в одному місяці</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f3"><strong>Аванси</strong> — додавання з назвою, сумою, нотаткою; авансові PDF-таблиці по фірмах</strong> — додавання з назвою, сумою, нотаткою; авансові PDF-таблиці по фірмах</div>
+                        <div data-i18n="fin_f3"><strong>Аванси</strong> — додавання з назвою, сумою, нотаткою; авансові PDF-таблиці по фірмах</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f4"><strong>Витрати фірми</strong> — окремий облік витрат компанії</strong> — окремий облік витрат компанії</div>
+                        <div data-i18n="fin_f4"><strong>Витрати фірми</strong> — окремий облік витрат компанії</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f5"><strong>Командна стабільність</strong> — надійний захист від дублювання історії виплат та мінімізація конфліктів при одночасній роботі</strong> — додавання власних колонок до зарплатної таблиці</div>
+                        <div data-i18n="fin_f5"><strong>Командна стабільність</strong> — надійний захист від дублювання історії виплат та мінімізація конфліктів при одночасній роботі</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="fin_f6"><strong>Підписні листи</strong> — PDF з підписами по місяцях, landscape A4</strong> — PDF з підписами по місяцях, landscape A4</div>
+                        <div data-i18n="fin_f6"><strong>Підписні листи</strong> — PDF з підписами по місяцях, landscape A4</div>
                     </li>
                 </ul>
             </div>
@@ -734,43 +771,13 @@
 <section class="detail-section alt-bg" id="reports">
     <div class="container">
         <div class="detail-row reverse">
-            <div class="detail-image animate-slide-right tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_rep_title">Звіти</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div style="display:flex; gap:15px; margin-bottom:15px;">
-                            <div class="mock-input" style="flex:1;"></div>
-                            <div class="mock-input" style="flex:1;"></div>
-                            <div class="mock-input" style="flex:1;"></div>
-                        </div>
-                        <div style="display:flex; gap:15px; height:100%;">
-                            <div style="flex:2; background:var(--surface); border-radius:8px; border:1px solid var(--border); padding:15px;">
-                                <div class="mock-line w-50" style="margin-bottom:20px;"></div>
-                                <div style="height:100px; display:flex; align-items:flex-end; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border);">
-                                    <div style="width:30px; height:0%; background:var(--primary); border-radius:4px 4px 0 0; animation: fillBar 1s ease-out forwards; --target-width: 40%;" onanimationend="this.style.height='40%'"></div>
-                                    <div style="width:30px; height:0%; background:var(--primary); border-radius:4px 4px 0 0; animation: fillBar 1s ease-out 0.2s forwards; --target-width: 60%;" onanimationend="this.style.height='60%'"></div>
-                                    <div style="width:30px; height:0%; background:var(--primary); border-radius:4px 4px 0 0; animation: fillBar 1s ease-out 0.4s forwards; --target-width: 30%;" onanimationend="this.style.height='30%'"></div>
-                                    <div style="width:30px; height:0%; background:var(--primary); border-radius:4px 4px 0 0; animation: fillBar 1s ease-out 0.6s forwards; --target-width: 80%;" onanimationend="this.style.height='80%'"></div>
-                                    <div style="width:30px; height:0%; background:var(--primary); border-radius:4px 4px 0 0; animation: fillBar 1s ease-out 0.8s forwards; --target-width: 50%;" onanimationend="this.style.height='50%'"></div>
-                                </div>
-                                <style>
-                                    @keyframes fillBar {
-                                        from { height: 0%; }
-                                        to { height: var(--target-width); }
-                                    }
-                                </style>
-                            </div>
-                            <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
-                                <div class="mock-dash-card"><div class="mock-line w-80"></div><div class="mock-num">120</div></div>
-                                <div class="mock-dash-card"><div class="mock-line w-80"></div><div class="mock-num">85%</div></div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-right tilt-effect">
+                <div class="app-shot" style="aspect-ratio: 1540 / 900;" data-steps='[{"f":0,"x":50,"y":23,"hold":1500,"box":[24.3,18.5,74.8,9.5]},{"f":0,"x":60,"y":50,"hold":1700,"box":[25.5,37.5,72.5,24],"zoom":[60,48,1.15]},{"f":0,"x":12,"y":32,"hold":1500,"box":[1.5,22,20.5,26],"zoom":[20,35,1.15]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/reports.webp" width="1540" height="900" alt="Звіт по фірмах і агенціях за період" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-left">
@@ -780,15 +787,15 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="rep_f1"><strong>Діапазон дат</strong> — гнучкий вибір періоду з автоматичним збереженням</strong> — гнучкий вибір періоду з автоматичним збереженням</div>
+                        <div data-i18n="rep_f1"><strong>Діапазон дат</strong> — гнучкий вибір періоду з автоматичним збереженням</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="rep_f2"><strong>Фільтри по фірмах та агенціях</strong> — включення/виключення з toggle all</strong> — включення/виключення з toggle all</div>
+                        <div data-i18n="rep_f2"><strong>Фільтри по фірмах та агенціях</strong> — включення/виключення з toggle all</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="rep_f3"><strong>Метрики</strong> — активні, нові, завершили, архівовані, відновлені за період</strong> — активні, нові, завершили, архівовані, відновлені за період</div>
+                        <div data-i18n="rep_f3"><strong>Метрики</strong> — активні, нові, завершили, архівовані, відновлені за період</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
@@ -796,11 +803,11 @@
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="rep_f5"><strong>Два режими</strong> — зведений звіт або детальний список працівників</strong> — зведений звіт або детальний список працівників</div>
+                        <div data-i18n="rep_f5"><strong>Два режими</strong> — зведений звіт або детальний список працівників</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="rep_f6"><strong>Експорт</strong> — вибір аркушів (фірми, агенції, працівники, архів) у XLSX або PDF</strong> — вибір аркушів (фірми, агенції, працівники, архів) у XLSX або PDF</div>
+                        <div data-i18n="rep_f6"><strong>Експорт</strong> — вибір аркушів (фірми, агенції, працівники, архів) у XLSX або PDF</div>
                     </li>
                 </ul>
             </div>
@@ -812,44 +819,13 @@
 <section class="detail-section" id="invoices">
     <div class="container">
         <div class="detail-row">
-            <div class="detail-image animate-slide-left tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_inv_title">Рахунки</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <div style="display:flex; gap:15px; height:100%;">
-                            <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
-                                <div class="mock-input" style="background:var(--primary); color:white; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:bold; cursor:pointer; animation: pulse-card 2s infinite;" data-i18n="mock_inv_btn">Згенерувати PDF</div>
-                                <div class="mock-input"></div>
-                                <div class="mock-input"></div>
-                            </div>
-                            <div style="flex:2; position:relative;">
-                                <div class="mock-stamp" data-i18n="mock_inv_stamp">PAID</div>
-                                <div class="mock-inv-doc mock-inv-generate">
-                                    <div class="mock-inv-top">
-                                        <div><div class="mock-pdf-text" style="width:60px; height:20px; background:var(--primary);"></div></div>
-                                        <div style="text-align:right;"><div class="mock-pdf-text" style="width:100px; margin-left:auto;"></div><div class="mock-pdf-text" style="width:80px; margin-left:auto;"></div></div>
-                                    </div>
-                                    <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
-                                        <div style="width:40%;"><div class="mock-pdf-text" style="width:40%;"></div><div class="mock-pdf-text" style="width:80%;"></div><div class="mock-pdf-text" style="width:60%;"></div></div>
-                                        <div style="width:40%;"><div class="mock-pdf-text" style="width:40%;"></div><div class="mock-pdf-text" style="width:80%;"></div><div class="mock-pdf-text" style="width:60%;"></div></div>
-                                    </div>
-                                    <div style="margin-bottom:20px;">
-                                        <div class="mock-line w-80" style="margin-bottom:5px;"></div>
-                                        <div class="mock-line w-50"></div>
-                                    </div>
-                                    <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:flex-end;">
-                                        <div class="mock-qr"><div></div><div></div><div></div><div></div></div>
-                                        <div style="font-size:16px; font-weight:bold; color:#333;" data-i18n="mock_inv_total">Разом: 25 000 CZK</div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-left tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":30,"y":40,"hold":1400,"box":[2.6,35.5,48.5,7.5]},{"f":0,"x":65.5,"y":80,"hold":1600,"box":[61.5,72,8.5,26],"zoom":[60,80,1.15]},{"f":0,"x":82.4,"y":84.6,"click":true,"hold":1600,"zoom":[75,80,1.15]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/invoices.webp" width="1440" height="900" alt="Список фактур зі статусами оплати" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-right">
@@ -859,27 +835,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f1"><strong>5 типів документів</strong> — рахунок, цінова пропозиція, замовлення, прибутковий та видатковий касові ордери</strong> — рахунок, цінова пропозиція, замовлення, прибутковий та видатковий касові ордери</div>
+                        <div data-i18n="inv_f1"><strong>5 типів документів</strong> — рахунок, цінова пропозиція, замовлення, прибутковий та видатковий касові ордери</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f2"><strong>ARES-інтеграція</strong> — автозаповнення реквізитів по IČO з чеського реєстру</strong> — автозаповнення реквізитів по IČO з чеського реєстру</div>
+                        <div data-i18n="inv_f2"><strong>ARES-інтеграція</strong> — автозаповнення реквізитів по IČO з чеського реєстру</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f3"><strong>QR-платежі</strong> — формати SPAYD / EPC з живим превю коду</strong> — формати SPAYD / EPC з живим превю коду</div>
+                        <div data-i18n="inv_f3"><strong>QR-платежі</strong> — формати SPAYD / EPC з живим превю коду</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f4"><strong>6 PDF-шаблонів + 4 теми</strong> — стилізовані рахунки з логотипом і печаткою</strong> — стилізовані рахунки з логотипом і печаткою</div>
+                        <div data-i18n="inv_f4"><strong>6 PDF-шаблонів + 4 теми</strong> — стилізовані рахунки з логотипом і печаткою</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f5"><strong>4 валюти</strong> — CZK, EUR, USD, PLN з знижками та частковою оплатою</strong> — CZK, EUR, USD, PLN з знижками та частковою оплатою</div>
+                        <div data-i18n="inv_f5"><strong>4 валюти</strong> — CZK, EUR, USD, PLN з знижками та частковою оплатою</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="inv_f6"><strong>Каталоги</strong> — збережені постачальники, замовники, товари для швидкого заповнення</strong> — збережені постачальники, замовники, товари для швидкого заповнення</div>
+                        <div data-i18n="inv_f6"><strong>Каталоги</strong> — збережені постачальники, замовники, товари для швидкого заповнення</div>
                     </li>
                 </ul>
             </div>
@@ -922,27 +898,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f1"><strong>AI-чат</strong> — спеціалізований асистент для кадрових агенцій: трудове право, документи, дозволи</strong> — спеціалізований асистент для кадрових агенцій: трудове право, документи, дозволи</div>
+                        <div data-i18n="ai_f1"><strong>AI-чат</strong> — спеціалізований асистент для кадрових агенцій: трудове право, документи, дозволи</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f2"><strong>Сканування документів</strong> — автоматичне розпізнавання даних з паспортів, віз, страхівок</strong> — автоматичне розпізнавання даних з паспортів, віз, страхівок</div>
+                        <div data-i18n="ai_f2"><strong>Сканування документів</strong> — автоматичне розпізнавання даних з паспортів, віз, страхівок</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f3"><strong>AI-пошук</strong> — знаходження працівників природною мовою</strong> — знаходження працівників природною мовою</div>
+                        <div data-i18n="ai_f3"><strong>AI-пошук</strong> — знаходження працівників природною мовою</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f4"><strong>AI-вставка тегів</strong> — автоматичне розміщення змінних у шаблонах</strong> — автоматичне розміщення змінних у шаблонах</div>
+                        <div data-i18n="ai_f4"><strong>AI-вставка тегів</strong> — автоматичне розміщення змінних у шаблонах</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f5"><strong>AI-звіт дашборда</strong> — аналітична записка по всіх метриках</strong> — аналітична записка по всіх метриках</div>
+                        <div data-i18n="ai_f5"><strong>AI-звіт дашборда</strong> — аналітична записка по всіх метриках</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="ai_f6"><strong>Новини з AI</strong> — переклад, аналіз, запитання до статей стрічки новин</strong> — переклад, аналіз, запитання до статей стрічки новин</div>
+                        <div data-i18n="ai_f6"><strong>Новини з AI</strong> — переклад, аналіз, запитання до статей стрічки новин</div>
                     </li>
                 </ul>
             </div>
@@ -1014,27 +990,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f1"><strong>Голосовий AI-пошук</strong> — просто скажіть боту голосове повідомлення, він розпізнає мову і знайде працівника, фірму або звіт.</strong> — просто скажіть боту голосове повідомлення, він розпізнає мову і знайде працівника, фірму або звіт.</div>
+                        <div data-i18n="tg_f1"><strong>Голосовий AI-пошук</strong> — просто скажіть боту голосове повідомлення, він розпізнає мову і знайде працівника, фірму або звіт.</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f2"><strong>Розумний контекст</strong> — бот пам'ятає розмову. Запитайте "Знайди Олега", а потім просто напишіть "А які в нього аванси?".</strong> — бот пам'ятає розмову. Запитайте "Знайди Олега", а потім просто напишіть "А які в нього аванси?".</div>
+                        <div data-i18n="tg_f2"><strong>Розумний контекст</strong> — бот пам'ятає розмову. Запитайте "Знайди Олега", а потім просто напишіть "А які в нього аванси?".</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f3"><strong>Фінанси в кишені</strong> — зарплати за будь-який місяць, зведення по фірмах, порівняння місяців (дельта) та топ виплат.</strong> — зарплати за будь-який місяць, зведення по фірмах, порівняння місяців (дельта) та топ виплат.</div>
+                        <div data-i18n="tg_f3"><strong>Фінанси в кишені</strong> — зарплати за будь-який місяць, зведення по фірмах, порівняння місяців (дельта) та топ виплат.</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f4"><strong>Контроль документів</strong> — швидкий запит списку документів, що закінчуються через 7 або 30 днів.</strong> — швидкий запит списку документів, що закінчуються через 7 або 30 днів.</div>
+                        <div data-i18n="tg_f4"><strong>Контроль документів</strong> — швидкий запит списку документів, що закінчуються через 7 або 30 днів.</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f5"><strong>Аналітика кадрів</strong> — статистика прийнятих/звільнених за місяць та чистий баланс руху кадрів.</strong> — статистика прийнятих/звільнених за місяць та чистий баланс руху кадрів.</div>
+                        <div data-i18n="tg_f5"><strong>Аналітика кадрів</strong> — статистика прийнятих/звільнених за місяць та чистий баланс руху кадрів.</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="tg_f6"><strong>HR Новини</strong> — отримуйте актуальні оновлення про міграцію та законодавство прямо в чат.</strong> — отримуйте актуальні оновлення про міграцію та законодавство прямо в чат.</div>
+                        <div data-i18n="tg_f6"><strong>HR Новини</strong> — отримуйте актуальні оновлення про міграцію та законодавство прямо в чат.</div>
                     </li>
                 </ul>
             </div>
@@ -1046,17 +1022,14 @@
 <section class="detail-section" id="archive">
     <div class="container">
         <div class="detail-row">
-            <div class="detail-image animate-slide-left tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar"><div class="mockup-dot r"></div><div class="mockup-dot y"></div><div class="mockup-dot g"></div></div>
-                    <div class="mockup-body-area">
-                        <div class="mock-table">
-                            <div class="mock-th"><div data-i18n="mock_fin_th1">Працівник</div><div data-i18n="mock_arch_th2">Дата архівації</div><div data-i18n="mock_arch_th3">Причина</div><div data-i18n="mock_doc_th4">Дія</div></div>
-                            <div class="mock-tr"><div data-i18n="name_ivan">Іван Петренко</div><div>12.05.2025</div><div data-i18n="mock_arch_r1">Закінчення контракту</div><div><div class="mock-line w-50"></div></div></div>
-                            <div class="mock-tr"><div data-i18n="name_maria">Марія Коваль</div><div>01.04.2025</div><div data-i18n="mock_arch_r2">За власним бажанням</div><div><div class="mock-line w-50"></div></div></div>
-                            <div class="mock-tr"><div data-i18n="name_oleg">Олег Сидор</div><div>15.03.2025</div><div data-i18n="mock_arch_r3">Перехід на іншу фірму</div><div><div class="mock-line w-50"></div></div></div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-left tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":18,"y":30,"hold":1300,"box":[2.4,22.8,28.3,35]},{"f":0,"x":16.5,"y":45.5,"click":true,"hold":700},{"f":1,"x":40,"y":32,"hold":1600,"box":[2.5,27,95,19.5],"zoom":[40,35,1.12]},{"f":1,"x":30,"y":52,"hold":1600,"box":[2.5,45.5,95,10],"zoom":[40,52,1.12]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/archive.webp" width="1440" height="900" alt="Архів працівників та історія дій" loading="lazy" decoding="async">
+                    <img class="shot-frame" src="assets/screens/history.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-right">
@@ -1066,27 +1039,27 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f1"><strong>Архів</strong> — окремий процес завершення співпраці з датою; пошук, фільтри, відновлення</strong> — окремий процес завершення співпраці з датою; пошук, фільтри, відновлення</div>
+                        <div data-i18n="arch_f1"><strong>Архів</strong> — окремий процес завершення співпраці з датою; пошук, фільтри, відновлення</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f2"><strong>Нещодавно видалені</strong> — м'яке видалення з можливістю відновлення, архівації або остаточного видалення</strong> — м'яке видалення з можливістю відновлення, архівації або остаточного видалення</div>
+                        <div data-i18n="arch_f2"><strong>Нещодавно видалені</strong> — м'яке видалення з можливістю відновлення, архівації або остаточного видалення</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f3"><strong>Відміна дій</strong> — кнопка Undo для нещодавніх архівацій з підтвердженням паролю</strong> — кнопка Undo для нещодавніх архівацій з підтвердженням паролю</div>
+                        <div data-i18n="arch_f3"><strong>Відміна дій</strong> — відміна нещодавньої архівації, а також помилкового переведення між фірмами протягом 10 днів (з підтвердженням паролем)</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f4"><strong>Перегляд профілю</strong> — read-only доступ до профілю видалених та архівних працівників</strong> — read-only доступ до профілю видалених та архівних працівників</div>
+                        <div data-i18n="arch_f4"><strong>Перегляд профілю</strong> — read-only доступ до профілю видалених та архівних працівників</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f5"><strong>Історія дій</strong> — повний журнал всіх операцій з фільтрами, категоріями, експортом в Excel</strong> — повний журнал всіх операцій з фільтрами, категоріями, експортом в Excel</div>
+                        <div data-i18n="arch_f5"><strong>Історія дій</strong> — повний журнал всіх операцій з фільтрами, категоріями, експортом в Excel</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="arch_f6"><strong>Розумний Backup</strong> — щоденне копіювання в Backup\YYYY-MM-DD (7 днів). У командному режимі автоматичний експорт PostgreSQL → SQLite</strong> — пароль для видалення, неможливість випадкової втрати</div>
+                        <div data-i18n="arch_f6"><strong>Розумний Backup</strong> — щоденне копіювання в Backup\YYYY-MM-DD (7 днів). У командному режимі автоматичний експорт PostgreSQL → SQLite</div>
                     </li>
                 </ul>
             </div>
@@ -1098,40 +1071,14 @@
 <section class="detail-section alt-bg" id="companies">
     <div class="container">
         <div class="detail-row reverse">
-            <div class="detail-image animate-slide-right tilt-effect">
-                <div class="app-mockup-container">
-                    <div class="mockup-header-bar">
-                        <div class="win-title"><span class="win-icon">AC</span> <span data-i18n="mock_comp_title">Компанії</span></div>
-                        <div class="win-controls">
-                            <div class="win-btn">─</div><div class="win-btn">□</div><div class="win-btn close">✕</div>
-                        </div>
-                    </div>
-                    <div class="mockup-body-area">
-                        <!-- Анімація Пошуку -->
-                        <div class="mock-search-bar">
-                            <span style="color:var(--text-muted); margin-right:10px;">🔍</span>
-                            <span class="mock-search-text" style="font-size:12px; color:var(--text);"></span>
-                        </div>
-                        
-                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px;">
-                            <div class="mock-tab-content-1 mock-filter-item" style="background:var(--surface); border:1px solid var(--primary); border-radius:8px; padding:15px; box-shadow: 0 0 15px rgba(102,126,234,0.2);">
-                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-                                    <div class="mock-tab-switch" style="height:40px; border-radius:8px;"></div>
-                                    <div><div class="mock-line w-80" style="margin-bottom:5px; background:var(--primary);"></div><div class="mock-line w-50"></div></div>
-                                </div>
-                                <div class="mock-line w-80" style="margin-bottom:5px;"></div>
-                                <div class="mock-line w-50"></div>
-                            </div>
-                            <div class="mock-tab-content-2 mock-filter-item" style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:15px;">
-                                <div style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
-                                    <div class="mock-tab-switch" style="height:40px; border-radius:8px; animation-delay: -2s;"></div>
-                                    <div><div class="mock-line w-80" style="margin-bottom:5px;"></div><div class="mock-line w-50"></div></div>
-                                </div>
-                                <div class="mock-line w-80" style="margin-bottom:5px;"></div>
-                                <div class="mock-line w-50"></div>
-                            </div>
-                        </div>
-                    </div>
+            <div class="detail-image has-shot animate-slide-right tilt-effect">
+                <div class="app-shot" data-steps='[{"f":0,"x":14,"y":31,"hold":1200,"box":[1.6,27,25,28]},{"f":0,"x":14,"y":40.5,"click":true,"hold":600},{"f":1,"x":18,"y":40,"hold":1300,"box":[1.5,20.5,34.5,43.5]},{"f":1,"x":68,"y":33,"hold":2000,"box":[39,29.5,58,9],"zoom":[68,34,1.15]}]'>
+                  <div class="shot-stage">
+                    <img class="shot-frame active" src="assets/screens/firms.webp" width="1440" height="900" alt="Вибір фірми і вільні позиції" loading="lazy" decoding="async">
+                    <img class="shot-frame" src="assets/screens/vacancies.webp" width="1440" height="900" alt="" loading="lazy" decoding="async">
+                    <div class="shot-box"></div>
+                  </div>
+                  <div class="shot-cursor" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 2l15 11-7 1.2 4 7.3-2.6 1.4-4-7.4L4 20z"/></svg><span class="shot-ripple"></span></div>
                 </div>
             </div>
             <div class="detail-text animate-slide-left">
@@ -1141,27 +1088,31 @@
                 <ul class="feature-list">
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f1"><strong>Фірми-роботодавці</strong> — назва, IČO, юридична адреса, до 4 робочих адрес, позиції із зарплатами</strong> — назва, IČO, юридична адреса, до 4 робочих адрес, позиції із зарплатами</div>
+                        <div data-i18n="comp_f1"><strong>Фірми-роботодавці</strong> — назва, IČO, юридична адреса, до 4 робочих адрес, позиції із зарплатами</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f2"><strong>Агенція</strong> — прив'язка агенції (назва, IČO, адреса) до кожної фірми</strong> — прив'язка агенції (назва, IČO, адреса) до кожної фірми</div>
+                        <div data-i18n="comp_f2"><strong>Агенція</strong> — прив'язка агенції (назва, IČO, адреса) до кожної фірми</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f3"><strong>Графік роботи</strong> — тижневі/денні години, кількість змін</strong> — тижневі/денні години, кількість змін</div>
+                        <div data-i18n="comp_f3"><strong>Графік роботи</strong> — тижневі/денні години, кількість змін</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f4"><strong>Видимість</strong> — приховування фірм без видалення; перевірка на активних працівників</strong> — приховування фірм без видалення; перевірка на активних працівників</div>
+                        <div data-i18n="comp_f4"><strong>Видимість</strong> — приховування фірм без видалення; перевірка на активних працівників</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f5"><strong>Кандидати</strong> — окрема база з профілями, фото, документами; пошук по позиції</strong> — окрема база з профілями, фото, документами; пошук по позиції</div>
+                        <div data-i18n="comp_f5"><strong>Кандидати</strong> — окрема база з профілями, фото, документами; пошук по позиції</div>
                     </li>
                     <li>
                         <span class="feature-check">✓</span>
-                        <div data-i18n="comp_f6"><strong>Глобальний пошук</strong> — знаходження працівників, шаблонів, кандидатів, архіву з однієї стрічки</strong> — знаходження працівників, шаблонів, кандидатів, архіву з однієї стрічки</div>
+                        <div data-i18n="comp_f6"><strong>Глобальний пошук</strong> — знаходження працівників, шаблонів, кандидатів, архіву з однієї стрічки</div>
+                    </li>
+                    <li>
+                        <span class="feature-check">✓</span>
+                        <div data-i18n="comp_f7"><strong>Вакансії</strong> — скільки людей потрібно кожній фірмі, на які позиції, і хто з кандидатів підходить</div>
                     </li>
                 </ul>
             </div>
@@ -1316,7 +1267,7 @@
             <div class="more-feature-card animate-fade-up" data-delay="300">
                 <div class="mf-icon">🎨</div>
                 <h4 data-i18n="mf_7_title">Теми та кольори</h4>
-                <p data-i18n="mf_7_desc">Світла та темна теми, вибір акцентного кольору під ваш настрій.</p>
+                <p data-i18n="mf_7_desc">9 тем: світлі, темні, «скло» та пастельне «Полярне сяйво». Плюс вибір акцентного кольору.</p>
             </div>
             <div class="more-feature-card animate-fade-up" data-delay="350">
                 <div class="mf-icon">📰</div>
@@ -1333,6 +1284,112 @@
 </section>
 
 <!-- Pricing Section -->
+
+<!-- Themes: the same home screen in every theme -->
+<section class="detail-section alt-bg themes-section" id="themes">
+    <div class="container">
+        <div class="section-header animate-fade-up">
+            <span class="section-tag" data-i18n="th_tag">Персоналізація</span>
+            <h2 data-i18n="th_title">9 тем оформлення</h2>
+            <p data-i18n="th_subtitle">Світлі, темні, скляні — оберіть ту, в якій приємно працювати весь день. Плюс власний колір акценту.</p>
+        </div>
+        <div class="themes-view">
+            <div class="themes-stage">
+                <img class="theme-shot active" src="assets/themes/light.webp" width="1200" height="750" alt="Світла" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/aurora.webp" width="1200" height="750" alt="Полярне сяйво" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/glass.webp" width="1200" height="750" alt="Скло" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/custom.webp" width="1200" height="750" alt="Тепла" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/darkword.webp" width="1200" height="750" alt="Темна" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/dark2.webp" width="1200" height="750" alt="Нічна" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/glassdark.webp" width="1200" height="750" alt="Скло темне" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/vantadark.webp" width="1200" height="750" alt="Vanta" loading="lazy" decoding="async">
+                <img class="theme-shot" src="assets/themes/agencyteal.webp" width="1200" height="750" alt="Teal агенція" loading="lazy" decoding="async">
+            </div>
+            <div class="theme-chips">
+                <button type="button" class="theme-chip active" data-i="0">
+                    <span class="theme-swatch" style="background:#f5f7fb"></span>
+                    <span data-i18n="th_name_light">Світла</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="1">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#bfe3f2,#d9cdf2)"></span>
+                    <span data-i18n="th_name_aurora">Полярне сяйво</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="2">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#e8eef8,#cfd8e6)"></span>
+                    <span data-i18n="th_name_glass">Скло</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="3">
+                    <span class="theme-swatch" style="background:#f2e6ce"></span>
+                    <span data-i18n="th_name_custom">Тепла</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="4">
+                    <span class="theme-swatch" style="background:#322f2b"></span>
+                    <span data-i18n="th_name_darkword">Темна</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="5">
+                    <span class="theme-swatch" style="background:#172033"></span>
+                    <span data-i18n="th_name_dark2">Нічна</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="6">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#3a3f4a,#1c2027)"></span>
+                    <span data-i18n="th_name_glassdark">Скло темне</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="7">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#3a1e78,#0a0f24)"></span>
+                    <span data-i18n="th_name_vantadark">Vanta</span>
+                </button>
+                <button type="button" class="theme-chip" data-i="8">
+                    <span class="theme-swatch" style="background:linear-gradient(135deg,#0f5e5a,#061416)"></span>
+                    <span data-i18n="th_name_agencyteal">Teal агенція</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Data safety in plain words -->
+<section class="detail-section safe-section" id="data-safety">
+    <div class="container">
+        <div class="section-header animate-fade-up">
+            <span class="section-tag" data-i18n="sec2_tag">Безпека даних</span>
+            <h2 data-i18n="sec2_title">Ваші дані під контролем</h2>
+            <p data-i18n="sec2_subtitle">Паспорти, візи й договори людей — це відповідальність. Програма зроблена так, щоб нічого не загубилось.</p>
+        </div>
+        <div class="safe-grid">
+            <div class="safe-card animate-fade-up" data-delay="0">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+                <h3 data-i18n="sec2_1_t">Файли у вас</h3>
+                <p data-i18n="sec2_1_d">Скани паспортів, договори й таблиці лежать на вашому комп'ютері або у вашому OneDrive.</p>
+            </div>
+            <div class="safe-card animate-fade-up" data-delay="60">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg></div>
+                <h3 data-i18n="sec2_2_t">Щоденні резервні копії</h3>
+                <p data-i18n="sec2_2_d">Програма сама робить копію бази щодня і зберігає останні 7 днів.</p>
+            </div>
+            <div class="safe-card animate-fade-up" data-delay="120">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><rect x="9" y="11" width="6" height="5" rx="1"/><path d="M10 11V9a2 2 0 0 1 4 0v2"/></svg></div>
+                <h3 data-i18n="sec2_3_t">Нічого не зникає випадково</h3>
+                <p data-i18n="sec2_3_d">Видалені працівники спершу потрапляють у «Недавно видалені». Остаточно видалити можна лише з паролем.</p>
+            </div>
+            <div class="safe-card animate-fade-up" data-delay="180">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg></div>
+                <h3 data-i18n="sec2_4_t">Журнал усіх дій</h3>
+                <p data-i18n="sec2_4_d">Видно, хто, коли і що змінив: документи, зарплати, архів, шаблони.</p>
+            </div>
+            <div class="safe-card animate-fade-up" data-delay="240">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></div>
+                <h3 data-i18n="sec2_5_t">Відміна помилок</h3>
+                <p data-i18n="sec2_5_d">Помилкову архівацію чи переведення між фірмами можна відмінити — з підтвердженням паролем.</p>
+            </div>
+            <div class="safe-card animate-fade-up" data-delay="300">
+                <div class="safe-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+                <h3 data-i18n="sec2_6_t">Паролі під захистом</h3>
+                <p data-i18n="sec2_6_d">Паролі, ключі й токени шифруються засобами Windows і не лежать відкритим текстом.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <section class="detail-section" id="pricing">
     <div class="container">
         <div class="section-header animate-fade-up">
@@ -1444,7 +1501,7 @@
                 </div>
                 <div class="roi-card good">
                     <h4 data-i18n="roi_good_title">З Agency Contractor</h4>
-                    <div class="roi-val"><span id="roi-time-good">∞</span></div>
+                    <div class="roi-val"><span id="roi-time-good">8</span> <span data-i18n="roi_hours">год/міс</span></div>
                     <div class="roi-val-money highlight" id="roi-money-saved" style="margin-top: 10px;">Економія: 60 год/міс</div>
                     <div style="font-size:12px; color:var(--text-muted); margin-top:15px; background: rgba(40,202,65,0.1); padding: 10px; border-radius: 8px; border: 1px solid rgba(40,202,65,0.2);" data-i18n="roi_good_desc">Фіксована ціна 10 000 CZK/рік. Безліміт працівників, AI автоматизація, генерація в 1 клік.</div>
                 </div>
@@ -1488,7 +1545,7 @@
                     <span class="faq-icon">+</span>
                 </div>
                 <div class="faq-answer">
-                    <p data-i18n="faq_a3">Ви завантажуєте програму і отримуєте повний доступ до всіх функцій (рівень "Безліміт") на 14 днів. Жодної прив'язки картки. Після завершення періоду ви зможете обрати зручний тариф.</p>
+                    <p data-i18n="faq_a3">Ви завантажуєте програму і отримуєте повний доступ до всіх функцій (тариф "Ultimate AI") на 14 днів. Жодної прив'язки картки. Після завершення періоду ви зможете обрати зручний тариф.</p>
                 </div>
             </div>
 
@@ -1508,7 +1565,7 @@
                     <span class="faq-icon">+</span>
                 </div>
                 <div class="faq-answer">
-                    <p data-i18n="faq_a5">На сторінці GitHub Releases завжди обирайте найновішу версію (позначка Latest). Для встановлення програми вам потрібен файл із назвою <strong>AgencyContractor-win-Setup.exe</strong>.</strong>.</p>
+                    <p data-i18n="faq_a5">На сторінці GitHub Releases завжди обирайте найновішу версію (позначка Latest). Для встановлення програми вам потрібен файл із назвою <strong>AgencyContractor-win-Setup.exe</strong>.</p>
                 </div>
             </div>
 
@@ -1541,29 +1598,33 @@
         <div class="section-header animate-fade-up">
             <span class="section-tag" data-i18n="start_tag">Швидкий старт</span>
             <h2 data-i18n="start_title">Почати можна за кілька хвилин</h2>
-            <p data-i18n="start_subtitle">Встановіть програму, створіть профіль і поступово перенесіть роботу з Excel, Word та папок у єдину систему.</p>
+            <p data-i18n="start_subtitle">Від завантаження до першого договору — кілька хвилин. 14 днів повного доступу без картки.</p>
         </div>
         <div class="start-timeline animate-fade-up">
             <div class="start-step">
                 <span class="start-num">1</span>
-                <h3 data-i18n="start_1_title">Завантажте Setup.exe</h3>
-                <p data-i18n="start_1_desc">Остання версія завжди доступна на GitHub Releases з автооновленням.</p>
+                <h3 data-i18n="start_1_title">Завантажте програму</h3>
+                <p data-i18n="start_1_desc">Найновіша версія — на GitHub. Встановлення займає хвилину, оновлення далі приходять самі.</p>
             </div>
             <div class="start-step">
                 <span class="start-num">2</span>
-                <h3 data-i18n="start_2_title">Додайте фірму</h3>
-                <p data-i18n="start_2_desc">Вкажіть реквізити, адреси, позиції, графік роботи та агенцію.</p>
+                <h3 data-i18n="start_2_title">Запустіть Setup.exe</h3>
+                <p data-i18n="start_2_desc">Якщо Windows покаже «Windows захистив ваш ПК» — натисніть «Докладніше» → «Виконати в будь-якому випадку». Це звичайне попередження для нових програм.</p>
             </div>
             <div class="start-step">
                 <span class="start-num">3</span>
-                <h3 data-i18n="start_3_title">Створіть працівника</h3>
-                <p data-i18n="start_3_desc">Wizard, AI-сканування документів, фото, адреси, історія та контроль термінів.</p>
+                <h3 data-i18n="start_3_title">Працюйте 14 днів безкоштовно</h3>
+                <p data-i18n="start_3_desc">Виберіть папку для даних (можна в OneDrive), додайте фірму і першого працівника. Усі функції відкриті.</p>
             </div>
             <div class="start-step">
                 <span class="start-num">4</span>
-                <h3 data-i18n="start_4_title">Підключіть AI або Telegram</h3>
-                <p data-i18n="start_4_desc">Отримуйте відповіді по базі, зарплатах, документах і звітах прямо з програми або телефону.</p>
+                <h3 data-i18n="start_4_title">Ліцензія без перевстановлення</h3>
+                <p data-i18n="start_4_desc">Після пробного періоду дані нікуди не зникають — програма лише переходить у режим перегляду. Обираєте тариф, і повний доступ вмикається дистанційно.</p>
             </div>
+        </div>
+        <div class="start-actions animate-fade-up">
+            <a href="https://github.com/Sestema/Agency-Contractor/releases/latest" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="start_btn_download">Завантажити останню версію</a>
+            <a href="#pricing" class="btn btn-secondary" data-i18n="start_btn_pricing">Переглянути тарифи</a>
         </div>
     </div>
 </section>

@@ -40,6 +40,38 @@ namespace Win11DesktopApp.Views
                 return;
 
             card.SetResourceReference(IconGradientProperty, MenuTilePalette.GradientKey(id));
+            card.SetResourceReference(TileSurfaceProperty, MenuTilePalette.SurfaceKey(id));
+            card.SetResourceReference(TileSurfaceBorderProperty, MenuTilePalette.SurfaceBorderKey(id));
+            card.SetResourceReference(TitleTintProperty, MenuTilePalette.TitleKey(id));
+        }
+
+        /// <summary>Pastel fill of the tile in pastel themes; null means the normal card background.</summary>
+        public static readonly DependencyProperty TileSurfaceProperty =
+            DependencyProperty.Register("TileSurface", typeof(Brush), typeof(CardControl), new PropertyMetadata(null));
+
+        public Brush? TileSurface
+        {
+            get { return (Brush?)GetValue(TileSurfaceProperty); }
+            set { SetValue(TileSurfaceProperty, value); }
+        }
+
+        public static readonly DependencyProperty TileSurfaceBorderProperty =
+            DependencyProperty.Register("TileSurfaceBorder", typeof(Brush), typeof(CardControl), new PropertyMetadata(null));
+
+        public Brush? TileSurfaceBorder
+        {
+            get { return (Brush?)GetValue(TileSurfaceBorderProperty); }
+            set { SetValue(TileSurfaceBorderProperty, value); }
+        }
+
+        /// <summary>Title colour in pastel themes; null means the theme text colour.</summary>
+        public static readonly DependencyProperty TitleTintProperty =
+            DependencyProperty.Register("TitleTint", typeof(Brush), typeof(CardControl), new PropertyMetadata(null));
+
+        public Brush? TitleTint
+        {
+            get { return (Brush?)GetValue(TitleTintProperty); }
+            set { SetValue(TitleTintProperty, value); }
         }
 
         public static readonly DependencyProperty CommandProperty =

@@ -47,6 +47,7 @@ namespace Win11DesktopApp.Helpers
         {
             ["Light"] = LightTone,
             ["Glass"] = LightTone,
+            ["Aurora"] = LightTone,
             ["Custom"] = new(58, 42, false),
             ["Dark2"] = new(80, 58, true),
             ["DarkWord"] = new(62, 56, true),
@@ -66,11 +67,44 @@ namespace Win11DesktopApp.Helpers
                 return;
 
             var theme = themeName != null && Themes.TryGetValue(themeName, out var found) ? found : LightTone;
+            var pastel = PastelThemes.Contains(themeName ?? string.Empty);
             foreach (var (id, tile) in Tiles)
             {
                 resources[GradientKey(id)] = CreateGradient(tile, theme);
                 resources[AccentKey(id)] = CreateAccent(tile, theme);
+
+                // Pastel tiles: only themes that ask for them; null keeps the normal card look.
+                resources[SurfaceKey(id)] = pastel ? CreatePastelSurface(tile) : null;
+                resources[SurfaceBorderKey(id)] = pastel ? CreatePastelSolid(tile, 62, 86) : null;
+                resources[TitleKey(id)] = pastel ? CreatePastelSolid(tile, 38, 27) : null;
             }
+        }
+
+        /// <summary>Themes whose home tiles are tinted in a soft pastel of their own icon colour.</summary>
+        private static readonly HashSet<string> PastelThemes = new(StringComparer.OrdinalIgnoreCase) { "Aurora" };
+
+        public static string SurfaceKey(string tileId) => $"MenuTileSurfaceBrush.{tileId}";
+        public static string SurfaceBorderKey(string tileId) => $"MenuTileSurfaceBorderBrush.{tileId}";
+        public static string TitleKey(string tileId) => $"MenuTileTitleBrush.{tileId}";
+
+        // One lightness and saturation for every tile, so the colours sit together calmly.
+        private static Brush CreatePastelSurface(TileTone tile)
+        {
+            var saturation = 62 * tile.SaturationScale;
+            var brush = new LinearGradientBrush(
+                FromHsl(tile.Hue, saturation, 96.5),
+                FromHsl(tile.Hue + 12, saturation, 91.5),
+                new Point(0, 0),
+                new Point(0.75, 1));
+            brush.Freeze();
+            return brush;
+        }
+
+        private static Brush CreatePastelSolid(TileTone tile, double saturation, double lightness)
+        {
+            var brush = new SolidColorBrush(FromHsl(tile.Hue, saturation * tile.SaturationScale, lightness));
+            brush.Freeze();
+            return brush;
         }
 
         /// <summary>Covers a start-up that keeps the default Light theme without calling SetTheme.</summary>

@@ -11,6 +11,7 @@ namespace Win11DesktopApp.Services
         private readonly AppStatisticsService _appStatisticsService;
         private readonly SyncEventService? _syncEventService;
         private readonly SharedOperationLockService? _sharedOperationLockService;
+        private readonly OtherWorkspaceEmployeeService? _otherWorkspaceEmployeeService;
 
         public AddEmployeeWizardViewModelFactory(
             EmployeeService employeeService,
@@ -18,7 +19,8 @@ namespace Win11DesktopApp.Services
             ActivityLogService activityLogService,
             AppStatisticsService appStatisticsService,
             SyncEventService? syncEventService = null,
-            SharedOperationLockService? sharedOperationLockService = null)
+            SharedOperationLockService? sharedOperationLockService = null,
+            OtherWorkspaceEmployeeService? otherWorkspaceEmployeeService = null)
         {
             _employeeService = employeeService;
             _geminiApiService = geminiApiService;
@@ -26,6 +28,7 @@ namespace Win11DesktopApp.Services
             _appStatisticsService = appStatisticsService;
             _syncEventService = syncEventService;
             _sharedOperationLockService = sharedOperationLockService;
+            _otherWorkspaceEmployeeService = otherWorkspaceEmployeeService;
         }
 
         public AddEmployeeWizardViewModel Create(
@@ -40,7 +43,8 @@ namespace Win11DesktopApp.Services
                 _activityLogService,
                 _appStatisticsService,
                 _syncEventService,
-                _sharedOperationLockService);
+                _sharedOperationLockService,
+                _otherWorkspaceEmployeeService);
         }
     }
 }

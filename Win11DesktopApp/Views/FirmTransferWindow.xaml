@@ -1,0 +1,124 @@
+<Window x:Class="Win11DesktopApp.Views.FirmTransferWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="{DynamicResource FirmMoveTitle}"
+        Width="680" Height="760" MinWidth="560" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="{DynamicResource WindowBackgroundBrush}">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+            <Border Style="{StaticResource PageHeaderIconBadge}">
+                <TextBlock Text="&#xE8DE;" Style="{StaticResource PageHeaderIconText}"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource FirmMoveTitle}" FontSize="{DynamicResource FS18}"
+                           Style="{StaticResource PageHeaderTitleText}"/>
+                <TextBlock x:Name="TargetText" FontSize="{DynamicResource FS11}" MaxWidth="530"
+                           Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="1" x:Name="Pickers" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{DynamicResource FirmMoveFolder}" FontSize="{DynamicResource FS12}"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,6"/>
+                <ComboBox x:Name="WorkspaceBox" Height="36"
+                          Style="{StaticResource ThemedComboBox}" SelectionChanged="WorkspaceBox_SelectionChanged"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <TextBlock Text="{DynamicResource FirmMoveFirm}" FontSize="{DynamicResource FS12}"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,6"/>
+                <ComboBox x:Name="FirmBox" Height="36"
+                          Style="{StaticResource ThemedComboBox}" SelectionChanged="FirmBox_SelectionChanged"/>
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="2" CornerRadius="12" BorderThickness="1" Padding="16"
+                Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+            <Grid>
+                <TextBlock x:Name="Message" FontSize="{DynamicResource FS13}" Margin="24"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+
+                <ScrollViewer x:Name="Preview" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+                    <StackPanel Margin="0,0,8,0">
+                        <Border x:Name="NotesBox" Margin="0,0,0,14" CornerRadius="10" Padding="14,10" Visibility="Collapsed"
+                                Background="{DynamicResource WarningChipBackgroundBrush}"
+                                BorderBrush="{DynamicResource WarningChipBorderBrush}" BorderThickness="1">
+                            <TextBlock x:Name="NotesText" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource WarningChipForegroundBrush}"/>
+                        </Border>
+
+                        <TextBlock Text="{DynamicResource FirmMoveWhat}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,6"/>
+                        <TextBlock x:Name="SummaryText" FontSize="{DynamicResource FS13}" TextWrapping="Wrap"
+                                   LineHeight="22" Foreground="{DynamicResource ForegroundBrush}"/>
+
+                        <StackPanel x:Name="DecisionsPanel" Margin="0,16,0,0">
+                            <TextBlock Text="{DynamicResource FirmMoveDecide}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,6"/>
+                            <ItemsControl x:Name="DecisionsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsIncluded}" Click="Decision_Click" Margin="0,4"
+                                                  Foreground="{DynamicResource ForegroundBrush}" VerticalContentAlignment="Center">
+                                            <StackPanel Margin="6,0,0,0">
+                                                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FS13}"/>
+                                                <TextBlock Text="{Binding Reason}" FontSize="{DynamicResource FS11}" TextWrapping="Wrap"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            </StackPanel>
+                                        </CheckBox>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+
+                        <StackPanel x:Name="MonthsPanel" Margin="0,16,0,0">
+                            <TextBlock Text="{DynamicResource FirmMoveMonths}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,6"/>
+                            <ItemsControl x:Name="MonthsList">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Month}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding People}" FontSize="{DynamicResource FS12}" TextAlignment="Right" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Hours}" FontSize="{DynamicResource FS12}" TextAlignment="Right" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Net}" FontSize="{DynamicResource FS12}" TextAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button x:Name="CloseButton" Content="{DynamicResource BtnCancel}" IsCancel="True" Margin="0,0,8,0" Padding="16,8"
+                    FontSize="{DynamicResource FS12}" Style="{StaticResource HeaderGhostButton}"/>
+            <Button x:Name="MoveButton" Content="{DynamicResource FirmMoveStart}" IsEnabled="False" Click="Move_Click"
+                    Padding="20,8" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                    Style="{StaticResource FilledActionButton}"/>
+        </StackPanel>
+    </Grid>
+</Window>

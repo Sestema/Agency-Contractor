@@ -41,7 +41,7 @@ namespace Win11DesktopApp.ViewModels
         }
     }
 
-    public class AddEmployeeWizardViewModel : ViewModelBase
+    public partial class AddEmployeeWizardViewModel : ViewModelBase
     {
         private readonly EmployeeService _employeeService;
         private readonly GeminiApiService _geminiApiService;
@@ -803,7 +803,8 @@ namespace Win11DesktopApp.ViewModels
             ActivityLogService? activityLogService = null,
             AppStatisticsService? appStatisticsService = null,
             SyncEventService? syncEventService = null,
-            SharedOperationLockService? sharedOperationLockService = null)
+            SharedOperationLockService? sharedOperationLockService = null,
+            OtherWorkspaceEmployeeService? otherWorkspaceEmployeeService = null)
         {
             _company = company;
             _employeeService = employeeService ?? throw new InvalidOperationException("EmployeeService is not available");
@@ -812,6 +813,8 @@ namespace Win11DesktopApp.ViewModels
             _appStatisticsService = appStatisticsService ?? throw new InvalidOperationException("AppStatisticsService is not initialized.");
             _syncEventService = syncEventService ?? throw new InvalidOperationException("SyncEventService is not initialized.");
             _sharedOperationLockService = sharedOperationLockService;
+            _otherWorkspaceEmployeeService = otherWorkspaceEmployeeService;
+            CanImportFromOtherWorkspace = otherWorkspaceEmployeeService?.GetOtherWorkspaces().Count > 0;
             _tempFolder = _employeeService.CreateTempFolder();
             Data.UniqueId = Guid.NewGuid().ToString();
 
@@ -837,6 +840,7 @@ namespace Win11DesktopApp.ViewModels
             SetEuDocTypeCommand = new RelayCommand(o => EuDocumentType = o?.ToString() ?? "passport");
             AIScanDocumentCommand = new AsyncRelayCommand(_ => AIScanCurrentStepAsync(),
                 _ => !_isAIScanning && _geminiApiService.IsConfigured);
+            ImportFromOtherWorkspaceCommand = new AsyncRelayCommand(_ => ImportFromOtherWorkspaceAsync(), _ => !_isAIScanning);
             OpenCurrentPreviewFileCommand = new RelayCommand(_ => OpenCurrentPreviewFile());
             PickLocalAddressCommand = new RelayCommand(_ => PickAddress(Data.AddressLocal));
             PickAbroadAddressCommand = new RelayCommand(_ => PickAddress(Data.AddressAbroad));

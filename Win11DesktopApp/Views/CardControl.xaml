@@ -38,6 +38,18 @@
                             </TransformGroup>
                         </Border.RenderTransform>
                         <Grid>
+                            <!-- Pastel surface and rim of this tile: drawn only in themes that publish
+                                 MenuTileSurfaceBrush.{id} (Aurora). Elsewhere the brushes are null and
+                                 the normal card shows through unchanged. -->
+                            <Border x:Name="PastelSurface"
+                                    CornerRadius="18"
+                                    Margin="-1"
+                                    IsHitTestVisible="False"
+                                    Background="{Binding TileSurface, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    BorderBrush="{Binding TileSurfaceBorder, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    BorderThickness="1"
+                                    SnapsToDevicePixels="True"/>
+
                             <!-- Soft hover tint without OpacityMask (zero intermediate GPU surface) -->
                             <Border x:Name="HoverTint"
                                     CornerRadius="17"
@@ -76,14 +88,25 @@
                                 <!-- Title -->
                                 <TextBlock x:Name="TitleText" Grid.Row="1"
                                            Text="{Binding Title, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           Foreground="{DynamicResource ForegroundBrush}"
                                            FontSize="{DynamicResource FS13}"
                                            FontWeight="SemiBold"
                                            HorizontalAlignment="Center"
                                            VerticalAlignment="Bottom"
                                            TextAlignment="Center"
                                            TextWrapping="Wrap"
-                                           Margin="2,10,2,0"/>
+                                           Margin="2,10,2,0">
+                                    <!-- Pastel themes tint the title in the tile's own colour; otherwise the theme text colour. -->
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{Binding TitleTint, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TitleTint, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="{x:Null}">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </Grid>
 
                             <!-- Badge inside top-right corner of the card -->

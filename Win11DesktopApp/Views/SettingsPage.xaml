@@ -1405,6 +1405,30 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
+
+                <Grid Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                        <TextBlock Text="{DynamicResource FirmMoveTitle}"
+                                   FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,4"/>
+                        <TextBlock Text="{DynamicResource FirmMoveSettingsHint}"
+                                   FontSize="{DynamicResource FS11}" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Command="{Binding MoveFirmCommand}" Style="{StaticResource HeaderGhostButton}"
+                            VerticalAlignment="Center" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8DE;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{DynamicResource FirmMoveOpen}" FontSize="{DynamicResource FS12}" FontWeight="Medium"
+                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
                 </StackPanel>
             </Border>
 
@@ -3759,7 +3783,7 @@
 
                                         <!-- Checkbox -->
                                         <CheckBox Grid.Column="0" IsChecked="{Binding IsVisible}"
-                                                  IsEnabled="{Binding HasActiveEmployees, Converter={StaticResource InverseBoolConverter}}"
+                                                  IsEnabled="{Binding IsHidingBlocked, Converter={StaticResource InverseBoolConverter}}"
                                                   VerticalAlignment="Center" Margin="0,0,12,0"/>
 
                                         <!-- Company name -->
@@ -3769,7 +3793,7 @@
                                                        Foreground="{DynamicResource ForegroundBrush}"/>
                                             <!-- Warning if has active employees -->
                                             <StackPanel Orientation="Horizontal"
-                                                        Visibility="{Binding HasActiveEmployees, Converter={StaticResource BooleanToVisibilityConverter}}">
+                                                        Visibility="{Binding IsHidingBlocked, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                 <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="11"
                                                            Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,2,4,0"/>
                                                 <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}" Margin="0,2,0,0">

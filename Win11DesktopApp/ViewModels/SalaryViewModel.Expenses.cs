@@ -88,15 +88,15 @@ namespace Win11DesktopApp.ViewModels
 
         public bool HasNoExpenses => FirmExpenses.Count == 0;
 
-        public string TotalExpensesText => FormatMoney(TotalExpenses) + CurrencySuffix;
+        public string TotalExpensesText => FormatMoneyWhole(TotalExpenses) + CurrencySuffix;
 
         // ===== Right panel: section captions and the invoice-like summary =====
-        public string TotalNetText => FormatMoney(TotalNet) + CurrencySuffix;
-        public string GrandTotalText => FormatMoney(GrandTotal) + CurrencySuffix;
+        public string TotalNetText => FormatMoneyWhole(TotalNet) + CurrencySuffix;
+        public string GrandTotalText => FormatMoneyWhole(GrandTotal) + CurrencySuffix;
 
         /// <summary>"25 · 4 651 123 Kč" — how many firms and how much they get in total.</summary>
         public string FirmsSectionSummaryText
-            => $"{FirmSummaries.Count} · {FormatMoney(FirmSummaries.Sum(firm => firm.TotalNet))}{CurrencySuffix}";
+            => $"{FirmSummaries.Count} · {FormatMoneyWhole(FirmSummaries.Sum(firm => firm.TotalNet))}{CurrencySuffix}";
 
         /// <summary>"2 · 12 500 Kč" — how many expenses are listed and their sum.</summary>
         public string ExpensesSectionSummaryText => $"{FirmExpenses.Count} · {TotalExpensesText}";
@@ -146,6 +146,17 @@ namespace Win11DesktopApp.ViewModels
             format.NumberGroupSeparator = " ";
             return amount.ToString(amount == decimal.Truncate(amount) ? "#,0" : "#,0.##", format);
         }
+
+        /// <summary>
+        /// "4 651 123" — totals shown in whole crowns (half a crown rounds up). Only for display:
+        /// the stored and calculated amounts keep their cents, and input fields still use <see cref="FormatMoney"/>.
+        /// </summary>
+        internal static string FormatMoneyWhole(decimal amount)
+            => FormatMoney(Math.Round(amount, 0, MidpointRounding.AwayFromZero));
+
+        /// <summary>"30 499" or "30 499.5" — hours with spaces between thousands, decimals only when there are any.</summary>
+        internal static string FormatHours(decimal hours)
+            => FormatMoney(Math.Round(hours, 2, MidpointRounding.AwayFromZero));
 
         /// <summary>Accepts "105 000", "105000", "1 250,50", "1250.5"; empty means 0.</summary>
         internal static bool TryParseMoney(string? text, out decimal amount)

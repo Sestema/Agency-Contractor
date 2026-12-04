@@ -1,0 +1,215 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Aurora: light theme on a soft painted background (AuroraBackgroundBrushes); clean white cards, pastel home tiles (MenuTilePalette). No acrylic, no glass rim. -->
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#EEF2FA"/>
+    <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#F4F7FD"/>
+    <SolidColorBrush x:Key="ForegroundBrush" Color="#1B2B4A"/>
+    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#46587A"/>
+    <SolidColorBrush x:Key="MutedForegroundBrush" Color="#62739A"/>
+    <SolidColorBrush x:Key="TertiaryForegroundBrush" Color="#8C9AB8"/>
+    <LinearGradientBrush x:Key="PageBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#DCE6F5" Offset="0"/>
+        <GradientStop Color="#DFE2F4" Offset="0.55"/>
+        <GradientStop Color="#DCE8F0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="HeaderStatChipBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#F7F9FF" Offset="0"/>
+        <GradientStop Color="#EDF1FC" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardBackgroundBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0"/>
+        <GradientStop Color="#F8FAFE" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="CardHoverBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FFFFFF" Offset="0"/>
+        <GradientStop Color="#F1F5FE" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#D6DFEF"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#F0F3FB"/>
+    <SolidColorBrush x:Key="DividerBrush" Color="#261B2B4A"/>
+    <SolidColorBrush x:Key="OverlayBrush" Color="#4D000000"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#4A6FD8"/>
+    <SolidColorBrush x:Key="AccentDarkBrush" Color="#3555B8"/>
+    <SolidColorBrush x:Key="AccentLightBrush" Color="#DFE7FB"/>
+    <SolidColorBrush x:Key="SuccessBrush" Color="#34C759"/>
+    <SolidColorBrush x:Key="SuccessLightBrush" Color="#DFFBE8"/>
+    <SolidColorBrush x:Key="WarningBrush" Color="#FF9500"/>
+    <SolidColorBrush x:Key="WarningLightBrush" Color="#FFF3D6"/>
+    <SolidColorBrush x:Key="ErrorBrush" Color="#FF3B30"/>
+    <SolidColorBrush x:Key="ErrorLightBrush" Color="#FFE5E3"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#5AC8FA"/>
+    <SolidColorBrush x:Key="InfoLightBrush" Color="#E0F4FF"/>
+    <SolidColorBrush x:Key="PurpleBrush" Color="#AF52DE"/>
+    <SolidColorBrush x:Key="PurpleLightBrush" Color="#F3E5F9"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#9AA6C2"/>
+    <SolidColorBrush x:Key="StatusMessageBrush" Color="#56688A"/>
+    <SolidColorBrush x:Key="DangerOutlineBrush" Color="#FF3B30"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#D32F2F"/>
+    <SolidColorBrush x:Key="ErrorChipBackgroundBrush" Color="#FFE5E3"/>
+    <SolidColorBrush x:Key="ErrorChipBorderBrush" Color="#F5C2C7"/>
+    <SolidColorBrush x:Key="ErrorChipForegroundBrush" Color="#CC3320"/>
+    <SolidColorBrush x:Key="WarningChipBackgroundBrush" Color="#FFF4E5"/>
+    <SolidColorBrush x:Key="WarningChipBorderBrush" Color="#F5C97A"/>
+    <SolidColorBrush x:Key="WarningChipForegroundBrush" Color="#B54708"/>
+    <SolidColorBrush x:Key="InfoChipBackgroundBrush" Color="#E4EBFC"/>
+    <SolidColorBrush x:Key="InfoChipBorderBrush" Color="#BCCBF2"/>
+    <SolidColorBrush x:Key="InfoChipForegroundBrush" Color="#3555B8"/>
+    <SolidColorBrush x:Key="SuccessChipBackgroundBrush" Color="#DFFBE8"/>
+    <SolidColorBrush x:Key="SuccessChipBorderBrush" Color="#C8E6C9"/>
+    <SolidColorBrush x:Key="SuccessChipForegroundBrush" Color="#2E7D32"/>
+    <SolidColorBrush x:Key="WeatherCardBackgroundBrush" Color="#EBF2FC"/>
+    <SolidColorBrush x:Key="WeatherCardBorderBrush" Color="#F5F7FC"/>
+    <SolidColorBrush x:Key="WeatherCardIconBrush" Color="#3F74C9"/>
+    <SolidColorBrush x:Key="GreetingCardBackgroundBrush" Color="#E5F7ED"/>
+    <SolidColorBrush x:Key="GreetingCardBorderBrush" Color="#F5F7FC"/>
+    <SolidColorBrush x:Key="GreetingCardIconBackgroundBrush" Color="#FCFDFE"/>
+    <SolidColorBrush x:Key="GreetingCardIconForegroundBrush" Color="#1E9E56"/>
+    <SolidColorBrush x:Key="MutedDescriptionBrush" Color="#999999"/>
+    <SolidColorBrush x:Key="EmpCompanyPillBackgroundBrush" Color="#FCFDFE"/>
+    <SolidColorBrush x:Key="EmpCompanyPillBorderBrush" Color="#F5F7FC"/>
+    <SolidColorBrush x:Key="EmpCompanyPillForegroundBrush" Color="#1B2B4A"/>
+    <SolidColorBrush x:Key="EmpCompanyPillAvatarBackgroundBrush" Color="#4A6FD8"/>
+    <SolidColorBrush x:Key="EmpCompanyPillAvatarForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="EmpCompanyPillCheckBrush" Color="#3555B8"/>
+    <LinearGradientBrush x:Key="EmpIconCardBannerBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#DFE7FB" Offset="0"/>
+        <GradientStop Color="#00DFE7FB" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="EmployeeTileCardBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FCFDFE" Offset="0"/>
+        <GradientStop Color="#FBFCFE" Offset="0.55"/>
+        <GradientStop Color="#F2F7FD" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="EmployeeTileCardBorderBrush" Color="#F6F8FC"/>
+    <SolidColorBrush x:Key="EmployeeTileTextPrimaryBrush" Color="#1B2B4A"/>
+    <SolidColorBrush x:Key="EmployeeTileTextSecondaryBrush" Color="#46587A"/>
+    <SolidColorBrush x:Key="EmployeeTileTextMutedBrush" Color="#62739A"/>
+    <SolidColorBrush x:Key="EmployeeTileInfoPanelBrush" Color="#ECF1FA"/>
+    <SolidColorBrush x:Key="EmployeeTileInfoPanelBorderBrush" Color="#F7F9FD"/>
+    <SolidColorBrush x:Key="EmployeeTileDocsPanelBrush" Color="#EBF0F9"/>
+    <SolidColorBrush x:Key="EmployeeTileDocsPanelBorderBrush" Color="#F6F8FC"/>
+    <SolidColorBrush x:Key="EmployeeTileAvatarBackgroundBrush" Color="#FCFDFE"/>
+    <LinearGradientBrush x:Key="EmployeeTileAvatarBorderBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FDFEFF" Offset="0"/>
+        <GradientStop Color="#F6F8FC" Offset="0.48"/>
+        <GradientStop Color="#EAF0F9" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="EmployeeTileStatusOutlineBrush" Color="#FDFEFF"/>
+    <RadialGradientBrush x:Key="EmployeeTileDecorBlueBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.55" RadiusY="0.55">
+        <GradientStop Color="#C2B8E0FF" Offset="0"/>
+        <GradientStop Color="#00B8E0FF" Offset="1"/>
+    </RadialGradientBrush>
+    <RadialGradientBrush x:Key="EmployeeTileDecorGreenBrush" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.58" RadiusY="0.58">
+        <GradientStop Color="#B8C3F5D8" Offset="0"/>
+        <GradientStop Color="#00C3F5D8" Offset="1"/>
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="EmployeeDocIconSheenBrush" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#BFFFFFFF" Offset="0"/>
+        <GradientStop Color="#33FFFFFF" Offset="0.68"/>
+    </LinearGradientBrush>
+    <Thickness x:Key="EmployeeDocPillBorderThickness">1</Thickness>
+    <GridLength x:Key="EmployeeDocRowPassportWidth">1.02*</GridLength>
+    <GridLength x:Key="EmployeeDocRowVisaWidth">0.8*</GridLength>
+    <GridLength x:Key="EmployeeDocRowInsuranceWidth">1.28*</GridLength>
+    <GridLength x:Key="EmployeeDocRowPermitWidth">0.9*</GridLength>
+    <SolidColorBrush x:Key="EmployeeDocErrorBackgroundBrush" Color="#FCFBFD"/>
+    <SolidColorBrush x:Key="EmployeeDocErrorCardBorderBrush" Color="#F3E8EC"/>
+    <SolidColorBrush x:Key="EmployeeDocErrorTileBrush" Color="#F9EEF1"/>
+    <SolidColorBrush x:Key="EmployeeDocErrorForegroundBrush" Color="#B84545"/>
+    <SolidColorBrush x:Key="EmployeeDocWarningBackgroundBrush" Color="#FCFCFA"/>
+    <SolidColorBrush x:Key="EmployeeDocWarningCardBorderBrush" Color="#F0ECE1"/>
+    <SolidColorBrush x:Key="EmployeeDocWarningTileBrush" Color="#F8F3E2"/>
+    <SolidColorBrush x:Key="EmployeeDocWarningForegroundBrush" Color="#8A6315"/>
+    <SolidColorBrush x:Key="EmployeeDocSuccessBackgroundBrush" Color="#F8FDFC"/>
+    <SolidColorBrush x:Key="EmployeeDocSuccessCardBorderBrush" Color="#E0F0EA"/>
+    <SolidColorBrush x:Key="EmployeeDocSuccessTileBrush" Color="#DCF4E6"/>
+    <SolidColorBrush x:Key="EmployeeDocSuccessForegroundBrush" Color="#16844A"/>
+
+    <SolidColorBrush x:Key="FinGridHeaderBackgroundBrush" Color="#6078B0"/>
+    <SolidColorBrush x:Key="FinGridHeaderForegroundBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="FinGridHeaderSeparatorBrush" Color="#44FFFFFF"/>
+    <SolidColorBrush x:Key="FinGridVerticalLineBrush" Color="#33000000"/>
+    <SolidColorBrush x:Key="FinGridHeaderSortAccentBrush" Color="#C9D8FF"/>
+    <SolidColorBrush x:Key="FinGroupHeaderBackgroundBrush" Color="#E3F9ED"/>
+    <SolidColorBrush x:Key="FinGroupHeaderBorderBrush" Color="#F6F8FC"/>
+    <SolidColorBrush x:Key="FinGroupHeaderForegroundBrush" Color="#22652E"/>
+    <SolidColorBrush x:Key="FinGroupHeaderIconBackgroundBrush" Color="#FCFDFE"/>
+    <SolidColorBrush x:Key="FinGroupHeaderIconForegroundBrush" Color="#2E7D32"/>
+    <SolidColorBrush x:Key="FinGroupHeaderCountBackgroundBrush" Color="#FCFDFE"/>
+    <SolidColorBrush x:Key="FinGroupHeaderCountForegroundBrush" Color="#22652E"/>
+    <SolidColorBrush x:Key="FinGrossBackgroundBrush" Color="#E3F9ED"/>
+    <SolidColorBrush x:Key="FinGrossForegroundBrush" Color="#2E7D32"/>
+    <SolidColorBrush x:Key="FinAdvanceBackgroundBrush" Color="#FCF3DD"/>
+    <SolidColorBrush x:Key="FinAdvanceForegroundBrush" Color="#B54708"/>
+    <SolidColorBrush x:Key="FinNetBackgroundBrush" Color="#E3EAFB"/>
+    <SolidColorBrush x:Key="FinNetForegroundBrush" Color="#3555B8"/>
+    <SolidColorBrush x:Key="FinActionSuccessBrush" Color="#34C759"/>
+    <SolidColorBrush x:Key="FinActionWarningBrush" Color="#FF9500"/>
+    <SolidColorBrush x:Key="FinActionPurpleBrush" Color="#AF52DE"/>
+    <SolidColorBrush x:Key="FinPaidBackgroundBrush" Color="#34C759"/>
+    <SolidColorBrush x:Key="FinPaidForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="FinUnpaidBackgroundBrush" Color="#FBFCFE"/>
+    <SolidColorBrush x:Key="FinUnpaidForegroundBrush" Color="#72788A"/>
+
+    <LinearGradientBrush x:Key="BrandPrimaryGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#4F8FE8" Offset="0"/>
+        <GradientStop Color="#7A6FE0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandPrimaryHorizontalGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#4F8FE8" Offset="0"/>
+        <GradientStop Color="#7A6FE0" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandSuccessGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#34C759" Offset="0"/>
+        <GradientStop Color="#30D158" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandSuccessHorizontalGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#34C759" Offset="0"/>
+        <GradientStop Color="#30D158" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandWarmGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF9500" Offset="0"/>
+        <GradientStop Color="#FF2D55" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandDangerGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF9500" Offset="0"/>
+        <GradientStop Color="#FF3B30" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandInfoGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#5AC8FA" Offset="0"/>
+        <GradientStop Color="#64D2FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandInfoHorizontalGradientBrush" StartPoint="0,0" EndPoint="1,0">
+        <GradientStop Color="#5AC8FA" Offset="0"/>
+        <GradientStop Color="#64D2FF" Offset="1"/>
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="BrandAiGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#AF52DE" Offset="0"/>
+        <GradientStop Color="#5856D6" Offset="1"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="DrawerHeaderBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#6FB6EE" Offset="0"/>
+        <GradientStop Color="#8A86E6" Offset="1"/>
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="DrawerHeaderForegroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderSubtitleBrush" Color="#E8FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderIconBackgroundBrush" Color="#33FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderIconBorderBrush" Color="#66FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderChipBackgroundBrush" Color="#D9FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderChipBorderBrush" Color="#59FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderChipLabelBrush" Color="#5E6670"/>
+    <SolidColorBrush x:Key="DrawerHeaderChipValueBrush" Color="#1B2B4A"/>
+    <SolidColorBrush x:Key="DrawerHeaderChipIconBrush" Color="#2E7D32"/>
+    <SolidColorBrush x:Key="DrawerHeaderCloseForegroundBrush" Color="#99FFFFFF"/>
+    <SolidColorBrush x:Key="DrawerHeaderCloseHoverBrush" Color="#33FFFFFF"/>
+    <RadialGradientBrush x:Key="DrawerHeaderGlowBrush">
+        <GradientStop Color="#44FFFFFF" Offset="0"/>
+        <GradientStop Color="#00FFFFFF" Offset="1"/>
+    </RadialGradientBrush>
+
+    <DropShadowEffect x:Key="CardShadow" BlurRadius="20" ShadowDepth="4" Direction="270" Color="#1B2B5A" Opacity="0.16"/>
+    <DropShadowEffect x:Key="CardShadowHover" BlurRadius="34" ShadowDepth="10" Direction="270" Color="#1B2B5A" Opacity="0.24"/>
+    <DropShadowEffect x:Key="DialogShadow" BlurRadius="56" ShadowDepth="18" Direction="270" Color="#101A3A" Opacity="0.30"/>
+</ResourceDictionary>

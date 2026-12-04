@@ -959,7 +959,7 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        private static bool AutoDiscoverFiles(string employeeFolder, EmployeeData data)
+        internal static bool AutoDiscoverFiles(string employeeFolder, EmployeeData data)
         {
             if (!Directory.Exists(employeeFolder) || data.Files == null) return false;
 
@@ -1079,7 +1079,10 @@ namespace Win11DesktopApp.Services
                 if (string.IsNullOrWhiteSpace(data.UniqueId))
                     data.UniqueId = Guid.NewGuid().ToString();
                 var jsonPath = Path.Combine(employeeFolder, "employee.json");
-                WriteJsonAtomic(jsonPath, data);
+                // OneDrive often holds the file for a second or two while it syncs: wait and try again.
+                RetryWhileFileBusy(() => WriteJsonAtomic(jsonPath, data), Thread.Sleep, jsonPath);
+                // A recovery copy from an earlier failed save is out of date now.
+                TryDeleteFile(Path.Combine(employeeFolder, "employee.recovery.json"));
                 string? firmName = null;
                 if (data.IsArchived && !string.IsNullOrWhiteSpace(data.ArchivedFromFirm))
                     firmName = data.ArchivedFromFirm;
@@ -1094,8 +1097,41 @@ namespace Win11DesktopApp.Services
             {
                 LoggingService.LogError("EmployeeService.SaveEmployeeData", ex);
                 if (notifyUser)
-                    NotifySaveFailure(Res("MsgProfileSaveFail"), ex.Message);
+                {
+                    if (IsFileBusy(ex))
+                        NotifySaveFailure(Res("MsgProfileFileBusy"));
+                    else
+                        NotifySaveFailure(Res("MsgProfileSaveFail"), ex.Message);
+                }
                 return false;
+            }
+        }
+
+        /// <summary>Waits between the tries while the file is busy; about 2.5 seconds in total.</summary>
+        internal static readonly int[] FileBusyRetryDelaysMs = { 250, 500, 750, 1000 };
+
+        /// <summary>The file is held by another program (usually OneDrive) and could not be replaced.</summary>
+        internal static bool IsFileBusy(Exception ex)
+            => ex is SafeFileRecoveryException or IOException or UnauthorizedAccessException;
+
+        /// <summary>Runs the write; while the file is busy, waits and tries again a few times.</summary>
+        internal static void RetryWhileFileBusy(Action write, Action<int> sleep, string pathForLog)
+        {
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    write();
+                    if (attempt > 0)
+                        LoggingService.LogInfo("EmployeeService.RetryWhileFileBusy", $"Saved after {attempt} retries: {pathForLog}");
+                    return;
+                }
+                catch (Exception ex) when (IsFileBusy(ex) && attempt < FileBusyRetryDelaysMs.Length)
+                {
+                    LoggingService.LogWarning("EmployeeService.RetryWhileFileBusy",
+                        $"File busy, try {attempt + 1} of {FileBusyRetryDelaysMs.Length + 1}: {pathForLog} ({ex.Message})");
+                    sleep(FileBusyRetryDelaysMs[attempt]);
+                }
             }
         }
 

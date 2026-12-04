@@ -10,6 +10,8 @@ namespace Win11DesktopApp.DependencyInjection
         public static IServiceCollection AddViewModelFactories(this IServiceCollection services)
         {
             services.AddSingleton<EmployeeDetailsViewModelFactory>();
+            services.AddSingleton<OtherWorkspaceEmployeeService>();
+            services.AddSingleton<FirmTransferService>();
             services.AddSingleton<AddEmployeeWizardViewModelFactory>();
             services.AddSingleton<AddCompanyViewModelFactory>();
             services.AddSingleton<CandidateViewModelFactory>();

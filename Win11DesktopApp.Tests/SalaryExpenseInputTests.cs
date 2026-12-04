@@ -22,6 +22,25 @@ namespace Win11DesktopApp.Tests
         }
 
         [Theory]
+        [InlineData(4651122.5, "4\u00A0651\u00A0123")]
+        [InlineData(3596581.4, "3\u00A0596\u00A0581")]
+        [InlineData(-18000, "-18\u00A0000")]
+        [InlineData(0.4, "0")]
+        public void FormatMoneyWhole_ShowsWholeCrowns(double amount, string expected)
+        {
+            Assert.Equal(expected, SalaryViewModel.FormatMoneyWhole((decimal)amount));
+        }
+
+        [Theory]
+        [InlineData(30499.0, "30\u00A0499")]
+        [InlineData(30499.5, "30\u00A0499.5")]
+        [InlineData(7.25, "7.25")]
+        public void FormatHours_UsesSpacesAndOnlyNeededDecimals(double hours, string expected)
+        {
+            Assert.Equal(expected, SalaryViewModel.FormatHours((decimal)hours));
+        }
+
+        [Theory]
         [InlineData("105 000", 105000)]
         [InlineData("105 000", 105000)]
         [InlineData("105000", 105000)]

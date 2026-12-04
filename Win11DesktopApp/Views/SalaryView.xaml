@@ -171,10 +171,12 @@
 
             <!-- ===== HEADER ===== -->
             <Grid Grid.Row="0" Margin="0,0,0,10">
+                <!-- Back | search | month (centred in the free space) | actions.
+                     Nothing overlaps: on narrow screens the month used to sit on top of the search. -->
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
@@ -184,8 +186,8 @@
                     <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
-                <!-- Month navigator: spans the whole bar so it stays in the true centre of the page -->
-                <StackPanel Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- Month navigator: centred in the space between the search and the action buttons -->
+                <StackPanel Grid.Column="2" Margin="10,0" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <!-- Month capsule: prev, month picker, next / create next month -->
                     <Border CornerRadius="24" Padding="5,4" Background="{DynamicResource CardBackgroundBrush}"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" VerticalAlignment="Center">
@@ -352,7 +354,7 @@
 
                 <!-- Search -->
                 <!-- Search: thin rounded pill, same height as the buttons; blue frame while typing -->
-                <Border Grid.Column="2" Margin="0,0,10,0" VerticalAlignment="Center" Width="210" Height="30"
+                <Border Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Width="210" Height="30"
                         CornerRadius="15" Padding="10,0" BorderThickness="1">
                     <Border.Style>
                         <Style TargetType="Border">
@@ -533,7 +535,7 @@
                                 <TextBlock Text="{DynamicResource FinStatHours}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextTrimming="CharacterEllipsis"/>
                                 <TextBlock FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"
-                                           TextTrimming="CharacterEllipsis"><Run Text="{Binding TotalHours, StringFormat={}{0:N1}, Mode=OneWay}"/></TextBlock>
+                                           TextTrimming="CharacterEllipsis"><Run Text="{Binding TotalHours, Converter={StaticResource MoneySpaces}, ConverterParameter=hours, Mode=OneWay}"/></TextBlock>
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -1326,7 +1328,7 @@
                                                Foreground="{DynamicResource AccentDarkBrush}" TextTrimming="CharacterEllipsis"
                                                ToolTip="{Binding SelectedFirmFilter}"/>
                                     <TextBlock FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,0">
-                                        <Run Text="{Binding TotalEmployees, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource FinPanelPeople}"/><Run Text=" · "/><Run Text="{Binding TotalHours, StringFormat={}{0:N1}, Mode=OneWay}"/><Run Text=" h · ✓ "/><Run Text="{Binding PaidCount, Mode=OneWay}"/><Run Text="/"/><Run Text="{Binding TotalEmployees, Mode=OneWay}"/>
+                                        <Run Text="{Binding TotalEmployees, Mode=OneWay}"/><Run Text=" "/><Run Text="{DynamicResource FinPanelPeople}"/><Run Text=" · "/><Run Text="{Binding TotalHours, Converter={StaticResource MoneySpaces}, ConverterParameter=hours, Mode=OneWay}"/><Run Text=" h · ✓ "/><Run Text="{Binding PaidCount, Mode=OneWay}"/><Run Text="/"/><Run Text="{Binding TotalEmployees, Mode=OneWay}"/>
                                     </TextBlock>
                                 </StackPanel>
                                 <StackPanel Visibility="{Binding IsFirmFiltered, Converter={StaticResource InverseBoolToVis}}">
@@ -1396,7 +1398,7 @@
                                                                     <TextBlock x:Name="FirmName" Text="{Binding FirmName}" FontWeight="SemiBold" FontSize="{DynamicResource FS12}"
                                                                                Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FirmName}"/>
                                                                     <TextBlock FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,0">
-                                                                        <Run Text="{Binding EmployeeCount, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TotalHours, StringFormat={}{0:N1}, Mode=OneWay}"/><Run Text=" h · ✓ "/><Run Text="{Binding PaidCount, Mode=OneWay}"/><Run Text="/"/><Run Text="{Binding EmployeeCount, Mode=OneWay}"/>
+                                                                        <Run Text="{Binding EmployeeCount, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding TotalHours, Converter={StaticResource MoneySpaces}, ConverterParameter=hours, Mode=OneWay}"/><Run Text=" h · ✓ "/><Run Text="{Binding PaidCount, Mode=OneWay}"/><Run Text="/"/><Run Text="{Binding EmployeeCount, Mode=OneWay}"/>
                                                                     </TextBlock>
                                                                 </StackPanel>
                                                                 <TextBlock x:Name="FirmTotal" Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"

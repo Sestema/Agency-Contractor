@@ -41,8 +41,18 @@ namespace Win11DesktopApp.Services
 
         public void SetTheme(string themeName)
         {
-            var dictName = $"Resources/Themes/Theme.{themeName}.xaml";
-            var newDict = new ResourceDictionary { Source = new Uri(dictName, UriKind.Relative) };
+            ResourceDictionary newDict;
+            try
+            {
+                newDict = LoadThemeDictionary(themeName);
+            }
+            catch (Exception ex) when (!string.Equals(themeName, "Light", StringComparison.OrdinalIgnoreCase))
+            {
+                // An unknown or broken theme must never stop the app from opening: fall back to Light.
+                LoggingService.LogWarning("ThemeService.SetTheme", $"Theme '{themeName}' could not be loaded, using Light: {ex.Message}");
+                themeName = "Light";
+                newDict = LoadThemeDictionary(themeName);
+            }
 
             var oldDict = Application.Current.Resources.MergedDictionaries
                 .FirstOrDefault(d => d.Source != null && d.Source.OriginalString.Contains("Resources/Themes/Theme."));
@@ -59,6 +69,10 @@ namespace Win11DesktopApp.Services
             else
                 AgencyTealBackgroundBrushes.ClearOverrides();
 
+            // Must come after the Agency Teal clear: both themes override the same page background key.
+            if (string.Equals(themeName, "Aurora", StringComparison.OrdinalIgnoreCase))
+                AuroraBackgroundBrushes.ApplyToResources();
+
             ApplyBackdrop(Application.Current.MainWindow, themeName);
 
             // Re-apply accent override (theme just reset AccentBrush to theme default).
@@ -72,6 +86,9 @@ namespace Win11DesktopApp.Services
                 _appSettingsService.SaveSettings();
             }
         }
+
+        private static ResourceDictionary LoadThemeDictionary(string themeName)
+            => new() { Source = new Uri($"Resources/Themes/Theme.{themeName}.xaml", UriKind.Relative) };
 
         /// <summary>
         /// Overrides AccentBrush / AccentDarkBrush / AccentLightBrush with a user-picked color.
@@ -162,7 +179,8 @@ namespace Win11DesktopApp.Services
                 string.Equals(themeName, "Custom", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(themeName, "VantaDark", StringComparison.OrdinalIgnoreCase)
                 || string.Equals(themeName, "AgencyTeal", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(themeName, "DarkWord", StringComparison.OrdinalIgnoreCase);
+                || string.Equals(themeName, "DarkWord", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(themeName, "Aurora", StringComparison.OrdinalIgnoreCase);
 
             if (isGlass)
             {

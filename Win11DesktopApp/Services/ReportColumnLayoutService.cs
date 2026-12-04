@@ -58,9 +58,12 @@ namespace Win11DesktopApp.Services
             _appSettingsService.SaveSettings();
         }
 
+        public List<AppSettingsService.ReportColumnSetting> GetDefaultEmployeeColumns()
+            => NormalizeEmployeeColumnLayout(DefaultEmployeeColumns.Select(CopyColumnSetting));
+
         public List<AppSettingsService.ReportColumnSetting> ResetEmployeeColumnsToDefaults()
         {
-            var reset = NormalizeEmployeeColumnLayout(DefaultEmployeeColumns.Select(CopyColumnSetting));
+            var reset = GetDefaultEmployeeColumns();
             SaveEmployeeColumnLayout(reset);
             return reset;
         }

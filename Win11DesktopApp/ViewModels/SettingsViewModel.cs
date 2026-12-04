@@ -32,6 +32,9 @@ namespace Win11DesktopApp.ViewModels
         public int ActiveEmployeeCount { get; }
         public bool HasActiveEmployees => ActiveEmployeeCount > 0;
 
+        /// <summary>A firm with active employees cannot be hidden, but a hidden one can always be shown again.</summary>
+        public bool IsHidingBlocked => IsVisible && HasActiveEmployees;
+
         private bool _isVisible;
         public bool IsVisible
         {
@@ -39,7 +42,7 @@ namespace Win11DesktopApp.ViewModels
             set
             {
                 if (_isVisible == value) return;
-                if (!value && HasActiveEmployees)
+                if (!value && IsHidingBlocked)
                 {
                     // block hiding if active employees exist
                     OnPropertyChanged();
@@ -48,6 +51,7 @@ namespace Win11DesktopApp.ViewModels
                 _isVisible = value;
                 _companyService.SetCompanyVisible(Company, value);
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(IsHidingBlocked));
             }
         }
 
@@ -269,6 +273,7 @@ namespace Win11DesktopApp.ViewModels
         public ICommand ChangeBusinessUserPasswordCommand { get; }
         public ICommand RefreshWorkspaceTeamStatusCommand { get; }
         public ICommand SwitchWorkspaceCommand { get; }
+        public ICommand MoveFirmCommand { get; }
         public ICommand ReplaceWorkspaceCommand { get; }
         public ICommand RemoveWorkspaceCommand { get; }
         public ICommand ConfirmWorkspaceSwitchCommand { get; }
@@ -1731,9 +1736,15 @@ namespace Win11DesktopApp.ViewModels
             BusinessUserSessionService? businessUserSessionService = null,
             WorkspaceSessionService? workspaceSessionService = null,
             WorkspaceSwitchService? workspaceSwitchService = null,
-            EmployeeHistoryCleanupService? employeeHistoryCleanupService = null)
+            EmployeeHistoryCleanupService? employeeHistoryCleanupService = null,
+            FirmTransferService? firmTransferService = null)
         {
             _employeeHistoryCleanupService = employeeHistoryCleanupService;
+            MoveFirmCommand = new RelayCommand(_ =>
+            {
+                if (firmTransferService != null)
+                    new Views.FirmTransferWindow(firmTransferService, RootFolderPath) { Owner = Application.Current?.MainWindow }.ShowDialog();
+            }, _ => firmTransferService != null);
             _navigationService = navigationService ?? throw new InvalidOperationException("NavigationService is not initialized.");
             _appSettingsService = appSettingsService ?? throw new InvalidOperationException("AppSettingsService is not initialized.");
             _folderService = folderService ?? throw new InvalidOperationException("FolderService is not initialized.");

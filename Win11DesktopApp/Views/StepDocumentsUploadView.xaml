@@ -275,6 +275,27 @@
                     </Border>
                 </Grid>
 
+                <!-- Fill everything from another workspace folder (hidden when this PC has only one) -->
+                <Border CornerRadius="11" Padding="14,10" Margin="0,0,0,12" BorderThickness="1"
+                        Background="{DynamicResource AccentLightBrush}" BorderBrush="{DynamicResource AccentBrush}"
+                        Visibility="{Binding CanImportFromOtherWorkspace, Converter={StaticResource BoolToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource WizImportBanner}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{DynamicResource WizImportBannerHint}" FontSize="{DynamicResource FS11}" Margin="0,2,12,0"
+                                       Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <Button Grid.Column="1" Command="{Binding ImportFromOtherWorkspaceCommand}" VerticalAlignment="Center"
+                                Padding="16,8" Cursor="Hand" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                Style="{StaticResource FilledActionButton}" Content="{DynamicResource WizImportTitle}"/>
+                    </Grid>
+                </Border>
+
                 <!-- 1. Passport / ID card side 1 (always required) -->
                 <Border Style="{StaticResource DocRow}" Tag="True"
                         Drop="PassportDrop" DragEnter="OnDocDragEnter" DragLeave="OnDocDragLeave">
