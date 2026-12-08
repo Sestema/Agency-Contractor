@@ -21,9 +21,201 @@
         <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{Binding Color, Source={StaticResource ForegroundBrush}}"/>
         <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="{Binding Color, Source={StaticResource ForegroundBrush}}"/>
 
+        <!-- ===== Left filter panel ===== -->
+        <Style x:Key="FilterCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="FilterTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FS13}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="FilterHint" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <!-- Section that folds by its title -->
+        <Style x:Key="FilterSection" TargetType="Expander">
+            <Setter Property="IsExpanded" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Expander">
+                        <StackPanel>
+                            <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Content="{TemplateBinding Header}" Cursor="Hand">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <DockPanel Background="Transparent">
+                                            <TextBlock x:Name="Arrow" DockPanel.Dock="Right" Text="&#xE70D;"
+                                                       FontFamily="Segoe MDL2 Assets" FontSize="10" Margin="8,0,2,0"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="Body" Visibility="Collapsed" Margin="0,10,0,0"/>
+                        </StackPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsExpanded" Value="True">
+                                <Setter TargetName="Body" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Row: tick, name, number of people (Tag) -->
+        <Style x:Key="FilterRow" TargetType="CheckBox">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Win11FocusVisual}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row" CornerRadius="7" Padding="7,5" Background="Transparent"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <DockPanel>
+                                <Border x:Name="Box" DockPanel.Dock="Left" Width="16" Height="16" CornerRadius="4"
+                                        Background="{DynamicResource CardBackgroundBrush}"
+                                        BorderBrush="{DynamicResource SecondaryForegroundBrush}" BorderThickness="1"
+                                        VerticalAlignment="Center" Margin="0,0,8,0">
+                                    <TextBlock x:Name="Mark" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="White"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border DockPanel.Dock="Right" CornerRadius="8" MinWidth="26" Padding="6,1" Margin="6,0,0,0"
+                                        Background="{DynamicResource CardBackgroundBrush}" VerticalAlignment="Center"
+                                        ToolTip="{DynamicResource ReportFilterCountTip}">
+                                    <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                               FontSize="{DynamicResource FS11}" Foreground="{TemplateBinding Foreground}"
+                                               HorizontalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                           ToolTip="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}"
+                                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Mark" Property="Text" Value="&#xE73E;"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="{x:Null}">
+                                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Mark" Property="Text" Value="&#xE738;"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FilterSearchBox" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Grid Background="Transparent">
+                            <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"
+                                       Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InvStrNullOrEmptyToVis}}"/>
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Date field with the calendar icon inside -->
+        <Style x:Key="FilterDatePicker" TargetType="DatePicker" BasedOn="{StaticResource ThemedDatePicker}">
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DatePicker">
+                        <Border x:Name="Field" Height="34" CornerRadius="8" BorderThickness="1"
+                                Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}">
+                            <Grid x:Name="PART_Root">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePickerTextBox x:Name="PART_TextBox" Background="Transparent" BorderThickness="0"
+                                                   Foreground="{TemplateBinding Foreground}" CaretBrush="{TemplateBinding Foreground}">
+                                    <DatePickerTextBox.Template>
+                                        <ControlTemplate TargetType="DatePickerTextBox">
+                                            <Grid Background="Transparent">
+                                                <ScrollViewer x:Name="PART_ContentHost" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </DatePickerTextBox.Template>
+                                </DatePickerTextBox>
+                                <Button x:Name="PART_Button" Grid.Column="1" Width="28" Focusable="False" Cursor="Hand">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border x:Name="Bg" Background="Transparent" CornerRadius="6" Margin="2">
+                                                <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                           Foreground="{DynamicResource AccentDarkBrush}"
+                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                </Button>
+                                <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" StaysOpen="False"
+                                       PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                <Setter TargetName="Field" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="ReportEmployerListScroll" TargetType="ScrollViewer" BasedOn="{StaticResource ThinScroll}">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="MaxHeight" Value="190"/>
+            <Setter Property="MaxHeight" Value="214"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding CompanyListExpanded}" Value="True">
                     <Setter Property="MaxHeight" Value="10000"/>
@@ -33,7 +225,7 @@
 
         <Style x:Key="ReportAgencyListScroll" TargetType="ScrollViewer" BasedOn="{StaticResource ThinScroll}">
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
-            <Setter Property="MaxHeight" Value="190"/>
+            <Setter Property="MaxHeight" Value="214"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding AgencyListExpanded}" Value="True">
                     <Setter Property="MaxHeight" Value="10000"/>
@@ -488,321 +680,224 @@
                     Style="{StaticResource ReportSurfaceCard}"
                     Padding="0"
                     Visibility="{Binding IsFilterPanelVisible, Converter={StaticResource BoolToVis}}">
-                <ScrollViewer x:Name="FilterScrollViewer" Style="{StaticResource ThinScroll}" VerticalScrollBarVisibility="Auto"
-                              PreviewMouseWheel="FilterScrollViewer_PreviewMouseWheel">
-                    <StackPanel Margin="14,14,14,18">
+                <DockPanel>
+                    <!-- Apply button -->
+                    <Button Command="{Binding ApplyFiltersCommand}" Cursor="Hand" Height="46"
+                            DockPanel.Dock="Bottom" Margin="14,10,14,14"
+                            HorizontalAlignment="Stretch" Padding="10,6"
+                            Style="{StaticResource FilledActionButton}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                       Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBlock Text="{DynamicResource ReportGenerate}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                                       Foreground="White" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <ScrollViewer x:Name="FilterScrollViewer" Style="{StaticResource ThinScroll}" VerticalScrollBarVisibility="Auto"
+                                  PreviewMouseWheel="FilterScrollViewer_PreviewMouseWheel">
+                        <StackPanel Margin="14,14,14,0">
 
-                        <!-- Sidebar header + hide button -->
-                        <Grid Margin="0,0,0,14">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Border Style="{StaticResource SoftIconBadge}" Background="{DynamicResource InfoChipBackgroundBrush}">
-                                    <TextBlock Text="&#xE71C;" Style="{StaticResource SoftIconBadgeText}"
-                                               Foreground="{DynamicResource InfoChipForegroundBrush}"/>
-                                </Border>
-                                <TextBlock Text="{DynamicResource ReportFilters}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
-                            </StackPanel>
-                            <Button HorizontalAlignment="Right" VerticalAlignment="Center"
-                                    Command="{Binding ToggleFilterPanelCommand}"
-                                    Cursor="Hand" Padding="8,4"
-                                    Style="{StaticResource DialogAccentSoftButton}">
-                                <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE00E;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                               VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                    <TextBlock Text="{DynamicResource ReportHideFilters}" FontSize="{DynamicResource FS11}"
-                                               FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            <!-- Sidebar header + hide button -->
+                            <Grid Margin="0,0,0,14">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource SoftIconBadge}" Background="{DynamicResource InfoChipBackgroundBrush}">
+                                        <TextBlock Text="&#xE71C;" Style="{StaticResource SoftIconBadgeText}"
+                                                   Foreground="{DynamicResource InfoChipForegroundBrush}"/>
+                                    </Border>
+                                    <TextBlock Text="{DynamicResource ReportFilters}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                                 </StackPanel>
-                            </Button>
-                        </Grid>
-
-                        <!-- ===== Employers card ===== -->
-                        <Border Background="{DynamicResource WindowBackgroundBrush}"
-                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                BorderThickness="1" CornerRadius="10"
-                                Padding="12,10" Margin="0,0,0,8">
-                            <Expander IsExpanded="True" Foreground="{DynamicResource ForegroundBrush}">
-                                <Expander.Header>
+                                <Button HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Command="{Binding ToggleFilterPanelCommand}"
+                                        Cursor="Hand" Padding="8,4"
+                                        Style="{StaticResource DialogAccentSoftButton}">
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Width="20" Height="20" CornerRadius="5" Margin="0,0,7,0"
-                                                Background="{DynamicResource SuccessChipBackgroundBrush}">
-                                            <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                                       Foreground="{DynamicResource SuccessChipForegroundBrush}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="{DynamicResource ReportEmployers}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE00E;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                   VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                        <TextBlock Text="{DynamicResource ReportHideFilters}" FontSize="{DynamicResource FS11}"
+                                                   FontWeight="SemiBold" VerticalAlignment="Center"/>
                                     </StackPanel>
-                                </Expander.Header>
-                                <StackPanel Margin="0,10,0,0">
-                                    <CheckBox x:Name="AllEmployersCheck"
-                                              Content="{DynamicResource ReportAllEmployers}"
-                                              IsThreeState="True"
-                                              Click="AllEmployersCheck_Click"
-                                              Foreground="{DynamicResource ForegroundBrush}"
-                                              FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                    <!-- Search -->
-                                    <Border Background="{DynamicResource InputBackgroundBrush}"
-                                            BorderBrush="{DynamicResource InputBorderBrush}"
-                                            BorderThickness="1" CornerRadius="8" Height="32" Margin="0,0,0,8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                       VerticalAlignment="Center" Margin="8,0,4,0"/>
-                                            <TextBox Grid.Column="1" Text="{Binding CompanySearchText, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent"
-                                                     Foreground="{DynamicResource ForegroundBrush}"
-                                                     VerticalAlignment="Center" FontSize="{DynamicResource FS12}" Padding="0">
-                                                <TextBox.Style>
-                                                    <Style TargetType="TextBox">
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="TextBox">
-                                                                    <Grid>
-                                                                        <TextBlock Text="{DynamicResource ReportSearchEmployers}"
-                                                                                   Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                                                   FontSize="{DynamicResource FS12}" VerticalAlignment="Center"
-                                                                                   Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InvStrNullOrEmptyToVis}}"/>
-                                                                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
-                                                                    </Grid>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </TextBox.Style>
-                                            </TextBox>
-                                            <Button Grid.Column="2" Command="{Binding ClearCompanySearchCommand}"
-                                                    Visibility="{Binding CompanySearchText, Converter={StaticResource StrNullOrEmptyToVis}}"
-                                                    Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                    Width="24" Height="24" Padding="0" Margin="0,0,4,0">
-                                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                    <!-- List -->
-                                    <ScrollViewer Style="{StaticResource ReportEmployerListScroll}">
-                                        <ItemsControl ItemsSource="{Binding CompanyFilters}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox Content="{Binding CompanyName}"
-                                                              IsChecked="{Binding IsChecked}"
-                                                              Foreground="{DynamicResource ForegroundBrush}"
-                                                              Margin="0,3"
-                                                              Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                    <!-- Show all / collapse chip -->
-                                    <Border Margin="0,8,0,2" CornerRadius="6" HorizontalAlignment="Left"
-                                            Background="{DynamicResource SuccessChipBackgroundBrush}"
-                                            Cursor="Hand"
-                                            Visibility="{Binding CompanyHasItems, Converter={StaticResource BoolToVis}}">
-                                        <Border.InputBindings>
-                                            <MouseBinding MouseAction="LeftClick" Command="{Binding ShowAllCompaniesCommand}"/>
-                                        </Border.InputBindings>
-                                        <Grid>
-                                            <StackPanel Orientation="Horizontal" Margin="8,4"
-                                                        Visibility="{Binding CompanyListExpanded, Converter={StaticResource InverseBoolToVis}}">
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9"
-                                                           Text="&#xE8A4;" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}">
-                                                    <Run Text="{DynamicResource ReportShowAll}"/>
-                                                    <Run Text=" ("/>
-                                                    <Run Text="{Binding CompanyTotalCount, Mode=OneWay}"/>
-                                                    <Run Text=")"/>
-                                                </TextBlock>
-                                            </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="8,4"
-                                                        Visibility="{Binding CompanyListExpanded, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9"
-                                                           Text="&#xE70E;" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                <TextBlock Text="{DynamicResource ReportCollapseList}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Expander>
-                        </Border>
+                                </Button>
+                            </Grid>
 
-                        <!-- ===== Agencies card ===== -->
-                        <Border Background="{DynamicResource WindowBackgroundBrush}"
-                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                BorderThickness="1" CornerRadius="10"
-                                Padding="12,10" Margin="0,0,0,8">
-                            <Expander IsExpanded="True" Foreground="{DynamicResource ForegroundBrush}">
-                                <Expander.Header>
-                                    <StackPanel Orientation="Horizontal">
-                                        <Border Width="20" Height="20" CornerRadius="5" Margin="0,0,7,0"
-                                                Background="{DynamicResource PurpleLightBrush}">
-                                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                                       Foreground="{DynamicResource PurpleBrush}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                        <TextBlock Text="{DynamicResource ReportAgencies}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                                    </StackPanel>
-                                </Expander.Header>
-                                <StackPanel Margin="0,10,0,0">
-                                    <CheckBox x:Name="AllAgenciesCheck"
-                                              Content="{DynamicResource ReportAllAgencies}"
-                                              IsThreeState="True"
-                                              Click="AllAgenciesCheck_Click"
-                                              Foreground="{DynamicResource ForegroundBrush}"
-                                              FontWeight="SemiBold" Margin="0,0,0,8"/>
-                                    <!-- Search -->
-                                    <Border Background="{DynamicResource InputBackgroundBrush}"
-                                            BorderBrush="{DynamicResource InputBorderBrush}"
-                                            BorderThickness="1" CornerRadius="8" Height="32" Margin="0,0,0,8">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto"/>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                       VerticalAlignment="Center" Margin="8,0,4,0"/>
-                                            <TextBox Grid.Column="1" Text="{Binding AgencySearchText, UpdateSourceTrigger=PropertyChanged}"
-                                                     BorderThickness="0" Background="Transparent"
-                                                     Foreground="{DynamicResource ForegroundBrush}"
-                                                     VerticalAlignment="Center" FontSize="{DynamicResource FS12}" Padding="0">
-                                                <TextBox.Style>
-                                                    <Style TargetType="TextBox">
-                                                        <Setter Property="Template">
-                                                            <Setter.Value>
-                                                                <ControlTemplate TargetType="TextBox">
-                                                                    <Grid>
-                                                                        <TextBlock Text="{DynamicResource ReportSearchAgencies}"
-                                                                                   Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                                                   FontSize="{DynamicResource FS12}" VerticalAlignment="Center"
-                                                                                   Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource InvStrNullOrEmptyToVis}}"/>
-                                                                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
-                                                                    </Grid>
-                                                                </ControlTemplate>
-                                                            </Setter.Value>
-                                                        </Setter>
-                                                    </Style>
-                                                </TextBox.Style>
-                                            </TextBox>
-                                            <Button Grid.Column="2" Command="{Binding ClearAgencySearchCommand}"
-                                                    Visibility="{Binding AgencySearchText, Converter={StaticResource StrNullOrEmptyToVis}}"
-                                                    Background="Transparent" BorderThickness="0" Cursor="Hand"
-                                                    Width="24" Height="24" Padding="0" Margin="0,0,4,0">
-                                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                           VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                                            </Button>
-                                        </Grid>
-                                    </Border>
-                                    <!-- List -->
-                                    <ScrollViewer Style="{StaticResource ReportAgencyListScroll}">
-                                        <ItemsControl ItemsSource="{Binding AgencyFilters}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox Content="{Binding CompanyName}"
-                                                              IsChecked="{Binding IsChecked}"
-                                                              Foreground="{DynamicResource ForegroundBrush}"
-                                                              Margin="0,3"
-                                                              Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </ScrollViewer>
-                                    <!-- Show all / collapse chip -->
-                                    <Border Margin="0,8,0,2" CornerRadius="6" HorizontalAlignment="Left"
-                                            Background="{DynamicResource SuccessChipBackgroundBrush}"
-                                            Cursor="Hand"
-                                            Visibility="{Binding AgencyHasItems, Converter={StaticResource BoolToVis}}">
-                                        <Border.InputBindings>
-                                            <MouseBinding MouseAction="LeftClick" Command="{Binding ShowAllAgenciesCommand}"/>
-                                        </Border.InputBindings>
-                                        <Grid>
-                                            <StackPanel Orientation="Horizontal" Margin="8,4"
-                                                        Visibility="{Binding AgencyListExpanded, Converter={StaticResource InverseBoolToVis}}">
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9"
-                                                           Text="&#xE8A4;" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}">
-                                                    <Run Text="{DynamicResource ReportShowAll}"/>
-                                                    <Run Text=" ("/>
-                                                    <Run Text="{Binding AgencyTotalCount, Mode=OneWay}"/>
-                                                    <Run Text=")"/>
-                                                </TextBlock>
-                                            </StackPanel>
-                                            <StackPanel Orientation="Horizontal" Margin="8,4"
-                                                        Visibility="{Binding AgencyListExpanded, Converter={StaticResource BoolToVis}}">
-                                                <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="9"
-                                                           Text="&#xE70E;" VerticalAlignment="Center" Margin="0,0,4,0"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
-                                                <TextBlock Text="{DynamicResource ReportCollapseList}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SuccessChipForegroundBrush}" VerticalAlignment="Center"/>
-                                            </StackPanel>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </Expander>
-                        </Border>
-
-                        <!-- ===== Period card ===== -->
-                        <Border Background="{DynamicResource WindowBackgroundBrush}"
-                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                BorderThickness="1" CornerRadius="10"
-                                Padding="12,10" Margin="0,0,0,14">
-                            <StackPanel>
-                                <!-- Period header -->
-                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                                    <Border Width="20" Height="20" CornerRadius="5" Margin="0,0,7,0"
-                                            Background="{DynamicResource InfoChipBackgroundBrush}">
-                                        <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="10"
-                                                   Foreground="{DynamicResource InfoChipForegroundBrush}"
-                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                    </Border>
-                                    <TextBlock Text="{DynamicResource ReportPeriod}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                                </StackPanel>
-                                <!-- Date pickers stacked vertically for full date visibility -->
+                            <!-- ===== Period ===== -->
+                            <Border Style="{StaticResource FilterCard}">
                                 <StackPanel>
-                                    <TextBlock Text="{DynamicResource ReportDateFrom}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.6" Margin="0,0,0,4"/>
-                                    <DatePicker x:Name="DateFromPicker" SelectedDate="{Binding DraftDateFrom}"
-                                                HorizontalAlignment="Stretch" Margin="0,0,0,10"
-                                                Style="{StaticResource ThemedDatePicker}"/>
-                                    <TextBlock Text="{DynamicResource ReportDateTo}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource ForegroundBrush}" Opacity="0.6" Margin="0,0,0,4"/>
-                                    <DatePicker x:Name="DateToPicker" SelectedDate="{Binding DraftDateTo}"
-                                                HorizontalAlignment="Stretch"
-                                                Style="{StaticResource ThemedDatePicker}"/>
+                                    <TextBlock Text="{DynamicResource ReportPeriod}" Style="{StaticResource FilterTitle}" Margin="0,0,0,8"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="8"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{DynamicResource ReportDateFrom}" Style="{StaticResource FilterHint}" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="DateFromPicker" SelectedDate="{Binding DraftDateFrom}"
+                                                        Style="{StaticResource FilterDatePicker}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="{DynamicResource ReportDateTo}" Style="{StaticResource FilterHint}" Margin="0,0,0,4"/>
+                                            <DatePicker x:Name="DateToPicker" SelectedDate="{Binding DraftDateTo}"
+                                                        Style="{StaticResource FilterDatePicker}"/>
+                                        </StackPanel>
+                                    </Grid>
                                 </StackPanel>
-                            </StackPanel>
-                        </Border>
+                            </Border>
 
-                        <!-- Apply button -->
-                        <Button Command="{Binding ApplyFiltersCommand}" Cursor="Hand" Height="46"
-                                HorizontalAlignment="Stretch" Padding="10,6"
-                                Style="{StaticResource FilledActionButton}"
-                                Background="{DynamicResource SuccessBrush}">
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="&#xE768;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
-                                           Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="{DynamicResource ReportGenerate}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
-                                           Foreground="White" VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </Button>
+                            <!-- ===== Employers ===== -->
+                            <Border Style="{StaticResource FilterCard}">
+                                <Expander Style="{StaticResource FilterSection}">
+                                    <Expander.Header>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource FilterHint}">
+                                                <Run Text="{Binding CompanySelectedCount, Mode=OneWay}"/>
+                                                <Run Text="{DynamicResource ReportFilterOf}"/>
+                                                <Run Text="{Binding CompanyTotalCount, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{DynamicResource ReportEmployers}" Style="{StaticResource FilterTitle}"/>
+                                        </DockPanel>
+                                    </Expander.Header>
+                                    <StackPanel>
+                                        <!-- Search -->
+                                        <Border Background="{DynamicResource ContentBackgroundBrush}"
+                                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                                BorderThickness="1" CornerRadius="8" Height="32" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                           VerticalAlignment="Center" Margin="8,0,6,0"/>
+                                                <Button DockPanel.Dock="Right" Command="{Binding ClearCompanySearchCommand}"
+                                                        Visibility="{Binding CompanySearchText, Converter={StaticResource StrNullOrEmptyToVis}}"
+                                                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                        Width="24" Height="24" Padding="0" Margin="0,0,4,0">
+                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                </Button>
+                                                <TextBox Text="{Binding CompanySearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Tag="{DynamicResource ReportSearchEmployers}"
+                                                         Style="{StaticResource FilterSearchBox}"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <CheckBox x:Name="AllEmployersCheck"
+                                                  Content="{DynamicResource ReportAllEmployers}"
+                                                  Tag="{Binding CompanyEmployeeTotal}"
+                                                  IsThreeState="True"
+                                                  Click="AllEmployersCheck_Click"
+                                                  Style="{StaticResource FilterRow}"
+                                                  FontWeight="SemiBold"/>
+                                        <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,3,0,5"/>
+                                        <!-- List -->
+                                        <ScrollViewer Style="{StaticResource ReportEmployerListScroll}">
+                                            <ItemsControl ItemsSource="{Binding CompanyFilters}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding CompanyName}"
+                                                                  Tag="{Binding EmployeeCount}"
+                                                                  IsChecked="{Binding IsChecked}"
+                                                                  Style="{StaticResource FilterRow}"
+                                                                  Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <!-- Show all / collapse -->
+                                        <Button Command="{Binding ShowAllCompaniesCommand}" Cursor="Hand"
+                                                Style="{StaticResource DialogAccentSoftButton}"
+                                                HorizontalAlignment="Left" Padding="10,4" Margin="0,8,0,0"
+                                                Visibility="{Binding CompanyHasItems, Converter={StaticResource BoolToVis}}">
+                                            <Grid>
+                                                <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                           Visibility="{Binding CompanyListExpanded, Converter={StaticResource InverseBoolToVis}}">
+                                                    <Run Text="{DynamicResource ReportShowAll}"/>
+                                                    <Run Text="{Binding CompanyTotalCount, Mode=OneWay, StringFormat=({0})}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{DynamicResource ReportCollapseList}"
+                                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                           Visibility="{Binding CompanyListExpanded, Converter={StaticResource BoolToVis}}"/>
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
 
-                    </StackPanel>
-                </ScrollViewer>
+                            <!-- ===== Agencies ===== -->
+                            <Border Style="{StaticResource FilterCard}">
+                                <Expander Style="{StaticResource FilterSection}">
+                                    <Expander.Header>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource FilterHint}">
+                                                <Run Text="{Binding AgencySelectedCount, Mode=OneWay}"/>
+                                                <Run Text="{DynamicResource ReportFilterOf}"/>
+                                                <Run Text="{Binding AgencyTotalCount, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <TextBlock Text="{DynamicResource ReportAgencies}" Style="{StaticResource FilterTitle}"/>
+                                        </DockPanel>
+                                    </Expander.Header>
+                                    <StackPanel>
+                                        <!-- Search -->
+                                        <Border Background="{DynamicResource ContentBackgroundBrush}"
+                                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                                BorderThickness="1" CornerRadius="8" Height="32" Margin="0,0,0,8">
+                                            <DockPanel>
+                                                <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                           VerticalAlignment="Center" Margin="8,0,6,0"/>
+                                                <Button DockPanel.Dock="Right" Command="{Binding ClearAgencySearchCommand}"
+                                                        Visibility="{Binding AgencySearchText, Converter={StaticResource StrNullOrEmptyToVis}}"
+                                                        Background="Transparent" BorderThickness="0" Cursor="Hand"
+                                                        Width="24" Height="24" Padding="0" Margin="0,0,4,0">
+                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                </Button>
+                                                <TextBox Text="{Binding AgencySearchText, UpdateSourceTrigger=PropertyChanged}"
+                                                         Tag="{DynamicResource ReportSearchAgencies}"
+                                                         Style="{StaticResource FilterSearchBox}"/>
+                                            </DockPanel>
+                                        </Border>
+                                        <CheckBox x:Name="AllAgenciesCheck"
+                                                  Content="{DynamicResource ReportAllAgencies}"
+                                                  Tag="{Binding AgencyEmployeeTotal}"
+                                                  IsThreeState="True"
+                                                  Click="AllAgenciesCheck_Click"
+                                                  Style="{StaticResource FilterRow}"
+                                                  FontWeight="SemiBold"/>
+                                        <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,3,0,5"/>
+                                        <!-- List -->
+                                        <ScrollViewer Style="{StaticResource ReportAgencyListScroll}">
+                                            <ItemsControl ItemsSource="{Binding AgencyFilters}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <CheckBox Content="{Binding CompanyName}"
+                                                                  Tag="{Binding EmployeeCount}"
+                                                                  IsChecked="{Binding IsChecked}"
+                                                                  Style="{StaticResource FilterRow}"
+                                                                  Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </ScrollViewer>
+                                        <!-- Show all / collapse -->
+                                        <Button Command="{Binding ShowAllAgenciesCommand}" Cursor="Hand"
+                                                Style="{StaticResource DialogAccentSoftButton}"
+                                                HorizontalAlignment="Left" Padding="10,4" Margin="0,8,0,0"
+                                                Visibility="{Binding AgencyHasItems, Converter={StaticResource BoolToVis}}">
+                                            <Grid>
+                                                <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                           Visibility="{Binding AgencyListExpanded, Converter={StaticResource InverseBoolToVis}}">
+                                                    <Run Text="{DynamicResource ReportShowAll}"/>
+                                                    <Run Text="{Binding AgencyTotalCount, Mode=OneWay, StringFormat=({0})}"/>
+                                                </TextBlock>
+                                                <TextBlock Text="{DynamicResource ReportCollapseList}"
+                                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                           Visibility="{Binding AgencyListExpanded, Converter={StaticResource BoolToVis}}"/>
+                                            </Grid>
+                                        </Button>
+                                    </StackPanel>
+                                </Expander>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
             </Border>
 
             <!-- Show filter tab (when panel hidden) -->

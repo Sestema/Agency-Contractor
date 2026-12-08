@@ -16,12 +16,12 @@ namespace Win11DesktopApp.ViewModels
         public sealed record FirmPosition(string Title, decimal HourlyPay);
 
         private readonly IReadOnlyDictionary<string, IReadOnlyList<FirmPosition>> _firmPositions;
-        private readonly Func<Vacancy, string, Task<(string Description, string Ad)?>>? _aiWriter;
+        private readonly Func<Vacancy, string, Task<VacancyAiResult?>>? _aiWriter;
         private readonly Func<string, string>? _firmNoteReader;
 
         public VacancyEditorViewModel(Vacancy? source, IReadOnlyList<string> firms,
             IReadOnlyDictionary<string, IReadOnlyList<FirmPosition>>? firmPositions = null,
-            Func<Vacancy, string, Task<(string Description, string Ad)?>>? aiWriter = null,
+            Func<Vacancy, string, Task<VacancyAiResult?>>? aiWriter = null,
             Func<string, string>? firmNoteReader = null)
         {
             _aiWriter = aiWriter;
@@ -42,12 +42,26 @@ namespace Win11DesktopApp.ViewModels
             _neededFrom = DateTime.TryParseExact(v.NeededFrom, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) ? date : null;
             _pay = v.Pay;
             _conditions = v.Conditions;
+            _housing = v.Housing ?? string.Empty;
+            _housingPrice = v.HousingPrice ?? string.Empty;
+            HousingOptions = new[]
+            {
+                new HousingOption(VacancyHousing.NotSet, Res("VacHousingOptNotSet")),
+                new HousingOption(VacancyHousing.Free, Res("VacHousingOptFree")),
+                new HousingOption(VacancyHousing.Paid, Res("VacHousingOptPaid")),
+                new HousingOption(VacancyHousing.None, Res("VacHousingOptNone"))
+            };
             _description = v.Description;
             _notes = v.Notes;
             _adText = v.AdText;
             RefreshPositionChoices();
             LoadFirmNote();
+            _areNotesOpen = !string.IsNullOrWhiteSpace(_notes) || !string.IsNullOrWhiteSpace(FirmNote);
         }
+
+        /// <summary>The notes block is folded unless something is written in it.</summary>
+        private bool _areNotesOpen;
+        public bool AreNotesOpen { get => _areNotesOpen; set => SetProperty(ref _areNotesOpen, value); }
 
         // ===== note of the firm (shared by all its positions) =====
         private string _firmNote = string.Empty;
@@ -59,6 +73,8 @@ namespace Win11DesktopApp.ViewModels
         {
             _loadedFirmNote = string.IsNullOrWhiteSpace(FirmName) || _firmNoteReader == null ? string.Empty : _firmNoteReader(FirmName) ?? string.Empty;
             FirmNote = _loadedFirmNote;
+            if (!string.IsNullOrWhiteSpace(FirmNote))
+                AreNotesOpen = true;
         }
 
         // ===== AI text =====
@@ -95,7 +111,9 @@ namespace Win11DesktopApp.ViewModels
             Anyone = ParseCount(Anyone),
             NeededFrom = NeededFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
             Pay = (Pay ?? string.Empty).Trim(),
-            Conditions = (Conditions ?? string.Empty).Trim()
+            Conditions = (Conditions ?? string.Empty).Trim(),
+            Housing = Housing ?? string.Empty,
+            HousingPrice = Housing == VacancyHousing.Paid ? (HousingPrice ?? string.Empty).Trim() : string.Empty
         };
 
         private async Task AiWriteAsync()
@@ -112,10 +130,12 @@ namespace Win11DesktopApp.ViewModels
                     AiInfo = string.Empty;
                     return;
                 }
-                if (!string.IsNullOrWhiteSpace(result.Value.Description))
-                    Description = result.Value.Description;
-                if (!string.IsNullOrWhiteSpace(result.Value.Ad))
-                    AdText = result.Value.Ad;
+                if (!string.IsNullOrWhiteSpace(result.Conditions))
+                    Conditions = result.Conditions;
+                if (!string.IsNullOrWhiteSpace(result.Description))
+                    Description = result.Description;
+                if (!string.IsNullOrWhiteSpace(result.Ad))
+                    AdText = result.Ad;
                 AiInfo = Res("VacAiDone");
             }
             finally
@@ -202,6 +222,28 @@ namespace Win11DesktopApp.ViewModels
         public string Pay { get => _pay; set => SetProperty(ref _pay, value); }
         private string _conditions;
         public string Conditions { get => _conditions; set => SetProperty(ref _conditions, value); }
+        /// <summary>One choice of the housing list.</summary>
+        public sealed record HousingOption(string Key, string Label)
+        {
+            /// <summary>The closed combo box shows the item's text.</summary>
+            public override string ToString() => Label;
+        }
+        public IReadOnlyList<HousingOption> HousingOptions { get; }
+
+        private string _housing;
+        public string Housing
+        {
+            get => _housing;
+            set
+            {
+                if (SetProperty(ref _housing, value ?? string.Empty))
+                    OnPropertyChanged(nameof(IsHousingPaid));
+            }
+        }
+        public bool IsHousingPaid => Housing == VacancyHousing.Paid;
+        private string _housingPrice;
+        public string HousingPrice { get => _housingPrice; set => SetProperty(ref _housingPrice, value); }
+
         private string _description;
         public string Description { get => _description; set => SetProperty(ref _description, value); }
         private string _notes;
@@ -244,6 +286,8 @@ namespace Win11DesktopApp.ViewModels
             target.NeededFrom = NeededFrom?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty;
             target.Pay = (Pay ?? string.Empty).Trim();
             target.Conditions = (Conditions ?? string.Empty).Trim();
+            target.Housing = Housing ?? string.Empty;
+            target.HousingPrice = Housing == VacancyHousing.Paid ? (HousingPrice ?? string.Empty).Trim() : string.Empty;
             target.Description = (Description ?? string.Empty).Trim();
             target.Notes = (Notes ?? string.Empty).Trim();
             target.AdText = AdText ?? string.Empty;

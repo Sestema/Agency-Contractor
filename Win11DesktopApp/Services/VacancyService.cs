@@ -18,6 +18,7 @@ namespace Win11DesktopApp.Services
         private const string FirmNotesFolderName = "_firms";
         private const string DeletedFolderName = "_deleted";
         private const string SettingsFileName = "_settings.json";
+        private const string ImagesFolderName = "_images";
 
         private readonly Func<string> _rootProvider;
 
@@ -76,6 +77,34 @@ namespace Win11DesktopApp.Services
             SafeFileService.WriteJsonAtomic(Path.Combine(folder, SafeId(vacancy.Id) + ".json"), vacancy);
         }
 
+        /// <summary>Path of the AI picture of a position (may not exist).</summary>
+        public string ImagePath(string id)
+        {
+            var folder = Folder;
+            return string.IsNullOrEmpty(folder) ? string.Empty : Path.Combine(folder, ImagesFolderName, SafeId(id) + ".png");
+        }
+
+        public void SaveImage(string id, byte[] png)
+        {
+            var folder = Path.Combine(EnsureFolder(), ImagesFolderName);
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, SafeId(id) + ".png");
+            var temp = path + ".tmp";
+            File.WriteAllBytes(temp, png);
+            File.Move(temp, path, overwrite: true);
+        }
+
+        /// <summary>Moves the picture to Vacancies\_deleted.</summary>
+        public void DeleteImage(string id)
+        {
+            var path = ImagePath(id);
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                return;
+            var deleted = Path.Combine(Folder, DeletedFolderName);
+            Directory.CreateDirectory(deleted);
+            File.Move(path, Path.Combine(deleted, $"{SafeId(id)}_{DateTime.Now:yyyyMMdd_HHmmss}.png"));
+        }
+
         /// <summary>Moves the file to Vacancies\_deleted, so a mistake can still be undone by hand.</summary>
         public void Delete(string id)
         {
@@ -89,6 +118,7 @@ namespace Win11DesktopApp.Services
             Directory.CreateDirectory(deleted);
             var target = Path.Combine(deleted, $"{SafeId(id)}_{DateTime.Now:yyyyMMdd_HHmmss}.json");
             File.Move(path, target);
+            DeleteImage(id);
         }
 
         public VacancyPageSettings GetPageSettings()

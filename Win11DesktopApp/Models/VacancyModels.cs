@@ -28,6 +28,10 @@ namespace Win11DesktopApp.Models
         public string Pay { get; set; } = string.Empty;
         /// <summary>Conditions, one per line (housing, transport, shifts...).</summary>
         public string Conditions { get; set; } = string.Empty;
+        /// <summary>Housing: empty = not said, free, paid or none (see <see cref="VacancyHousing"/>).</summary>
+        public string Housing { get; set; } = string.Empty;
+        /// <summary>Price of paid housing as typed, e.g. "3000 Kč/міс".</summary>
+        public string HousingPrice { get; set; } = string.Empty;
         /// <summary>Public text for job seekers (what the work is).</summary>
         public string Description { get; set; } = string.Empty;
         /// <summary>Private notes, never exported.</summary>
@@ -54,6 +58,20 @@ namespace Win11DesktopApp.Models
         public const string Open = "open";
         public const string Paused = "paused";
         public const string Closed = "closed";
+    }
+
+    public static class VacancyHousing
+    {
+        public const string NotSet = "";
+        public const string Free = "free";
+        public const string Paid = "paid";
+        public const string None = "none";
+    }
+
+    /// <summary>What the AI wrote: poster text, Facebook post and the tidied conditions.</summary>
+    public sealed record VacancyAiResult(string Description, string Ad, string Conditions)
+    {
+        public bool IsEmpty => string.IsNullOrWhiteSpace(Description) && string.IsNullOrWhiteSpace(Ad) && string.IsNullOrWhiteSpace(Conditions);
     }
 
     public class VacancyManualPerson

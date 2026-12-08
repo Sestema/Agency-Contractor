@@ -135,6 +135,9 @@ namespace Win11DesktopApp.EmployeeModels
     {
         public string CompanyName { get; set; } = string.Empty;
 
+        /// <summary>People working today (shown beside the name).</summary>
+        public int EmployeeCount { get; set; }
+
         private bool _isChecked = true;
         public bool IsChecked
         {

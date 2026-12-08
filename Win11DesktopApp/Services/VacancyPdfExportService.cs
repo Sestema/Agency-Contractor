@@ -133,6 +133,119 @@ namespace Win11DesktopApp.Services
         }
 
         /// <summary>
+        /// A square 1080×1080 PNG in the poster's style for Facebook and Viber: position, city, pay, who is
+        /// needed, a few conditions and the phone. Text that does not fit is scaled down, never cut.
+        /// </summary>
+        public static byte[] GenerateSquareImage(VacancyPdfItem item, VacancyPageSettings contact, VacancyPdfLabels labels)
+        {
+            var images = Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Size(540, 540, Unit.Point);
+                    page.Margin(0);
+                    page.PageColor(Colors.White);
+                    page.DefaultTextStyle(style => style.FontFamily("Segoe UI").FontSize(14).FontColor(Ink));
+
+                    page.Header().Background(Green).PaddingHorizontal(30).PaddingVertical(22).Column(header =>
+                    {
+                        var top = string.IsNullOrWhiteSpace(item.NeededFrom)
+                            ? labels.Urgent
+                            : $"{labels.Urgent} · {string.Format(CultureInfo.CurrentCulture, labels.FromFmt, item.NeededFrom)}";
+                        header.Item().Text(top).FontSize(12).Bold().FontColor(Colors.White).LetterSpacing(0.05f);
+                        header.Item().PaddingTop(4).Text(item.Position).FontSize(30).Bold().FontColor(Colors.White).LineHeight(1.1f);
+                        if (!string.IsNullOrWhiteSpace(item.City))
+                            header.Item().PaddingTop(2).Text(item.City).FontSize(16).FontColor(Colors.White);
+                    });
+
+                    page.Content().PaddingHorizontal(30).PaddingTop(24).PaddingBottom(12).ScaleToFit().Column(body =>
+                    {
+                        if (!string.IsNullOrWhiteSpace(item.Pay))
+                            body.Item().Text(item.Pay).FontSize(50).Bold().FontColor(GreenDark);
+
+                        var chips = Chips(item, labels).ToList();
+                        if (chips.Count > 0)
+                        {
+                            body.Item().PaddingTop(12).Inlined(inlined =>
+                            {
+                                inlined.Spacing(6);
+                                foreach (var (text, bg, fg) in chips)
+                                    inlined.Item().Background(bg).PaddingHorizontal(12).PaddingVertical(5)
+                                        .Text(text).FontSize(18).Bold().FontColor(fg);
+                            });
+                        }
+
+                        foreach (var condition in item.Conditions.Where(line => !string.IsNullOrWhiteSpace(line)).Take(5))
+                        {
+                            body.Item().PaddingTop(12).Text(text =>
+                            {
+                                text.Span("✓  ").FontSize(21).Bold().FontColor(Green);
+                                text.Span(condition.Trim()).FontSize(21);
+                            });
+                        }
+                    });
+
+                    page.Footer().Background(GreenBg).PaddingHorizontal(30).PaddingVertical(14).Row(row =>
+                    {
+                        row.RelativeItem().AlignMiddle().Column(left =>
+                        {
+                            if (!string.IsNullOrWhiteSpace(contact.ContactPhone))
+                                left.Item().Text(contact.ContactPhone).FontSize(24).Bold().FontColor(GreenText);
+                            if (!string.IsNullOrWhiteSpace(contact.ContactNote))
+                                left.Item().Text(contact.ContactNote).FontSize(12).FontColor(GreenDark);
+                        });
+                        if (!string.IsNullOrWhiteSpace(contact.AgencyName))
+                            row.AutoItem().AlignBottom().Text(contact.AgencyName).FontSize(12).FontColor(GreenDark);
+                    });
+                });
+            }).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 144 });
+            return images.First();
+        }
+
+        /// <summary>
+        /// The AI background with the advert's text on top: the headline on a green band, the points and
+        /// the phone on a light band. 1080×1080 PNG. Long text is scaled down, never cut.
+        /// </summary>
+        public static byte[] ComposeAdPicture(byte[] background, VacancyAiWriter.AdPictureText text)
+        {
+            var images = Document.Create(container =>
+            {
+                container.Page(page =>
+                {
+                    page.Size(540, 540, Unit.Point);
+                    page.Margin(0);
+                    page.DefaultTextStyle(style => style.FontFamily("Segoe UI").FontSize(14).FontColor(Ink));
+                    page.Content().Layers(layers =>
+                    {
+                        layers.PrimaryLayer().Image(background).FitUnproportionally();
+                        if (text.Headline.Length > 0)
+                        {
+                            layers.Layer().AlignTop().Background(Green).PaddingHorizontal(26).PaddingVertical(18).MaxHeight(130).ScaleToFit()
+                                .AlignCenter().Text(text.Headline).FontSize(30).Bold().FontColor(Colors.White).AlignCenter().LineHeight(1.1f);
+                        }
+                        if (text.Lines.Count > 0 || text.Phone.Length > 0)
+                        {
+                            layers.Layer().AlignBottom().Background(Colors.White).PaddingHorizontal(26).PaddingTop(16).PaddingBottom(18).MaxHeight(240).ScaleToFit().Column(bottom =>
+                            {
+                                foreach (var line in text.Lines)
+                                {
+                                    bottom.Item().PaddingBottom(5).Text(span =>
+                                    {
+                                        span.Span("✓  ").FontSize(20).Bold().FontColor(Green);
+                                        span.Span(line).FontSize(20).SemiBold();
+                                    });
+                                }
+                                if (text.Phone.Length > 0)
+                                    bottom.Item().PaddingTop(text.Lines.Count > 0 ? 6 : 0).Text(text.Phone).FontSize(28).Bold().FontColor(GreenDark);
+                            });
+                        }
+                    });
+                });
+            }).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 144 });
+            return images.First();
+        }
+
+        /// <summary>
         /// All given positions on A4 pages, one card per position: firm and pay on top, then position and
         /// city, how many people are still needed and a few words about the work. A card never splits.
         /// </summary>

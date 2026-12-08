@@ -408,6 +408,13 @@
                                             <TextBlock Text="{DynamicResource VacPdfPoster}"/>
                                         </StackPanel>
                                     </Button>
+                                    <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.ExportImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            ToolTip="{DynamicResource VacImageTip}" Margin="0,0,6,6">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{DynamicResource VacImage}"/>
+                                        </StackPanel>
+                                    </Button>
                                     <Button Command="{Binding DataContext.TogglePausedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,6,6">
                                         <Button.Style>
                                             <Style TargetType="Button" BasedOn="{StaticResource VacSoftButton}">
@@ -578,6 +585,65 @@
                             <TextBlock Text="{DynamicResource VacAdEmpty}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource TertiaryForegroundBrush}"
                                        TextWrapping="Wrap" Visibility="{Binding HasAdText, Converter={StaticResource InvBoolToVis}}"/>
 
+                            <!-- AI picture: drawn by Gemini, kept in Vacancies\_images -->
+                            <Grid Margin="0,18,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{DynamicResource VacAiImageTitle}" Style="{StaticResource VacSectionTitle}" Margin="0" VerticalAlignment="Center"/>
+                                <WrapPanel Grid.Column="1" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource VacAiButton}" Margin="0,0,6,0"
+                                            Command="{Binding DataContext.GenerateAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="✨" Margin="0,0,5,0" VerticalAlignment="Center"/>
+                                            <TextBlock VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Text" Value="{DynamicResource VacAiImageDraw}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DataContext.HasAiImage, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                                <Setter Property="Text" Value="{DynamicResource VacAiImageAgain}"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger Binding="{Binding DataContext.IsAiImageBusy, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                                                                <Setter Property="Text" Value="{DynamicResource VacAiImageBusy}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding DataContext.HasAiImage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                        <Button Style="{StaticResource VacSoftButton}" Margin="0,0,6,0"
+                                                Command="{Binding DataContext.CopyAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource VacAiImageCopy}"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource VacSoftButton}" Margin="0,0,6,0"
+                                                Command="{Binding DataContext.SaveAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="{DynamicResource VacAiImageSaveAs}"/>
+                                            </StackPanel>
+                                        </Button>
+                                        <Button Style="{StaticResource VacSoftButton}" ToolTip="{DynamicResource VacAiImageDelete}"
+                                                Command="{Binding DataContext.DeleteAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                                        </Button>
+                                    </StackPanel>
+                                </WrapPanel>
+                            </Grid>
+                            <Border CornerRadius="0" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" HorizontalAlignment="Left"
+                                    Visibility="{Binding DataContext.HasAiImage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                <Image Source="{Binding DataContext.AiImage, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                       MaxWidth="360" MaxHeight="360" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                            <TextBlock Text="{DynamicResource VacAiImageEmpty}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource TertiaryForegroundBrush}"
+                                       TextWrapping="Wrap" Visibility="{Binding DataContext.HasAiImage, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource InvBoolToVis}}"/>
+
                             <!-- Firm note: edited in the position window -->
                             <StackPanel Visibility="{Binding DataContext.HasFirmNote, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Style="{StaticResource VacSectionTitle}">
@@ -684,6 +750,27 @@
                                 </StackPanel>
                             </Grid>
 
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="12"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{DynamicResource VacFieldHousing}" Style="{StaticResource VacLabel}"/>
+                                    <ComboBox Style="{StaticResource ThemedComboBox}" FocusVisualStyle="{x:Null}" Height="34" Margin="0,0,0,10"
+                                              ItemsSource="{Binding HousingOptions}" DisplayMemberPath="Label"
+                                              SelectedValuePath="Key" SelectedValue="{Binding Housing}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Visibility="{Binding IsHousingPaid, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="{DynamicResource VacFieldHousingPrice}" Style="{StaticResource VacLabel}"/>
+                                    <TextBox Style="{StaticResource VacInput}" Text="{Binding HousingPrice, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="{DynamicResource VacHousingPriceHint}"/>
+                                </StackPanel>
+                            </Grid>
+
                             <TextBlock Text="{DynamicResource VacFieldConditions}" Style="{StaticResource VacLabel}"/>
                             <TextBox Style="{StaticResource VacMultiline}" Height="86" Text="{Binding Conditions, UpdateSourceTrigger=PropertyChanged}"/>
 
@@ -709,11 +796,34 @@
                             <TextBox Style="{StaticResource VacMultiline}" Height="120" FontFamily="{StaticResource VacEmojiFont}"
                                      Text="{Binding AdText, UpdateSourceTrigger=PropertyChanged}"/>
 
-                            <TextBlock Text="{DynamicResource VacFieldFirmNote}" Style="{StaticResource VacLabel}"/>
-                            <TextBox Style="{StaticResource VacMultiline}" Height="60" Text="{Binding FirmNote, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ToggleButton IsChecked="{Binding AreNotesOpen}" Cursor="Hand" FocusVisualStyle="{x:Null}" HorizontalAlignment="Left" Margin="0,2,0,8">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <StackPanel Orientation="Horizontal" Background="Transparent">
+                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,8,0"/>
+                                            <TextBlock x:Name="Caption" Text="{DynamicResource VacNotesBlock}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsChecked" Value="True">
+                                                <Setter TargetName="Arrow" Property="Text" Value="&#xE70D;"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="Caption" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                <Setter TargetName="Arrow" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <StackPanel Visibility="{Binding AreNotesOpen, Converter={StaticResource BoolToVis}}" Margin="18,0,0,0">
+                                <TextBlock Text="{DynamicResource VacFieldNotes}" Style="{StaticResource VacLabel}"/>
+                                <TextBox Style="{StaticResource VacMultiline}" Height="60" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
 
-                            <TextBlock Text="{DynamicResource VacFieldNotes}" Style="{StaticResource VacLabel}"/>
-                            <TextBox Style="{StaticResource VacMultiline}" Height="60" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="{DynamicResource VacFieldFirmNote}" Style="{StaticResource VacLabel}"/>
+                                <TextBox Style="{StaticResource VacMultiline}" Height="60" Text="{Binding FirmNote, UpdateSourceTrigger=PropertyChanged}"/>
+                            </StackPanel>
                         </StackPanel>
                     </ScrollViewer>
                     <Grid Grid.Row="2" Margin="0,14,0,0">

@@ -162,6 +162,7 @@ namespace Win11DesktopApp.ViewModels
                 OnPropertyChanged(nameof(AllCompaniesSelected));
                 foreach (var f in CompanyFilters.Where(f => f.IsVisible))
                     f.IsChecked = isChecked;
+                OnPropertyChanged(nameof(CompanySelectedCount));
             }
             finally
             {
@@ -188,6 +189,8 @@ namespace Win11DesktopApp.ViewModels
         }
 
         public int CompanyTotalCount => CompanyFilters.Count;
+        public int CompanySelectedCount => CompanyFilters.Count(f => f.IsChecked);
+        public int CompanyEmployeeTotal => CompanyFilters.Sum(f => f.EmployeeCount);
         public int CompanyVisibleCount => CompanyFilters.Count(f => f.IsVisible);
         public bool CompanyHasHidden => CompanyVisibleCount < CompanyTotalCount;
         public bool CompanyHasItems => CompanyTotalCount > 0;
@@ -210,6 +213,7 @@ namespace Win11DesktopApp.ViewModels
                 OnPropertyChanged(nameof(AllAgenciesSelected));
                 foreach (var f in AgencyFilters.Where(f => f.IsVisible))
                     f.IsChecked = isChecked;
+                OnPropertyChanged(nameof(AgencySelectedCount));
             }
             finally
             {
@@ -236,6 +240,8 @@ namespace Win11DesktopApp.ViewModels
         }
 
         public int AgencyTotalCount => AgencyFilters.Count;
+        public int AgencySelectedCount => AgencyFilters.Count(f => f.IsChecked);
+        public int AgencyEmployeeTotal => AgencyFilters.Sum(f => f.EmployeeCount);
         public int AgencyVisibleCount => AgencyFilters.Count(f => f.IsVisible);
         public bool AgencyHasHidden => AgencyVisibleCount < AgencyTotalCount;
         public bool AgencyHasItems => AgencyTotalCount > 0;
@@ -1091,7 +1097,7 @@ namespace Win11DesktopApp.ViewModels
             CompanyFilters.Clear();
             foreach (var filter in result.CompanyFilters)
             {
-                var cf = new CompanyFilter { CompanyName = filter.Name, IsChecked = filter.IsChecked };
+                var cf = new CompanyFilter { CompanyName = filter.Name, IsChecked = filter.IsChecked, EmployeeCount = filter.EmployeeCount };
                 cf.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CompanyFilter.IsChecked) && !_syncingSelectAllCompanies) UpdateAllCompaniesState(); };
                 CompanyFilters.Add(cf);
             }
@@ -1099,7 +1105,7 @@ namespace Win11DesktopApp.ViewModels
             AgencyFilters.Clear();
             foreach (var filter in result.AgencyFilters)
             {
-                var af = new CompanyFilter { CompanyName = filter.Name, IsChecked = filter.IsChecked };
+                var af = new CompanyFilter { CompanyName = filter.Name, IsChecked = filter.IsChecked, EmployeeCount = filter.EmployeeCount };
                 af.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(CompanyFilter.IsChecked) && !_syncingSelectAllAgencies) UpdateAllAgenciesState(); };
                 AgencyFilters.Add(af);
             }
@@ -1115,7 +1121,9 @@ namespace Win11DesktopApp.ViewModels
             OnPropertyChanged(nameof(CompanyHasHidden));
             OnPropertyChanged(nameof(AgencyHasHidden));
             OnPropertyChanged(nameof(CompanyHasItems));
+            OnPropertyChanged(nameof(CompanyEmployeeTotal));
             OnPropertyChanged(nameof(AgencyHasItems));
+            OnPropertyChanged(nameof(AgencyEmployeeTotal));
         }
 
         private async Task GenerateReportAsync()
@@ -1192,6 +1200,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 _allCompaniesSelected = newState;
                 OnPropertyChanged(nameof(AllCompaniesSelected));
+                OnPropertyChanged(nameof(CompanySelectedCount));
             }
             finally
             {
@@ -1218,6 +1227,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 _allAgenciesSelected = newState;
                 OnPropertyChanged(nameof(AllAgenciesSelected));
+                OnPropertyChanged(nameof(AgencySelectedCount));
             }
             finally
             {
@@ -1324,7 +1334,7 @@ namespace Win11DesktopApp.ViewModels
             CancellationToken token)
         {
             var companyFilters = new List<FilterItemState>();
-            var agencyNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var agencyCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             var archiveLog = historySnapshot.ArchiveLog;
             var archivedEmployees = historySnapshot.ArchivedEmployees;
             var firmHistory = historySnapshot.FirmHistory;
@@ -1353,19 +1363,25 @@ namespace Win11DesktopApp.ViewModels
                 if (!HasFirmDataInRange(company.Name, archiveLog, archivedEmployees, firmHistory, GetEmployeesCached, dateFrom, dateTo))
                     continue;
 
+                var activeToday = FilterByDateRange(GetEmployeesCached(company.Name), DateTime.Today, DateTime.Today).Count;
                 companyFilters.Add(new FilterItemState(
                     company.Name,
-                    selectedCompanies.TryGetValue(company.Name, out var isChecked) ? isChecked : true));
+                    selectedCompanies.TryGetValue(company.Name, out var isChecked) ? isChecked : true,
+                    activeToday));
 
                 if (company.Agency != null && !string.IsNullOrWhiteSpace(company.Agency.Name))
-                    agencyNames.Add(company.Agency.Name.Trim());
+                {
+                    var agencyName = company.Agency.Name.Trim();
+                    agencyCounts[agencyName] = agencyCounts.GetValueOrDefault(agencyName) + activeToday;
+                }
             }
 
-            var agencyFilters = agencyNames
-                .OrderBy(n => n)
-                .Select(agencyName => new FilterItemState(
-                    agencyName,
-                    selectedAgencies.TryGetValue(agencyName, out var isChecked) ? isChecked : true))
+            var agencyFilters = agencyCounts
+                .OrderBy(a => a.Key)
+                .Select(a => new FilterItemState(
+                    a.Key,
+                    selectedAgencies.TryGetValue(a.Key, out var isChecked) ? isChecked : true,
+                    a.Value))
                 .ToList();
 
             return new FilterLoadResult(
@@ -3139,7 +3155,7 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        private sealed record FilterItemState(string Name, bool IsChecked);
+        private sealed record FilterItemState(string Name, bool IsChecked, int EmployeeCount);
 
         private sealed record ReportHistorySnapshot(
             List<ArchiveLogEntry> ArchiveLog,

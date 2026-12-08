@@ -60,6 +60,11 @@ namespace Win11DesktopApp.ViewModels
             RemovePersonCommand = new RelayCommand(o => RemovePerson(o as VacancyFoundRow));
             SaveContactCommand = new RelayCommand(_ => SaveContact());
             ExportPosterCommand = new RelayCommand(_ => ExportPoster(), _ => Selected != null);
+            ExportImageCommand = new RelayCommand(_ => ExportImage(), _ => Selected != null);
+            GenerateAiImageCommand = new AsyncRelayCommand(_ => GenerateAiImageAsync(), _ => Selected != null && !IsAiImageBusy);
+            CopyAiImageCommand = new RelayCommand(_ => CopyAiImage(), _ => AiImage != null);
+            SaveAiImageCommand = new RelayCommand(_ => SaveAiImage(), _ => AiImage != null);
+            DeleteAiImageCommand = new RelayCommand(_ => DeleteAiImage(), _ => AiImage != null && !IsAiImageBusy);
             ExportListCommand = new RelayCommand(_ => ExportList());
 
             _ = LoadAsync();
@@ -79,6 +84,11 @@ namespace Win11DesktopApp.ViewModels
         public ICommand RemovePersonCommand { get; }
         public ICommand SaveContactCommand { get; }
         public ICommand ExportPosterCommand { get; }
+        public ICommand ExportImageCommand { get; }
+        public ICommand GenerateAiImageCommand { get; }
+        public ICommand CopyAiImageCommand { get; }
+        public ICommand SaveAiImageCommand { get; }
+        public ICommand DeleteAiImageCommand { get; }
         public ICommand ExportListCommand { get; }
 
 
@@ -94,6 +104,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 OnPropertyChanged(nameof(HasSelected));
                 LoadFirmNote();
+                LoadAiImage();
                 CommandManager.InvalidateRequerySuggested();
             }
         }
@@ -427,7 +438,7 @@ namespace Win11DesktopApp.ViewModels
         // ===== advert =====
 
         /// <summary>Asks the AI for a poster description and a Facebook post. Null when it could not.</summary>
-        private async Task<(string Description, string Ad)?> WriteWithAiAsync(Vacancy vacancy, string draft)
+        private async Task<VacancyAiResult?> WriteWithAiAsync(Vacancy vacancy, string draft)
         {
             if (_gemini == null || !_gemini.IsConfigured)
             {
@@ -445,7 +456,7 @@ namespace Win11DesktopApp.ViewModels
                     return null;
                 }
                 var result = VacancyAiWriter.ParseAnswer(answer);
-                return string.IsNullOrWhiteSpace(result.Ad) && string.IsNullOrWhiteSpace(result.Description) ? null : result;
+                return result.IsEmpty ? null : result;
             }
             catch (Exception ex)
             {
@@ -467,7 +478,7 @@ namespace Win11DesktopApp.ViewModels
             var from = VacancyItemViewModel.FormatDate(v.NeededFrom);
             if (from.Length > 0)
                 sb.AppendLine(string.Format(Res("VacAdFromFmt"), from));
-            foreach (var line in SplitLines(v.Conditions))
+            foreach (var line in ConditionLines(v))
                 sb.AppendLine("✔ " + line);
             if (!string.IsNullOrWhiteSpace(v.Description))
             {
@@ -490,6 +501,23 @@ namespace Win11DesktopApp.ViewModels
             if (v.Couples > 0) parts.Add(string.Format(Res("VacChipCouplesFmt"), v.Couples));
             if (v.Anyone > 0) parts.Add(string.Format(Res("VacChipAnyoneFmt"), v.Anyone));
             return string.Join(", ", parts);
+        }
+
+        /// <summary>Housing line (when it is chosen) and then the conditions, one per line.</summary>
+        internal static List<string> ConditionLines(Vacancy v)
+        {
+            var lines = new List<string>();
+            var housing = v.Housing switch
+            {
+                VacancyHousing.Free => Res("VacHousingFree"),
+                VacancyHousing.Paid => string.IsNullOrWhiteSpace(v.HousingPrice) ? Res("VacHousingPaid") : string.Format(Res("VacHousingPaidFmt"), v.HousingPrice.Trim()),
+                VacancyHousing.None => Res("VacHousingNone"),
+                _ => string.Empty
+            };
+            if (housing.Length > 0)
+                lines.Add(housing);
+            lines.AddRange(SplitLines(v.Conditions));
+            return lines;
         }
 
         internal static List<string> SplitLines(string? text)
@@ -600,7 +628,7 @@ namespace Win11DesktopApp.ViewModels
                 Pay = v.Pay,
                 NeededFrom = VacancyItemViewModel.FormatDate(v.NeededFrom),
                 Description = v.Description,
-                Conditions = SplitLines(v.Conditions),
+                Conditions = ConditionLines(v),
                 Men = item.MenLeft,
                 Women = item.WomenLeft,
                 Couples = item.CouplesLeft,
@@ -617,6 +645,248 @@ namespace Win11DesktopApp.ViewModels
             if (path == null)
                 return;
             RunExport(path, () => VacancyPdfExportService.GeneratePoster(path, ToPdfItem(Selected), Contact(), PdfLabels()));
+        }
+
+        /// <summary>Square picture for Facebook / Viber: copied to the clipboard and, if wanted, saved as PNG.</summary>
+        private void ExportImage()
+        {
+            if (Selected == null)
+                return;
+            byte[] png;
+            try
+            {
+                png = VacancyPdfExportService.GenerateSquareImage(ToPdfItem(Selected), Contact(), PdfLabels());
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("VacanciesViewModel.ExportImage", ex);
+                ToastService.Instance.Warning(Res("VacImageError"));
+                return;
+            }
+
+            try
+            {
+                var image = new System.Windows.Media.Imaging.BitmapImage();
+                using (var stream = new MemoryStream(png))
+                {
+                    image.BeginInit();
+                    image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    image.StreamSource = stream;
+                    image.EndInit();
+                }
+                image.Freeze();
+                Clipboard.SetImage(image);
+                ToastService.Instance.Success(Res("VacImageCopied"));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.ExportImage", ex.Message);
+            }
+
+            var name = VacancyService.SafeFileName(string.IsNullOrWhiteSpace(Selected.Position) ? Selected.FirmName : Selected.Position);
+            var dialog = new SaveFileDialog
+            {
+                FileName = $"{Res("VacPdfFilePrefix")} {name}.png",
+                DefaultExt = ".png",
+                Filter = "PNG (*.png)|*.png"
+            };
+            if (dialog.ShowDialog() != true)
+                return;
+            try
+            {
+                File.WriteAllBytes(dialog.FileName, png);
+            }
+            catch (IOException ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.ExportImage", ex.Message);
+                ToastService.Instance.Warning(Res("VacPdfFileBusy"));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("VacanciesViewModel.ExportImage", ex);
+                ToastService.Instance.Warning(Res("VacImageError"));
+            }
+        }
+
+        // ===== AI picture (Vacancies\_images\{id}.png, shared through OneDrive) =====
+
+        private System.Windows.Media.Imaging.BitmapSource? _aiImage;
+        public System.Windows.Media.Imaging.BitmapSource? AiImage
+        {
+            get => _aiImage;
+            private set
+            {
+                if (SetProperty(ref _aiImage, value))
+                {
+                    OnPropertyChanged(nameof(HasAiImage));
+                    CommandManager.InvalidateRequerySuggested();
+                }
+            }
+        }
+        public bool HasAiImage => AiImage != null;
+
+        private bool _isAiImageBusy;
+        public bool IsAiImageBusy
+        {
+            get => _isAiImageBusy;
+            private set
+            {
+                if (SetProperty(ref _isAiImageBusy, value))
+                    CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private void LoadAiImage()
+        {
+            try
+            {
+                var path = Selected == null ? string.Empty : _service.ImagePath(Selected.Id);
+                AiImage = string.IsNullOrEmpty(path) || !File.Exists(path) ? null : LoadBitmap(File.ReadAllBytes(path));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.LoadAiImage", ex.Message);
+                AiImage = null;
+            }
+        }
+
+        private static System.Windows.Media.Imaging.BitmapImage LoadBitmap(byte[] bytes)
+        {
+            var image = new System.Windows.Media.Imaging.BitmapImage();
+            using (var stream = new MemoryStream(bytes))
+            {
+                image.BeginInit();
+                image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                image.StreamSource = stream;
+                image.EndInit();
+            }
+            image.Freeze();
+            return image;
+        }
+
+        /// <summary>Whatever the model sends (PNG, JPEG, any shape), a centred square PNG comes out.</summary>
+        private static byte[] ToSquarePng(byte[] bytes)
+        {
+            using var input = new MemoryStream(bytes);
+            var frame = System.Windows.Media.Imaging.BitmapFrame.Create(input,
+                System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+            System.Windows.Media.Imaging.BitmapSource square = frame;
+            var side = Math.Min(frame.PixelWidth, frame.PixelHeight);
+            if (frame.PixelWidth != frame.PixelHeight && side > 0)
+                square = new System.Windows.Media.Imaging.CroppedBitmap(frame,
+                    new Int32Rect((frame.PixelWidth - side) / 2, (frame.PixelHeight - side) / 2, side, side));
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(square));
+            using var output = new MemoryStream();
+            encoder.Save(output);
+            return output.ToArray();
+        }
+
+        private async Task GenerateAiImageAsync()
+        {
+            if (Selected == null || IsAiImageBusy)
+                return;
+            if (_gemini == null || !_gemini.IsConfigured)
+            {
+                ToastService.Instance.Warning(Res("AIChatNoModel"));
+                return;
+            }
+
+            var item = Selected;
+            IsAiImageBusy = true;
+            try
+            {
+                // Text only from the advert; with no advert yet, the plain one from the fields.
+                var ad = string.IsNullOrWhiteSpace(item.AdText)
+                    ? ComposeAd(item.Model, item, ContactPhone ?? string.Empty, ContactNote ?? string.Empty)
+                    : item.AdText;
+                var text = VacancyAiWriter.ParseAdForPicture(ad);
+                var result = await _gemini.GenerateImageAsync(VacancyAiWriter.BuildBackgroundPrompt(item.Model));
+                if (!result.Ok)
+                {
+                    LoggingService.LogWarning("VacanciesViewModel.GenerateAiImageAsync", result.Error);
+                    var key = result.Error == GeminiImageResult.NoImageModel ? "VacAiImageNoModel" : VacancyAiWriter.ErrorKey(result.Error);
+                    ToastService.Instance.Warning(Res(key == "VacAiError" ? "VacAiImageFailed" : key));
+                    return;
+                }
+
+                var background = ToSquarePng(result.Bytes!);
+                var png = await Task.Run(() => VacancyPdfExportService.ComposeAdPicture(background, text));
+                await Task.Run(() => _service.SaveImage(item.Id, png));
+                if (ReferenceEquals(Selected, item))
+                    LoadAiImage();
+                ToastService.Instance.Success(Res("VacAiImageDone"));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("VacanciesViewModel.GenerateAiImageAsync", ex);
+                ToastService.Instance.Warning(Res("VacAiImageFailed"));
+            }
+            finally
+            {
+                IsAiImageBusy = false;
+            }
+        }
+
+        private void CopyAiImage()
+        {
+            if (AiImage == null)
+                return;
+            try
+            {
+                Clipboard.SetImage(AiImage);
+                ToastService.Instance.Success(Res("VacImageCopied"));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.CopyAiImage", ex.Message);
+            }
+        }
+
+        private void SaveAiImage()
+        {
+            if (Selected == null || AiImage == null)
+                return;
+            var source = _service.ImagePath(Selected.Id);
+            var name = VacancyService.SafeFileName(string.IsNullOrWhiteSpace(Selected.Position) ? Selected.FirmName : Selected.Position);
+            var dialog = new SaveFileDialog
+            {
+                FileName = $"{Res("VacPdfFilePrefix")} {name}.png",
+                DefaultExt = ".png",
+                Filter = "PNG (*.png)|*.png"
+            };
+            if (dialog.ShowDialog() != true)
+                return;
+            try
+            {
+                File.Copy(source, dialog.FileName, overwrite: true);
+            }
+            catch (IOException ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.SaveAiImage", ex.Message);
+                ToastService.Instance.Warning(Res("VacPdfFileBusy"));
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("VacanciesViewModel.SaveAiImage", ex);
+                ToastService.Instance.Warning(Res("VacImageError"));
+            }
+        }
+
+        private void DeleteAiImage()
+        {
+            if (Selected == null)
+                return;
+            try
+            {
+                _service.DeleteImage(Selected.Id);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("VacanciesViewModel.DeleteAiImage", ex.Message);
+                ToastService.Instance.Warning(Res("VacSaveError"));
+            }
+            LoadAiImage();
         }
 
         private void ExportList()

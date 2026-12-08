@@ -29,6 +29,14 @@ namespace Win11DesktopApp.Services
         public int ToolCallsUsed { get; init; }
     }
 
+    /// <summary>A picture drawn by Gemini, or why there is none.</summary>
+    public sealed record GeminiImageResult(byte[]? Bytes, string Error)
+    {
+        public bool Ok => Bytes is { Length: > 0 };
+        /// <summary>The key has no model that can draw.</summary>
+        public const string NoImageModel = "[Error: no image model]";
+    }
+
     public class GeminiApiService
     {
         private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromMinutes(3) };
@@ -517,6 +525,125 @@ namespace Win11DesktopApp.Services
                     ArgumentsJson = functionCall.TryGetProperty("args", out var argsElement) ? argsElement.GetRawText() : "{}"
                 };
             }
+        }
+
+        private string? _imageModel;
+
+        /// <summary>
+        /// Draws a picture from a text prompt. The model is picked from the models this key can use:
+        /// a Gemini model with "image" in its name that supports generateContent, a "flash" one first.
+        /// </summary>
+        public async Task<GeminiImageResult> GenerateImageAsync(string prompt, CancellationToken ct = default)
+        {
+            if (!IsConfigured)
+                return new GeminiImageResult(null, ApiKeyNotSetResponse);
+            try
+            {
+                var model = _imageModel ??= await FindImageModelAsync(ct).ConfigureAwait(false);
+                if (string.IsNullOrEmpty(model))
+                    return new GeminiImageResult(null, GeminiImageResult.NoImageModel);
+
+                var parts = new[] { new { text = prompt } };
+                object withRatio = new
+                {
+                    contents = new[] { new { role = "user", parts } },
+                    generationConfig = new { responseModalities = new[] { "TEXT", "IMAGE" }, imageConfig = new { aspectRatio = "1:1" } }
+                };
+                var raw = await SendRawRequest(withRatio, ct, model).ConfigureAwait(false);
+                if (IsFailureResponse(raw) && raw.Contains("imageConfig", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Older image models do not know the aspect ratio setting: ask again without it.
+                    object plain = new
+                    {
+                        contents = new[] { new { role = "user", parts } },
+                        generationConfig = new { responseModalities = new[] { "TEXT", "IMAGE" } }
+                    };
+                    raw = await SendRawRequest(plain, ct, model).ConfigureAwait(false);
+                }
+                if (IsFailureResponse(raw))
+                    return new GeminiImageResult(null, raw);
+
+                var bytes = ExtractImage(raw);
+                return bytes == null
+                    ? new GeminiImageResult(null, ParseFailureResponse)
+                    : new GeminiImageResult(bytes, string.Empty);
+            }
+            catch (TaskCanceledException) when (!ct.IsCancellationRequested)
+            {
+                return new GeminiImageResult(null, TimeoutResponse);
+            }
+            catch (HttpRequestException ex)
+            {
+                LoggingService.LogWarning("GeminiApi.GenerateImageAsync", ex.Message);
+                return new GeminiImageResult(null, NetworkErrorResponse);
+            }
+        }
+
+        private async Task<string?> FindImageModelAsync(CancellationToken ct)
+        {
+            using var response = await _http.GetAsync($"{BaseUrl}?key={_apiKey}&pageSize=1000", ct).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                return null;
+            var json = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+            return PickImageModel(json);
+        }
+
+        /// <summary>Chooses a drawing model from the list of models (JSON of models.list).</summary>
+        internal static string? PickImageModel(string modelsJson)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(modelsJson);
+                if (!doc.RootElement.TryGetProperty("models", out var models) || models.ValueKind != JsonValueKind.Array)
+                    return null;
+                var names = new List<string>();
+                foreach (var model in models.EnumerateArray())
+                {
+                    var name = model.TryGetProperty("name", out var n) ? n.GetString() ?? string.Empty : string.Empty;
+                    if (name.StartsWith("models/", StringComparison.Ordinal))
+                        name = name["models/".Length..];
+                    var canGenerate = model.TryGetProperty("supportedGenerationMethods", out var methods)
+                        && methods.ValueKind == JsonValueKind.Array
+                        && System.Linq.Enumerable.Any(methods.EnumerateArray(), m => m.GetString() == "generateContent");
+                    if (canGenerate && name.StartsWith("gemini", StringComparison.OrdinalIgnoreCase)
+                        && name.Contains("image", StringComparison.OrdinalIgnoreCase))
+                        names.Add(name);
+                }
+                return System.Linq.Enumerable.FirstOrDefault(
+                    System.Linq.Enumerable.ThenBy(
+                        System.Linq.Enumerable.ThenByDescending(
+                            System.Linq.Enumerable.OrderByDescending(names, n => n.Contains("flash", StringComparison.OrdinalIgnoreCase)),
+                            n => !n.Contains("preview", StringComparison.OrdinalIgnoreCase)),
+                        n => n, StringComparer.OrdinalIgnoreCase));
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>The first picture in a generateContent answer.</summary>
+        internal static byte[]? ExtractImage(string json)
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                var first = GetFirstCandidate(doc.RootElement);
+                if (first == null || !first.Value.TryGetProperty("content", out var content)
+                    || !content.TryGetProperty("parts", out var parts) || parts.ValueKind != JsonValueKind.Array)
+                    return null;
+                foreach (var part in parts.EnumerateArray())
+                {
+                    if ((part.TryGetProperty("inlineData", out var data) || part.TryGetProperty("inline_data", out data))
+                        && data.TryGetProperty("data", out var base64) && base64.GetString() is { Length: > 0 } text)
+                        return Convert.FromBase64String(text);
+                }
+            }
+            catch (Exception ex) when (ex is JsonException or FormatException or InvalidOperationException)
+            {
+                LoggingService.LogWarning("GeminiApi.ExtractImage", ex.Message);
+            }
+            return null;
         }
 
         public static bool IsFailureResponse(string? response)

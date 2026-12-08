@@ -15,24 +15,29 @@ namespace Win11DesktopApp.Services
         public const string SystemPrompt = @"You are a recruiter at a Czech employment agency who writes job adverts for Facebook groups and Viber/Telegram channels.
 The readers are people from Ukraine and other countries looking for work in the Czech Republic, often on a phone.
 
-Write in the same language as the recruiter's draft. If the draft is empty or unclear, write in Ukrainian.
+Write everything in the language given as ""Output language"", whatever language the data or the draft is in.
+Job titles may stay in Czech when they have no common translation, but explain them in the output language.
 
 Rules:
-- Use ONLY facts from the data and the draft. Never invent pay, housing, bonuses, dates, requirements or anything else.
+- Use ONLY the facts listed in the data and the draft. Never invent pay, housing, bonuses, dates, tasks, requirements or anything else.
+- When something is not listed, do not mention it at all. For example: no ""People needed"" means you do not say who the job suits; no ""Housing"" means you do not mention housing.
 - Never mention the employer's company name.
 - Short and to the point. No long introductions, no clichés like ""a great opportunity"" or ""dynamic team"".
-- Fix the spelling and grammar of the draft.
+- Fix spelling and grammar.
 
-Return ONLY a JSON object, no markdown fences, with two fields:
+Return ONLY a JSON object, no markdown fences, with three fields:
 {
-  ""description"": ""2-3 plain sentences about the work itself for a printed poster: what people will do and who fits. No emoji, no pay, no phone, no list."",
-  ""ad"": ""A Facebook post, 6-10 short lines: line 1 is a catchy headline with a fitting emoji (who is needed and where); then lines starting with ✔ for pay, housing, schedule, start date and who is needed; then 1-2 sentences about the work; the last line is a call to action with the phone if it is given (📞). Max 5 emoji in total. Plain text, line breaks as \n.""
+  ""conditions"": ""The recruiter's conditions rewritten neatly: one short condition per line (\n between lines), no bullets or emoji, correct spelling, the same facts and numbers, nothing added. Leave out housing when Housing is given as its own field. Empty string when there are no conditions."",
+  ""description"": ""2-3 plain sentences about the work itself for a printed poster, only from the data and the draft. No emoji, no pay, no phone, no list. If nothing is known about the work beyond its title, one short sentence."",
+  ""ad"": ""A Facebook post, 5-10 short lines: line 1 is a catchy headline with a fitting emoji (what work and where, only if the place is given); then lines starting with ✔ for each listed fact: pay, housing, schedule and other conditions, start date, who is needed; then at most 1 sentence about the work if the draft says something about it; the last line is a call to action with the phone if it is given (📞). Max 5 emoji in total. Plain text, line breaks as \n.""
 }";
 
         /// <summary>The user message: the data of the position and the recruiter's own words.</summary>
-        public static string BuildRequest(Vacancy vacancy, string draft, string phone, string phoneNote)
+        public static string BuildRequest(Vacancy vacancy, string draft, string phone, string phoneNote, string? language = null)
         {
             var sb = new StringBuilder();
+            sb.AppendLine($"Output language: {language ?? LanguageName(System.Globalization.CultureInfo.CurrentUICulture)}");
+            sb.AppendLine();
             sb.AppendLine("Position data:");
             Add(sb, "Work / position", vacancy.Position);
             Add(sb, "City", vacancy.City);
@@ -46,6 +51,7 @@ Return ONLY a JSON object, no markdown fences, with two fields:
             Add(sb, "People needed", string.Join(", ", people));
             Add(sb, "Pay", vacancy.Pay);
             Add(sb, "Start date", FormatDate(vacancy.NeededFrom));
+            Add(sb, "Housing", HousingFact(vacancy));
             Add(sb, "Conditions", vacancy.Conditions);
             Add(sb, "Contact phone", string.IsNullOrWhiteSpace(phoneNote) ? phone : $"{phone} ({phoneNote})");
             sb.AppendLine();
@@ -55,10 +61,91 @@ Return ONLY a JSON object, no markdown fences, with two fields:
         }
 
         /// <summary>
-        /// Reads {"description","ad"}. Code fences are ignored. When the answer is not JSON,
+        /// Prompt for the background of the Facebook picture: only a scene of the work, no letters at all.
+        /// The text is put on top by the program, so it is always sharp and exactly the advert's text.
+        /// </summary>
+        public static string BuildBackgroundPrompt(Vacancy vacancy)
+        {
+            var sb = new StringBuilder();
+            sb.AppendLine("Create a square (1:1) bright, realistic photo-style picture for a job advert.");
+            sb.AppendLine($"It shows people doing this work: {(string.IsNullOrWhiteSpace(vacancy.Position) ? "general work in a factory or warehouse" : vacancy.Position.Trim())}.");
+            if (!string.IsNullOrWhiteSpace(vacancy.Description))
+                sb.AppendLine($"About the work: {vacancy.Description.Trim()}");
+            sb.AppendLine("Modern, clean and safe workplace, workers in work clothes, friendly mood, natural light.");
+            sb.AppendLine("Keep the main action in the middle of the picture; the top fifth and the bottom third may be plain background.");
+            sb.AppendLine("ABSOLUTELY NO text: no letters, words, numbers, signs, labels, logos, watermarks or captions anywhere in the picture.");
+            return sb.ToString();
+        }
+
+        /// <summary>Text of the picture, taken only from the advert.</summary>
+        public sealed record AdPictureText(string Headline, System.Collections.Generic.IReadOnlyList<string> Lines, string Phone);
+
+        /// <summary>
+        /// Splits the advert for the picture: the first line is the headline, the ✔ lines are the points
+        /// (at most 4) and the 📞 line is the phone. Emoji are removed so no empty squares are drawn.
+        /// When the advert has no ✔ lines, its other short lines are used.
+        /// </summary>
+        public static AdPictureText ParseAdForPicture(string? ad)
+        {
+            var raw = (ad ?? string.Empty).Replace("\r", string.Empty).Split('\n')
+                .Select(line => line.Trim()).Where(line => line.Length > 0).ToList();
+            if (raw.Count == 0)
+                return new AdPictureText(string.Empty, Array.Empty<string>(), string.Empty);
+
+            static bool IsPoint(string line) => line.StartsWith("✔", StringComparison.Ordinal) || line.StartsWith("✓", StringComparison.Ordinal) || line.StartsWith("✅", StringComparison.Ordinal) || line.StartsWith("☑", StringComparison.Ordinal);
+            static bool IsPhone(string line) => line.Contains("📞", StringComparison.Ordinal) || line.Contains("☎", StringComparison.Ordinal);
+
+            var headline = StripEmoji(raw[0]);
+            var rest = raw.Skip(1).ToList();
+            var phoneLine = rest.FirstOrDefault(IsPhone);
+            var phone = phoneLine == null ? string.Empty : StripEmoji(phoneLine);
+
+            var points = rest.Where(IsPoint).ToList();
+            if (points.Count == 0)
+                points = rest.Where(line => !IsPhone(line) && StripEmoji(line).Length is > 0 and <= 60).ToList();
+            var lines = points.Select(StripEmoji).Where(line => line.Length > 0).Take(4).ToList();
+            return new AdPictureText(headline, lines, phone);
+        }
+
+        /// <summary>Removes emoji and pictographs, keeps letters, digits and punctuation.</summary>
+        public static string StripEmoji(string text)
+        {
+            var sb = new StringBuilder(text.Length);
+            for (var i = 0; i < text.Length; i++)
+            {
+                var c = text[i];
+                if (char.IsSurrogate(c))
+                    continue;
+                if (c is '\uFE0F' or '\u200D' or '\u20E3' || (c >= '\u2190' && c <= '\u21FF') || (c >= '\u2300' && c <= '\u23FF')
+                    || (c >= '\u2460' && c <= '\u24FF') || (c >= '\u25A0' && c <= '\u27BF') || (c >= '\u2B00' && c <= '\u2BFF'))
+                    continue;
+                sb.Append(c);
+            }
+            return System.Text.RegularExpressions.Regex.Replace(sb.ToString(), @"\s{2,}", " ").Trim().TrimStart('-', '•', '*', ':').Trim();
+        }
+
+        /// <summary>English name of the interface language, the language the AI writes in.</summary>
+        public static string LanguageName(System.Globalization.CultureInfo culture) => culture.TwoLetterISOLanguageName switch
+        {
+            "ru" => "Russian",
+            "en" => "English",
+            "cs" => "Czech",
+            _ => "Ukrainian"
+        };
+
+        private static string HousingFact(Vacancy vacancy) => vacancy.Housing switch
+        {
+            VacancyHousing.Free => "free of charge",
+            VacancyHousing.Paid => string.IsNullOrWhiteSpace(vacancy.HousingPrice) ? "provided, paid by the worker" : $"provided, the worker pays {vacancy.HousingPrice.Trim()}",
+            VacancyHousing.None => "not provided",
+            _ => string.Empty
+        };
+
+        /// <summary>
+        /// Reads {"conditions","description","ad"}. Code fences are ignored. When the answer is not JSON,
         /// the whole text is taken as the advert and the description stays empty.
         /// </summary>
-        public static (string Description, string Ad) ParseAnswer(string? answer)
+        public static VacancyAiResult ParseAnswer(string? answer)
         {
             var text = (answer ?? string.Empty).Trim();
             if (text.StartsWith("```", StringComparison.Ordinal))
@@ -81,15 +168,28 @@ Return ONLY a JSON object, no markdown fences, with two fields:
                     var root = doc.RootElement;
                     var description = root.TryGetProperty("description", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() ?? string.Empty : string.Empty;
                     var ad = root.TryGetProperty("ad", out var a) && a.ValueKind == JsonValueKind.String ? a.GetString() ?? string.Empty : string.Empty;
-                    if (description.Length > 0 || ad.Length > 0)
-                        return (description.Trim(), ad.Trim());
+                    var conditions = root.TryGetProperty("conditions", out var c) ? ReadLines(c) : string.Empty;
+                    if (description.Length > 0 || ad.Length > 0 || conditions.Length > 0)
+                        return new VacancyAiResult(description.Trim(), ad.Trim(), conditions);
                 }
                 catch (JsonException)
                 {
                 }
             }
 
-            return (string.Empty, text);
+            return new VacancyAiResult(string.Empty, text, string.Empty);
+        }
+
+        /// <summary>Conditions come as text with line breaks or as a list; bullets are dropped.</summary>
+        private static string ReadLines(JsonElement element)
+        {
+            var lines = element.ValueKind switch
+            {
+                JsonValueKind.String => (element.GetString() ?? string.Empty).Split('\n'),
+                JsonValueKind.Array => element.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString() ?? string.Empty).ToArray(),
+                _ => Array.Empty<string>()
+            };
+            return string.Join("\n", lines.Select(line => line.Trim().TrimStart('•', '-', '✔', '✓', '*').Trim()).Where(line => line.Length > 0));
         }
 
         /// <summary>Text key that tells the user why the AI did not answer.</summary>

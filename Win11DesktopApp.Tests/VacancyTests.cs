@@ -184,5 +184,132 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(description, result.Description);
             Assert.Equal(ad, result.Ad);
         }
+
+        [Fact]
+        public void AiRequest_HasHousingAndLanguage_AndSkipsEmptyFields()
+        {
+            var vacancy = new Vacancy { Position = "Třídič odpadů", Pay = "165 Kč/год", Housing = VacancyHousing.Paid, HousingPrice = "3000 Kč" };
+
+            var request = VacancyAiWriter.BuildRequest(vacancy, "", "", "", "Ukrainian");
+
+            Assert.Contains("Output language: Ukrainian", request);
+            Assert.Contains("Housing: provided, the worker pays 3000 Kč", request);
+            Assert.DoesNotContain("People needed", request);
+            Assert.DoesNotContain("City", request);
+            Assert.Contains("Housing: free of charge", VacancyAiWriter.BuildRequest(new Vacancy { Housing = VacancyHousing.Free }, "", "", "", "Czech"));
+            Assert.DoesNotContain("Housing", VacancyAiWriter.BuildRequest(new Vacancy(), "", "", "", "Czech"));
+        }
+
+        [Theory]
+        [InlineData("uk-UA", "Ukrainian")]
+        [InlineData("ru-RU", "Russian")]
+        [InlineData("cs-CZ", "Czech")]
+        [InlineData("en-US", "English")]
+        public void AiLanguage_FollowsInterface(string culture, string expected)
+            => Assert.Equal(expected, VacancyAiWriter.LanguageName(new System.Globalization.CultureInfo(culture)));
+
+        [Theory]
+        [InlineData("{\"conditions\":\"Житло 3000 Kč/міс\\n- До роботи 10 хвилин\",\"description\":\"A\",\"ad\":\"B\"}", "Житло 3000 Kč/міс\nДо роботи 10 хвилин")]
+        [InlineData("{\"conditions\":[\"✔ 2 зміни\",\" \",\"6 днів\"],\"ad\":\"B\"}", "2 зміни\n6 днів")]
+        [InlineData("{\"description\":\"A\",\"ad\":\"B\"}", "")]
+        public void AiAnswer_ReadsTidiedConditions(string answer, string conditions)
+            => Assert.Equal(conditions, VacancyAiWriter.ParseAnswer(answer).Conditions);
+
+        [Fact]
+        public void Editor_KeepsHousing_AndDropsPriceWhenNotPaid()
+        {
+            var editor = new Win11DesktopApp.ViewModels.VacancyEditorViewModel(null, new[] { "AGRO" })
+            {
+                FirmName = "AGRO", Men = "2", Housing = VacancyHousing.Paid, HousingPrice = " 3000 Kč "
+            };
+            var target = new Vacancy();
+            Assert.True(editor.TryApply(target));
+            Assert.Equal(VacancyHousing.Paid, target.Housing);
+            Assert.Equal("3000 Kč", target.HousingPrice);
+
+            editor.Housing = VacancyHousing.Free;
+            Assert.True(editor.TryApply(target));
+            Assert.Equal(VacancyHousing.Free, target.Housing);
+            Assert.Equal(string.Empty, target.HousingPrice);
+        }
+
+        [Fact]
+        public void Editor_NotesAreFolded_UnlessSomethingIsWritten()
+        {
+            Assert.False(new Win11DesktopApp.ViewModels.VacancyEditorViewModel(new Vacancy { FirmName = "AGRO" }, new[] { "AGRO" }).AreNotesOpen);
+            Assert.True(new Win11DesktopApp.ViewModels.VacancyEditorViewModel(new Vacancy { FirmName = "AGRO", Notes = "дзвонити" }, new[] { "AGRO" }).AreNotesOpen);
+            Assert.True(new Win11DesktopApp.ViewModels.VacancyEditorViewModel(new Vacancy { FirmName = "AGRO" }, new[] { "AGRO" }, firmNoteReader: _ => "платить пізно").AreNotesOpen);
+        }
+
+        [Fact]
+        public void BackgroundPrompt_AsksForNoText_AndHasNoFirmOrNotes()
+        {
+            var prompt = VacancyAiWriter.BuildBackgroundPrompt(new Vacancy { FirmName = "SECRET FIRM", Notes = "pays late", Position = "Obsluha VZV", Pay = "200 Kč" });
+            Assert.Contains("Obsluha VZV", prompt);
+            Assert.Contains("NO text", prompt);
+            Assert.DoesNotContain("SECRET", prompt);
+            Assert.DoesNotContain("pays late", prompt);
+            Assert.DoesNotContain("200 Kč", prompt);
+        }
+
+        [Fact]
+        public void AdPictureText_TakesOnlyTheAdvert()
+        {
+            var ad = "🏭 Робота на складі, Jihlava\n✔ 200 Kč/год\n✔ Житло безкоштовне\n✔ 2 зміни\n✔ З 01.12\n✔ Чоловіки\nДовге речення про роботу, яке не потрапляє на картинку бо це не пункт.\n📞 +420 777 123 456 (Viber)";
+            var text = VacancyAiWriter.ParseAdForPicture(ad);
+            Assert.Equal("Робота на складі, Jihlava", text.Headline);
+            Assert.Equal(new[] { "200 Kč/год", "Житло безкоштовне", "2 зміни", "З 01.12" }, text.Lines);
+            Assert.Equal("+420 777 123 456 (Viber)", text.Phone);
+
+            var plain = VacancyAiWriter.ParseAdForPicture("Шукаємо 3 будь-хто на Монтаж\n💰 180 Kč/h\n📅 з 01.12.2026\n📞 +420 777");
+            Assert.Equal(new[] { "180 Kč/h", "з 01.12.2026" }, plain.Lines);
+            Assert.Equal("+420 777", plain.Phone);
+        }
+
+        [Fact]
+        public void ImageModel_IsAGeminiDrawingModel_FlashFirst()
+        {
+            var json = "{\"models\":[" +
+                "{\"name\":\"models/gemini-2.5-flash\",\"supportedGenerationMethods\":[\"generateContent\"]}," +
+                "{\"name\":\"models/imagen-4.0-generate-001\",\"supportedGenerationMethods\":[\"predict\"]}," +
+                "{\"name\":\"models/gemini-3-pro-image-preview\",\"supportedGenerationMethods\":[\"generateContent\"]}," +
+                "{\"name\":\"models/gemini-2.5-flash-image\",\"supportedGenerationMethods\":[\"generateContent\",\"countTokens\"]}]}";
+            Assert.Equal("gemini-2.5-flash-image", GeminiApiService.PickImageModel(json));
+            Assert.Null(GeminiApiService.PickImageModel("{\"models\":[{\"name\":\"models/gemini-2.5-flash\",\"supportedGenerationMethods\":[\"generateContent\"]}]}"));
+            Assert.Null(GeminiApiService.PickImageModel("not json"));
+        }
+
+        [Fact]
+        public void ImageAnswer_IsRead()
+        {
+            var json = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"Here\"},{\"inlineData\":{\"mimeType\":\"image/png\",\"data\":\"AQID\"}}]}}]}";
+            Assert.Equal(new byte[] { 1, 2, 3 }, GeminiApiService.ExtractImage(json));
+            Assert.Null(GeminiApiService.ExtractImage("{\"candidates\":[{\"content\":{\"parts\":[{\"text\":\"no picture\"}]}}]}"));
+        }
+
+        [Fact]
+        public void Image_IsSavedAndDeletedWithThePosition()
+        {
+            var root = Path.Combine(Path.GetTempPath(), "vac-img-" + Guid.NewGuid().ToString("N"));
+            try
+            {
+                var service = new VacancyService(() => root);
+                var vacancy = new Vacancy { FirmName = "AGRO", Men = 1 };
+                service.Save(vacancy);
+                service.SaveImage(vacancy.Id, new byte[] { 1, 2 });
+                Assert.True(File.Exists(service.ImagePath(vacancy.Id)));
+
+                service.SaveImage(vacancy.Id, new byte[] { 3 });
+                Assert.Equal(new byte[] { 3 }, File.ReadAllBytes(service.ImagePath(vacancy.Id)));
+
+                service.Delete(vacancy.Id);
+                Assert.False(File.Exists(service.ImagePath(vacancy.Id)));
+                Assert.Single(Directory.GetFiles(Path.Combine(root, "Vacancies", "_deleted"), "*.png"));
+            }
+            finally
+            {
+                if (Directory.Exists(root)) Directory.Delete(root, true);
+            }
+        }
     }
 }

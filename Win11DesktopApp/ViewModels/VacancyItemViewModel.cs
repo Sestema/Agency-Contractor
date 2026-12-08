@@ -57,8 +57,8 @@ namespace Win11DesktopApp.ViewModels
         public bool HasPay => !string.IsNullOrWhiteSpace(Model.Pay);
         public string City => Model.City;
         public bool HasCity => !string.IsNullOrWhiteSpace(Model.City);
-        public string Conditions => Model.Conditions;
-        public bool HasConditions => !string.IsNullOrWhiteSpace(Model.Conditions);
+        public string Conditions => string.Join("\n", VacanciesViewModel.ConditionLines(Model));
+        public bool HasConditions => VacanciesViewModel.ConditionLines(Model).Count > 0;
         public string Description => Model.Description;
         public bool HasDescription => !string.IsNullOrWhiteSpace(Model.Description);
         public string Notes => Model.Notes;
