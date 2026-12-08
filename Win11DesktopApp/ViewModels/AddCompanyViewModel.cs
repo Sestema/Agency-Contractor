@@ -30,7 +30,29 @@ namespace Win11DesktopApp.ViewModels
         public AgencyCompany Agency
         {
             get => _agency;
-            set => SetProperty(ref _agency, value);
+            set
+            {
+                var old = _agency;
+                if (!SetProperty(ref _agency, value))
+                    return;
+                if (old != null)
+                    old.PropertyChanged -= OnAgencyFieldChanged;
+                if (_agency != null)
+                    _agency.PropertyChanged += OnAgencyFieldChanged;
+                _agencyStamp?.Reload();
+            }
+        }
+
+        private AgencyStampViewModel? _agencyStamp;
+
+        /// <summary>The stamp (with signature) of the agency on the Agency tab, found by its IČO or name.</summary>
+        public AgencyStampViewModel AgencyStamp => _agencyStamp ??= new AgencyStampViewModel(
+            new AgencyStampService(_folderService), () => AgencyStampService.AgencyKey(Agency?.ICO, Agency?.Name));
+
+        private void OnAgencyFieldChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(AgencyCompany.ICO) or nameof(AgencyCompany.Name) or null)
+                _agencyStamp?.Reload();
         }
 
         private bool _isEditMode;
@@ -79,6 +101,7 @@ namespace Win11DesktopApp.ViewModels
             _activityLogService = activityLogService ?? throw new InvalidOperationException("ActivityLogService is not initialized.");
             _aresLookupService = aresLookupService ?? throw new InvalidOperationException("AresLookupService is not initialized.");
 
+            _agency.PropertyChanged += OnAgencyFieldChanged;
             Employer.Addresses.Add(new WorkAddress());
             Employer.Positions.Add(new Position());
             Employer.RequiredDocuments.Add(new RequiredDocumentTemplate());

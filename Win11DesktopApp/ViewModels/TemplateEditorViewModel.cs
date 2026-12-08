@@ -77,6 +77,22 @@ namespace Win11DesktopApp.ViewModels
         public event Action? RequestReloadDocument;
         public Func<Task<byte[]?>>? RequestGetDocxBytes { get; set; }
 
+        private AgencyStampService? _agencyStamps;
+
+        /// <summary>The agency stamps from the agency folder.</summary>
+        public AgencyStampService AgencyStamps =>
+            _agencyStamps ??= new AgencyStampService(() => _appSettingsService.Settings?.RootFolderPath ?? string.Empty);
+
+        /// <summary>The stamp file name of this firm's agency; null when the firm has no agency yet.</summary>
+        public string? AgencyStampKey
+        {
+            get
+            {
+                var agency = _companyService.Companies.FirstOrDefault(c => c.Name == _firmName)?.Agency;
+                return AgencyStampService.AgencyKey(agency?.ICO, agency?.Name);
+            }
+        }
+
         public string EditorLocale => _appSettingsService.Settings?.LanguageCode ?? "uk";
 
         public IReadOnlyList<string> HighlightTagNames =>

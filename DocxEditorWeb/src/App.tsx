@@ -15,6 +15,7 @@ import { acceptFontChunk, createSystemFontResolver, noteFontManifest } from './f
 import { catalogFor, regionalLocaleFor } from './i18n';
 import { alignSelectedTable, type TableJustification } from './centerTable';
 import { replaceTagPlaceholders, refreshTagHighlights, readPlainText } from './documentOps';
+import { insertAgencyImage, AgencyImageActions } from './agencyImage';
 
 type DocumentSource = Uint8Array | 'blank';
 
@@ -107,6 +108,11 @@ export function App() {
         case 'request':
           void handleRequest(message);
           break;
+        case 'insertAgencyImage':
+          void insertAgencyImage(editorRef.current, message).then((inserted) => {
+            if (inserted) postToHost({ type: 'changed' });
+          });
+          break;
       }
     });
     postToHost({ type: 'ready' });
@@ -139,8 +145,9 @@ export function App() {
           document={doc.source}
           mode="edit"
           locale={regionalLocaleFor(init.locale)}
-          {...(fonts ? { fonts } : {})}
+          fonts={fonts ?? []}
           onReady={(instance) => {
+            if (!isHosted()) (window as unknown as { __editor?: Editor }).__editor = instance;
             editorRef.current = instance;
             setEditor(instance);
             postToHost({ type: 'loaded' });
@@ -179,6 +186,7 @@ function EditorChrome({ editor, locale }: { editor: Editor | null; locale: strin
         <DocxEditor.Toolbar.Reviewers hidden />
         <DocxEditor.Toolbar.Save hidden />
         <TableAlignActions editor={editor} />
+        <AgencyImageActions editor={editor} locale={locale} />
       </DocxEditor.Toolbar>
       <DocxEditor.HorizontalRuler unit="cm" />
       <div className="editor-workspace">

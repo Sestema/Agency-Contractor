@@ -1,12 +1,23 @@
-import { en, type Translations } from '@docx-editor.dev/i18n';
+import { deepMerge, en, ru as packagedRu, type Translations } from '@docx-editor.dev/i18n';
 import { uk } from './uk';
 import { ru } from './ru';
 import { cs } from './cs';
 
-const catalogs: Record<string, Translations> = { uk, ru, cs, en };
+function fill(base: Translations, catalog: Translations): Translations {
+  return deepMerge(base, catalog) as Translations;
+}
 
 export function catalogFor(languageCode: string): Translations {
-  return catalogs[languageCode] ?? en;
+  switch (languageCode) {
+    case 'uk':
+      return fill(en, uk);
+    case 'cs':
+      return fill(en, cs);
+    case 'ru':
+      return fill(packagedRu, ru);
+    default:
+      return en;
+  }
 }
 
 export function regionalLocaleFor(languageCode: string): string {

@@ -23,6 +23,13 @@ namespace Win11DesktopApp.Services
 {
     public class DocumentGenerationService
     {
+        private readonly AgencyStampService? _agencyStamps;
+
+        public DocumentGenerationService(AgencyStampService? agencyStamps = null)
+        {
+            _agencyStamps = agencyStamps;
+        }
+
         private static readonly JsonSerializerOptions PdfTagMapJsonOptions = new()
         {
             AllowTrailingCommas = true
@@ -79,6 +86,19 @@ namespace Win11DesktopApp.Services
                 {
                     if (footerPart.Footer != null)
                         ReplaceTags(footerPart.Footer, tagValues);
+                }
+
+                // The agency stamp placed in the editor becomes the current stamp of this document's agency.
+                if (_agencyStamps != null)
+                {
+                    try
+                    {
+                        _agencyStamps.ApplyToDocument(doc, tagValues);
+                    }
+                    catch (Exception ex)
+                    {
+                        LoggingService.LogWarning("DocumentGenerationService.AgencyStamp", ex.Message);
+                    }
                 }
 
                 doc.Save();

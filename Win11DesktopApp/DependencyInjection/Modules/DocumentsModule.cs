@@ -7,6 +7,7 @@ namespace Win11DesktopApp.DependencyInjection
     {
         public static IServiceCollection AddDocuments(this IServiceCollection services)
         {
+            services.AddSingleton(sp => new AgencyStampService(sp.GetRequiredService<FolderService>()));
             services.AddSingleton<DocumentGenerationService>();
             services.AddSingleton<DocumentLocalizationService>();
             services.AddSingleton<ReportColumnLayoutService>();

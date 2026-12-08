@@ -59,6 +59,7 @@ namespace Win11DesktopApp.Views
                 _host.DocumentLoadFailed += OnDocumentLoadFailed;
                 _host.DocumentChanged += OnDocumentChanged;
                 _host.SaveRequested += OnSaveRequested;
+                _host.AgencyImageRequested += OnAgencyImageRequested;
                 await _host.InitializeAsync(EditorWebView);
             }
             catch (Exception ex)
@@ -77,6 +78,7 @@ namespace Win11DesktopApp.Views
                 _host.DocumentLoadFailed -= OnDocumentLoadFailed;
                 _host.DocumentChanged -= OnDocumentChanged;
                 _host.SaveRequested -= OnSaveRequested;
+                _host.AgencyImageRequested -= OnAgencyImageRequested;
                 _host.Dispose();
                 _host = null;
             }
@@ -128,6 +130,34 @@ namespace Win11DesktopApp.Views
             {
                 if (_vm?.SaveCommand.CanExecute(null) == true)
                     _vm.SaveCommand.Execute(null);
+            }));
+        }
+
+        /// <summary>The «Agency stamp» button: the stamp of this firm's agency goes in front of the text.</summary>
+        private void OnAgencyImageRequested(string kindText)
+        {
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                if (_vm == null || _host == null || !_documentReady)
+                    return;
+
+                var key = _vm.AgencyStampKey;
+                if (key == null)
+                {
+                    ToastService.Instance.Warning(Res("StampNoAgency"));
+                    return;
+                }
+
+                var png = _vm.AgencyStamps.Load(key);
+                if (png == null)
+                {
+                    ToastService.Instance.Warning(Res("StampMissingStamp"));
+                    return;
+                }
+
+                var (width, height) = AgencyStampService.DefaultSizePoints(png);
+                _host.InsertAgencyImage("stamp", png, width, height, AgencyStampService.StampTitle, Res("StampKindStamp"));
+                _vm.MarkDirty();
             }));
         }
 

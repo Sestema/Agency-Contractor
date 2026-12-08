@@ -44,7 +44,25 @@ export interface RequestMessage {
   items?: TagReplacement[];
 }
 
-export type HostMessage = InitMessage | LoadUrlMessage | InsertTextMessage | FontChunkMessage | RequestMessage;
+export type AgencyImageKind = 'stamp';
+
+export interface InsertAgencyImageMessage {
+  type: 'insertAgencyImage';
+  kind: AgencyImageKind;
+  url: string;
+  widthPoints: number;
+  heightPoints: number;
+  title: string;
+  description: string;
+}
+
+export type HostMessage =
+  | InitMessage
+  | LoadUrlMessage
+  | InsertTextMessage
+  | FontChunkMessage
+  | RequestMessage
+  | InsertAgencyImageMessage;
 
 export type EditorMessage =
   | { type: 'ready' }
@@ -52,6 +70,7 @@ export type EditorMessage =
   | { type: 'loadFailed'; message: string }
   | { type: 'changed' }
   | { type: 'saveRequested' }
+  | { type: 'agencyImageRequested'; kind: AgencyImageKind }
   | { type: 'response'; id: number; ok: boolean; result?: unknown; error?: string }
   | { type: 'saveChunk'; id: number; index: number; count: number; data: string }
   | { type: 'trace'; message: string };

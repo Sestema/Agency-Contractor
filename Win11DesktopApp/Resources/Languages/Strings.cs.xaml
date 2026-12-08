@@ -3411,4 +3411,19 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="WizImportBanner">Je osoba v archivu jiné složky?</sys:String>
     <sys:String x:Key="WizImportBannerHint">Údaje a doklady se doplní samy. Zbývá vybrat pozici a datum nástupu.</sys:String>
     <sys:String x:Key="WizImportAddDocumentsFmt">{0}: údaje doplněny. Přidejte chybějící doklady.</sys:String>
+    <sys:String x:Key="StampKindStamp">Razítko agentury</sys:String>
+    <sys:String x:Key="StampUpload">Nahrát fotku</sys:String>
+    <sys:String x:Key="StampDelete">Smazat</sys:String>
+    <sys:String x:Key="StampEmpty">Zatím nenahráno</sys:String>
+    <sys:String x:Key="StampStrength">Odstranit pozadí</sys:String>
+    <sys:String x:Key="StampStrengthTip">Zůstaly šedé skvrny — posuňte doprava. Razítko je bledé — doleva.</sys:String>
+    <sys:String x:Key="StampBusy">Zpracování…</sys:String>
+    <sys:String x:Key="StampSaved">Uloženo. Pozadí odstraněno.</sys:String>
+    <sys:String x:Key="StampLoadError">Obrázek nelze otevřít ani uložit.</sys:String>
+    <sys:String x:Key="StampNothingFound">Na fotce není vidět razítko ani podpis. Zkuste jinou fotku nebo posuňte posuvník.</sys:String>
+    <sys:String x:Key="StampFileFilter">Obrázky</sys:String>
+    <sys:String x:Key="StampMissingStamp">Agentura této firmy ještě nemá razítko. Nahrajte ho: okno firmy → karta Agentura.</sys:String>
+    <sys:String x:Key="StampSectionHint">Fotka nebo sken razítka s podpisem na bílém papíře. Pozadí se odstraní samo. Razítko je společné pro všechny firmy této agentury. V editoru Word ho vložte tlačítkem «Razítko agentury».</sys:String>
+    <sys:String x:Key="StampNeedsAgency">Nejdřív zadejte název nebo IČO agentury.</sys:String>
+    <sys:String x:Key="StampNoAgency">Tato firma nemá zadanou agenturu. Zadejte ji: okno firmy → karta Agentura.</sys:String>
 </ResourceDictionary>

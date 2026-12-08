@@ -23,6 +23,7 @@ namespace Win11DesktopApp.Services
         private CoreWebView2Environment? _environment;
         private string? _editorFolder;
         private ServedDocument? _served;
+        private ServedDocument? _servedImage;
         private int _nextRequestId = 1;
         private bool _ready;
         private bool _disposed;
@@ -32,6 +33,8 @@ namespace Win11DesktopApp.Services
         public event Action<string>? DocumentLoadFailed;
         public event Action? DocumentChanged;
         public event Action? SaveRequested;
+        /// <summary>The page asks for the agency stamp or signature ("stamp" / "signature").</summary>
+        public event Action<string>? AgencyImageRequested;
 
         public bool IsReady => _ready;
 
@@ -140,6 +143,20 @@ namespace Win11DesktopApp.Services
             Post(new { type = "insertText", text });
         }
 
+        /// <summary>
+        /// Puts the agency picture at the caret, in front of the text. The page downloads it, like a
+        /// document, because a large message would be cut.
+        /// </summary>
+        public void InsertAgencyImage(string kind, byte[] png, double widthPoints, double heightPoints, string title, string description)
+        {
+            if (png == null || png.Length == 0)
+                return;
+            var url = DocumentHost + Guid.NewGuid().ToString("N") + ".png";
+            _servedImage = new ServedDocument(url, png);
+            PublishImageFile(url, png);
+            Post(new { type = "insertAgencyImage", kind, url, widthPoints, heightPoints, title, description });
+        }
+
         public async Task<byte[]?> SaveAsync()
         {
             var result = await RequestAsync("save");
@@ -222,8 +239,19 @@ namespace Win11DesktopApp.Services
             if (_environment == null)
                 return;
 
-            var served = _served;
             var requestUri = e.Request.Uri ?? string.Empty;
+            var image = _servedImage;
+            if (image != null && IsServedDocument(requestUri, image.Url))
+            {
+                e.Response = _environment.CreateWebResourceResponse(
+                    new MemoryStream(image.Bytes, writable: false),
+                    200,
+                    "OK",
+                    "Content-Type: image/png\r\nCache-Control: no-store");
+                return;
+            }
+
+            var served = _served;
             if (served == null || !IsServedDocument(requestUri, served.Url))
             {
                 e.Response = _environment.CreateWebResourceResponse(
@@ -264,6 +292,34 @@ namespace Win11DesktopApp.Services
             catch (Exception ex)
             {
                 LoggingService.LogWarning("DocxEditorWebHost.PublishDocument", ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// The page reads files of the editor folder through the virtual host, as it does for the
+        /// document, so the picture is written there too (older pictures are removed).
+        /// </summary>
+        private void PublishImageFile(string url, byte[] bytes)
+        {
+            if (string.IsNullOrEmpty(_editorFolder))
+                return;
+
+            try
+            {
+                var folder = Path.Combine(_editorFolder, "document");
+                Directory.CreateDirectory(folder);
+                var name = url[DocumentHost.Length..];
+                foreach (var old in Directory.GetFiles(folder, "*.png"))
+                {
+                    if (!string.Equals(Path.GetFileName(old), name, StringComparison.OrdinalIgnoreCase))
+                        File.Delete(old);
+                }
+
+                File.WriteAllBytes(Path.Combine(folder, name), bytes);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("DocxEditorWebHost.PublishImage", ex.Message);
             }
         }
 
@@ -329,6 +385,9 @@ namespace Win11DesktopApp.Services
                         break;
                     case "saveRequested":
                         SaveRequested?.Invoke();
+                        break;
+                    case "agencyImageRequested":
+                        AgencyImageRequested?.Invoke(root.TryGetProperty("kind", out var kindProp) ? kindProp.GetString() ?? string.Empty : string.Empty);
                         break;
                     case "response":
                         CompleteRequest(root);

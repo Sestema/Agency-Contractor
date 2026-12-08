@@ -3413,4 +3413,19 @@
     <sys:String x:Key="WizImportBanner">Людина є в архіві іншої папки?</sys:String>
     <sys:String x:Key="WizImportBannerHint">Дані й документи підставляться самі. Залишиться вибрати посаду й дату початку.</sys:String>
     <sys:String x:Key="WizImportAddDocumentsFmt">{0}: дані підставлено. Додайте документи, яких бракує.</sys:String>
+    <sys:String x:Key="StampKindStamp">Печатка агенції</sys:String>
+    <sys:String x:Key="StampUpload">Завантажити фото</sys:String>
+    <sys:String x:Key="StampDelete">Видалити</sys:String>
+    <sys:String x:Key="StampEmpty">Ще не завантажено</sys:String>
+    <sys:String x:Key="StampStrength">Прибрати фон</sys:String>
+    <sys:String x:Key="StampStrengthTip">Якщо лишилися сірі плями — посуньте вправо. Якщо печатка стала блідою — вліво.</sys:String>
+    <sys:String x:Key="StampBusy">Обробка…</sys:String>
+    <sys:String x:Key="StampSaved">Збережено. Фон прибрано.</sys:String>
+    <sys:String x:Key="StampLoadError">Не вдалося відкрити або зберегти картинку.</sys:String>
+    <sys:String x:Key="StampNothingFound">На фото не видно печатки чи підпису. Спробуйте інше фото або посуньте повзунок.</sys:String>
+    <sys:String x:Key="StampFileFilter">Картинки</sys:String>
+    <sys:String x:Key="StampMissingStamp">У агенції цієї фірми ще немає печатки. Завантажте її: вікно фірми → вкладка «Агенція».</sys:String>
+    <sys:String x:Key="StampSectionHint">Фото або скан печатки з підписом на білому папері. Фон прибереться сам. Печатка спільна для всіх фірм цієї агенції. У редакторі Word ставте її кнопкою «Печатка агенції».</sys:String>
+    <sys:String x:Key="StampNeedsAgency">Спершу впишіть назву або IČO агенції.</sys:String>
+    <sys:String x:Key="StampNoAgency">У цієї фірми не вказана агенція. Впишіть її: вікно фірми → вкладка «Агенція».</sys:String>
 </ResourceDictionary>

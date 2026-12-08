@@ -3411,4 +3411,19 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="WizImportBanner">Is this person in the archive of another folder?</sys:String>
     <sys:String x:Key="WizImportBannerHint">Data and documents are filled in for you. Only the position and start date are left.</sys:String>
     <sys:String x:Key="WizImportAddDocumentsFmt">{0}: data filled in. Add the missing documents.</sys:String>
+    <sys:String x:Key="StampKindStamp">Agency stamp</sys:String>
+    <sys:String x:Key="StampUpload">Upload photo</sys:String>
+    <sys:String x:Key="StampDelete">Delete</sys:String>
+    <sys:String x:Key="StampEmpty">Not uploaded yet</sys:String>
+    <sys:String x:Key="StampStrength">Remove background</sys:String>
+    <sys:String x:Key="StampStrengthTip">Grey spots left — move right. Stamp too pale — move left.</sys:String>
+    <sys:String x:Key="StampBusy">Processing…</sys:String>
+    <sys:String x:Key="StampSaved">Saved. Background removed.</sys:String>
+    <sys:String x:Key="StampLoadError">Could not open or save the picture.</sys:String>
+    <sys:String x:Key="StampNothingFound">No stamp or signature found in the photo. Try another photo or move the slider.</sys:String>
+    <sys:String x:Key="StampFileFilter">Pictures</sys:String>
+    <sys:String x:Key="StampMissingStamp">The agency of this firm has no stamp yet. Upload it: firm window → Agency tab.</sys:String>
+    <sys:String x:Key="StampSectionHint">A photo or scan of the stamp with the signature, on white paper. The background is removed automatically. The stamp is shared by all firms of this agency. In the Word editor, place it with the «Agency stamp» button.</sys:String>
+    <sys:String x:Key="StampNeedsAgency">Enter the agency name or IČO first.</sys:String>
+    <sys:String x:Key="StampNoAgency">This firm has no agency set. Enter it: firm window → Agency tab.</sys:String>
 </ResourceDictionary>
