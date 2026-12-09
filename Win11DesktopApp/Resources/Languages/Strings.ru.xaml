@@ -3426,4 +3426,11 @@
     <sys:String x:Key="StampSectionHint">Фото или скан печати с подписью на белой бумаге. Фон уберётся сам. Печать общая для всех фирм этого агентства. В редакторе Word ставьте её кнопкой «Печать агентства».</sys:String>
     <sys:String x:Key="StampNeedsAgency">Сначала впишите название или IČO агентства.</sys:String>
     <sys:String x:Key="StampNoAgency">У этой фирмы не указано агентство. Впишите его: окно фирмы → вкладка «Агентство».</sys:String>
+    <sys:String x:Key="VacAdLanguage">Язык рекламы:</sys:String>
+    <sys:String x:Key="VacAdLanguageTip">На этом языке ИИ напишет описание и рекламу. Цены остаются в Kč, названия городов — как есть.</sys:String>
+    <sys:String x:Key="VacContactAddPhone">Добавить номер</sys:String>
+    <sys:String x:Key="VacContactRemovePhone">Убрать номер</sys:String>
+    <sys:String x:Key="VacPdfTotalFmt">Всего: {0}</sys:String>
+    <sys:String x:Key="VacPdfShifts">Смены</sys:String>
+    <sys:String x:Key="VacPdfStart">Старт</sys:String>
 </ResourceDictionary>

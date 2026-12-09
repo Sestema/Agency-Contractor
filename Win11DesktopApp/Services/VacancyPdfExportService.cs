@@ -22,6 +22,9 @@ namespace Win11DesktopApp.Services
         public string NeedFmt { get; init; } = "Потрібно: {0}";
         public string Conditions { get; init; } = "Умови";
         public string Contact { get; init; } = "Контакт";
+        public string TotalFmt { get; init; } = "Разом: {0}";
+        public string Shifts { get; init; } = "Зміни";
+        public string Start { get; init; } = "Старт";
     }
 
     /// <summary>One position as job seekers see it: no firm name, no private notes.</summary>
@@ -39,6 +42,10 @@ namespace Win11DesktopApp.Services
         public int Women { get; init; }
         public int Couples { get; init; }
         public int Anyone { get; init; }
+        /// <summary>The housing line (also the first of <see cref="Conditions"/>), or empty.</summary>
+        public string Housing { get; init; } = string.Empty;
+        /// <summary>Start within a week: the list card gets a red stripe and the «urgent» word.</summary>
+        public bool IsUrgent { get; init; }
     }
 
     public static class VacancyPdfExportService
@@ -119,8 +126,8 @@ namespace Win11DesktopApp.Services
                         {
                             row.RelativeItem().Column(left =>
                             {
-                                if (!string.IsNullOrWhiteSpace(contact.ContactPhone))
-                                    left.Item().Text(contact.ContactPhone).FontSize(28).Bold();
+                                foreach (var phone in contact.Phones())
+                                    left.Item().Text(phone).FontSize(contact.Phones().Count > 1 ? 22 : 28).Bold();
                                 if (!string.IsNullOrWhiteSpace(contact.ContactNote))
                                     left.Item().Text(contact.ContactNote).FontSize(14).FontColor(Muted);
                             });
@@ -189,56 +196,13 @@ namespace Win11DesktopApp.Services
                     {
                         row.RelativeItem().AlignMiddle().Column(left =>
                         {
-                            if (!string.IsNullOrWhiteSpace(contact.ContactPhone))
-                                left.Item().Text(contact.ContactPhone).FontSize(24).Bold().FontColor(GreenText);
+                            foreach (var phone in contact.Phones())
+                                left.Item().Text(phone).FontSize(contact.Phones().Count > 1 ? 19 : 24).Bold().FontColor(GreenText);
                             if (!string.IsNullOrWhiteSpace(contact.ContactNote))
                                 left.Item().Text(contact.ContactNote).FontSize(12).FontColor(GreenDark);
                         });
                         if (!string.IsNullOrWhiteSpace(contact.AgencyName))
                             row.AutoItem().AlignBottom().Text(contact.AgencyName).FontSize(12).FontColor(GreenDark);
-                    });
-                });
-            }).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 144 });
-            return images.First();
-        }
-
-        /// <summary>
-        /// The AI background with the advert's text on top: the headline on a green band, the points and
-        /// the phone on a light band. 1080×1080 PNG. Long text is scaled down, never cut.
-        /// </summary>
-        public static byte[] ComposeAdPicture(byte[] background, VacancyAiWriter.AdPictureText text)
-        {
-            var images = Document.Create(container =>
-            {
-                container.Page(page =>
-                {
-                    page.Size(540, 540, Unit.Point);
-                    page.Margin(0);
-                    page.DefaultTextStyle(style => style.FontFamily("Segoe UI").FontSize(14).FontColor(Ink));
-                    page.Content().Layers(layers =>
-                    {
-                        layers.PrimaryLayer().Image(background).FitUnproportionally();
-                        if (text.Headline.Length > 0)
-                        {
-                            layers.Layer().AlignTop().Background(Green).PaddingHorizontal(26).PaddingVertical(18).MaxHeight(130).ScaleToFit()
-                                .AlignCenter().Text(text.Headline).FontSize(30).Bold().FontColor(Colors.White).AlignCenter().LineHeight(1.1f);
-                        }
-                        if (text.Lines.Count > 0 || text.Phone.Length > 0)
-                        {
-                            layers.Layer().AlignBottom().Background(Colors.White).PaddingHorizontal(26).PaddingTop(16).PaddingBottom(18).MaxHeight(240).ScaleToFit().Column(bottom =>
-                            {
-                                foreach (var line in text.Lines)
-                                {
-                                    bottom.Item().PaddingBottom(5).Text(span =>
-                                    {
-                                        span.Span("✓  ").FontSize(20).Bold().FontColor(Green);
-                                        span.Span(line).FontSize(20).SemiBold();
-                                    });
-                                }
-                                if (text.Phone.Length > 0)
-                                    bottom.Item().PaddingTop(text.Lines.Count > 0 ? 6 : 0).Text(text.Phone).FontSize(28).Bold().FontColor(GreenDark);
-                            });
-                        }
                     });
                 });
             }).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 144 });
@@ -278,8 +242,8 @@ namespace Win11DesktopApp.Services
                     {
                         row.RelativeItem().AlignMiddle().Text(text =>
                         {
-                            if (!string.IsNullOrWhiteSpace(contact.ContactPhone))
-                                text.Span(contact.ContactPhone).FontSize(18).Bold().FontColor(GreenText);
+                            if (contact.Phones().Count > 0)
+                                text.Span(string.Join("  ·  ", contact.Phones())).FontSize(18).Bold().FontColor(GreenText);
                             if (!string.IsNullOrWhiteSpace(contact.ContactNote))
                                 text.Span("   " + contact.ContactNote).FontSize(12).FontColor(GreenDark);
                         });
@@ -294,44 +258,126 @@ namespace Win11DesktopApp.Services
             }).GeneratePdf(outputPath);
         }
 
+        private const string Red = "#E24B4A";
+        private const string CardLine = "#B4B2A9";
+
+        /// <summary>
+        /// One position of the list: firm, city and position, the pay plate, how many men / women / couples /
+        /// anyone are needed (solid coloured chips), shifts · start · housing, and one or two sentences about the work.
+        /// </summary>
         private static void Card(IContainer container, VacancyPdfItem item, VacancyPdfLabels labels)
         {
-            container.Border(1).BorderColor(Line).Background(Colors.White).PaddingHorizontal(16).PaddingVertical(12).Column(card =>
+            container.Border(1).BorderColor(CardLine).Background(Colors.White).Row(stripe =>
             {
-                card.Item().Row(row =>
+                stripe.ConstantItem(6).Background(item.IsUrgent ? Red : Green);
+                stripe.RelativeItem().PaddingHorizontal(14).PaddingVertical(11).Column(card =>
                 {
-                    var firm = string.IsNullOrWhiteSpace(item.FirmName) ? item.Position : item.FirmName;
-                    row.RelativeItem().AlignMiddle().Text(firm).FontSize(17).Bold();
-                    if (!string.IsNullOrWhiteSpace(item.Pay))
-                        row.AutoItem().AlignMiddle().PaddingLeft(10).Background(GreenBg).PaddingHorizontal(10).PaddingVertical(4)
-                            .Text(item.Pay).FontSize(15).Bold().FontColor(GreenText);
-                });
-
-                card.Item().PaddingTop(4).Text(text =>
-                {
-                    text.Span(item.Position).FontSize(13);
-                    if (!string.IsNullOrWhiteSpace(item.City))
+                    card.Item().Row(row =>
                     {
-                        text.Span("  ·  ").FontSize(13).FontColor(Muted);
-                        text.Span(item.City).FontSize(13).Bold();
-                    }
-                    if (!string.IsNullOrWhiteSpace(item.NeededFrom))
+                        row.RelativeItem().Column(title =>
+                        {
+                            var firm = string.IsNullOrWhiteSpace(item.FirmName) ? item.Position : item.FirmName;
+                            title.Item().Text(text =>
+                            {
+                                text.Span(firm).FontSize(16).Bold();
+                                if (item.IsUrgent)
+                                    text.Span("   " + labels.Urgent).FontSize(10).Bold().FontColor(Red);
+                            });
+                            title.Item().PaddingTop(2).Text(text =>
+                            {
+                                if (!string.IsNullOrWhiteSpace(item.City))
+                                    text.Span(item.City.Trim()).FontSize(13).Bold().FontColor(GreenDark);
+                                if (!string.IsNullOrWhiteSpace(item.FirmName) && !string.IsNullOrWhiteSpace(item.Position))
+                                {
+                                    if (!string.IsNullOrWhiteSpace(item.City))
+                                        text.Span("  ·  ").FontSize(13).FontColor(Muted);
+                                    text.Span(item.Position.Trim()).FontSize(13);
+                                }
+                            });
+                        });
+                        if (!string.IsNullOrWhiteSpace(item.Pay))
+                            row.AutoItem().AlignTop().PaddingLeft(10).Background(Green).PaddingHorizontal(11).PaddingVertical(6)
+                                .Text(item.Pay.Trim()).FontSize(16).Bold().FontColor(Colors.White);
+                    });
+
+                    var chips = PeopleChips(item, labels).ToList();
+                    if (chips.Count > 0)
                     {
-                        text.Span("  ·  ").FontSize(13).FontColor(Muted);
-                        text.Span(string.Format(CultureInfo.CurrentCulture, labels.FromFmt, item.NeededFrom)).FontSize(13).FontColor(Muted);
+                        card.Item().PaddingTop(8).Row(row =>
+                        {
+                            foreach (var (text, bg, fg) in chips)
+                                row.AutoItem().PaddingRight(6).Background(bg).PaddingHorizontal(9).PaddingVertical(3)
+                                    .Text(text).FontSize(12.5f).Bold().FontColor(fg);
+                        });
                     }
+
+                    var shifts = ShiftText(item);
+                    if (shifts.Length > 0 || !string.IsNullOrWhiteSpace(item.NeededFrom) || item.Housing.Length > 0)
+                    {
+                        card.Item().PaddingTop(7).Text(text =>
+                        {
+                            var first = true;
+                            void Part(string label, string value)
+                            {
+                                if (string.IsNullOrWhiteSpace(value))
+                                    return;
+                                if (!first)
+                                    text.Span("   ·   ").FontSize(12).FontColor(Muted);
+                                first = false;
+                                if (label.Length > 0)
+                                    text.Span(label + ": ").FontSize(12).Bold();
+                                text.Span(value.Trim().Replace("/", "/\u2060")).FontSize(12); // no line break right after «/»
+                            }
+                            Part(labels.Shifts, shifts);
+                            Part(labels.Start, item.NeededFrom);
+                            Part(string.Empty, item.Housing.Replace(" ", "\u00A0")); // the housing stays on one line
+                        });
+                    }
+
+                    var about = ShortText(item.Description, 170);
+                    if (about.Length > 0)
+                        card.Item().PaddingTop(5).Text(about).FontSize(11.5f).FontColor("#444441").LineHeight(1.3f);
                 });
-
-                var people = string.Join(", ", Chips(item, labels).Select(chip => chip.Text));
-                if (people.Length > 0)
-                    card.Item().PaddingTop(7).Row(row =>
-                        row.AutoItem().Background(BlueBg).PaddingHorizontal(9).PaddingVertical(3)
-                            .Text(string.Format(CultureInfo.CurrentCulture, labels.NeedFmt, people)).FontSize(13).Bold().FontColor(BlueText));
-
-                var about = AboutText(item);
-                if (about.Length > 0)
-                    card.Item().PaddingTop(7).Text(about).FontSize(12).FontColor(Muted).LineHeight(1.3f);
             });
+        }
+
+        /// <summary>Solid chips: blue men, pink women, violet couples, grey anyone, and the total.</summary>
+        private static IEnumerable<(string Text, string Bg, string Fg)> PeopleChips(VacancyPdfItem item, VacancyPdfLabels labels)
+        {
+            var kinds = 0;
+            if (item.Men > 0) { kinds++; yield return (string.Format(CultureInfo.CurrentCulture, labels.MenFmt, item.Men), "#378ADD", Colors.White); }
+            if (item.Women > 0) { kinds++; yield return (string.Format(CultureInfo.CurrentCulture, labels.WomenFmt, item.Women), "#D4537E", Colors.White); }
+            if (item.Couples > 0) { kinds++; yield return (string.Format(CultureInfo.CurrentCulture, labels.CouplesFmt, item.Couples), "#7F77DD", Colors.White); }
+            if (item.Anyone > 0) { kinds++; yield return (string.Format(CultureInfo.CurrentCulture, labels.AnyoneFmt, item.Anyone), "#5F5E5A", Colors.White); }
+            var total = item.Men + item.Women + item.Anyone + 2 * item.Couples;
+            if (kinds > 1 || item.Couples > 0)
+                yield return (string.Format(CultureInfo.CurrentCulture, labels.TotalFmt, total), GreyBg, Ink);
+        }
+
+        private static readonly System.Text.RegularExpressions.Regex ShiftWords = new(
+            @"зм[іi]н|смен|sm[eě]n|shift|\d\s*(год|час|hod|h\b|hour)|дн(ів|і|я)|дней|dn[ůu]|days",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+        /// <summary>Lines of the conditions about shifts and hours (not the housing), joined with commas.</summary>
+        internal static string ShiftText(VacancyPdfItem item)
+            => string.Join(", ", item.Conditions
+                .Select(line => (line ?? string.Empty).Trim().TrimEnd('.'))
+                .Where(line => line.Length > 0 && line != item.Housing && !line.Contains("житл", StringComparison.OrdinalIgnoreCase)
+                               && !line.Contains("жиль", StringComparison.OrdinalIgnoreCase) && !line.Contains("ubytov", StringComparison.OrdinalIgnoreCase)
+                               && ShiftWords.IsMatch(line))
+                .Distinct());
+
+        /// <summary>The first sentences of the text up to about <paramref name="max"/> letters, cut at a sentence end.</summary>
+        internal static string ShortText(string? text, int max)
+        {
+            var value = System.Text.RegularExpressions.Regex.Replace(text ?? string.Empty, @"\s+", " ").Trim();
+            if (value.Length <= max)
+                return value;
+            var end = value.LastIndexOfAny(new[] { '.', '!', '?' }, max);
+            if (end > 10)
+                return value[..(end + 1)];
+            var space = value.LastIndexOf(' ', max);
+            return (space > 0 ? value[..space] : value[..max]).TrimEnd(',', ';', ':') + "…";
         }
 
         /// <summary>A few words about the work: the description, or the conditions when there is none.</summary>

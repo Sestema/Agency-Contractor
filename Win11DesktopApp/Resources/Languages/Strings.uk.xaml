@@ -3428,4 +3428,11 @@
     <sys:String x:Key="StampSectionHint">Фото або скан печатки з підписом на білому папері. Фон прибереться сам. Печатка спільна для всіх фірм цієї агенції. У редакторі Word ставте її кнопкою «Печатка агенції».</sys:String>
     <sys:String x:Key="StampNeedsAgency">Спершу впишіть назву або IČO агенції.</sys:String>
     <sys:String x:Key="StampNoAgency">У цієї фірми не вказана агенція. Впишіть її: вікно фірми → вкладка «Агенція».</sys:String>
+    <sys:String x:Key="VacAdLanguage">Мова реклами:</sys:String>
+    <sys:String x:Key="VacAdLanguageTip">Цією мовою ШІ напише опис і рекламу. Ціни лишаються в Kč, назви міст — як є.</sys:String>
+    <sys:String x:Key="VacContactAddPhone">Додати номер</sys:String>
+    <sys:String x:Key="VacContactRemovePhone">Прибрати номер</sys:String>
+    <sys:String x:Key="VacPdfTotalFmt">Разом: {0}</sys:String>
+    <sys:String x:Key="VacPdfShifts">Зміни</sys:String>
+    <sys:String x:Key="VacPdfStart">Старт</sys:String>
 </ResourceDictionary>

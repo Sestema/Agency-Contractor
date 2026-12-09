@@ -3426,4 +3426,11 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="StampSectionHint">Fotka nebo sken razítka s podpisem na bílém papíře. Pozadí se odstraní samo. Razítko je společné pro všechny firmy této agentury. V editoru Word ho vložte tlačítkem «Razítko agentury».</sys:String>
     <sys:String x:Key="StampNeedsAgency">Nejdřív zadejte název nebo IČO agentury.</sys:String>
     <sys:String x:Key="StampNoAgency">Tato firma nemá zadanou agenturu. Zadejte ji: okno firmy → karta Agentura.</sys:String>
+    <sys:String x:Key="VacAdLanguage">Jazyk inzerátu:</sys:String>
+    <sys:String x:Key="VacAdLanguageTip">V tomto jazyce AI napíše popis a inzerát. Ceny zůstávají v Kč, názvy měst beze změny.</sys:String>
+    <sys:String x:Key="VacContactAddPhone">Přidat číslo</sys:String>
+    <sys:String x:Key="VacContactRemovePhone">Odebrat číslo</sys:String>
+    <sys:String x:Key="VacPdfTotalFmt">Celkem: {0}</sys:String>
+    <sys:String x:Key="VacPdfShifts">Směny</sys:String>
+    <sys:String x:Key="VacPdfStart">Nástup</sys:String>
 </ResourceDictionary>

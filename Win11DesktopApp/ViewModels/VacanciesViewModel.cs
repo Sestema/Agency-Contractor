@@ -59,6 +59,8 @@ namespace Win11DesktopApp.ViewModels
             CopyAdCommand = new RelayCommand(_ => CopyAd());
             RemovePersonCommand = new RelayCommand(o => RemovePerson(o as VacancyFoundRow));
             SaveContactCommand = new RelayCommand(_ => SaveContact());
+            AddPhoneCommand = new RelayCommand(_ => AddPhone());
+            RemovePhoneCommand = new RelayCommand(RemovePhone);
             ExportPosterCommand = new RelayCommand(_ => ExportPoster(), _ => Selected != null);
             ExportImageCommand = new RelayCommand(_ => ExportImage(), _ => Selected != null);
             GenerateAiImageCommand = new AsyncRelayCommand(_ => GenerateAiImageAsync(), _ => Selected != null && !IsAiImageBusy);
@@ -158,6 +160,58 @@ namespace Win11DesktopApp.ViewModels
         // ===== contact for the PDF (shared by all PCs) =====
         private string _contactPhone = string.Empty;
         public string ContactPhone { get => _contactPhone; set => SetProperty(ref _contactPhone, value); }
+        private string _contactPhone2 = string.Empty;
+        public string ContactPhone2 { get => _contactPhone2; set => SetProperty(ref _contactPhone2, value); }
+        private string _contactPhone3 = string.Empty;
+        public string ContactPhone3 { get => _contactPhone3; set => SetProperty(ref _contactPhone3, value); }
+
+        // The 2nd and 3rd phone fields are shown when filled or added with «+».
+        private bool _isPhone2Shown;
+        public bool IsPhone2Shown { get => _isPhone2Shown; set { if (SetProperty(ref _isPhone2Shown, value)) OnPropertyChanged(nameof(CanAddPhone)); } }
+        private bool _isPhone3Shown;
+        public bool IsPhone3Shown { get => _isPhone3Shown; set { if (SetProperty(ref _isPhone3Shown, value)) OnPropertyChanged(nameof(CanAddPhone)); } }
+        public bool CanAddPhone => !(IsPhone2Shown && IsPhone3Shown);
+
+        private void AddPhone()
+        {
+            if (!IsPhone2Shown)
+                IsPhone2Shown = true;
+            else
+                IsPhone3Shown = true;
+        }
+
+        private void RemovePhone(object? which)
+        {
+            if (string.Equals(which as string, "2", StringComparison.Ordinal))
+            {
+                // The third moves up into the second field.
+                ContactPhone2 = IsPhone3Shown ? ContactPhone3 : string.Empty;
+                IsPhone2Shown = IsPhone3Shown;
+            }
+            ContactPhone3 = string.Empty;
+            IsPhone3Shown = false;
+            if (!IsPhone2Shown)
+                ContactPhone2 = string.Empty;
+        }
+
+        /// <summary>The fields of the contact window from the saved settings.</summary>
+        private void ShowContact(VacancyPageSettings settings)
+        {
+            ContactPhone = settings.ContactPhone;
+            ContactPhone2 = settings.ContactPhone2 ?? string.Empty;
+            ContactPhone3 = settings.ContactPhone3 ?? string.Empty;
+            IsPhone2Shown = !string.IsNullOrWhiteSpace(ContactPhone2) || !string.IsNullOrWhiteSpace(ContactPhone3);
+            IsPhone3Shown = !string.IsNullOrWhiteSpace(ContactPhone3);
+            ContactNote = settings.ContactNote;
+            AgencyName = settings.AgencyName;
+        }
+
+        /// <summary>All filled phones for the advert text: «a, b, c».</summary>
+        private string PhonesForAd() => string.Join(", ", Contact().Phones());
+
+        public ICommand AddPhoneCommand { get; }
+        public ICommand RemovePhoneCommand { get; }
+
         private string _contactNote = string.Empty;
         public string ContactNote { get => _contactNote; set => SetProperty(ref _contactNote, value); }
         private string _agencyName = string.Empty;
@@ -210,9 +264,7 @@ namespace Win11DesktopApp.ViewModels
                 foreach (var pair in snapshot.employees)
                     _employeesByFirm[pair.Key] = pair.Value;
 
-                ContactPhone = snapshot.settings.ContactPhone;
-                ContactNote = snapshot.settings.ContactNote;
-                AgencyName = snapshot.settings.AgencyName;
+                ShowContact(snapshot.settings);
 
                 _all = snapshot.vacancies.Select(v => new VacancyItemViewModel(v)).ToList();
                 Recompute();
@@ -447,7 +499,8 @@ namespace Win11DesktopApp.ViewModels
             }
             try
             {
-                var request = VacancyAiWriter.BuildRequest(vacancy, draft, ContactPhone ?? string.Empty, ContactNote ?? string.Empty);
+                var language = VacancyAdLanguage.Resolve(vacancy.AdLanguage);
+                var request = VacancyAiWriter.BuildRequest(vacancy, draft, PhonesForAd(), ContactNote ?? string.Empty);
                 var answer = await _gemini.ChatAsync(request, VacancyAiWriter.SystemPrompt);
                 if (GeminiApiService.IsFailureResponse(answer))
                 {
@@ -456,6 +509,19 @@ namespace Win11DesktopApp.ViewModels
                     return null;
                 }
                 var result = VacancyAiWriter.ParseAnswer(answer);
+
+                // Written in another language (often Russian): asked once more, with a reminder.
+                if (!result.IsEmpty && VacancyAiWriter.IsWrongLanguage(result, language))
+                {
+                    LoggingService.LogInfo("VacanciesViewModel.WriteWithAiAsync", $"Answer was not in {language}; asking again.");
+                    var retry = await _gemini.ChatAsync(VacancyAiWriter.BuildRetryRequest(request, language), VacancyAiWriter.SystemPrompt);
+                    if (!GeminiApiService.IsFailureResponse(retry))
+                    {
+                        var second = VacancyAiWriter.ParseAnswer(retry);
+                        if (!second.IsEmpty)
+                            result = second;
+                    }
+                }
                 return result.IsEmpty ? null : result;
             }
             catch (Exception ex)
@@ -507,18 +573,21 @@ namespace Win11DesktopApp.ViewModels
         internal static List<string> ConditionLines(Vacancy v)
         {
             var lines = new List<string>();
-            var housing = v.Housing switch
-            {
-                VacancyHousing.Free => Res("VacHousingFree"),
-                VacancyHousing.Paid => string.IsNullOrWhiteSpace(v.HousingPrice) ? Res("VacHousingPaid") : string.Format(Res("VacHousingPaidFmt"), v.HousingPrice.Trim()),
-                VacancyHousing.None => Res("VacHousingNone"),
-                _ => string.Empty
-            };
+            var housing = HousingLine(v);
             if (housing.Length > 0)
                 lines.Add(housing);
             lines.AddRange(SplitLines(v.Conditions));
             return lines;
         }
+
+        /// <summary>«Житло безкоштовне», «Житло: 3000 Kč», «Без житла» or empty.</summary>
+        private static string HousingLine(Vacancy v) => v.Housing switch
+        {
+            VacancyHousing.Free => Res("VacHousingFree"),
+            VacancyHousing.Paid => string.IsNullOrWhiteSpace(v.HousingPrice) ? Res("VacHousingPaid") : string.Format(Res("VacHousingPaidFmt"), v.HousingPrice.Trim()),
+            VacancyHousing.None => Res("VacHousingNone"),
+            _ => string.Empty
+        };
 
         internal static List<string> SplitLines(string? text)
             => (text ?? string.Empty).Split('\n')
@@ -529,7 +598,7 @@ namespace Win11DesktopApp.ViewModels
         private void CopyAd()
         {
             var text = Selected == null ? string.Empty
-                : string.IsNullOrWhiteSpace(Selected.AdText) ? ComposeAd(Selected.Model, Selected, ContactPhone, ContactNote)
+                : string.IsNullOrWhiteSpace(Selected.AdText) ? ComposeAd(Selected.Model, Selected, PhonesForAd(), ContactNote)
                 : Selected.AdText;
             if (string.IsNullOrWhiteSpace(text))
                 return;
@@ -576,12 +645,18 @@ namespace Win11DesktopApp.ViewModels
         {
             try
             {
-                _service.SavePageSettings(new VacancyPageSettings
+                // Empty fields are dropped, so the filled phones stay first, second, third.
+                var phones = Contact().Phones();
+                var settings = new VacancyPageSettings
                 {
-                    ContactPhone = (ContactPhone ?? string.Empty).Trim(),
+                    ContactPhone = phones.ElementAtOrDefault(0) ?? string.Empty,
+                    ContactPhone2 = phones.ElementAtOrDefault(1) ?? string.Empty,
+                    ContactPhone3 = phones.ElementAtOrDefault(2) ?? string.Empty,
                     ContactNote = (ContactNote ?? string.Empty).Trim(),
                     AgencyName = (AgencyName ?? string.Empty).Trim()
-                });
+                };
+                _service.SavePageSettings(settings);
+                ShowContact(settings);
                 IsContactOpen = false;
                 ToastService.Instance.Success(Res("VacSaved"));
             }
@@ -597,6 +672,8 @@ namespace Win11DesktopApp.ViewModels
         private VacancyPageSettings Contact() => new()
         {
             ContactPhone = ContactPhone ?? string.Empty,
+            ContactPhone2 = IsPhone2Shown ? ContactPhone2 ?? string.Empty : string.Empty,
+            ContactPhone3 = IsPhone3Shown ? ContactPhone3 ?? string.Empty : string.Empty,
             ContactNote = ContactNote ?? string.Empty,
             AgencyName = AgencyName ?? string.Empty
         };
@@ -612,7 +689,10 @@ namespace Win11DesktopApp.ViewModels
             ListTitle = Res("VacPdfListTitle"),
             NeedFmt = Res("VacPdfNeedFmt"),
             Conditions = Res("VacPdfConditions"),
-            Contact = Res("VacPdfContact")
+            Contact = Res("VacPdfContact"),
+            TotalFmt = Res("VacPdfTotalFmt"),
+            Shifts = Res("VacPdfShifts"),
+            Start = Res("VacPdfStart")
         };
 
         /// <summary>Public view of a position: firm name and notes stay out; people count = still needed.</summary>
@@ -632,7 +712,9 @@ namespace Win11DesktopApp.ViewModels
                 Men = item.MenLeft,
                 Women = item.WomenLeft,
                 Couples = item.CouplesLeft,
-                Anyone = item.AnyoneLeft
+                Anyone = item.AnyoneLeft,
+                Housing = HousingLine(v),
+                IsUrgent = AdPictureDesign.IsUrgent(v.NeededFrom, DateTime.Today)
             };
         }
 
@@ -765,6 +847,9 @@ namespace Win11DesktopApp.ViewModels
         }
 
         /// <summary>Whatever the model sends (PNG, JPEG, any shape), a centred square PNG comes out.</summary>
+        private static readonly Random PictureRandom = new();
+        private AdPictureDesign? _lastPictureDesign;
+
         private static byte[] ToSquarePng(byte[] bytes)
         {
             using var input = new MemoryStream(bytes);
@@ -798,10 +883,20 @@ namespace Win11DesktopApp.ViewModels
             {
                 // Text only from the advert; with no advert yet, the plain one from the fields.
                 var ad = string.IsNullOrWhiteSpace(item.AdText)
-                    ? ComposeAd(item.Model, item, ContactPhone ?? string.Empty, ContactNote ?? string.Empty)
+                    ? ComposeAd(item.Model, item, PhonesForAd(), ContactNote ?? string.Empty)
                     : item.AdText;
                 var text = VacancyAiWriter.ParseAdForPicture(ad);
-                var result = await _gemini.GenerateImageAsync(VacancyAiWriter.BuildBackgroundPrompt(item.Model));
+                // All phones of the contact window go on the picture, even when the advert was written earlier.
+                var phones = Contact().PicturePhones();
+                if (phones.Length > 0)
+                    text = text with { Phone = phones };
+                // Every picture gets a new look: layout, colours, style and light.
+                var urgent = AdPictureDesign.IsUrgent(item.Model.NeededFrom, DateTime.Today)
+                    ? AdPictureDesign.UrgentWord(VacancyAdLanguage.Resolve(item.Model.AdLanguage))
+                    : string.Empty;
+                var design = AdPictureDesign.Random(PictureRandom, urgent, _lastPictureDesign);
+                _lastPictureDesign = design;
+                var result = await _gemini.GenerateImageAsync(VacancyAiWriter.BuildBackgroundPrompt(item.Model, design));
                 if (!result.Ok)
                 {
                     LoggingService.LogWarning("VacanciesViewModel.GenerateAiImageAsync", result.Error);
@@ -811,7 +906,7 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 var background = ToSquarePng(result.Bytes!);
-                var png = await Task.Run(() => VacancyPdfExportService.ComposeAdPicture(background, text));
+                var png = await Task.Run(() => AdPictureComposer.Compose(background, text, design));
                 await Task.Run(() => _service.SaveImage(item.Id, png));
                 if (ReferenceEquals(Selected, item))
                     LoadAiImage();

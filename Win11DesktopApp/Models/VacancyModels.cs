@@ -39,6 +39,9 @@ namespace Win11DesktopApp.Models
         /// <summary>Advert text to copy into Facebook / Viber.</summary>
         public string AdText { get; set; } = string.Empty;
 
+        /// <summary>Language of the description and the advert: uk, ru, cs or en. Empty = the interface language.</summary>
+        public string AdLanguage { get; set; } = string.Empty;
+
         /// <summary>open, paused or closed.</summary>
         public string Status { get; set; } = VacancyStatus.Open;
         public DateTime CreatedAt { get; set; } = DateTime.Now;
@@ -58,6 +61,21 @@ namespace Win11DesktopApp.Models
         public const string Open = "open";
         public const string Paused = "paused";
         public const string Closed = "closed";
+    }
+
+    /// <summary>The four languages an advert can be written in.</summary>
+    public static class VacancyAdLanguage
+    {
+        public static readonly string[] All = { "uk", "ru", "cs", "en" };
+
+        /// <summary>The given language if it is one of the four; otherwise the interface language (Ukrainian by default).</summary>
+        public static string Resolve(string? code, System.Globalization.CultureInfo? ui = null)
+        {
+            if (!string.IsNullOrWhiteSpace(code) && Array.IndexOf(All, code) >= 0)
+                return code!;
+            var interfaceCode = (ui ?? System.Globalization.CultureInfo.CurrentUICulture).TwoLetterISOLanguageName;
+            return Array.IndexOf(All, interfaceCode) >= 0 ? interfaceCode : "uk";
+        }
     }
 
     public static class VacancyHousing
@@ -90,7 +108,28 @@ namespace Win11DesktopApp.Models
     {
         public string AgencyName { get; set; } = string.Empty;
         public string ContactPhone { get; set; } = string.Empty;
+        /// <summary>Second and third phone (optional).</summary>
+        public string ContactPhone2 { get; set; } = string.Empty;
+        public string ContactPhone3 { get; set; } = string.Empty;
         public string ContactNote { get; set; } = "Viber · WhatsApp";
+
+        /// <summary>All filled phones, in order, without repeats.</summary>
+        public IReadOnlyList<string> Phones() => new[] { ContactPhone, ContactPhone2, ContactPhone3 }
+            .Select(phone => (phone ?? string.Empty).Trim())
+            .Where(phone => phone.Length > 0)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        /// <summary>The phones for a picture: one per line, the note after the first one.</summary>
+        public string PicturePhones()
+        {
+            var phones = Phones();
+            if (phones.Count == 0)
+                return string.Empty;
+            var note = (ContactNote ?? string.Empty).Trim();
+            var first = note.Length > 0 ? $"{phones[0]} ({note})" : phones[0];
+            return string.Join("\n", new[] { first }.Concat(phones.Skip(1)));
+        }
     }
 
     /// <summary>Employee data the matching needs.</summary>

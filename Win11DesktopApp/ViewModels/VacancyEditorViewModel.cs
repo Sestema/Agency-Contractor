@@ -54,6 +54,14 @@ namespace Win11DesktopApp.ViewModels
             _description = v.Description;
             _notes = v.Notes;
             _adText = v.AdText;
+            _adLanguage = VacancyAdLanguage.Resolve(v.AdLanguage);
+            AdLanguages = new[]
+            {
+                new AdLanguageOption("uk", "Українська"),
+                new AdLanguageOption("ru", "Русский"),
+                new AdLanguageOption("cs", "Čeština"),
+                new AdLanguageOption("en", "English")
+            };
             RefreshPositionChoices();
             LoadFirmNote();
             _areNotesOpen = !string.IsNullOrWhiteSpace(_notes) || !string.IsNullOrWhiteSpace(FirmNote);
@@ -95,6 +103,23 @@ namespace Win11DesktopApp.ViewModels
         /// <summary>Advert text; the AI fills it together with the description, saved with the position.</summary>
         public string AdText { get => _adText; set => SetProperty(ref _adText, value); }
 
+        /// <summary>One language of the advert switch.</summary>
+        public sealed record AdLanguageOption(string Key, string Label)
+        {
+            public override string ToString() => Label;
+        }
+
+        /// <summary>Українська · Русский · Čeština · English.</summary>
+        public IReadOnlyList<AdLanguageOption> AdLanguages { get; }
+
+        private string _adLanguage;
+        /// <summary>The language the AI writes the description and the advert in.</summary>
+        public string AdLanguage
+        {
+            get => _adLanguage;
+            set => SetProperty(ref _adLanguage, VacancyAdLanguage.Resolve(value));
+        }
+
         private string _aiInfo = string.Empty;
         public string AiInfo { get => _aiInfo; private set => SetProperty(ref _aiInfo, value); }
 
@@ -113,7 +138,8 @@ namespace Win11DesktopApp.ViewModels
             Pay = (Pay ?? string.Empty).Trim(),
             Conditions = (Conditions ?? string.Empty).Trim(),
             Housing = Housing ?? string.Empty,
-            HousingPrice = Housing == VacancyHousing.Paid ? (HousingPrice ?? string.Empty).Trim() : string.Empty
+            HousingPrice = Housing == VacancyHousing.Paid ? (HousingPrice ?? string.Empty).Trim() : string.Empty,
+            AdLanguage = AdLanguage
         };
 
         private async Task AiWriteAsync()
@@ -291,6 +317,7 @@ namespace Win11DesktopApp.ViewModels
             target.Description = (Description ?? string.Empty).Trim();
             target.Notes = (Notes ?? string.Empty).Trim();
             target.AdText = AdText ?? string.Empty;
+            target.AdLanguage = AdLanguage;
             return true;
         }
 

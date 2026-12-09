@@ -112,6 +112,53 @@
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
+        <!-- Advert language switch: four pills, the chosen one filled -->
+        <Style x:Key="VacLangList" TargetType="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemsPanel">
+                <Setter.Value>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Cursor" Value="Hand"/>
+                        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                        <Setter Property="Margin" Value="0,0,6,0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Pill" CornerRadius="12" Padding="11,4" BorderThickness="1"
+                                            Background="Transparent" BorderBrush="{DynamicResource DividerBrush}">
+                                        <TextBlock x:Name="Label" Text="{Binding Label}" FontSize="{DynamicResource FS12}"
+                                                   Foreground="{DynamicResource ForegroundBrush}"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Pill" Property="BorderBrush" Value="#7F77DD"/>
+                                        </Trigger>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Pill" Property="Background" Value="#7F77DD"/>
+                                            <Setter TargetName="Pill" Property="BorderBrush" Value="#7F77DD"/>
+                                            <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style x:Key="VacFilterButton" TargetType="Button" BasedOn="{StaticResource VacSoftButton}">
             <Setter Property="Margin" Value="0,0,4,0"/>
             <Setter Property="Padding" Value="12,7"/>
@@ -774,6 +821,14 @@
                             <TextBlock Text="{DynamicResource VacFieldConditions}" Style="{StaticResource VacLabel}"/>
                             <TextBox Style="{StaticResource VacMultiline}" Height="86" Text="{Binding Conditions, UpdateSourceTrigger=PropertyChanged}"/>
 
+                            <!-- The language the AI writes the description and the advert in -->
+                            <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                                <TextBlock Text="{DynamicResource VacAdLanguage}" Style="{StaticResource VacLabel}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                                <ListBox Style="{StaticResource VacLangList}" ItemsSource="{Binding AdLanguages}"
+                                         SelectedValuePath="Key" SelectedValue="{Binding AdLanguage}"
+                                         ToolTip="{DynamicResource VacAdLanguageTip}"/>
+                            </StackPanel>
+
                             <Grid Margin="0,0,0,4">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -856,6 +911,35 @@
                                TextWrapping="Wrap" Margin="0,4,0,14"/>
                     <TextBlock Text="{DynamicResource VacContactPhone}" Style="{StaticResource VacLabel}"/>
                     <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Grid Visibility="{Binding IsPhone2Shown, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone2, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
+                                Command="{Binding RemovePhoneCommand}" CommandParameter="2" ToolTip="{DynamicResource VacContactRemovePhone}">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#E24B4A"/>
+                        </Button>
+                    </Grid>
+                    <Grid Visibility="{Binding IsPhone3Shown, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone3, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
+                                Command="{Binding RemovePhoneCommand}" CommandParameter="3" ToolTip="{DynamicResource VacContactRemovePhone}">
+                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#E24B4A"/>
+                        </Button>
+                    </Grid>
+                    <Button Style="{StaticResource VacSoftButton}" HorizontalAlignment="Left" Margin="0,-2,0,12" Padding="12,5"
+                            Command="{Binding AddPhoneCommand}" Visibility="{Binding CanAddPhone, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{DynamicResource VacContactAddPhone}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <TextBlock Text="{DynamicResource VacContactNote}" Style="{StaticResource VacLabel}"/>
                     <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactNote, UpdateSourceTrigger=PropertyChanged}"/>
                     <TextBlock Text="{DynamicResource VacContactAgency}" Style="{StaticResource VacLabel}"/>

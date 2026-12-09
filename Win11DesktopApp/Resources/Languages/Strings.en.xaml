@@ -3426,4 +3426,11 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="StampSectionHint">A photo or scan of the stamp with the signature, on white paper. The background is removed automatically. The stamp is shared by all firms of this agency. In the Word editor, place it with the «Agency stamp» button.</sys:String>
     <sys:String x:Key="StampNeedsAgency">Enter the agency name or IČO first.</sys:String>
     <sys:String x:Key="StampNoAgency">This firm has no agency set. Enter it: firm window → Agency tab.</sys:String>
+    <sys:String x:Key="VacAdLanguage">Advert language:</sys:String>
+    <sys:String x:Key="VacAdLanguageTip">The AI writes the description and the advert in this language. Prices stay in Kč, town names as written.</sys:String>
+    <sys:String x:Key="VacContactAddPhone">Add number</sys:String>
+    <sys:String x:Key="VacContactRemovePhone">Remove number</sys:String>
+    <sys:String x:Key="VacPdfTotalFmt">Total: {0}</sys:String>
+    <sys:String x:Key="VacPdfShifts">Shifts</sys:String>
+    <sys:String x:Key="VacPdfStart">Start</sys:String>
 </ResourceDictionary>
