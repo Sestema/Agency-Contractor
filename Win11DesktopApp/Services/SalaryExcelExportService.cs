@@ -114,7 +114,7 @@ namespace Win11DesktopApp.Services
                 fieldColumn++;
             }
 
-            worksheet.Cell(totalsRow, fieldColumn).Value = dataEntries.Sum(entry => entry.NetSalary);
+            worksheet.Cell(totalsRow, fieldColumn).Value = dataEntries.SumPayable();
             worksheet.Cell(totalsRow, fieldColumn).Style.NumberFormat.Format = "#,##0.00";
 
             row += 2;

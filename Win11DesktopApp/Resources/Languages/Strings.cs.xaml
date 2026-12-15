@@ -1457,7 +1457,7 @@
     <sys:String x:Key="VisaDocTypeSticker">Vízum</sys:String>
     <sys:String x:Key="VisaDocTypeIdCard">ID karta</sys:String>
     <sys:String x:Key="DragDropInvalidFormat">Nepodporovaný formát souboru. Povolené: JPG, PNG, HEIC, PDF.</sys:String>
-    <sys:String x:Key="GlobalSearchPlaceholder">Hledat zaměstnance, šablony, archiv...</sys:String>
+    <sys:String x:Key="GlobalSearchPlaceholder">Hledat: zaměstnanci, volná místa, archiv…  Ctrl+K</sys:String>
     <sys:String x:Key="GlobalSearchNoResults">Nic nenalezeno</sys:String>
     <sys:String x:Key="SearchCatEmployees">Zaměstnanci</sys:String>
     <sys:String x:Key="SearchCatTemplates">Šablony</sys:String>
@@ -3433,4 +3433,7 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="VacPdfTotalFmt">Celkem: {0}</sys:String>
     <sys:String x:Key="VacPdfShifts">Směny</sys:String>
     <sys:String x:Key="VacPdfStart">Nástup</sys:String>
+    <sys:String x:Key="SearchCatVacancies">Volná místa</sys:String>
+    <sys:String x:Key="GlobalSearchCloseFirst">Nejdřív zavřete otevřené okno nebo editor, potom stiskněte Ctrl+K</sys:String>
+    <sys:String x:Key="DatePickerHint">Vyberte datum</sys:String>
 </ResourceDictionary>

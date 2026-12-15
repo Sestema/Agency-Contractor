@@ -26,9 +26,7 @@ namespace Win11DesktopApp.Services
         public FirmFinanceRenameResult Rename(
             EmployerCompany company,
             string oldName,
-            string newName,
-            int effectiveYear,
-            int effectiveMonth)
+            string newName)
         {
             if (company == null)
                 throw new ArgumentNullException(nameof(company));
@@ -48,8 +46,6 @@ namespace Win11DesktopApp.Services
             var result = storage.RenameFirmReferences(
                 oldName,
                 newName,
-                effectiveYear,
-                effectiveMonth,
                 oldFolder,
                 newFolder);
             try
@@ -70,8 +66,6 @@ namespace Win11DesktopApp.Services
                     storage.RenameFirmReferences(
                         newName,
                         oldName,
-                        effectiveYear,
-                        effectiveMonth,
                         newFolder,
                         oldFolder);
                     _storageFactory.RenameSupportingFirmReferences(

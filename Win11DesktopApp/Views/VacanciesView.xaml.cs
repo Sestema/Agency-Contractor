@@ -13,6 +13,12 @@ namespace Win11DesktopApp.Views
             InitializeComponent();
         }
 
+        private void VacancyList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (sender is ListBox { SelectedItem: { } selected } list)
+                list.ScrollIntoView(selected);
+        }
+
         private void Digits_PreviewTextInput(object sender, TextCompositionEventArgs e)
         {
             e.Handled = !e.Text.All(char.IsDigit);

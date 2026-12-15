@@ -23,6 +23,7 @@ namespace Win11DesktopApp.Services
         private readonly EmployeeIndexDbService? _employeeIndexDbService;
         private readonly SyncEventService? _syncEventService;
         private readonly FirmFinanceRenameService? _firmFinanceRenameService;
+        private readonly VacancyService? _vacancyService;
         private AdminMirrorSyncService? _adminMirrorSyncService;
         private EmployeeService? _employeeService;
         private EmployerCompany? _selectedCompany;
@@ -126,7 +127,8 @@ namespace Win11DesktopApp.Services
         public CompanyService(TagCatalogService tagCatalogService, AppSettingsService appSettingsService,
             PersistenceService persistenceService, FolderService folderService, EmployeeIndexDbService? employeeIndexDbService = null,
             SyncEventService? syncEventService = null,
-            FirmFinanceRenameService? firmFinanceRenameService = null)
+            FirmFinanceRenameService? firmFinanceRenameService = null,
+            VacancyService? vacancyService = null)
         {
             _tagCatalogService = tagCatalogService;
             _appSettingsService = appSettingsService;
@@ -135,6 +137,7 @@ namespace Win11DesktopApp.Services
             _employeeIndexDbService = employeeIndexDbService;
             _syncEventService = syncEventService;
             _firmFinanceRenameService = firmFinanceRenameService;
+            _vacancyService = vacancyService;
             if (_syncEventService != null)
                 _syncEventService.SyncEventReceived += OnSyncEventReceived;
 
@@ -317,9 +320,7 @@ namespace Win11DesktopApp.Services
                         var financeResult = _firmFinanceRenameService.Rename(
                             company,
                             oldName,
-                            newName,
-                            effectiveMonth.Year,
-                            effectiveMonth.Month);
+                            newName);
                         financeRenamed = true;
                         LoggingService.LogInfo(
                             "CompanyService.UpdateCompany",
@@ -349,6 +350,8 @@ namespace Win11DesktopApp.Services
                             continue;
                         namesToReplace.Add(period.Name.Trim());
                     }
+
+                    _vacancyService?.RenameFirm(oldName, newName);
 
                     var profileCount = 0;
                     if (_employeeService != null)
@@ -386,9 +389,7 @@ namespace Win11DesktopApp.Services
                             _firmFinanceRenameService.Rename(
                                 company,
                                 newName,
-                                oldName,
-                                effectiveMonth.Year,
-                                effectiveMonth.Month);
+                                oldName);
                         }
 
                         if (indexRenamed)
@@ -438,6 +439,23 @@ namespace Win11DesktopApp.Services
                     "CompanyService.SyncSalaryAliases",
                     $"Could not sync salary aliases for '{company.Name}': {ex.Message}");
             }
+        }
+
+        /// <summary>
+        /// Today's name of a firm that was renamed, or the same text when nothing matches.
+        /// A name used by a firm now always wins over somebody else's former name.
+        /// </summary>
+        public string ResolveCurrentName(string? firmName)
+        {
+            if (string.IsNullOrWhiteSpace(firmName))
+                return firmName ?? string.Empty;
+
+            var companies = _companies.ToArray();
+            if (companies.Any(company => string.Equals(company.Name, firmName, StringComparison.OrdinalIgnoreCase)))
+                return firmName;
+
+            return companies.FirstOrDefault(company => company.NameHistory?.Any(period =>
+                string.Equals(period.Name, firmName, StringComparison.OrdinalIgnoreCase)) == true)?.Name ?? firmName;
         }
 
         private static void RecordCompanyNameChange(

@@ -5906,7 +5906,7 @@
           if (!byFirm.has(firm)) byFirm.set(firm, []);
           byFirm.get(firm).push(row);
         });
-        var totalNet = visibleRows.reduce(function(sum, row) { return sum + Number(row.netSalary || 0); }, 0);
+        var totalNet = visibleRows.reduce(function(sum, row) { return sum + Math.max(0, Number(row.netSalary || 0)); }, 0);
         var totalGross = visibleRows.reduce(function(sum, row) { return sum + Number(row.grossSalary || 0); }, 0);
         var totalHours = visibleRows.reduce(function(sum, row) { return sum + Number(row.hoursWorked || 0); }, 0);
         var totalExpenses = expenses.reduce(function(sum, item) { return sum + Number(item.amount || 0); }, 0);
@@ -5933,7 +5933,7 @@
             return {
               firmName: pair[0],
               totalGross: firmRows.reduce(function(sum, row) { return sum + Number(row.grossSalary || 0); }, 0),
-              totalNet: firmRows.reduce(function(sum, row) { return sum + Number(row.netSalary || 0); }, 0),
+              totalNet: firmRows.reduce(function(sum, row) { return sum + Math.max(0, Number(row.netSalary || 0)); }, 0),
               totalHours: firmRows.reduce(function(sum, row) { return sum + Number(row.hoursWorked || 0); }, 0),
               employeeCount: firmRows.length,
               paidCount: firmRows.filter(function(row) { return row.isPaid; }).length,

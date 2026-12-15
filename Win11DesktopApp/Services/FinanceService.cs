@@ -80,7 +80,8 @@ namespace Win11DesktopApp.Services
                     LastSaveRecoveryPath = null;
                 },
                 message => LastSalaryConflictMessage = message,
-                sharedOperationLockService);
+                sharedOperationLockService,
+                _companyService.ResolveCurrentName);
             CustomFieldsService = new FinanceCustomFieldsService(customFieldsStorage);
             ReportsService = new FinanceReportsService(reportsStorage);
             if (firmFinanceRenameService != null)
@@ -260,16 +261,23 @@ namespace Win11DesktopApp.Services
         }
 
         public void SaveSalaryHistoryRecord(string employeeFolder, SalaryHistoryRecord record)
-            => SalaryHistoryService.SaveSalaryHistoryRecord(employeeFolder, record);
+            => SalaryHistoryService.SaveSalaryHistoryRecord(employeeFolder, WithCurrentFirmName(record));
 
         public bool TrySaveSalaryHistoryRecord(string employeeFolder, SalaryHistoryRecord record)
-            => SalaryHistoryService.TrySaveSalaryHistoryRecord(employeeFolder, record);
+            => SalaryHistoryService.TrySaveSalaryHistoryRecord(employeeFolder, WithCurrentFirmName(record));
+
+        private SalaryHistoryRecord WithCurrentFirmName(SalaryHistoryRecord record)
+        {
+            if (record != null)
+                record.FirmName = _companyService.ResolveCurrentName(record.FirmName);
+            return record!;
+        }
 
         public void RemoveSalaryHistoryRecord(string employeeFolder, int year, int month, string firmName)
-            => SalaryHistoryService.RemoveSalaryHistoryRecord(employeeFolder, year, month, firmName);
+            => SalaryHistoryService.RemoveSalaryHistoryRecord(employeeFolder, year, month, _companyService.ResolveCurrentName(firmName));
 
         public bool TryRemoveSalaryHistoryRecord(string employeeFolder, int year, int month, string firmName)
-            => SalaryHistoryService.TryRemoveSalaryHistoryRecord(employeeFolder, year, month, firmName);
+            => SalaryHistoryService.TryRemoveSalaryHistoryRecord(employeeFolder, year, month, _companyService.ResolveCurrentName(firmName));
 
         public List<SalaryHistoryRecord> LoadSalaryHistory(string employeeFolder)
             => SalaryHistoryService.LoadSalaryHistory(employeeFolder);

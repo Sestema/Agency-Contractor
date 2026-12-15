@@ -16,6 +16,7 @@ namespace Win11DesktopApp.Services
         private readonly Action _clearLastSaveRecoveryPath;
         private readonly Action _clearSalarySaveState;
         private readonly Action<string> _setSalaryConflictMessage;
+        private readonly Func<string, string> _resolveFirmName;
         private readonly object _paymentsCacheLock = new();
         private readonly Dictionary<(int year, int month), (List<SalaryEntry> entries, List<FirmExpense> expenses)> _paymentsCache = new();
 
@@ -25,7 +26,8 @@ namespace Win11DesktopApp.Services
             Action clearLastSaveRecoveryPath,
             Action clearSalarySaveState,
             Action<string> setSalaryConflictMessage,
-            SharedOperationLockService? sharedOperationLockService = null)
+            SharedOperationLockService? sharedOperationLockService = null,
+            Func<string, string>? resolveFirmName = null)
         {
             _folderService = folderService ?? throw new InvalidOperationException("FolderService is not initialized.");
             _monthPaymentsStorage = monthPaymentsStorage;
@@ -33,6 +35,26 @@ namespace Win11DesktopApp.Services
             _clearLastSaveRecoveryPath = clearLastSaveRecoveryPath;
             _clearSalarySaveState = clearSalarySaveState;
             _setSalaryConflictMessage = setSalaryConflictMessage;
+            _resolveFirmName = resolveFirmName ?? (name => name);
+        }
+
+        /// <summary>A window opened before a firm rename (also on another PC) must not write the old name back.</summary>
+        private void UseCurrentFirmNames(List<SalaryEntry>? entries)
+        {
+            foreach (var entry in entries ?? new List<SalaryEntry>())
+            {
+                var name = _resolveFirmName(entry.FirmName);
+                if (!string.Equals(name, entry.FirmName, StringComparison.Ordinal))
+                    entry.FirmName = name;
+            }
+        }
+
+        private List<FirmExpense> CloneExpensesWithCurrentNames(List<FirmExpense> expenses)
+        {
+            var clones = CloneFirmExpenses(expenses);
+            foreach (var expense in clones)
+                expense.FirmName = _resolveFirmName(expense.FirmName);
+            return clones;
         }
 
         public List<FirmExpense> GetFirmExpenses(int year, int month)
@@ -278,7 +300,8 @@ namespace Win11DesktopApp.Services
                 // Pass live entry instances (not clones) so InsertSalaryEntry can write the new
                 // UpdatedAt back onto the UI/model rows. Cloning left the grid with stale
                 // UpdatedAt and the next upsert failed EnsureSalaryEntryNotStale.
-                _monthPaymentsStorage.SaveMonthPayments(year, month, allEntries, CloneFirmExpenses(allExpenses));
+                UseCurrentFirmNames(allEntries);
+                _monthPaymentsStorage.SaveMonthPayments(year, month, allEntries, CloneExpensesWithCurrentNames(allExpenses));
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Multiple salary DB files found", StringComparison.Ordinal))
             {
@@ -360,6 +383,7 @@ namespace Win11DesktopApp.Services
 
             try
             {
+                UseCurrentFirmNames(entries);
                 _monthPaymentsStorage.UpsertSalaryEntries(year, month, entries);
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("вже змінено", StringComparison.OrdinalIgnoreCase))
@@ -429,11 +453,13 @@ namespace Win11DesktopApp.Services
 
             try
             {
+                firmName = _resolveFirmName(firmName);
+                UseCurrentFirmNames(entries);
                 // Keep the caller's entry instances so UpdatedAt is written back after save.
                 var filteredEntries = entries
                     .Where(entry => string.Equals(entry.FirmName, firmName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
-                var filteredExpenses = CloneFirmExpenses(expenses)
+                var filteredExpenses = CloneExpensesWithCurrentNames(expenses)
                     .Where(expense => string.Equals(expense.FirmName, firmName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
                 _monthPaymentsStorage.ReplaceFirmPaymentsForFirm(year, month, firmName, filteredEntries, filteredExpenses);

@@ -3,7 +3,10 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Shell;
+using System.Windows.Threading;
 using Win11DesktopApp.Services;
 using Win11DesktopApp.ViewModels;
 using Win11DesktopApp.Views;
@@ -90,6 +93,41 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             SaveWindowBoundsAndFlushSettings();
         };
+    }
+
+    /// <summary>
+    /// Ctrl+K on any page: the search of the main page. Comes after the page itself, so the employee list
+    /// keeps its own Ctrl+K. Does not leave an editor or an open window, to keep unsaved data.
+    /// </summary>
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (e.Handled || e.Key != Key.K || Keyboard.Modifiers != ModifierKeys.Control)
+            return;
+        if (DataContext is not MainWindowViewModel context || PageHost.Content is not { } page || page is EmployeesViewModel)
+            return;
+
+        e.Handled = true;
+        if (!GlobalSearchHelper.CanLeave(page))
+        {
+            ToastService.Instance.Info(Application.Current?.TryFindResource("GlobalSearchCloseFirst") as string ?? string.Empty);
+            return;
+        }
+
+        if (page is not MainViewModel)
+            context.OpenMainPage();
+        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => FindChild<MainPage>(PageHost)?.FocusGlobalSearch()));
+    }
+
+    private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if ((child as T ?? FindChild<T>(child)) is { } found)
+                return found;
+        }
+        return null;
     }
 
     private void OnMinimizeClick(object sender, RoutedEventArgs e)

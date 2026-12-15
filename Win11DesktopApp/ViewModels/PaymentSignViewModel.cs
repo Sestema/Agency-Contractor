@@ -75,6 +75,13 @@ namespace Win11DesktopApp.ViewModels
         public ICommand GeneratePdfCommand { get; }
         public ICommand SelectAllCommand { get; }
 
+        private readonly SalaryMonthDisplayService _salaryMonthDisplayService;
+
+        /// <summary>People of the month to sign for the pay; those who finished before it are not there.</summary>
+        private List<SalaryEntry> LoadMonthPeople()
+            => _salaryMonthDisplayService.WithoutFinished(
+                _financeService.LoadAllFirmPayments(_selectedYear, _selectedMonth).entries, _selectedYear, _selectedMonth);
+
         public PaymentSignViewModel(
             EmployeeService? employeeService = null,
             NavigationService? navigationService = null,
@@ -82,7 +89,8 @@ namespace Win11DesktopApp.ViewModels
             FinanceService? financeService = null,
             CompanyService? companyService = null,
             ActivityLogService? activityLogService = null,
-            DocumentLocalizationService? documentLocalizationService = null)
+            DocumentLocalizationService? documentLocalizationService = null,
+            SalaryMonthDisplayService? salaryMonthDisplayService = null)
         {
             _employeeService = employeeService ?? throw new InvalidOperationException("EmployeeService is not initialized.");
             _navigationService = navigationService ?? throw new InvalidOperationException("NavigationService is not initialized.");
@@ -91,6 +99,8 @@ namespace Win11DesktopApp.ViewModels
             _companyService = companyService ?? throw new InvalidOperationException("CompanyService is not initialized.");
             _activityLogService = activityLogService ?? throw new InvalidOperationException("ActivityLogService is not initialized.");
             _documentLocalizationService = documentLocalizationService ?? throw new InvalidOperationException("DocumentLocalizationService is not initialized.");
+
+            _salaryMonthDisplayService = salaryMonthDisplayService ?? throw new InvalidOperationException("SalaryMonthDisplayService is not initialized.");
 
             var now = DateTime.Now;
             _selectedMonth = now.Month;
@@ -159,7 +169,7 @@ namespace Win11DesktopApp.ViewModels
             prevSelected ??= Firms.Where(f => f.IsSelected).Select(f => f.FirmName).ToHashSet(StringComparer.OrdinalIgnoreCase);
             Firms.Clear();
 
-            var (salaryEntries, _) = _financeService.LoadAllFirmPayments(_selectedYear, _selectedMonth);
+            var salaryEntries = LoadMonthPeople();
 
             var countByFirm = salaryEntries
                 .GroupBy(e => e.FirmName)
@@ -230,7 +240,7 @@ namespace Win11DesktopApp.ViewModels
             try
             {
                 var selectedFirmNames = new HashSet<string>(selectedFirms.Select(f => f.FirmName));
-                var (salaryEntries, _) = _financeService.LoadAllFirmPayments(SelectedYear, SelectedMonth);
+                var salaryEntries = LoadMonthPeople();
 
                 var distinctRows = salaryEntries
                     .Where(e => selectedFirmNames.Contains(e.FirmName))

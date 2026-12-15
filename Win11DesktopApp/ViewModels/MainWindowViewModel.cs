@@ -8,6 +8,8 @@ namespace Win11DesktopApp.ViewModels
 
         public ViewModelBase? CurrentView => _navigationService.CurrentView;
 
+        public void OpenMainPage() => _navigationService.NavigateTo<MainViewModel>();
+
         public MainWindowViewModel(NavigationService navigationService)
         {
             _navigationService = navigationService;

@@ -176,7 +176,15 @@
                                         <ControlTemplate TargetType="DatePickerTextBox">
                                             <Grid Background="Transparent">
                                                 <ScrollViewer x:Name="PART_ContentHost" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                                <TextBlock x:Name="Hint" Text="{DynamicResource DatePickerHint}" Visibility="Collapsed" IsHitTestVisible="False"
+                                                           Margin="10,0,0,0" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                                           Foreground="{DynamicResource TertiaryForegroundBrush}"/>
                                             </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter TargetName="Hint" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </DatePickerTextBox.Template>
                                 </DatePickerTextBox>

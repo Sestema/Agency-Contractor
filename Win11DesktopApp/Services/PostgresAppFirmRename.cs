@@ -39,6 +39,8 @@ namespace Win11DesktopApp.Services
             updated += RenameTextColumn(connection, transaction, "app.custom_salary_fields", "firm_name", oldName, newName);
             updated += RenameTextColumn(connection, transaction, "app.advances", "company_id", oldName, newName);
             updated += RenameTextColumn(connection, transaction, "app.accommodations", "company_id", oldName, newName);
+            foreach (var table in new[] { "app.salary_history", "app.activity_log", "app.archive_log", "app.employee_history" })
+                updated += RenameTextColumn(connection, transaction, table, "firm_name", oldName, newName);
             updated += RenameSalaryReports(connection, transaction, oldName, newName);
 
             foreach (var table in new[]

@@ -146,30 +146,7 @@ namespace Win11DesktopApp.Services
             timing.HistoryEntriesCount = allHistory.Count;
 
             var periodMapSw = Stopwatch.StartNew();
-            var employmentByKey = new Dictionary<string, List<(string StartDate, string EndDate)>>(StringComparer.OrdinalIgnoreCase);
-            foreach (var company in companies)
-            {
-                var employees = GetEmployeesForFirmSnapshot(company.Name, employeesSnapshot);
-                foreach (var firmName in GetKnownCompanyNames(company))
-                {
-                    foreach (var emp in employees)
-                    {
-                        var key = BuildEmployeeFirmKey(emp.UniqueId, emp.EmployeeFolder, firmName);
-                        AddEmploymentPeriod(employmentByKey, key, emp.StartDate, emp.EndDate);
-                    }
-                }
-            }
-
-            foreach (var arc in allHistory)
-            {
-                if (string.IsNullOrEmpty(arc.FirmName))
-                    continue;
-                if (!allowedFirmNames.Contains(arc.FirmName))
-                    continue;
-
-                var key = BuildEmployeeFirmKey(arc.UniqueId, arc.EmployeeFolder, arc.FirmName);
-                AddEmploymentPeriod(employmentByKey, key, arc.StartDate, arc.EndDate);
-            }
+            var employmentByKey = BuildEmploymentMap(companies, employeesSnapshot, allHistory, allowedFirmNames);
             timing.PeriodMapMs = periodMapSw.ElapsedMilliseconds;
 
             int prevYear = month == 1 ? year - 1 : year;
@@ -229,7 +206,7 @@ namespace Win11DesktopApp.Services
                 if (!employmentByKey.TryGetValue(key, out var employmentPeriods)
                     || !WorkedInAnyEmploymentPeriod(employmentPeriods, year, month))
                 {
-                    if (entry.HasMeaningfulSalaryData)
+                    if (KeepRowOutsideEmployment(entry, employmentPeriods, year, month))
                     {
                         if (existingKeys.Contains(key))
                             continue;
@@ -357,6 +334,101 @@ namespace Win11DesktopApp.Services
                 Timing = timing
             };
         }
+
+        /// <summary>
+        /// A saved row of a person who did not work in the firm in this month. When the work ended before the month
+        /// (archived after the month was created), the rate, the note and the debt carried from earlier months do not
+        /// keep the row: only what was entered for this very month does. Otherwise any data keeps it.
+        /// </summary>
+        internal bool KeepRowOutsideEmployment(
+            SalaryEntry entry,
+            IReadOnlyList<(string StartDate, string EndDate)>? periods,
+            int year,
+            int month)
+        {
+            if (periods == null || !EndedBeforeMonth(periods, year, month))
+                return entry.HasMeaningfulSalaryData;
+
+            return entry.HasOwnMonthData || HasAdvanceInMonth(entry, year, month);
+        }
+
+        /// <summary>
+        /// Month rows read straight from the database (signature list, Telegram) without the people whose work ended
+        /// before that month. Same rule as the Finance table; everybody else is left as is.
+        /// </summary>
+        public List<SalaryEntry> WithoutFinished(IEnumerable<SalaryEntry> rows, int year, int month)
+        {
+            var all = rows.ToList();
+            if (all.All(entry => entry.HasOwnMonthData))
+                return all;
+
+            try
+            {
+                var companies = _companyService.Companies?.ToList() ?? new List<EmployerCompany>();
+                var history = _employeeService.GetArchivedEmployees()
+                    .Concat(_employeeService.GetActiveEmployeeFirmHistory())
+                    .Concat(_employeeService.GetArchivedEmployeeFirmHistory())
+                    .ToList();
+                var firmNames = companies.SelectMany(GetKnownCompanyNames)
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var employmentByKey = BuildEmploymentMap(companies, BuildEmployeesSnapshot(companies), history, firmNames);
+
+                return all.Where(entry =>
+                        !employmentByKey.TryGetValue(BuildEmployeeFirmKey(entry.EmployeeId, entry.EmployeeFolder, entry.FirmName), out var periods)
+                        || !EndedBeforeMonth(periods, year, month)
+                        || KeepRowOutsideEmployment(entry, periods, year, month))
+                    .ToList();
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("SalaryMonthDisplayService.WithoutFinished", ex);
+                return all;
+            }
+        }
+
+        private static Dictionary<string, List<(string StartDate, string EndDate)>> BuildEmploymentMap(
+            List<EmployerCompany> companies,
+            EmployeesSnapshot employeesSnapshot,
+            List<ArchivedEmployeeSummary> allHistory,
+            HashSet<string> allowedFirmNames)
+        {
+            var employmentByKey = new Dictionary<string, List<(string StartDate, string EndDate)>>(StringComparer.OrdinalIgnoreCase);
+            foreach (var company in companies)
+            {
+                var employees = GetEmployeesForFirmSnapshot(company.Name, employeesSnapshot);
+                foreach (var firmName in GetKnownCompanyNames(company))
+                {
+                    foreach (var emp in employees)
+                    {
+                        var key = BuildEmployeeFirmKey(emp.UniqueId, emp.EmployeeFolder, firmName);
+                        AddEmploymentPeriod(employmentByKey, key, emp.StartDate, emp.EndDate);
+                    }
+                }
+            }
+
+            foreach (var arc in allHistory)
+            {
+                if (string.IsNullOrEmpty(arc.FirmName))
+                    continue;
+                if (!allowedFirmNames.Contains(arc.FirmName))
+                    continue;
+
+                var key = BuildEmployeeFirmKey(arc.UniqueId, arc.EmployeeFolder, arc.FirmName);
+                AddEmploymentPeriod(employmentByKey, key, arc.StartDate, arc.EndDate);
+            }
+            return employmentByKey;
+        }
+
+        internal static bool EndedBeforeMonth(IReadOnlyList<(string StartDate, string EndDate)> periods, int year, int month)
+            => !WorkedInAnyEmploymentPeriod(periods, year, month)
+               && periods.Any(period => DateParsingHelper.TryParseDate(period.EndDate) is { } end && end < new DateTime(year, month, 1));
+
+        // The saved Advance also holds the debt of earlier months, so the real advances are asked for.
+        private bool HasAdvanceInMonth(SalaryEntry entry, int year, int month)
+            => _financeService.GetTotalAdvancesForEmployeeFirms(
+                    new[] { ("row", entry.EmployeeId, entry.EmployeeFolder, entry.FirmName) }, $"{year:D4}-{month:D2}")
+                .Values.Any(sum => sum != 0m);
 
         private static List<EmployeeSummary> GetEmployeesForFirmSnapshot(string companyName, EmployeesSnapshot snapshot)
         {

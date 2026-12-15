@@ -163,6 +163,43 @@ namespace Win11DesktopApp.Services
             SafeFileService.WriteTextAtomic(path, text, new UTF8Encoding(false));
         }
 
+        /// <summary>Moves positions and the firm note to the new firm name. Never throws: the firm is already renamed.</summary>
+        public void RenameFirm(string oldName, string newName)
+        {
+            var folder = Folder;
+            if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)
+                || string.IsNullOrWhiteSpace(oldName) || string.IsNullOrWhiteSpace(newName))
+                return;
+
+            foreach (var vacancy in GetAll().Where(v => string.Equals(v.FirmName?.Trim(), oldName.Trim(), StringComparison.OrdinalIgnoreCase)))
+            {
+                try
+                {
+                    vacancy.FirmName = newName;
+                    SafeFileService.WriteJsonAtomic(Path.Combine(folder, SafeId(vacancy.Id) + ".json"), vacancy);
+                }
+                catch (Exception ex)
+                {
+                    LoggingService.LogWarning("VacancyService.RenameFirm", $"{vacancy.Id}: {ex.Message}");
+                }
+            }
+
+            try
+            {
+                var note = GetFirmNote(oldName);
+                if (string.IsNullOrWhiteSpace(note)
+                    || string.Equals(SafeFileName(oldName), SafeFileName(newName), StringComparison.OrdinalIgnoreCase))
+                    return;
+                var existing = GetFirmNote(newName);
+                SaveFirmNote(newName, string.IsNullOrWhiteSpace(existing) ? note : existing + Environment.NewLine + note);
+                SaveFirmNote(oldName, string.Empty);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("VacancyService.RenameFirm", ex.Message);
+            }
+        }
+
         private string EnsureFolder()
         {
             var folder = Folder;

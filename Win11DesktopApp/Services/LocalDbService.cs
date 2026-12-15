@@ -120,6 +120,8 @@ namespace Win11DesktopApp.Services
                 "company_id",
                 oldName,
                 newName);
+            foreach (var table in new[] { "salary_history", "activity_log", "archive_log", "employee_history" })
+                updated += RenameTextColumn(connection, transaction, table, "firm_name", oldName, newName);
 
             var oldRelative = Path.GetRelativePath(_folderService.RootPath, oldCompanyFolder);
             var newRelative = Path.GetRelativePath(_folderService.RootPath, newCompanyFolder);
@@ -159,7 +161,7 @@ namespace Win11DesktopApp.Services
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = $@"
-UPDATE {table}
+UPDATE OR IGNORE {table}
 SET {column} = @newValue
 WHERE lower({column}) = lower(@oldValue);";
             command.Parameters.AddWithValue("@oldValue", oldValue);

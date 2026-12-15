@@ -410,6 +410,14 @@ namespace Win11DesktopApp.Models
         }
 
         /// <summary>
+        /// True when something was entered for this very month: hours, extra columns or the paid flag.
+        /// The rate, the note and the carried debt come from earlier months and do not count.
+        /// </summary>
+        [JsonIgnore]
+        public bool HasOwnMonthData
+            => HoursWorked != 0m || IsPaid || (CustomValues != null && CustomValues.Values.Any(v => v != 0m));
+
+        /// <summary>
         /// True when the row carries real salary data and must not be treated as an empty orphan
         /// (hours, rate, advance, saved net, paid flag, note, or custom values).
         /// </summary>

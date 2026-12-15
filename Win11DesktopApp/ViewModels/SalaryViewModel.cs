@@ -806,7 +806,7 @@ namespace Win11DesktopApp.ViewModels
                             .Where(e => firmFilter == null
                                 || string.Equals(e.FirmName, firmFilter, StringComparison.OrdinalIgnoreCase))
                             .Where(e => accessibleFirms == null || accessibleFirms[month].Contains(e.FirmName))
-                            .Sum(e => e.SavedNetSalary);
+                            .SumSavedPayable();
                     }
 
                     return result;
@@ -824,7 +824,7 @@ namespace Win11DesktopApp.ViewModels
                         totals[cell.Month] = Entries
                             .Where(e => firmFilter == null
                                 || string.Equals(e.FirmName, firmFilter, StringComparison.OrdinalIgnoreCase))
-                            .Sum(e => e.NetSalary);
+                            .SumPayable();
                     }
 
                     if (!totals.TryGetValue(cell.Month, out var total))
@@ -2044,7 +2044,7 @@ namespace Win11DesktopApp.ViewModels
         {
             var visible = VisibleEntries().ToList();
             TotalGross = visible.Sum(e => e.GrossSalary);
-            TotalNet = visible.Sum(e => e.NetSalary);
+            TotalNet = visible.SumPayable();
             TotalHours = visible.Sum(e => e.HoursWorked);
             TotalEmployees = visible.Count;
             TotalExpenses = FirmExpenses.Sum(ex => ex.Amount);
@@ -2054,8 +2054,8 @@ namespace Win11DesktopApp.ViewModels
             PaidDisplay = $"{PaidCount}/{visible.Count}";
             AllPaid = visible.Count > 0 && PaidCount == visible.Count;
 
-            StatPaid = visible.Where(e => e.IsPaid).Sum(e => e.NetSalary);
-            StatRemaining = visible.Where(e => !e.IsPaid).Sum(e => e.NetSalary);
+            StatPaid = visible.Where(e => e.IsPaid).SumPayable();
+            StatRemaining = visible.Where(e => !e.IsPaid).SumPayable();
             StatAdvances = visible.Sum(e => e.Advance);
 
             decimal addSum = 0, subSum = 0;
@@ -2079,7 +2079,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     FirmName = g.Key,
                     TotalGross = g.Sum(e => e.GrossSalary),
-                    TotalNet = g.Sum(e => e.NetSalary),
+                    TotalNet = g.SumPayable(),
                     TotalHours = g.Sum(e => e.HoursWorked),
                     EmployeeCount = g.Count(),
                     PaidCount = g.Count(e => e.IsPaid),
@@ -3942,7 +3942,7 @@ namespace Win11DesktopApp.ViewModels
         {
             var expTotalHours = exportEntries.Sum(e => e.HoursWorked);
             var expTotalGross = exportEntries.Sum(e => e.GrossSalary);
-            var expTotalNet = exportEntries.Sum(e => e.NetSalary);
+            var expTotalNet = exportEntries.SumPayable();
             int totalsRow = row;
 
             var totalsYellow = XLColor.FromHtml("#FFF9C4");
@@ -4086,7 +4086,7 @@ namespace Win11DesktopApp.ViewModels
             var lGrandTotal = DocL("FinStatGrandTotal") ?? "Grand Total";
             var exportExpenses = _financeService.GetFirmExpensesForFirms(_selectedYear, _selectedMonth, selectedFirms);
             var expensesTotal = exportExpenses?.Sum(e => e.Amount) ?? 0m;
-            var expTotalNet = exportEntries.Sum(e => e.NetSalary);
+            var expTotalNet = exportEntries.SumPayable();
             var grandTotalValue = expTotalNet + expensesTotal;
 
             var gtRange = ws.Range(row, 1, row, 4);
@@ -4143,7 +4143,7 @@ namespace Win11DesktopApp.ViewModels
                 firmNameCell.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
                 firmNameCell.Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
 
-                ws.Cell(row, 4).Value = g.Sum(e => e.NetSalary);
+                ws.Cell(row, 4).Value = g.SumPayable();
                 ws.Cell(row, 4).Style.NumberFormat.Format = ExcelCurrencyFormatWhole;
                 ws.Cell(row, 4).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                 ws.Cell(row, 5).Value = g.Sum(e => e.HoursWorked);
@@ -4179,8 +4179,8 @@ namespace Win11DesktopApp.ViewModels
             var anyStats = ShowStatPaid || ShowStatRemaining || ShowStatAdvances || ShowStatCustomAdd || ShowStatCustomSub;
             if (!anyStats) return;
 
-            var sPaid = exportEntries.Where(e => e.IsPaid).Sum(e => e.NetSalary);
-            var sRemaining = exportEntries.Where(e => !e.IsPaid).Sum(e => e.NetSalary);
+            var sPaid = exportEntries.Where(e => e.IsPaid).SumPayable();
+            var sRemaining = exportEntries.Where(e => !e.IsPaid).SumPayable();
             var sAdvances = exportEntries.Sum(e => e.Advance);
             decimal sAdd = 0, sSub = 0;
             foreach (var entry in exportEntries)

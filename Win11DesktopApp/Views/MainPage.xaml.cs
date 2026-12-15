@@ -91,6 +91,32 @@ namespace Win11DesktopApp.Views
             BindDrawerViewModel(null);
         }
 
+        /// <summary>Ctrl+K: the caret goes to the search field, the old text is selected.</summary>
+        public void FocusGlobalSearch()
+        {
+            if (DataContext is MainViewModel vm)
+                vm.IsDrawerOpen = false;
+            GlobalSearchBox.Focus();
+            GlobalSearchBox.SelectAll();
+        }
+
+        /// <summary>Enter opens the first result, Esc clears the search.</summary>
+        private void GlobalSearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            if (DataContext is not MainViewModel vm)
+                return;
+            if (e.Key == Key.Escape && !string.IsNullOrEmpty(vm.SearchQuery))
+            {
+                vm.ClearSearchCommand.Execute(null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && vm.IsSearchOpen && vm.SearchResults.Count > 0)
+            {
+                vm.NavigateToSearchResultCommand.Execute(vm.SearchResults[0]);
+                e.Handled = true;
+            }
+        }
+
         private void BindDrawerViewModel(MainViewModel? vm)
         {
             if (_drawerVm != null)

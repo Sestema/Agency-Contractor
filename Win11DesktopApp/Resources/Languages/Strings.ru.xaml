@@ -1457,7 +1457,7 @@
     <sys:String x:Key="VisaDocTypeSticker">Виза</sys:String>
     <sys:String x:Key="VisaDocTypeIdCard">ID-карта</sys:String>
     <sys:String x:Key="DragDropInvalidFormat">Неподдерживаемый формат файла. Допустимые: JPG, PNG, HEIC, PDF.</sys:String>
-    <sys:String x:Key="GlobalSearchPlaceholder">Поиск по сотрудникам, шаблонам, архиву...</sys:String>
+    <sys:String x:Key="GlobalSearchPlaceholder">Поиск: сотрудники, вакансии, архив…  Ctrl+K</sys:String>
     <sys:String x:Key="GlobalSearchNoResults">Ничего не найдено</sys:String>
     <sys:String x:Key="SearchCatEmployees">Сотрудники</sys:String>
     <sys:String x:Key="SearchCatTemplates">Шаблоны</sys:String>
@@ -3433,4 +3433,7 @@
     <sys:String x:Key="VacPdfTotalFmt">Всего: {0}</sys:String>
     <sys:String x:Key="VacPdfShifts">Смены</sys:String>
     <sys:String x:Key="VacPdfStart">Старт</sys:String>
+    <sys:String x:Key="SearchCatVacancies">Вакансии</sys:String>
+    <sys:String x:Key="GlobalSearchCloseFirst">Сначала закройте открытое окно или редактор, затем нажмите Ctrl+K</sys:String>
+    <sys:String x:Key="DatePickerHint">Выберите дату</sys:String>
 </ResourceDictionary>

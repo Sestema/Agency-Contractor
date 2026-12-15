@@ -1459,7 +1459,7 @@
     <sys:String x:Key="VisaDocTypeSticker">Віза</sys:String>
     <sys:String x:Key="VisaDocTypeIdCard">ID-карта</sys:String>
     <sys:String x:Key="DragDropInvalidFormat">Непідтримуваний формат файлу. Допустимі: JPG, PNG, HEIC, PDF.</sys:String>
-    <sys:String x:Key="GlobalSearchPlaceholder">Пошук по працівниках, шаблонах, архіву...</sys:String>
+    <sys:String x:Key="GlobalSearchPlaceholder">Пошук: працівники, вакансії, архів…  Ctrl+K</sys:String>
     <sys:String x:Key="GlobalSearchNoResults">Нічого не знайдено</sys:String>
     <sys:String x:Key="SearchCatEmployees">Працівники</sys:String>
     <sys:String x:Key="SearchCatTemplates">Шаблони</sys:String>
@@ -3435,4 +3435,7 @@
     <sys:String x:Key="VacPdfTotalFmt">Разом: {0}</sys:String>
     <sys:String x:Key="VacPdfShifts">Зміни</sys:String>
     <sys:String x:Key="VacPdfStart">Старт</sys:String>
+    <sys:String x:Key="SearchCatVacancies">Вакансії</sys:String>
+    <sys:String x:Key="GlobalSearchCloseFirst">Спершу закрийте відкрите вікно або редактор, потім натисніть Ctrl+K</sys:String>
+    <sys:String x:Key="DatePickerHint">Виберіть дату</sys:String>
 </ResourceDictionary>

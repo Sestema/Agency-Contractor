@@ -230,6 +230,11 @@ namespace Win11DesktopApp.ViewModels
             Interlocked.Increment(ref _loadGeneration);
         }
 
+        private string? _showOnLoadId;
+
+        /// <summary>Opened from the global search: this position is selected when the list is loaded, closed ones too.</summary>
+        public void ShowOnLoad(string vacancyId) => _showOnLoadId = vacancyId;
+
         private async Task LoadAsync(string? selectId = null)
         {
             var generation = Interlocked.Increment(ref _loadGeneration);
@@ -268,6 +273,13 @@ namespace Win11DesktopApp.ViewModels
 
                 _all = snapshot.vacancies.Select(v => new VacancyItemViewModel(v)).ToList();
                 Recompute();
+                if (_showOnLoadId is { } showId)
+                {
+                    _showOnLoadId = null;
+                    selectId = showId;
+                    if (_all.Any(item => item.Id == showId && item.IsClosed))
+                        Filter = FilterAll;
+                }
                 ApplyFilter(selectId);
             }
             catch (Exception ex)

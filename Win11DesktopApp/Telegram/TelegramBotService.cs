@@ -112,7 +112,7 @@ namespace Win11DesktopApp.Telegram
             public List<FirmExpense> Expenses { get; init; } = new();
             public string MonthDisplay => $"{Month:D2}.{Year}";
             public decimal TotalGross => Entries.Sum(e => e.GrossSalary);
-            public decimal TotalNet => Entries.Sum(GetEntryNetSalary);
+            public decimal TotalNet => Entries.Sum(e => SalaryTotals.Payable(GetEntryNetSalary(e)));
             public decimal TotalAdvances => Entries.Sum(e => e.Advance);
             public decimal TotalExpenses => Expenses.Sum(e => e.Amount);
             public int PaidCount => Entries.Count(e => string.Equals(e.Status, "paid", StringComparison.OrdinalIgnoreCase));
@@ -316,6 +316,8 @@ namespace Win11DesktopApp.Telegram
             [12] = new[] { "грудень", "грудня", "груд" }
         };
 
+        private readonly SalaryMonthDisplayService _salaryMonthDisplayService;
+
         public TelegramBotService(
             AppSettingsService appSettingsService,
             TelegramPairingService pairingService,
@@ -325,8 +327,10 @@ namespace Win11DesktopApp.Telegram
             GeminiApiService geminiApiService,
             ActivityLogService activityLogService,
             NewsService newsService,
-            RecentlyDeletedService recentlyDeletedService)
+            RecentlyDeletedService recentlyDeletedService,
+            SalaryMonthDisplayService salaryMonthDisplayService)
         {
+            _salaryMonthDisplayService = salaryMonthDisplayService;
             _appSettingsService = appSettingsService;
             _pairingService = pairingService;
             _companyService = companyService;
@@ -2491,7 +2495,7 @@ namespace Win11DesktopApp.Telegram
                 };
             }
 
-            var exportEntries = payments.entries
+            var exportEntries = _salaryMonthDisplayService.WithoutFinished(payments.entries, month.Year, month.Month)
                 .Where(entry => string.Equals(NormalizeForSearch(entry.FirmName), NormalizeForSearch(firm), StringComparison.Ordinal))
                 .OrderBy(entry => entry.FullName)
                 .ToList();
@@ -3363,7 +3367,7 @@ namespace Win11DesktopApp.Telegram
                 };
             }
 
-            var filteredEntries = payments.entries
+            var filteredEntries = _salaryMonthDisplayService.WithoutFinished(payments.entries, month.Year, month.Month)
                 .Where(entry => string.IsNullOrWhiteSpace(firm) || string.Equals(NormalizeForSearch(entry.FirmName), NormalizeForSearch(firm), StringComparison.Ordinal))
                 .ToList();
 
@@ -5711,8 +5715,8 @@ namespace Win11DesktopApp.Telegram
                 return null;
 
             var normalizedFirm = NormalizeForSearch(employee.FirmName);
-            var entry = payments.entries
-                .Where(candidate => IsSalaryEntryForEmployee(employee, candidate))
+            var entry = _salaryMonthDisplayService.WithoutFinished(
+                    payments.entries.Where(candidate => IsSalaryEntryForEmployee(employee, candidate)), year, month)
                 .OrderByDescending(candidate =>
                     string.Equals(NormalizeForSearch(candidate.FirmName), normalizedFirm, StringComparison.Ordinal))
                 .ThenByDescending(candidate =>
@@ -5808,7 +5812,8 @@ namespace Win11DesktopApp.Telegram
                 .GroupBy(company => NormalizeForSearch(company.Name))
                 .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.Ordinal);
 
-            var keys = payments.entries
+            var monthEntries = _salaryMonthDisplayService.WithoutFinished(payments.entries, month.Year, month.Month);
+            var keys = monthEntries
                 .Select(entry => NormalizeForSearch(entry.FirmName))
                 .Concat(payments.expenses.Select(expense => NormalizeForSearch(expense.FirmName)))
                 .Where(key => !string.IsNullOrWhiteSpace(key))
@@ -5820,11 +5825,11 @@ namespace Win11DesktopApp.Telegram
             {
                 var displayName = visibleFirmsByNormalizedName.TryGetValue(key, out var knownName)
                     ? knownName
-                    : payments.entries.FirstOrDefault(entry => string.Equals(NormalizeForSearch(entry.FirmName), key, StringComparison.Ordinal))?.FirmName
+                    : monthEntries.FirstOrDefault(entry => string.Equals(NormalizeForSearch(entry.FirmName), key, StringComparison.Ordinal))?.FirmName
                         ?? payments.expenses.FirstOrDefault(expense => string.Equals(NormalizeForSearch(expense.FirmName), key, StringComparison.Ordinal))?.FirmName
                         ?? key;
 
-                var entries = payments.entries
+                var entries = monthEntries
                     .Where(entry => string.Equals(NormalizeForSearch(entry.FirmName), key, StringComparison.Ordinal))
                     .OrderBy(entry => entry.FullName)
                     .ToList();
@@ -5867,8 +5872,9 @@ namespace Win11DesktopApp.Telegram
             if (!payments.success)
                 return null;
 
-            var entries = payments.entries
-                .Where(entry => string.Equals(NormalizeForSearch(entry.FirmName), NormalizeForSearch(firmName), StringComparison.Ordinal))
+            var entries = _salaryMonthDisplayService.WithoutFinished(
+                    payments.entries.Where(entry => string.Equals(NormalizeForSearch(entry.FirmName), NormalizeForSearch(firmName), StringComparison.Ordinal)),
+                    month.Year, month.Month)
                 .OrderBy(entry => entry.FullName)
                 .ToList();
             var expenses = payments.expenses

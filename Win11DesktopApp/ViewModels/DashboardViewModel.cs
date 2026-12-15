@@ -1385,7 +1385,7 @@ Use text section headers like [OVERVIEW], [PROBLEMS], [RECOMMENDATIONS], [RISKS]
 
                     foreach (var entry in entries)
                     {
-                        decimal net = entry.SavedNetSalary > 0 ? entry.SavedNetSalary : entry.GrossSalary - entry.Advance;
+                        decimal net = SalaryTotals.StoredPayable(entry);
                         summary.TotalEntries++;
                         summary.TotalGross += entry.GrossSalary;
                         summary.TotalNet += net;

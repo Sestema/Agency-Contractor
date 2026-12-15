@@ -492,7 +492,7 @@ INSERT INTO salary_entries (
         }
 
         [Fact]
-        public void RenameFirmReferences_ShouldKeepPaidHistory_AndRenameCurrentPendingRows()
+        public void RenameFirmReferences_ShouldRenameEveryMonth_IncludingPaidRows()
         {
             var oldFolder = Path.Combine(_testRootPath, "Firm A");
             var newFolder = Path.Combine(_testRootPath, "Firm B");
@@ -550,16 +550,16 @@ INSERT INTO salary_entries (
             var result = _salaryDbService.RenameFirmReferences(
                 "Firm A",
                 "Firm B",
-                2026,
-                6,
                 oldFolder,
                 newFolder);
 
             var (mayEntries, mayExpenses) = _salaryDbService.LoadMonthPayments(2026, 5);
             var historical = Assert.Single(mayEntries);
-            Assert.Equal("Firm A", historical.FirmName);
+            Assert.Equal("Firm B", historical.FirmName);
+            Assert.Equal("paid", historical.Status);
+            Assert.Equal(16000m, historical.SavedNetSalary);
             Assert.StartsWith(newFolder, historical.EmployeeFolder, StringComparison.OrdinalIgnoreCase);
-            Assert.Equal("Firm A", Assert.Single(mayExpenses).FirmName);
+            Assert.Equal("Firm B", Assert.Single(mayExpenses).FirmName);
 
             var (juneEntries, juneExpenses) = _salaryDbService.LoadMonthPayments(2026, 6);
             Assert.Contains(juneEntries, entry =>
@@ -569,12 +569,12 @@ INSERT INTO salary_entries (
                 && entry.EmployeeFolder.StartsWith(newFolder, StringComparison.OrdinalIgnoreCase));
             Assert.Contains(juneEntries, entry =>
                 entry.EmployeeId == "emp-paid-current"
-                && entry.FirmName == "Firm A"
+                && entry.FirmName == "Firm B"
                 && entry.HoursWorked == 120m
                 && entry.EmployeeFolder.StartsWith(newFolder, StringComparison.OrdinalIgnoreCase));
             Assert.Equal("Firm B", Assert.Single(juneExpenses).FirmName);
             Assert.Equal(2, result.DatabasesUpdated);
-            Assert.Equal(1, result.EntriesRenamed);
+            Assert.Equal(3, result.EntriesRenamed);
             Assert.Equal(3, result.EntryPathsUpdated);
             Assert.False(string.IsNullOrWhiteSpace(result.BackupFolderPath));
         }
@@ -614,8 +614,6 @@ INSERT INTO salary_entries (
             var result = _salaryDbService.RenameFirmReferences(
                 "Firm A",
                 "Firm B",
-                2026,
-                6,
                 oldFolder,
                 newFolder);
 
@@ -664,8 +662,6 @@ INSERT INTO salary_entries (
                 _salaryDbService.RenameFirmReferences(
                     "Firm A",
                     "Firm B",
-                    2026,
-                    6,
                     oldFolder,
                     newFolder));
 

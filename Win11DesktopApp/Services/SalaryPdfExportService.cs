@@ -237,7 +237,7 @@ namespace Win11DesktopApp.Services
                             }
 
                             if (columns.IsVisible(SalaryExportColumnKeys.Net))
-                                TotalsCell(FormatMoney(exportEntries.Sum(e => e.NetSalary)) + " " + symbol, color: "#1565C0");
+                                TotalsCell(FormatMoney(exportEntries.SumPayable()) + " " + symbol, color: "#1565C0");
                             if (columns.IsVisible(SalaryExportColumnKeys.Note))
                                 EmptyTotal();
                             if (columns.IsVisible(SalaryExportColumnKeys.Paid))
@@ -283,7 +283,7 @@ namespace Win11DesktopApp.Services
                         }
 
                         var expensesTotal = exportExpenses.Sum(e => e.Amount);
-                        var netTotal = exportEntries.Sum(e => e.NetSalary);
+                        var netTotal = exportEntries.SumPayable();
                         content.Item().PaddingTop(8).Background(GrandTotalColor).Border(1).BorderColor("#F9A825").Padding(6)
                             .Row(row =>
                             {
@@ -361,7 +361,7 @@ namespace Win11DesktopApp.Services
                                             .PaddingVertical(2)
                                             .PaddingHorizontal(3)
                                             .AlignCenter()
-                                            .Text(FormatMoney(group.Sum(e => e.NetSalary), 0) + " " + symbol)
+                                            .Text(FormatMoney(group.SumPayable(), 0) + " " + symbol)
                                             .Bold()
                                             .FontSize(CellFontSize);
 

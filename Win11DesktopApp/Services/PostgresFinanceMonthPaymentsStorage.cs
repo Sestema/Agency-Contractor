@@ -414,15 +414,10 @@ WHERE (source_year::text || '-' || lpad(source_month::text, 2, '0')) < @beforeMo
         public FirmFinanceRenameResult RenameFirmReferences(
             string oldName,
             string newName,
-            int effectiveYear,
-            int effectiveMonth,
             string oldCompanyFolder,
             string newCompanyFolder)
         {
-            if (string.IsNullOrWhiteSpace(oldName)
-                || string.IsNullOrWhiteSpace(newName)
-                || effectiveYear <= 0
-                || effectiveMonth is < 1 or > 12)
+            if (string.IsNullOrWhiteSpace(oldName) || string.IsNullOrWhiteSpace(newName))
             {
                 return new FirmFinanceRenameResult();
             }
@@ -457,16 +452,11 @@ JOIN salary.salary_entries new_row
          END)
      )
 WHERE lower(old_row.firm_name) = lower(@oldName)
-  AND (old_row.source_year > @effectiveYear
-       OR (old_row.source_year = @effectiveYear AND old_row.source_month >= @effectiveMonth))
-  AND lower(COALESCE(old_row.status, '')) <> 'paid'
 LIMIT 1;";
                 AddFirmRenameParameters(
                     conflictCommand,
                     oldName,
                     newName,
-                    effectiveYear,
-                    effectiveMonth,
                     oldCompanyFolder,
                     newCompanyFolder);
                 using var reader = conflictCommand.ExecuteReader();
@@ -486,10 +476,7 @@ LIMIT 1;";
 SELECT
   (SELECT COUNT(*)
    FROM salary.salary_entries
-   WHERE lower(firm_name) = lower(@oldName)
-     AND (source_year > @effectiveYear
-          OR (source_year = @effectiveYear AND source_month >= @effectiveMonth))
-     AND lower(COALESCE(status, '')) <> 'paid'),
+   WHERE lower(firm_name) = lower(@oldName)),
   (SELECT COUNT(*)
    FROM salary.salary_entries
    WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
@@ -502,8 +489,6 @@ SELECT
                     countCommand,
                     oldName,
                     newName,
-                    effectiveYear,
-                    effectiveMonth,
                     oldCompanyFolder,
                     newCompanyFolder);
                 using var reader = countCommand.ExecuteReader();
@@ -517,20 +502,12 @@ SELECT
                 updateEntries.Transaction = transaction;
                 updateEntries.CommandText = @"
 UPDATE salary.salary_entries
-SET firm_name = CASE
-      WHEN (source_year > @effectiveYear
-            OR (source_year = @effectiveYear AND source_month >= @effectiveMonth))
-       AND lower(COALESCE(status, '')) <> 'paid'
-      THEN @newName
-      ELSE firm_name
-    END
+SET firm_name = @newName
 WHERE lower(firm_name) = lower(@oldName);";
                 AddFirmRenameParameters(
                     updateEntries,
                     oldName,
                     newName,
-                    effectiveYear,
-                    effectiveMonth,
                     oldCompanyFolder,
                     newCompanyFolder);
                 updateEntries.ExecuteNonQuery();
@@ -558,8 +535,6 @@ WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
                     updatePaths,
                     oldName,
                     newName,
-                    effectiveYear,
-                    effectiveMonth,
                     oldCompanyFolder,
                     newCompanyFolder);
                 updatePaths.ExecuteNonQuery();
@@ -572,15 +547,11 @@ WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
                 updateExpenses.CommandText = @"
 UPDATE salary.salary_expenses
 SET firm_name = @newName
-WHERE lower(firm_name) = lower(@oldName)
-  AND (source_year > @effectiveYear
-       OR (source_year = @effectiveYear AND source_month >= @effectiveMonth));";
+WHERE lower(firm_name) = lower(@oldName);";
                 AddFirmRenameParameters(
                     updateExpenses,
                     oldName,
                     newName,
-                    effectiveYear,
-                    effectiveMonth,
                     oldCompanyFolder,
                     newCompanyFolder);
                 expensesRenamed = updateExpenses.ExecuteNonQuery();
@@ -722,15 +693,11 @@ WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
             NpgsqlCommand command,
             string oldName,
             string newName,
-            int effectiveYear,
-            int effectiveMonth,
             string oldCompanyFolder,
             string newCompanyFolder)
         {
             command.Parameters.AddWithValue("oldName", oldName);
             command.Parameters.AddWithValue("newName", newName);
-            command.Parameters.AddWithValue("effectiveYear", effectiveYear);
-            command.Parameters.AddWithValue("effectiveMonth", effectiveMonth);
             command.Parameters.AddWithValue("oldFolder", oldCompanyFolder ?? string.Empty);
             command.Parameters.AddWithValue("newFolder", newCompanyFolder ?? string.Empty);
         }

@@ -228,7 +228,8 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource UiGlyphMd}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" Margin="10,0,6,0"/>
-                            <TextBox Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                            <TextBox x:Name="GlobalSearchBox" Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                     PreviewKeyDown="GlobalSearchBox_PreviewKeyDown"
                                      VerticalAlignment="Center" BorderThickness="0" Background="Transparent"
                                      Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS13}"
                                      Padding="2,6">

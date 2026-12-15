@@ -25,6 +25,7 @@ namespace Win11DesktopApp.Services
         private readonly LocalDbService? _localDbService;
         private readonly IEmployeeHistoryStorage? _employeeHistoryStorage;
         private readonly EmployeeIndexDbService? _employeeIndexDbService;
+        private readonly CompanyService? _companyService;
 
         public RecentlyDeletedService(
             FolderService folderService,
@@ -34,7 +35,8 @@ namespace Win11DesktopApp.Services
             ActivityLogService? activityLogService = null,
             LocalDbService? localDbService = null,
             EmployeeIndexDbService? employeeIndexDbService = null,
-            AppDataStorageFactory? storageFactory = null)
+            AppDataStorageFactory? storageFactory = null,
+            CompanyService? companyService = null)
         {
             _folderService = folderService;
             _employeeService = employeeService;
@@ -45,6 +47,7 @@ namespace Win11DesktopApp.Services
             _employeeHistoryStorage = storageFactory?.CreateEmployeeHistoryStorage()
                 ?? (_localDbService == null ? null : new SqliteEmployeeHistoryStorage(_localDbService));
             _employeeIndexDbService = employeeIndexDbService;
+            _companyService = companyService;
         }
 
         public void EnsureStorage()
@@ -386,7 +389,23 @@ namespace Win11DesktopApp.Services
             if (string.IsNullOrWhiteSpace(manifestPath) || !File.Exists(manifestPath))
                 return new List<RecentlyDeletedItem>();
 
-            return SafeFileService.ReadJsonOrDefault(manifestPath, new List<RecentlyDeletedItem>(), JsonOptions, Encoding.UTF8);
+            var items = SafeFileService.ReadJsonOrDefault(manifestPath, new List<RecentlyDeletedItem>(), JsonOptions, Encoding.UTF8);
+            foreach (var item in items)
+                FollowFirmRename(item);
+            return items;
+        }
+
+        /// <summary>The firm may have been renamed after the deletion: restoring must not bring back its old folder.</summary>
+        private void FollowFirmRename(RecentlyDeletedItem item)
+        {
+            var currentName = _companyService?.ResolveCurrentName(item.FirmName) ?? item.FirmName;
+            if (string.Equals(currentName, item.FirmName, StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var oldFolder = _folderService.GetCompanyFolder(item.FirmName) + Path.DirectorySeparatorChar;
+            if (item.OriginalEmployeeFolder?.StartsWith(oldFolder, StringComparison.OrdinalIgnoreCase) == true)
+                item.OriginalEmployeeFolder = Path.Combine(_folderService.GetCompanyFolder(currentName), item.OriginalEmployeeFolder[oldFolder.Length..]);
+            item.FirmName = currentName;
         }
 
         private void SaveManifest(List<RecentlyDeletedItem> items)

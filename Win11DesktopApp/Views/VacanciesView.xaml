@@ -356,7 +356,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- LIST -->
-                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0"
+                <ListBox ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" SelectionChanged="VacancyList_SelectionChanged" Background="Transparent" BorderThickness="0"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"
                          Visibility="{Binding HasItems, Converter={StaticResource BoolToVis}}">
                     <ListBox.ItemContainerStyle>

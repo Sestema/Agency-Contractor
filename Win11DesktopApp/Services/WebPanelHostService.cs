@@ -562,7 +562,7 @@ namespace Win11DesktopApp.Services
 
                     foreach (var entry in entries)
                     {
-                        var net = entry.SavedNetSalary > 0 ? entry.SavedNetSalary : entry.GrossSalary - entry.Advance;
+                        var net = SalaryTotals.StoredPayable(entry);
                         totalGross += entry.GrossSalary;
                         totalNet += net;
                         if (entry.IsPaid)
@@ -881,7 +881,7 @@ namespace Win11DesktopApp.Services
             var visible = visibleEntries.ToList();
             var expenses = GetFinanceExpensesSafe(year, month, hasFirmFilter ? firmFilter : null);
             var totalExpenses = expenses.Sum(expense => expense.Amount);
-            var totalNet = visible.Sum(entry => entry.NetSalary);
+            var totalNet = visible.SumPayable();
             var totalGross = visible.Sum(entry => entry.GrossSalary);
             var totalHours = visible.Sum(entry => entry.HoursWorked);
             var paidCount = visible.Count(entry => entry.IsPaid);
@@ -894,7 +894,7 @@ namespace Win11DesktopApp.Services
                 {
                     firmName = group.Key,
                     totalGross = group.Sum(entry => entry.GrossSalary),
-                    totalNet = group.Sum(entry => entry.NetSalary),
+                    totalNet = group.SumPayable(),
                     totalHours = group.Sum(entry => entry.HoursWorked),
                     employeeCount = group.Count(),
                     paidCount = group.Count(entry => entry.IsPaid),
@@ -928,8 +928,8 @@ namespace Win11DesktopApp.Services
                     paidCount,
                     paidDisplay = $"{paidCount}/{visible.Count}",
                     allPaid = visible.Count > 0 && paidCount == visible.Count,
-                    statPaid = visible.Where(entry => entry.IsPaid).Sum(entry => entry.NetSalary),
-                    statRemaining = visible.Where(entry => !entry.IsPaid).Sum(entry => entry.NetSalary),
+                    statPaid = visible.Where(entry => entry.IsPaid).SumPayable(),
+                    statRemaining = visible.Where(entry => !entry.IsPaid).SumPayable(),
                     statAdvances = visible.Sum(entry => entry.Advance),
                     statCustomAdd = SumCustomValuesByOperation(visible, FieldOperation.Add),
                     statCustomSub = SumCustomValuesByOperation(visible, FieldOperation.Subtract)
@@ -1003,7 +1003,7 @@ namespace Win11DesktopApp.Services
                 activeFoldersByFirm[company.Name] = activeFolders;
             }
 
-            foreach (var archived in allHistory)
+            foreach (var archived in allHistory.Concat(_employeeService.GetArchivedEmployeeFirmHistory()))
             {
                 if (string.IsNullOrWhiteSpace(archived.FirmName))
                     continue;
@@ -1032,7 +1032,8 @@ namespace Win11DesktopApp.Services
                     continue;
 
                 if (employmentByKey.TryGetValue(key, out var periods)
-                    && !periods.Any(period => FinanceWorkedInMonth(period.StartDate, period.EndDate, year, month)))
+                    && !periods.Any(period => FinanceWorkedInMonth(period.StartDate, period.EndDate, year, month))
+                    && !_salaryMonthDisplayService.KeepRowOutsideEmployment(entry, periods, year, month))
                 {
                     continue;
                 }

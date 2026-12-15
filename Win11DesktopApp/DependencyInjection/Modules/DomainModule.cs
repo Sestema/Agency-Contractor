@@ -18,7 +18,8 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<FolderService>(),
                 sp.GetRequiredService<EmployeeIndexDbService>(),
                 sp.GetRequiredService<SyncEventService>(),
-                sp.GetRequiredService<FirmFinanceRenameService>()));
+                sp.GetRequiredService<FirmFinanceRenameService>(),
+                sp.GetRequiredService<VacancyService>()));
             services.AddSingleton(sp => new TemplateService(
                 sp.GetRequiredService<AppSettingsService>(),
                 sp.GetRequiredService<FolderService>(),
@@ -44,7 +45,8 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<ActivityLogService>(),
                 sp.GetRequiredService<LocalDbService>(),
                 sp.GetRequiredService<EmployeeIndexDbService>(),
-                sp.GetRequiredService<AppDataStorageFactory>()));
+                sp.GetRequiredService<AppDataStorageFactory>(),
+                sp.GetRequiredService<CompanyService>()));
             services.AddSingleton(sp => new FinanceService(
                 sp.GetRequiredService<FolderService>(),
                 sp.GetRequiredService<SalaryDbService>(),

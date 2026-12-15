@@ -54,8 +54,6 @@ namespace Win11DesktopApp.Services
         FirmFinanceRenameResult RenameFirmReferences(
             string oldName,
             string newName,
-            int effectiveYear,
-            int effectiveMonth,
             string oldCompanyFolder,
             string newCompanyFolder);
         IReadOnlyList<string> DiscoverFirmNamesForCompanyFolder(string companyFolder);
@@ -217,15 +215,11 @@ namespace Win11DesktopApp.Services
         public FirmFinanceRenameResult RenameFirmReferences(
             string oldName,
             string newName,
-            int effectiveYear,
-            int effectiveMonth,
             string oldCompanyFolder,
             string newCompanyFolder)
             => _salaryDbService.RenameFirmReferences(
                 oldName,
                 newName,
-                effectiveYear,
-                effectiveMonth,
                 oldCompanyFolder,
                 newCompanyFolder);
 

@@ -33,6 +33,7 @@ namespace Win11DesktopApp.ViewModels
         public string Subtitle { get; set; } = "";
         public string CompanyName { get; set; } = "";
         public string EmployeeFolder { get; set; } = "";
+        public string VacancyId { get; set; } = "";
         public string CategoryColor { get; set; } = "#2196F3";
     }
 
@@ -248,6 +249,8 @@ namespace Win11DesktopApp.ViewModels
                 SelectedCompanyEmployeesCount,
                 SelectedCompanyTemplatesCount)
             : Res("MainSelectCompany");
+
+        private readonly VacancyService _vacancyService;
 
         private string _searchQuery = "";
         public string SearchQuery
@@ -646,8 +649,10 @@ namespace Win11DesktopApp.ViewModels
             AddCompanyViewModelFactory addCompanyViewModelFactory,
             AppNotificationService notificationService,
             WeatherService weatherService,
-            WorkspaceSwitchService workspaceSwitchService)
+            WorkspaceSwitchService workspaceSwitchService,
+            VacancyService vacancyService)
         {
+            _vacancyService = vacancyService ?? throw new ArgumentNullException(nameof(vacancyService));
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             _companyService = companyService ?? throw new ArgumentNullException(nameof(companyService));
             _employeeService = employeeService ?? throw new ArgumentNullException(nameof(employeeService));
@@ -1310,6 +1315,30 @@ namespace Win11DesktopApp.ViewModels
                 }
             }
 
+            // Before the employees, so a long list of people never pushes the positions out.
+            try
+            {
+                if (PolicyService.IsFeatureVisible("vacancies"))
+                {
+                    var allowed = companies.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var known = _companyService.Companies.Select(c => c.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    var visible = _vacancyService.GetAll().Where(v => allowed.Contains(v.FirmName)
+                        || (!known.Contains(v.FirmName) && !PolicyService.IsCompanyDataScopeRestricted));
+                    foreach (var v in GlobalSearchHelper.FindVacancies(visible, q, 8))
+                    {
+                        var details = new[] { v.FirmName, v.City, v.Pay, v.Status == VacancyStatus.Closed ? Res("VacStatusClosed") : null };
+                        results.Add(new SearchResultItem
+                        {
+                            Category = Res("SearchCatVacancies"), CategoryIcon = "\uE821", CategoryColor = "#1D9E75",
+                            Title = string.IsNullOrWhiteSpace(v.Position) ? v.FirmName : v.Position,
+                            Subtitle = string.Join(" · ", details.Where(part => !string.IsNullOrWhiteSpace(part))),
+                            VacancyId = v.Id
+                        });
+                    }
+                }
+            }
+            catch (Exception ex) { LoggingService.LogError("MainViewModel.PerformSearch.Vacancies", ex); }
+
             foreach (var company in companies)
             {
                 if (ct.IsCancellationRequested) return results;
@@ -1562,6 +1591,10 @@ Consider: names, companies, document expiry, salary, nationality, dates, status.
                 .ToList();
             switch (item.Category)
             {
+                case var c when c == Res("SearchCatVacancies"):
+                    _navigationService.NavigateTo<VacanciesViewModel>();
+                    (_navigationService.CurrentView as VacanciesViewModel)?.ShowOnLoad(item.VacancyId);
+                    break;
                 case var c when c == Res("SearchCatEmployees"):
                     var company = companies?.FirstOrDefault(co => co.Name == item.CompanyName);
                     if (company != null)

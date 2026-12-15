@@ -671,15 +671,10 @@ WHERE lower(firm_name) = lower(@firmName);";
         public FirmFinanceRenameResult RenameFirmReferences(
             string oldName,
             string newName,
-            int effectiveYear,
-            int effectiveMonth,
             string oldCompanyFolder,
             string newCompanyFolder)
         {
-            if (string.IsNullOrWhiteSpace(oldName)
-                || string.IsNullOrWhiteSpace(newName)
-                || effectiveYear <= 0
-                || effectiveMonth is < 1 or > 12)
+            if (string.IsNullOrWhiteSpace(oldName) || string.IsNullOrWhiteSpace(newName))
             {
                 return new FirmFinanceRenameResult();
             }
@@ -730,10 +725,11 @@ WHERE lower(firm_name) = lower(@firmName);";
                     foreach (var row in rows)
                     {
                         var targetFolder = RemapCompanyFolder(row.EmployeeFolder, oldCompanyFolder, newCompanyFolder);
-                        var shouldUseNewName = string.Equals(row.FirmName, oldName, StringComparison.OrdinalIgnoreCase)
-                                               && CompareYearMonth(monthDb.year, monthDb.month, effectiveYear, effectiveMonth) >= 0
-                                               && !string.Equals(row.Status, "paid", StringComparison.OrdinalIgnoreCase);
-                        var targetFirmName = shouldUseNewName ? newName : row.FirmName;
+                        // Every month and paid rows too: a row left under the old name loses its carried
+                        // debt and gets a second copy when that month is saved again.
+                        var targetFirmName = string.Equals(row.FirmName, oldName, StringComparison.OrdinalIgnoreCase)
+                            ? newName
+                            : row.FirmName;
                         var collision = FindRenameCollision(
                             connection,
                             transaction,
@@ -776,9 +772,8 @@ WHERE lower(firm_name) = lower(@firmName);";
                             entriesRenamed++;
                     }
 
-                    if (CompareYearMonth(monthDb.year, monthDb.month, effectiveYear, effectiveMonth) >= 0)
+                    using (var expenseCommand = connection.CreateCommand())
                     {
-                        using var expenseCommand = connection.CreateCommand();
                         expenseCommand.Transaction = transaction;
                         expenseCommand.CommandText = @"
 UPDATE salary_expenses
@@ -1380,9 +1375,6 @@ ON CONFLICT(id) DO UPDATE SET
             command.Parameters.AddWithValue("@amount", ToInvariant(expense.Amount));
             command.ExecuteNonQuery();
         }
-
-        private static int CompareYearMonth(int yearA, int monthA, int yearB, int monthB)
-            => yearA != yearB ? yearA.CompareTo(yearB) : monthA.CompareTo(monthB);
 
         private bool MonthContainsFirmReferences(
             SqliteConnection connection,

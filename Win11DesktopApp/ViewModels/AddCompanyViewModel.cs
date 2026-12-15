@@ -264,6 +264,7 @@ namespace Win11DesktopApp.ViewModels
             // and show duplicated employees, so names must be unique. In edit mode the
             // company being edited is excluded from the check.
             var newName = Employer.Name.Trim();
+            Employer.Name = newName; // a stray space would make it a different firm in salaries
             bool duplicateName = _companyService.Companies.Any(c =>
                 (!IsEditMode || _originalCompany == null || c.Id != _originalCompany.Id) &&
                 string.Equals(c.Name?.Trim(), newName, StringComparison.OrdinalIgnoreCase));

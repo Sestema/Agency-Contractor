@@ -1457,7 +1457,7 @@
     <sys:String x:Key="VisaDocTypeSticker">Visa</sys:String>
     <sys:String x:Key="VisaDocTypeIdCard">ID Card</sys:String>
     <sys:String x:Key="DragDropInvalidFormat">Unsupported file format. Allowed: JPG, PNG, HEIC, PDF.</sys:String>
-    <sys:String x:Key="GlobalSearchPlaceholder">Search employees, templates, archive...</sys:String>
+    <sys:String x:Key="GlobalSearchPlaceholder">Search: employees, vacancies, archive…  Ctrl+K</sys:String>
     <sys:String x:Key="GlobalSearchNoResults">No results found</sys:String>
     <sys:String x:Key="SearchCatEmployees">Employees</sys:String>
     <sys:String x:Key="SearchCatTemplates">Templates</sys:String>
@@ -3433,4 +3433,7 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="VacPdfTotalFmt">Total: {0}</sys:String>
     <sys:String x:Key="VacPdfShifts">Shifts</sys:String>
     <sys:String x:Key="VacPdfStart">Start</sys:String>
+    <sys:String x:Key="SearchCatVacancies">Vacancies</sys:String>
+    <sys:String x:Key="GlobalSearchCloseFirst">Close the open window or editor first, then press Ctrl+K</sys:String>
+    <sys:String x:Key="DatePickerHint">Select a date</sys:String>
 </ResourceDictionary>
