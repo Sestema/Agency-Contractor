@@ -121,7 +121,13 @@
                     <Grid Grid.Row="0" Margin="0,0,0,10">
                         <TextBlock Text="{DynamicResource PaySignSelectFirms}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                        <Button HorizontalAlignment="Right" Command="{Binding SelectAllCommand}" Cursor="Hand">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <CheckBox IsChecked="{Binding HideZeroPayout}" Cursor="Hand" Margin="0,0,20,0"
+                                  VerticalAlignment="Center" VerticalContentAlignment="Center"
+                                  FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ForegroundBrush}"
+                                  Content="{DynamicResource FinExportHideZeroPayout}"
+                                  ToolTip="{DynamicResource PaySignHideZeroPayoutHint}"/>
+                        <Button Command="{Binding SelectAllCommand}" Cursor="Hand">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bd" Background="Transparent" CornerRadius="6" Padding="12,5"
@@ -137,6 +143,7 @@
                                 </ControlTemplate>
                             </Button.Template>
                         </Button>
+                        </StackPanel>
                     </Grid>
 
                     <Border Grid.Row="1" Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,6"/>

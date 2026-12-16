@@ -3592,12 +3592,31 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                using var wb = new XLWorkbook();
-                var ws = wb.AddWorksheet(MonthDisplay);
                 var columns = columnSelection ?? SalaryExportColumnSelection.All;
                 var fields = ActiveCustomFields
                     .Where(f => columns.IsVisible(SalaryExportColumnKeys.Custom(f.Id)))
                     .ToList();
+
+                void ReportExported()
+                {
+                    StatusMessage = L("FinSalaryExported") is string ex && ex.Length > 0 ? ex : "Exported!";
+                    ToastService.Instance.Success(StatusMessage);
+                    _activityLogService.Log("ExportExcel", "Export", "", "",
+                        $"Експортовано виплату {MonthDisplay} → Excel",
+                        details: BuildSalaryExportDetails(selectedFirms, exportEntries, fields, dlg.FileName));
+                }
+
+                var style = SalaryExportStyles.Get(_appSettingsService.Settings.SalaryExportStyle);
+                if (!style.IsClassic)
+                {
+                    var report = BuildStyledReport(selectedFirms, exportEntries, fields, columns);
+                    SalaryStyledExcelExportService.GenerateToFile(dlg.FileName, MonthDisplay, report, style, fontStep);
+                    ReportExported();
+                    return;
+                }
+
+                using var wb = new XLWorkbook();
+                var ws = wb.AddWorksheet(MonthDisplay);
                 int totalCols = columns.CountVisible(fields);
                 var accentBlue = XLColor.FromHtml("#4472C4");
                 var tableFont = SalaryExportFontScale.ExcelTable(fontStep);
@@ -3633,11 +3652,7 @@ namespace Win11DesktopApp.ViewModels
 
                 ws.SheetView.FreezeRows(headerRow);
                 wb.SaveAs(dlg.FileName);
-                StatusMessage = L("FinSalaryExported") is string ex && ex.Length > 0 ? ex : "Exported!";
-                ToastService.Instance.Success(StatusMessage);
-                _activityLogService.Log("ExportExcel", "Export", "", "",
-                    $"Експортовано виплату {MonthDisplay} → Excel",
-                    details: BuildSalaryExportDetails(selectedFirms, exportEntries, fields, dlg.FileName));
+                ReportExported();
             }
             catch (Exception ex)
             {
@@ -3665,20 +3680,26 @@ namespace Win11DesktopApp.ViewModels
                 var fields = ActiveCustomFields
                     .Where(f => columns.IsVisible(SalaryExportColumnKeys.Custom(f.Id)))
                     .ToList();
-                var expenses = _financeService.GetFirmExpensesForFirms(_selectedYear, _selectedMonth, selectedFirms);
-                var labels = BuildSalaryPdfExportLabels();
-
-                SalaryPdfExportService.GenerateToFile(
-                    dlg.FileName,
-                    _selectedYear,
-                    _selectedMonth,
-                    exportEntries,
-                    fields,
-                    expenses,
-                    labels,
-                    CurrencySymbol,
-                    columns,
-                    fontStep);
+                var style = SalaryExportStyles.Get(_appSettingsService.Settings.SalaryExportStyle);
+                if (style.IsClassic)
+                {
+                    SalaryPdfExportService.GenerateToFile(
+                        dlg.FileName,
+                        _selectedYear,
+                        _selectedMonth,
+                        exportEntries,
+                        fields,
+                        _financeService.GetFirmExpensesForFirms(_selectedYear, _selectedMonth, selectedFirms),
+                        BuildSalaryPdfExportLabels(),
+                        CurrencySymbol,
+                        columns,
+                        fontStep);
+                }
+                else
+                {
+                    var report = BuildStyledReport(selectedFirms, exportEntries, fields, columns);
+                    SalaryStyledPdfExportService.GenerateToFile(dlg.FileName, report, style, fontStep);
+                }
 
                 StatusMessage = L("FinSalaryExportedPdf") is string pdfMsg && pdfMsg.Length > 0
                     ? pdfMsg
@@ -3703,6 +3724,15 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
+        private SalaryStyledReport BuildStyledReport(
+            HashSet<string> selectedFirms, List<SalaryEntry> exportEntries, List<CustomSalaryField> fields,
+            SalaryExportColumnSelection columns)
+            => SalaryStyledReport.Build(
+                _selectedYear, _selectedMonth, exportEntries, fields,
+                _financeService.GetFirmExpensesForFirms(_selectedYear, _selectedMonth, selectedFirms),
+                columns, BuildSalaryPdfExportLabels(), CurrencySymbol,
+                new SalaryReportStatOptions(ShowStatPaid, ShowStatRemaining, ShowStatAdvances, ShowStatCustomAdd, ShowStatCustomSub));
+
         private SalaryPdfExportLabels BuildSalaryPdfExportLabels()
             => new()
             {
@@ -3720,7 +3750,20 @@ namespace Win11DesktopApp.ViewModels
                 ExpenseTotal = DocL("FinExpenseTotal") ?? "Total expenses",
                 GrandTotal = DocL("FinStatGrandTotal") ?? "Grand Total",
                 FirmBreakdown = DocL("FinFirmBreakdown") ?? "By Firm",
-                PaidYes = "✓"
+                PaidYes = "✓",
+                ColNumber = DocL("FinReportNumber") ?? "No.",
+                ReportTitle = DocL("FinReportTitle") ?? "Payments",
+                People = DocL("FinReportPeople") ?? "people",
+                PaidOf = DocL("FinReportPaidOf") ?? "paid {0} of {1}",
+                StatusPaid = DocL("FinColPaid") ?? "Paid",
+                StatusWaiting = DocL("FinReportWaiting") ?? "Waiting",
+                Total = DocL("FinReportTotal") ?? "Total",
+                FirmTotal = DocL("FinReportFirmTotal") ?? "Firm total",
+                StatPaid = DocL("FinStatPaid") ?? "Paid",
+                StatRemaining = DocL("FinStatRemaining") ?? "Remaining",
+                StatAdvances = DocL("FinStatAdvances") ?? "Advances",
+                StatCustomAdd = DocL("FinStatCustomAdd") ?? "Surcharges",
+                StatCustomSub = DocL("FinStatCustomSub") ?? "Deductions"
             };
 
         private int ExcelWriteTitle(IXLWorksheet ws, int totalCols)

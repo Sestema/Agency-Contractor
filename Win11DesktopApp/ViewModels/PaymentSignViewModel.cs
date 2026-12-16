@@ -77,10 +77,32 @@ namespace Win11DesktopApp.ViewModels
 
         private readonly SalaryMonthDisplayService _salaryMonthDisplayService;
 
+        private readonly AppSettingsService _appSettingsService;
+
+        /// <summary>Leaves out people with no money in the month. Remembered; on by default.</summary>
+        public bool HideZeroPayout
+        {
+            get => _appSettingsService.Settings.PaySignHideZeroPayout;
+            set
+            {
+                if (_appSettingsService.Settings.PaySignHideZeroPayout == value)
+                    return;
+                _appSettingsService.Settings.PaySignHideZeroPayout = value;
+                _appSettingsService.SaveSettings();
+                OnPropertyChanged(nameof(HideZeroPayout));
+                LoadFirms();
+            }
+        }
+
         /// <summary>People of the month to sign for the pay; those who finished before it are not there.</summary>
         private List<SalaryEntry> LoadMonthPeople()
-            => _salaryMonthDisplayService.WithoutFinished(
+        {
+            var people = _salaryMonthDisplayService.WithoutFinished(
                 _financeService.LoadAllFirmPayments(_selectedYear, _selectedMonth).entries, _selectedYear, _selectedMonth);
+            return HideZeroPayout
+                ? _salaryMonthDisplayService.WithMoney(people, _selectedYear, _selectedMonth)
+                : people;
+        }
 
         public PaymentSignViewModel(
             EmployeeService? employeeService = null,
@@ -90,7 +112,8 @@ namespace Win11DesktopApp.ViewModels
             CompanyService? companyService = null,
             ActivityLogService? activityLogService = null,
             DocumentLocalizationService? documentLocalizationService = null,
-            SalaryMonthDisplayService? salaryMonthDisplayService = null)
+            SalaryMonthDisplayService? salaryMonthDisplayService = null,
+            AppSettingsService? appSettingsService = null)
         {
             _employeeService = employeeService ?? throw new InvalidOperationException("EmployeeService is not initialized.");
             _navigationService = navigationService ?? throw new InvalidOperationException("NavigationService is not initialized.");
@@ -101,6 +124,7 @@ namespace Win11DesktopApp.ViewModels
             _documentLocalizationService = documentLocalizationService ?? throw new InvalidOperationException("DocumentLocalizationService is not initialized.");
 
             _salaryMonthDisplayService = salaryMonthDisplayService ?? throw new InvalidOperationException("SalaryMonthDisplayService is not initialized.");
+            _appSettingsService = appSettingsService ?? throw new InvalidOperationException("AppSettingsService is not initialized.");
 
             var now = DateTime.Now;
             _selectedMonth = now.Month;
@@ -227,6 +251,11 @@ namespace Win11DesktopApp.ViewModels
             if (!selectedFirms.Any())
             {
                 StatusMessage = GetString("AdvTableNoFirms");
+                return;
+            }
+            if (HideZeroPayout && selectedFirms.All(f => f.EmployeeCount == 0))
+            {
+                StatusMessage = GetString("FinSalaryNoData");
                 return;
             }
 

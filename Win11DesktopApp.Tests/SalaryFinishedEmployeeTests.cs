@@ -104,6 +104,34 @@ namespace Win11DesktopApp.Tests
             Assert.Single(_display.WithoutFinished(_salaries.LoadMonthPayments(2026, 12).entries, 2026, 12));
         }
 
+        [Theory]
+        [InlineData("nothing", false)]
+        [InlineData("rate, note and an old saved advance", false)]
+        [InlineData("hours", true)]
+        [InlineData("column", true)]
+        [InlineData("advance", true)]
+        [InlineData("all pay taken as advance", true)]
+        [InlineData("debt", true)]
+        public async Task WithMoney_HidesOnlyPeopleWithZerosEverywhere(string what, bool stays)
+        {
+            var folder = await AddIvan(archived: false);
+            if (what == "debt")
+                Save(11, folder, e => { e.HoursWorked = 10; e.Advance = 2000; e.SavedNetSalary = -500; e.Status = "paid"; });
+            Save(12, folder, e =>
+            {
+                if (what.StartsWith("rate")) { e.Note = "note"; e.Advance = 994; }
+                if (what is "hours" or "all pay taken as advance") e.HoursWorked = 10;
+                if (what == "column") e.CustomValues = new Dictionary<string, decimal> { ["housing"] = 500 };
+            });
+            if (what == "advance" || what == "all pay taken as advance")
+                _finance.AddAdvance(new AdvancePayment { EmployeeFolder = folder, EmployeeName = "Ivan Test", CompanyId = Firm, Amount = 1500, Month = "2026-12" });
+
+            var rows = _display.WithMoney(_salaries.LoadMonthPayments(2026, 12).entries, 2026, 12);
+
+            Assert.Equal(stays ? 1 : 0, rows.Count);
+            Assert.Single(_salaries.LoadMonthPayments(2026, 12).entries); // nothing is deleted
+        }
+
         [Fact]
         public async Task PersonWhoWorks_OrIsBackFromTheArchive_IsInTheMonth()
         {

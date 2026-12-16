@@ -387,6 +387,49 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>
+        /// Saved rows without the people who have no money at all in the month (same rule as "hide" in the salary export).
+        /// Pay, an advance, a debt or any created column keeps the row, even when the sum to pay is 0.
+        /// The saved Advance can be old, so it is counted again - only for rows that are empty otherwise.
+        /// </summary>
+        public List<SalaryEntry> WithMoney(IEnumerable<SalaryEntry> rows, int year, int month)
+        {
+            var all = rows.ToList();
+            try
+            {
+                var empty = all.Where(entry => entry.GrossSalary == 0m && !HasCustomMoney(entry)).ToList();
+                if (empty.Count == 0)
+                    return all;
+
+                var requests = empty
+                    .Select(entry => (
+                        requestKey: BuildEmployeeFirmKey(entry.EmployeeId, entry.EmployeeFolder, entry.FirmName),
+                        employeeId: entry.EmployeeId,
+                        employeeFolder: entry.EmployeeFolder,
+                        firmName: entry.FirmName))
+                    .Distinct()
+                    .ToList();
+                var advances = _financeService.GetTotalAdvancesForEmployeeFirms(requests, $"{year:D4}-{month:D2}");
+                var debts = _financeService.CalculateCarriedDebtForEntries(requests, year, month);
+
+                var hidden = empty.Where(entry =>
+                {
+                    var key = BuildEmployeeFirmKey(entry.EmployeeId, entry.EmployeeFolder, entry.FirmName);
+                    return advances.GetValueOrDefault(key) + debts.GetValueOrDefault(key) == 0m;
+                }).ToHashSet();
+                return all.Where(entry => !hidden.Contains(entry)).ToList();
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("SalaryMonthDisplayService.WithMoney", ex);
+                return all;
+            }
+        }
+
+        private static bool HasCustomMoney(SalaryEntry entry)
+            => entry.CustomValues != null && entry.CustomValues.Any(pair => pair.Value != 0m
+                && !string.Equals(pair.Key, SalaryEntry.ManualGrossCustomKey, StringComparison.OrdinalIgnoreCase));
+
         private static Dictionary<string, List<(string StartDate, string EndDate)>> BuildEmploymentMap(
             List<EmployerCompany> companies,
             EmployeesSnapshot employeesSnapshot,

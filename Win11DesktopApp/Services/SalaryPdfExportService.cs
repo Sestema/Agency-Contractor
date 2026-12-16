@@ -26,6 +26,21 @@ namespace Win11DesktopApp.Services
         public string GrandTotal { get; init; } = "Grand Total";
         public string FirmBreakdown { get; init; } = "By Firm";
         public string PaidYes { get; init; } = "✓";
+
+        // Used by the new styles only.
+        public string ColNumber { get; init; } = "No.";
+        public string ReportTitle { get; init; } = "Payments";
+        public string People { get; init; } = "people";
+        public string PaidOf { get; init; } = "paid {0} of {1}";
+        public string StatusPaid { get; init; } = "Paid";
+        public string StatusWaiting { get; init; } = "Waiting";
+        public string Total { get; init; } = "Total";
+        public string FirmTotal { get; init; } = "Firm total";
+        public string StatPaid { get; init; } = "Paid";
+        public string StatRemaining { get; init; } = "Remaining";
+        public string StatAdvances { get; init; } = "Advances";
+        public string StatCustomAdd { get; init; } = "Surcharges";
+        public string StatCustomSub { get; init; } = "Deductions";
     }
 
     public static class SalaryPdfExportService

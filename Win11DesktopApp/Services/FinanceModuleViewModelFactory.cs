@@ -84,6 +84,7 @@ public sealed class FinanceModuleViewModelFactory
             _companyService,
             _activityLogService,
             _documentLocalizationService,
-            _salaryMonthDisplayService);
+            _salaryMonthDisplayService,
+            _appSettingsService);
     }
 }

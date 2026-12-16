@@ -235,8 +235,10 @@ namespace Win11DesktopApp.Services
             public double ExportFirmSelectWindowWidth { get; set; } = -1;
             public double ExportFirmSelectWindowHeight { get; set; } = -1;
             public bool SalaryExportHideZeroPayout { get; set; } = false;
+            public bool PaySignHideZeroPayout { get; set; } = true;
             public List<string> SalaryExportHiddenColumns { get; set; } = new();
             public int SalaryExportFontStep { get; set; } = 1;
+            public string SalaryExportStyle { get; set; } = SalaryExportStyles.ClassicKey;
             public List<string> MenuCardOrder { get; set; } = new List<string>();
             public string DashSlot0 { get; set; } = "expiring";
             public string DashSlot1 { get; set; } = "companies";
@@ -765,6 +767,7 @@ namespace Win11DesktopApp.Services
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList() ?? new List<string>();
             Settings.SalaryExportFontStep = SalaryExportFontScale.Clamp(Settings.SalaryExportFontStep);
+            Settings.SalaryExportStyle = SalaryExportStyles.Get(Settings.SalaryExportStyle).Key;
             Settings.EmployeeZoomLevel = SafeDouble(Settings.EmployeeZoomLevel, 1.0);
             Settings.EmployeeTileSizeStep = Math.Min(6, Math.Max(1, Settings.EmployeeTileSizeStep));
             Settings.ArchiveZoomLevel = SafeDouble(Settings.ArchiveZoomLevel, 1.0);
