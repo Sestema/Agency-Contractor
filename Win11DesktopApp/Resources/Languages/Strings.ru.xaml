@@ -2068,10 +2068,8 @@
     <sys:String x:Key="FinReportNumber">№</sys:String>
     <sys:String x:Key="FinReportTitle">Выплаты</sys:String>
     <sys:String x:Key="FinReportPeople">чел.</sys:String>
-    <sys:String x:Key="FinReportPaidOf">выплачено {0} из {1}</sys:String>
     <sys:String x:Key="FinReportWaiting">Ожидает</sys:String>
     <sys:String x:Key="FinReportTotal">Итого</sys:String>
-    <sys:String x:Key="FinReportFirmTotal">Итого по фирме</sys:String>
     <sys:String x:Key="FinExportFontSizeTitle">Размер шрифта</sys:String>
     <sys:String x:Key="FinExportFontSizeHint">1 — как сейчас. Вправо — крупнее название фирмы, имена и числа в PDF и Excel.</sys:String>
     <sys:String x:Key="FinExportColumnsTitle">Столбцы в файле</sys:String>

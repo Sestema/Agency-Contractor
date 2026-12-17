@@ -23,7 +23,6 @@ namespace Win11DesktopApp.Services
     {
         public decimal Payable => Entries.SumPayable();
         public decimal Hours => Entries.Sum(e => e.HoursWorked);
-        public int PaidCount => Entries.Count(e => e.IsPaid);
     }
 
     public sealed record SalaryReportStat(string Label, decimal Value);
@@ -50,11 +49,6 @@ namespace Win11DesktopApp.Services
         public decimal ExpensesTotal => Expenses.Sum(e => e.Amount);
         public decimal GrandTotal => Entries.SumPayable() + ExpensesTotal;
         public string Subtitle => $"{Labels.ColFirm}: {Firms.Count}   ·   {Entries.Count} {Labels.People}";
-
-        public string FirmCaption(SalaryReportFirm firm, SalaryExportStyle style)
-            => style.ShowFirmDetails
-                ? $"{firm.Name} · {firm.Entries.Count} {Labels.People} · {string.Format(Labels.PaidOf, firm.PaidCount, firm.Entries.Count)}"
-                : $"{firm.Name} · {firm.Entries.Count} {Labels.People}";
 
         public string PaidMark(SalaryEntry entry, SalaryExportStyle style)
         {

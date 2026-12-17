@@ -2070,10 +2070,8 @@
     <sys:String x:Key="FinReportNumber">№</sys:String>
     <sys:String x:Key="FinReportTitle">Виплати</sys:String>
     <sys:String x:Key="FinReportPeople">ос.</sys:String>
-    <sys:String x:Key="FinReportPaidOf">виплачено {0} з {1}</sys:String>
     <sys:String x:Key="FinReportWaiting">Чекає</sys:String>
     <sys:String x:Key="FinReportTotal">Разом</sys:String>
-    <sys:String x:Key="FinReportFirmTotal">Разом за фірму</sys:String>
     <sys:String x:Key="FinExportFontSizeTitle">Розмір шрифту</sys:String>
     <sys:String x:Key="FinExportFontSizeHint">1 — як зараз. Вправо — більший текст назви фірми, імен і чисел у PDF і Excel.</sys:String>
     <sys:String x:Key="FinExportColumnsTitle">Стовпці в файлі</sys:String>

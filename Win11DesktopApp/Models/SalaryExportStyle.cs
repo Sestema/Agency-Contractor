@@ -18,9 +18,12 @@ namespace Win11DesktopApp.Models
         public string HeaderText { get; init; } = "#1F2933";
         /// <summary>The header and the totals are marked by strong lines instead of a fill.</summary>
         public bool StrongLines { get; init; }
+        /// <summary>The title, every firm name and every table stand in a frame, with light lines between the cells.</summary>
+        public bool Framed { get; init; }
         public string BandBack { get; init; } = "#FFFFFF";
         public string BandText { get; init; } = "#1F2933";
-        public string AltRowBack { get; init; } = "#FFFFFF";
+        /// <summary>The whole row of a person who is already paid.</summary>
+        public string PaidRowBack { get; init; } = "#FFFFFF";
         public string Line { get; init; } = "#D9DEE4";
         public string NetBack { get; init; } = string.Empty;
         public string NetText { get; init; } = "#1F2933";
@@ -33,10 +36,6 @@ namespace Win11DesktopApp.Models
         public string BlockBack { get; init; } = "#F1F3F5";
         public string BlockText { get; init; } = "#1F2933";
 
-        /// <summary>People count and «paid 2 of 3» next to the firm name.</summary>
-        public bool ShowFirmDetails { get; init; }
-        /// <summary>A full subtotal row under every firm.</summary>
-        public bool FirmTotalRow { get; init; }
         /// <summary>«Paid» / «Waiting» with a coloured background instead of a tick.</summary>
         public bool StatusAsText { get; init; }
         /// <summary>An empty box for the unpaid, to tick by hand on paper.</summary>
@@ -69,6 +68,7 @@ namespace Win11DesktopApp.Models
                 HeaderText = "#FFFFFF",
                 BandBack = "#D9E2F3",
                 BandText = "#2F5496",
+                PaidRowBack = "#E8F5E9",
                 Line = "#B0B0B0",
                 NetText = "#1565C0",
                 AdvanceText = "#C62828",
@@ -85,8 +85,11 @@ namespace Win11DesktopApp.Models
                 TitleText = "#2F5496",
                 HeaderText = "#2F5496",
                 StrongLines = true,
+                Framed = true,
+                BandBack = "#D9E3F3",
                 BandText = "#2F5496",
-                Line = "#D5DDEA",
+                PaidRowBack = "#EDF4FC",
+                Line = "#C3CFE2",
                 NetText = "#185FA5",
                 TotalText = "#2F5496",
                 BlockBack = "#EEF2F9",
@@ -99,17 +102,17 @@ namespace Win11DesktopApp.Models
                 TitleText = "#1F3864",
                 HeaderBack = "#1F3864",
                 HeaderText = "#FFFFFF",
+                Framed = true,
                 BandBack = "#D9E2F3",
                 BandText = "#1F3864",
-                AltRowBack = "#F6F8FB",
-                Line = "#DCE3EE",
+                PaidRowBack = "#EAF7F1",
+                Line = "#C3CFE2",
                 NetBack = "#E8F0FB",
                 NetText = "#0C447C",
                 TotalBack = "#1F3864",
                 TotalText = "#FFFFFF",
                 BlockBack = "#D9E2F3",
                 BlockText = "#1F3864",
-                ShowFirmDetails = true,
                 StatusAsText = true
             },
             new SalaryExportStyle
@@ -119,16 +122,18 @@ namespace Win11DesktopApp.Models
                 TitleText = "#111111",
                 HeaderText = "#111111",
                 StrongLines = true,
+                Framed = true,
+                BandBack = "#D6D6D6",
                 BandText = "#111111",
+                PaidRowBack = "#F0F0F0",
                 Line = "#BDBDBD",
                 NetText = "#111111",
                 AdvanceText = "#111111",
                 MutedText = "#444444",
                 PaidText = "#111111",
                 TotalText = "#111111",
-                BlockBack = "#F1F1F1",
+                BlockBack = "#E4E4E4",
                 BlockText = "#111111",
-                FirmTotalRow = true,
                 UnpaidBox = true
             },
             new SalaryExportStyle
@@ -138,10 +143,12 @@ namespace Win11DesktopApp.Models
                 TitleText = "#085041",
                 HeaderBack = "#085041",
                 HeaderText = "#FFFFFF",
-                BandBack = "#E1F5EE",
+                Framed = true,
+                BandBack = "#C2E8DA",
                 BandText = "#085041",
-                Line = "#BFE6D8",
-                NetBack = "#9FE1CB",
+                PaidRowBack = "#E9F7F2",
+                Line = "#A6D3C4",
+                NetBack = "#C9EEE1",
                 NetText = "#04342C",
                 TotalBack = "#085041",
                 TotalText = "#FFFFFF",

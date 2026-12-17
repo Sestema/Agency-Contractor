@@ -31,11 +31,9 @@ namespace Win11DesktopApp.Services
         public string ColNumber { get; init; } = "No.";
         public string ReportTitle { get; init; } = "Payments";
         public string People { get; init; } = "people";
-        public string PaidOf { get; init; } = "paid {0} of {1}";
         public string StatusPaid { get; init; } = "Paid";
         public string StatusWaiting { get; init; } = "Waiting";
         public string Total { get; init; } = "Total";
-        public string FirmTotal { get; init; } = "Firm total";
         public string StatPaid { get; init; } = "Paid";
         public string StatRemaining { get; init; } = "Remaining";
         public string StatAdvances { get; init; } = "Advances";

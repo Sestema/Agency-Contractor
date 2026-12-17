@@ -2068,10 +2068,8 @@
     <sys:String x:Key="FinReportNumber">Č.</sys:String>
     <sys:String x:Key="FinReportTitle">Výplaty</sys:String>
     <sys:String x:Key="FinReportPeople">os.</sys:String>
-    <sys:String x:Key="FinReportPaidOf">vyplaceno {0} z {1}</sys:String>
     <sys:String x:Key="FinReportWaiting">Čeká</sys:String>
     <sys:String x:Key="FinReportTotal">Celkem</sys:String>
-    <sys:String x:Key="FinReportFirmTotal">Celkem za firmu</sys:String>
     <sys:String x:Key="FinExportFontSizeTitle">Velikost písma</sys:String>
     <sys:String x:Key="FinExportFontSizeHint">1 — jako teď. Doprava — větší text názvu firmy, jmen a čísel v PDF i Excel.</sys:String>
     <sys:String x:Key="FinExportColumnsTitle">Sloupce v souboru</sys:String>

@@ -2068,10 +2068,8 @@
     <sys:String x:Key="FinReportNumber">No.</sys:String>
     <sys:String x:Key="FinReportTitle">Payments</sys:String>
     <sys:String x:Key="FinReportPeople">people</sys:String>
-    <sys:String x:Key="FinReportPaidOf">paid {0} of {1}</sys:String>
     <sys:String x:Key="FinReportWaiting">Waiting</sys:String>
     <sys:String x:Key="FinReportTotal">Total</sys:String>
-    <sys:String x:Key="FinReportFirmTotal">Firm total</sys:String>
     <sys:String x:Key="FinExportFontSizeTitle">Font size</sys:String>
     <sys:String x:Key="FinExportFontSizeHint">1 is the current size. Move right to make firm names, names and numbers larger in PDF and Excel.</sys:String>
     <sys:String x:Key="FinExportColumnsTitle">Columns in the file</sys:String>

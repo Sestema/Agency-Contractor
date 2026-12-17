@@ -13,6 +13,14 @@ using Xunit;
 
 namespace Win11DesktopApp.Tests
 {
+    /// <summary>
+    /// QuestPDF sometimes loses the text map of a PDF when another one is made at the same moment: the page looks right,
+    /// but its text cannot be read. So these tests do not run together with others.
+    /// </summary>
+    [CollectionDefinition("SalaryPdfText", DisableParallelization = true)]
+    public sealed class SalaryPdfTextCollection { }
+
+    [Collection("SalaryPdfText")]
     public class SalaryExportStyleTests : IDisposable
     {
         private readonly string _folder = Path.Combine(Path.GetTempPath(), "salary-style-" + Guid.NewGuid().ToString("N"));
@@ -68,21 +76,27 @@ namespace Win11DesktopApp.Tests
         private static SalaryStyledReport Report(SalaryExportColumnSelection? columns = null)
             => SalaryStyledReport.Build(2026, 10, People(), Fields, Expenses, columns, new SalaryPdfExportLabels(), "Kč", AllStats);
 
-        private static string PdfText(string path)
+        private static string PdfText(string path) => string.Concat(PdfPages(path));
+
+        private static List<string> PdfPages(string path)
         {
             using var pdf = DocLib.Instance.GetDocReader(path, new PageDimensions(1));
-            var text = new StringBuilder();
+            var pages = new List<string>();
             for (var p = 0; p < pdf.GetPageCount(); p++)
             {
                 using var page = pdf.GetPageReader(p);
-                text.Append(page.GetText());
+                pages.Add(Squeeze(page.GetText()));
             }
-            return Squeeze(text.ToString());
+            return pages;
         }
 
         private static string Squeeze(string text) => string.Concat(text.Where(c => !char.IsWhiteSpace(c)));
 
         private static string Money(decimal value) => Squeeze(value.ToString("N2", CultureInfo.CurrentCulture));
+
+        /// <summary>The new styles drop ",00" from whole sums.</summary>
+        private static string Amount(decimal value)
+            => Squeeze(value.ToString(value == decimal.Truncate(value) ? "N0" : "N2", CultureInfo.CurrentCulture));
 
         [Theory]
         [MemberData(nameof(NewStyles))]
@@ -109,12 +123,14 @@ namespace Win11DesktopApp.Tests
             // The dash is only the look: the cell keeps a real zero.
             Assert.Equal(0m, ws.Cell(debtor, headers["Advance"]).GetValue<decimal>());
 
-            var grand = ws.Column(1).CellsUsed().Single(c => c.GetString() == "Grand Total").Address.RowNumber;
-            Assert.Equal(People().SumPayable() + 20000m, ws.Cell(grand, 3).GetValue<decimal>());
-
-            decimal Stat(string label) => ws.Column(7).CellsUsed()
-                .Where(c => c.GetString() == label && c.Address.RowNumber > total)
-                .Select(c => ws.Cell(c.Address.RowNumber, 9).GetValue<decimal>()).Single();
+            // The summary: the label, then its number further right in the same row.
+            decimal Stat(string label)
+            {
+                var cell = ws.CellsUsed().Single(c => c.GetString() == label && c.Address.RowNumber > total);
+                return ws.Row(cell.Address.RowNumber).CellsUsed()
+                    .First(c => c.Address.ColumnNumber > cell.Address.ColumnNumber && c.DataType == XLDataType.Number).GetValue<decimal>();
+            }
+            Assert.Equal(People().SumPayable() + 20000m, Stat("Grand Total"));
             Assert.Equal(People().Where(e => e.IsPaid).SumPayable(), Stat("Paid"));
             Assert.Equal(People().Where(e => !e.IsPaid).SumPayable(), Stat("Remaining"));
             Assert.Equal(4500m, Stat("Surcharges"));
@@ -138,8 +154,70 @@ namespace Win11DesktopApp.Tests
                      })
             {
                 Assert.Contains(Money(value), classicText);
-                Assert.Contains(Money(value), styledText);
+                Assert.Contains(Amount(value), styledText);
+                if (value == decimal.Truncate(value))
+                    Assert.DoesNotContain(Money(value), styledText);
             }
+        }
+
+        [Theory]
+        [MemberData(nameof(NewStyles))]
+        public void Pdf_KeepsASmallFirmOnOnePage(string key)
+        {
+            var sizes = new[] { 2, 7, 1, 6, 8, 17, 14, 15, 6, 3, 32, 5, 11, 9, 4 };
+            var people = sizes.SelectMany((size, f) => Enumerable.Range(0, size)
+                .Select(i => Person($"Firma{f:00}", $"F{f:00}P{i:00}", 100, 150, 0, 0, 0, true))).ToList();
+            var report = SalaryStyledReport.Build(2026, 10, people, Fields, Expenses, null, new SalaryPdfExportLabels(), "Kč", AllStats);
+
+            foreach (var fontStep in new[] { 1, 3, 5 })
+            {
+                var path = Path.Combine(_folder, $"{key}-{fontStep}.pdf");
+                SalaryStyledPdfExportService.GenerateToFile(path, report, SalaryExportStyles.Get(key), fontStep);
+                var pages = PdfPages(path);
+
+                for (var f = 0; f < sizes.Length; f++)
+                {
+                    var used = Enumerable.Range(0, sizes[f]).Select(i => pages.FindIndex(page => page.Contains($"F{f:00}P{i:00}"))).ToList();
+                    Assert.DoesNotContain(-1, used);
+                    Assert.Equal(used[0], pages.FindIndex(page => page.Contains($"Firma{f:00}")));
+                    if (sizes[f] <= 15)
+                        Assert.Single(used.Distinct());
+                }
+            }
+        }
+
+        [Fact]
+        public void Pdf_SmallFirmTallerThanAPage_IsSplitAndNotLost()
+        {
+            var note = string.Join(" ", Enumerable.Repeat("dlouhá poznámka", 60));
+            var people = Enumerable.Range(0, 12).Select(i => Person("Firma", $"F00P{i:00}", 100, 150, 0, 0, 0, true, note)).ToList();
+            var report = SalaryStyledReport.Build(2026, 10, people, Fields, Expenses, null, new SalaryPdfExportLabels(), "Kč", AllStats);
+            var path = Path.Combine(_folder, "long.pdf");
+            SalaryStyledPdfExportService.GenerateToFile(path, report, SalaryExportStyles.Get("print"), 5);
+
+            var pages = PdfPages(path);
+            Assert.True(pages.Count > 1);
+            Assert.All(people, person => Assert.Contains(pages, page => page.Contains(person.FullName)));
+        }
+
+        [Theory]
+        [MemberData(nameof(NewStyles))]
+        public void Excel_ColoursTheWholeRowOfAPaidPerson(string key)
+        {
+            var path = Path.Combine(_folder, key + "-paid.xlsx");
+            var style = SalaryExportStyles.Get(key);
+            SalaryStyledExcelExportService.GenerateToFile(path, "10", Report(), style);
+
+            using var wb = new XLWorkbook(path);
+            var ws = wb.Worksheet(1);
+            foreach (var person in People())
+            {
+                var row = ws.Column(2).CellsUsed().Single(c => c.GetString() == person.DisplayName).Address.RowNumber;
+                var last = Report().Columns.Count - 1; // the status cell has its own colour in one style
+                var painted = Enumerable.Range(1, last).Count(c => ws.Cell(row, c).Style.Fill.BackgroundColor.Equals(XLColor.FromHtml(style.PaidRowBack)));
+                Assert.Equal(person.IsPaid ? last : 0, painted);
+            }
+            Assert.DoesNotContain(style.PaidRowBack, new[] { "#FFFFFF", style.BandBack, style.BlockBack, style.NetBack });
         }
 
         [Theory]
@@ -172,7 +250,7 @@ namespace Win11DesktopApp.Tests
             int Number(string name) => ws.Cell(ws.Column(2).CellsUsed().Single(c => c.GetString() == name).Address.RowNumber, 1).GetValue<int>();
             Assert.Equal(new[] { 1, 2 }, new[] { Number("Malá Eva"), Number("Novák Petr") });
             Assert.Equal(new[] { 1, 2 }, new[] { Number("Dluh Jan"), Number("Horák Ivan") });
-            Assert.Contains(ws.CellsUsed(), c => c.GetString().StartsWith("Alfa s.r.o. · 2 people"));
+            Assert.Contains(ws.CellsUsed(), c => c.GetString() == "Alfa s.r.o." && c.IsMerged() && c.Address.RowNumber == 5);
             Assert.Contains("4 people", ws.Cell(2, 1).GetString());
         }
 
