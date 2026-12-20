@@ -73,7 +73,7 @@ public partial class InvoicePdfPreviewWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+            AppMessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

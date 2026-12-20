@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -30,6 +31,9 @@ namespace Win11DesktopApp.Services
     }
 
     /// <summary>A picture drawn by Gemini, or why there is none.</summary>
+    /// <summary>A file sent along with a message: a photo, a PDF.</summary>
+    public sealed record GeminiAttachment(string MimeType, byte[] Data);
+
     public sealed record GeminiImageResult(byte[]? Bytes, string Error)
     {
         public bool Ok => Bytes is { Length: > 0 };
@@ -47,11 +51,22 @@ namespace Win11DesktopApp.Services
         public const string NetworkErrorResponse = "[Error: Network error]";
 
         public static readonly string[] AvailableModels = {
+            "gemini-4-neon",
+            "gemini-3.8-flash",
             "gemini-3.5-flash-lite",
             "gemini-2.5-flash",
             "gemini-2.5-pro",
-            "gemini-2.0-flash",
         };
+
+        /// <summary>Models Google has shut down; a saved choice of one moves to this model.</summary>
+        private static readonly string[] ShutDownModels = { "gemini-2.0-flash", "gemini-2.0-flash-lite" };
+        public const string ReplacementModel = "gemini-3.8-flash";
+
+        public static string NormalizeModel(string? model)
+        {
+            var value = model?.Trim() ?? "";
+            return ShutDownModels.Contains(value, StringComparer.OrdinalIgnoreCase) ? ReplacementModel : value;
+        }
 
         private string? _apiKey;
         private string _model = "gemini-2.5-flash";
@@ -67,7 +82,7 @@ namespace Win11DesktopApp.Services
         public void SetModel(string model)
         {
             if (!string.IsNullOrWhiteSpace(model))
-                _model = model;
+                _model = NormalizeModel(model);
         }
 
         public async Task<string> ChatAsync(string message, string? systemPrompt = null, CancellationToken ct = default)
@@ -173,7 +188,9 @@ namespace Win11DesktopApp.Services
             Func<GeminiFunctionCall, CancellationToken, Task<object>> toolExecutor,
             string? systemPrompt = null,
             string? modelOverride = null,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            IReadOnlyList<GeminiAttachment>? attachments = null,
+            int maxRounds = 6)
         {
             if (!IsConfigured)
                 return new GeminiToolChatResult { Text = ApiKeyNotSetResponse };
@@ -194,7 +211,7 @@ namespace Win11DesktopApp.Services
                         contents.Add(new { role, parts = new[] { new { text } } });
                 }
 
-                contents.Add(new { role = "user", parts = new[] { new { text = message } } });
+                contents.Add(new { role = "user", parts = MessageParts(message, attachments) });
 
                 var declarations = tools?
                     .Where(t => !string.IsNullOrWhiteSpace(t.Name))
@@ -207,7 +224,7 @@ namespace Win11DesktopApp.Services
                     .ToArray() ?? Array.Empty<object>();
 
                 var toolCount = 0;
-                for (var round = 0; round < 6; round++)
+                for (var round = 0; round < Math.Max(1, maxRounds); round++)
                 {
                     var body = new
                     {
@@ -301,6 +318,46 @@ namespace Win11DesktopApp.Services
             {
                 LoggingService.LogError("GeminiApiService.ChatWithTools", ex);
                 return new GeminiToolChatResult { Text = $"[Error: {ex.Message}]" };
+            }
+        }
+
+        private static object[] MessageParts(string message, IReadOnlyList<GeminiAttachment>? attachments)
+        {
+            var parts = new List<object> { new { text = message } };
+            foreach (var attachment in attachments ?? Array.Empty<GeminiAttachment>())
+                parts.Add(new { inline_data = new { mime_type = attachment.MimeType, data = Convert.ToBase64String(attachment.Data) } });
+            return parts.ToArray();
+        }
+
+        /// <summary>One question with files (photos, PDFs), without history and tools.</summary>
+        public async Task<string> ChatWithAttachmentsAsync(string message, IReadOnlyList<GeminiAttachment> attachments, string? systemPrompt = null, CancellationToken ct = default)
+        {
+            if (!IsConfigured) return ApiKeyNotSetResponse;
+            try
+            {
+                var contents = new List<object>();
+                if (!string.IsNullOrEmpty(systemPrompt))
+                {
+                    contents.Add(new { role = "user", parts = new[] { new { text = $"[System instruction]: {systemPrompt}" } } });
+                    contents.Add(new { role = "model", parts = new[] { new { text = "Understood. I will follow these instructions." } } });
+                }
+                contents.Add(new { role = "user", parts = MessageParts(message, attachments) });
+                return await SendRequest(new { contents }, ct);
+            }
+            catch (HttpRequestException ex)
+            {
+                LoggingService.LogWarning("GeminiApiService.ChatWithAttachments", ex.Message);
+                return NetworkErrorResponse;
+            }
+            catch (OperationCanceledException ex)
+            {
+                LoggingService.LogWarning("GeminiApiService.ChatWithAttachments", ex.Message);
+                return TimeoutResponse;
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("GeminiApiService.ChatWithAttachments", ex);
+                return $"[Error: {ex.Message}]";
             }
         }
 

@@ -355,12 +355,12 @@ namespace Win11DesktopApp.ViewModels
                 _activityLogService.Log("ExportPdf", "Export", "", "",
                     $"Згенеровано авансову відомість → PDF");
                 StatusMessage = GetString("AdvTableSuccess");
-                MessageBox.Show(GetString("AdvTableSuccess"), GetString("TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(GetString("AdvTableSuccess"), GetString("TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
                 StatusMessage = string.Format(GetString("MsgErrorGeneric"), ex.Message);
-                MessageBox.Show(string.Format(GetString("MsgErrorGeneric"), ex.Message), GetString("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(string.Format(GetString("MsgErrorGeneric"), ex.Message), GetString("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }

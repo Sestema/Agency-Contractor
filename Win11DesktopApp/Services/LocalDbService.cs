@@ -983,6 +983,25 @@ ORDER BY year DESC, month DESC, employee_name, id;";
                 return new List<SalaryHistoryRecord>();
 
             using var connection = OpenConnection();
+            return ReadSalaryHistory(connection, employeeId, employeeFolder);
+        }
+
+        /// <summary>
+        /// The same query as <see cref="GetSalaryHistory"/> for many people, but the database is opened once
+        /// and closed right after (not 130 times). Nothing is kept: the next call reads the database again.
+        /// </summary>
+        public List<List<SalaryHistoryRecord>> GetSalaryHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people)
+        {
+            EnsureInitialized();
+            if (!IsAvailable || people.Count == 0)
+                return people.Select(_ => new List<SalaryHistoryRecord>()).ToList();
+
+            using var connection = OpenConnection();
+            return people.Select(person => ReadSalaryHistory(connection, person.employeeId, person.employeeFolder)).ToList();
+        }
+
+        private List<SalaryHistoryRecord> ReadSalaryHistory(SqliteConnection connection, string employeeId, string employeeFolder)
+        {
             using var command = connection.CreateCommand();
             command.CommandText = @"
 SELECT id, paid_at, year, month, firm_name, full_name, hours_worked, hourly_rate, gross_salary,

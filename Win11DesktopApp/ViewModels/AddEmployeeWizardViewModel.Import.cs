@@ -35,7 +35,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
 
             if (HasUnsavedData()
-                && MessageBox.Show(Res("WizImportReplaceConfirm"), Res("WizImportTitle"),
+                && AppMessageBox.Show(Res("WizImportReplaceConfirm"), Res("WizImportTitle"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
 
@@ -95,7 +95,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (files.Missing.Count > 0)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(Res("WizImportMissingFmt"), string.Join(", ", files.Missing.Select(DocumentLabel))),
                     Res("WizImportTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }

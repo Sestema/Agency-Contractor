@@ -6,7 +6,10 @@
         MinWidth="560" MinHeight="620"
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE80A;">
 
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -29,17 +32,11 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal">
-                <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource SuccessBrush}">
-                    <TextBlock Text="&#xE80A;" Style="{StaticResource PageHeaderIconText}"/>
-                </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource FinExportSelectTitle}"
-                               FontSize="{DynamicResource FS20}"
-                               Style="{StaticResource PageHeaderTitleText}"/>
                     <TextBlock Text="{DynamicResource FinExportSelectDesc}"
                                FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
-                               Margin="0,4,0,0"
+                               Margin="0"
                                TextWrapping="Wrap"/>
                 </StackPanel>
             </StackPanel>
@@ -53,7 +50,7 @@
                     Cursor="Hand"
                     ToolTip="{DynamicResource FinExportSettings}">
                 <TextBlock Text="&#xE713;"
-                           FontFamily="Segoe MDL2 Assets"
+                           FontFamily="{DynamicResource IconFont}"
                            FontSize="{DynamicResource FS16}"
                            Foreground="{DynamicResource MutedForegroundBrush}"/>
             </Button>
@@ -117,7 +114,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                     <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
                         <TextBlock Text="&#xE8B5;"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource SuccessBrush}"
                                    HorizontalAlignment="Center"
@@ -125,7 +122,7 @@
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{DynamicResource FinExportSelectAll}"
-                                   FontSize="{DynamicResource FS14}"
+                                   FontSize="{DynamicResource FS13}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}"/>
                         <TextBlock x:Name="SelectionHintText"
@@ -176,7 +173,7 @@
                              FontSize="{DynamicResource FS13}"
                              VerticalContentAlignment="Center"/>
                     <TextBlock Text="&#xE721;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="{DynamicResource IconFont}"
                                FontSize="{DynamicResource FS13}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                VerticalAlignment="Center"
@@ -239,7 +236,7 @@
                                                     Cursor="Hand"
                                                     VerticalAlignment="Center"
                                                     Margin="0,0,6,0">
-                                                <TextBlock FontFamily="Segoe MDL2 Assets"
+                                                <TextBlock FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS11}"
                                                            Foreground="{DynamicResource MutedForegroundBrush}">
                                                     <TextBlock.Style>
@@ -262,7 +259,7 @@
                                                         Background="Transparent"
                                                         MouseLeftButtonUp="ToggleGroup_Click">
                                                 <TextBlock Text="&#xE716;"
-                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS12}"
                                                            Foreground="{DynamicResource AccentBrush}"
                                                            VerticalAlignment="Center"
@@ -393,15 +390,15 @@
                     Padding="12,10">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="&#xE80A;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="{DynamicResource IconFont}"
                                FontSize="{DynamicResource FS12}"
-                               Foreground="White"
+                               Foreground="{DynamicResource OnAccentBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,6,0"/>
                     <TextBlock Text="{DynamicResource FinExportBtnExcel}"
                                FontSize="{DynamicResource FS13}"
                                FontWeight="SemiBold"
-                               Foreground="White"/>
+                               Foreground="{DynamicResource OnAccentBrush}"/>
                 </StackPanel>
             </Button>
 
@@ -414,15 +411,15 @@
                     Padding="12,10">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <TextBlock Text="&#xEA90;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="{DynamicResource IconFont}"
                                FontSize="{DynamicResource FS12}"
-                               Foreground="White"
+                               Foreground="{DynamicResource OnAccentBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,6,0"/>
                     <TextBlock Text="{DynamicResource FinExportBtnPdf}"
                                FontSize="{DynamicResource FS13}"
                                FontWeight="SemiBold"
-                               Foreground="White"/>
+                               Foreground="{DynamicResource OnAccentBrush}"/>
                 </StackPanel>
             </Button>
         </Grid>

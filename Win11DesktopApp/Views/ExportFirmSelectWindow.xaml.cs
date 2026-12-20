@@ -341,7 +341,7 @@ namespace Win11DesktopApp.Views
             {
                 var msg = TryL("FinExportNoFirms") ?? "Select at least one firm";
                 var title = TryL("TitleWarning") ?? "Warning";
-                MessageBox.Show(msg, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(msg, title, MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 

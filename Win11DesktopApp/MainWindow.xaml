@@ -129,7 +129,7 @@
                        RenderOptions.BitmapScalingMode="HighQuality"/>
                 <TextBlock Text="{DynamicResource AppTitle}"
                            FontFamily="{StaticResource AppFontFamily}"
-                           FontSize="12"
+                           FontSize="{DynamicResource FS12}"
                            Foreground="{DynamicResource ForegroundBrush}"
                            VerticalAlignment="Center"
                            Opacity="0.85"
@@ -181,7 +181,7 @@
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
                     <Border x:Name="ToastBorder" Margin="0,6,0,0"
-                            CornerRadius="10" MinWidth="260" MaxWidth="420"
+                            CornerRadius="8" MinWidth="260" MaxWidth="420"
                             HorizontalAlignment="Right"
                             Effect="{DynamicResource CardShadow}"
                             RenderTransformOrigin="0.5,1" ClipToBounds="True">
@@ -197,9 +197,9 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
                             <StackPanel Orientation="Horizontal" Margin="14,10,18,10">
-                                <TextBlock x:Name="ToastIcon" Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets"
+                                <TextBlock x:Name="ToastIcon" Text="{Binding Icon}" FontFamily="{DynamicResource IconFont}"
                                            FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <TextBlock Text="{Binding Message}" FontSize="13" TextWrapping="Wrap"
+                                <TextBlock Text="{Binding Message}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap"
                                            MaxWidth="340" VerticalAlignment="Center"
                                            Foreground="{DynamicResource ForegroundBrush}"/>
                             </StackPanel>

@@ -7,7 +7,7 @@
         <Geometry x:Key="GeomSparkleInsurance">M10 2L11.7 6.8L16.5 8.5L11.7 10.2L10 15L8.3 10.2L3.5 8.5L8.3 6.8L10 2ZM15.5 12.2L16.3 14.5L18.6 15.3L16.3 16.1L15.5 18.4L14.7 16.1L12.4 15.3L14.7 14.5L15.5 12.2Z</Geometry>
 
         <Style x:Key="InsuranceFieldLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
             <Setter Property="Margin" Value="1,0,0,4"/>
@@ -46,13 +46,13 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="10"
+                            <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="8"
                                     Background="{DynamicResource AccentBrush}">
-                                <Path Data="{StaticResource GeomInsuranceStep}" Width="16" Height="16" Stretch="Uniform" Fill="White"
+                                <Path Data="{StaticResource GeomInsuranceStep}" Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}"
                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <TextBlock Text="{DynamicResource StepInsuranceData}"
-                                       FontSize="{DynamicResource FS16}"
+                                       FontSize="{DynamicResource FS15}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}"
                                        VerticalAlignment="Center"/>
@@ -65,9 +65,9 @@
                                 Visibility="{Binding IsAIScanning, Converter={StaticResource InverseBoolToVis}}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource GeomSparkleInsurance}" Width="13" Height="13" Stretch="Uniform"
-                                      Fill="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock Text="{DynamicResource AIScanBtn}" FontSize="12" FontWeight="SemiBold"
-                                           Foreground="White" VerticalAlignment="Center"/>
+                                      Fill="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{DynamicResource AIScanBtn}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </Grid>
@@ -78,7 +78,7 @@
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             Visibility="{Binding AIScanStatus, Converter={StaticResource StringToVis}}">
                         <TextBlock Text="{Binding AIScanStatus}"
-                                   FontSize="11.5" FontWeight="Medium"
+                                   FontSize="{DynamicResource FS12}" FontWeight="Medium"
                                    Foreground="{DynamicResource AccentDarkBrush}"
                                    TextWrapping="Wrap"/>
                     </Border>

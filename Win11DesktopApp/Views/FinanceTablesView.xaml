@@ -22,7 +22,7 @@
 
                 <Button Grid.Column="0" Command="{Binding GoBackCommand}"
                         Style="{StaticResource HeaderBackButton}">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -30,7 +30,7 @@
                             Background="{DynamicResource BrandPrimaryGradientBrush}">
                         <TextBlock Text="&#xE9D2;" Style="{StaticResource PageHeaderIconText}"/>
                     </Border>
-                    <TextBlock Text="{DynamicResource FinTabTitle}" FontSize="{DynamicResource FS26}" FontWeight="SemiBold"
+                    <TextBlock Text="{DynamicResource FinTabTitle}" FontSize="{DynamicResource FS24}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="14,0,0,0"/>
                 </StackPanel>
             </Grid>
@@ -40,17 +40,17 @@
                          MaxWidth="700" MaxHeight="350">
                 
                 <!-- Finances Card -->
-                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="18" Padding="28,32">
+                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="12" Padding="28,32">
                     <Border.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding OpenFinancesCommand}"/>
                     </Border.InputBindings>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center" Margin="0,0,0,16"
+                        <Border Width="64" Height="64" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,16"
                                 Background="{DynamicResource BrandPrimaryGradientBrush}">
-                            <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS28}"
+                            <TextBlock Text="&#xE9D2;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS28}"
                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <TextBlock Text="{DynamicResource FinTabFinances}" FontSize="{DynamicResource FS20}" FontWeight="SemiBold"
+                        <TextBlock Text="{DynamicResource FinTabFinances}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource FinTabFinancesDesc}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource MutedDescriptionBrush}"
                                    HorizontalAlignment="Center" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"/>
@@ -58,17 +58,17 @@
                 </Border>
 
                 <!-- Tables Card -->
-                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="18" Padding="28,32">
+                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="12" Padding="28,32">
                     <Border.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding OpenTablesCommand}"/>
                     </Border.InputBindings>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center" Margin="0,0,0,16"
+                        <Border Width="64" Height="64" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,16"
                                 Background="{DynamicResource BrandSuccessGradientBrush}">
-                            <TextBlock Text="&#xE80A;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS28}"
+                            <TextBlock Text="&#xE80A;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS28}"
                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                        <TextBlock Text="{DynamicResource FinTabTables}" FontSize="{DynamicResource FS20}" FontWeight="SemiBold"
+                        <TextBlock Text="{DynamicResource FinTabTables}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource FinTabTablesDesc}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource MutedDescriptionBrush}"
                                    HorizontalAlignment="Center" Margin="0,6,0,0" TextWrapping="Wrap" TextAlignment="Center"/>

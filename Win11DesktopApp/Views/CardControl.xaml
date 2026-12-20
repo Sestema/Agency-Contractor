@@ -21,7 +21,7 @@
                             Background="{DynamicResource CardBackgroundBrush}" 
                             BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="18"
+                            CornerRadius="12"
                             Width="{DynamicResource UiMenuCardW}" Height="{DynamicResource UiMenuCardH}"
                             RenderTransformOrigin="0.5,0.5"
                             SnapsToDevicePixels="True"
@@ -42,7 +42,7 @@
                                  MenuTileSurfaceBrush.{id} (Aurora). Elsewhere the brushes are null and
                                  the normal card shows through unchanged. -->
                             <Border x:Name="PastelSurface"
-                                    CornerRadius="18"
+                                    CornerRadius="12"
                                     Margin="-1"
                                     IsHitTestVisible="False"
                                     Background="{Binding TileSurface, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -52,7 +52,7 @@
 
                             <!-- Soft hover tint without OpacityMask (zero intermediate GPU surface) -->
                             <Border x:Name="HoverTint"
-                                    CornerRadius="17"
+                                    CornerRadius="12"
                                     Margin="1"
                                     Opacity="0"
                                     IsHitTestVisible="False"
@@ -60,7 +60,7 @@
 
                             <!-- Hover accent border matching the module gradient -->
                             <Border x:Name="HoverAccentRing"
-                                    CornerRadius="18"
+                                    CornerRadius="12"
                                     BorderThickness="1.5"
                                     BorderBrush="{Binding IconGradient, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                     Opacity="0"
@@ -129,7 +129,7 @@
                                  where GlassInnerHighlightBrush is defined. In other themes
                                  the DynamicResource does not resolve, so nothing is drawn. -->
                             <Border x:Name="GlassHighlight"
-                                    CornerRadius="18"
+                                    CornerRadius="12"
                                     BorderThickness="1,1,1,0"
                                     BorderBrush="{DynamicResource GlassInnerHighlightBrush}"
                                     Margin="1"

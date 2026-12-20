@@ -61,11 +61,48 @@ namespace Win11DesktopApp.Services
         private static void DrawMain(DecorationDescriptor main, SalaryStyledReport report, SalaryExportStyle style, float font, float firmFont)
         {
             var columns = report.Columns;
-            var weights = columns.Select(c => c.Weight).ToArray();
+            // Every column is as wide as its longest text: the number columns as their sums and header words,
+            // the name as the longest name. The note gets what is left, so it stays on one line when it can.
+            var number = font * 2.4f + 10;
+            var name = Math.Clamp(Need(report.Entries.Select(e => e.DisplayName ?? string.Empty), font, 0.57f), font * 8, font * 32);
+            var note = Math.Max(Need(report.Entries.SelectMany(e => (e.Note ?? string.Empty).Split('\n')), font, 0.47f), font * 7);
+            var needs = columns.ToDictionary(c => c, c => c.Kind switch
+            {
+                Kind.Number => number,
+                Kind.Name => name,
+                Kind.Note => note,
+                _ => NumberColumnNeed(c, report, style, font)
+            });
+            var available = PageSizes.A4.Landscape().Width - 2 * SideMargin - 4;
+            var numbers = columns.Where(c => c.Kind is not (Kind.Number or Kind.Name or Kind.Note)).Sum(c => needs[c]);
+            var room = available - number - numbers;
+            var hasNote = columns.Any(c => c.Kind == Kind.Note);
+            if (!hasNote) note = 0;
+            // With a big font and many columns the note gives way first (it may wrap), then the name.
+            var fixedColumns = room >= font * 14;
+            if (fixedColumns && name + note > room)
+            {
+                var smallNote = hasNote ? font * 7 : 0;
+                name = Math.Min(name, room - smallNote);
+                note = hasNote ? room - name : 0;
+            }
+            void Widths(TableDescriptor table) => table.ColumnsDefinition(defs =>
+            {
+                foreach (var column in columns)
+                {
+                    // "No." / "Č." must not break into two lines.
+                    if (column.Kind == Kind.Number) defs.ConstantColumn(number);
+                    else if (fixedColumns && column.Kind == Kind.Name) defs.ConstantColumn(name);
+                    else if (fixedColumns && column.Kind == Kind.Note) defs.ConstantColumn(note);
+                    // The number columns share the rest by what they need, so none is squeezed below its text.
+                    // When nothing fits (a big font and many columns) the numbers keep their share and the note wraps.
+                    else defs.RelativeColumn(column.Kind == Kind.Note ? font * 7 : needs[column]);
+                }
+            });
 
             main.Before().Table(table =>
             {
-                Widths(table, weights);
+                Widths(table);
                 foreach (var column in columns)
                     Write(StrongBox(ColumnLine(table.Cell(), style), style.HeaderBack, style.HeaderText, style), column.Title, style.HeaderText, font,
                         SideOf(column.Kind), bold: true, vertical: 4);
@@ -91,12 +128,13 @@ namespace Win11DesktopApp.Services
 
                     void Part(TableDescriptor table, int from, int to)
                     {
-                        Widths(table, weights);
+                        Widths(table);
                         if (from == 0) DrawBand(table, firm, report, style, firmFont);
                         Rows(table, from, to);
                     }
 
-                    if (count <= SmallFirm)
+                    // The first firm starts on the first page: moving it away would leave that page with the header alone.
+                    if (count <= SmallFirm && firm != report.Firms[0])
                     {
                         Block(0, count);
                         continue;
@@ -109,7 +147,7 @@ namespace Win11DesktopApp.Services
 
                 content.Item().Table(table =>
                 {
-                    Widths(table, weights);
+                    Widths(table);
                     DrawTotals(span => StrongBox(ColumnLine(table.Cell().ColumnSpan(span), style), style.TotalBack, style.TotalText, style),
                         report, report.Entries, report.Labels.Total, style.TotalText, font, withSymbol: true);
                 });
@@ -255,6 +293,24 @@ namespace Win11DesktopApp.Services
             });
         }
 
+        /// <summary>A rough width of the longest of these texts: Segoe UI letters are about half the font size wide.</summary>
+        private static float Need(IEnumerable<string> texts, float font, float letter)
+            => texts.Select(t => t.Trim().Length).DefaultIfEmpty(0).Max() * font * letter + 11;
+
+        private static float NumberColumnNeed(SalaryReportColumn column, SalaryStyledReport report, SalaryExportStyle style, float font)
+        {
+            var values = new List<string>();
+            if (column.Value is { } value)
+                values.AddRange(report.Entries.Select(e => Format(column.Kind, value(e))));
+            if (column.Total(report.Entries) is { } total)
+                values.Add(column.Kind == Kind.Net ? Currency(total, report.Symbol) : Format(column.Kind, total));
+            if (column.Kind == Kind.Paid)
+                values.AddRange(report.Entries.Select(e => report.PaidMark(e, style)));
+            // A header may wrap between words, but not inside a word.
+            var header = Need(column.Title.Split(' '), font, 0.57f);
+            return Math.Max(header, Need(values, font, 0.52f));
+        }
+
         private static void Widths(TableDescriptor table, params float[] weights)
             => table.ColumnsDefinition(defs =>
             {
@@ -314,8 +370,8 @@ namespace Win11DesktopApp.Services
         private static Side SideOf(Kind kind) => kind switch
         {
             Kind.Name or Kind.Note => Side.Left,
-            Kind.Number or Kind.Paid => Side.Center,
-            _ => Side.Right
+            // The numbers stand in the middle of their column.
+            _ => Side.Center
         };
 
         private static string Format(Kind kind, decimal value)

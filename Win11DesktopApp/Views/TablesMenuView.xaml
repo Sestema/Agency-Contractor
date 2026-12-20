@@ -22,7 +22,7 @@
 
                 <Button Grid.Column="0" Command="{Binding GoBackCommand}"
                         Style="{StaticResource HeaderBackButton}">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -30,7 +30,7 @@
                             Background="{DynamicResource BrandSuccessGradientBrush}">
                         <TextBlock Text="&#xE80A;" Style="{StaticResource PageHeaderIconText}"/>
                     </Border>
-                    <TextBlock Text="{DynamicResource TablesMenuTitle}" FontSize="{DynamicResource FS26}" FontWeight="SemiBold"
+                    <TextBlock Text="{DynamicResource TablesMenuTitle}" FontSize="{DynamicResource FS24}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="14,0,0,0"/>
                 </StackPanel>
             </Grid>
@@ -40,14 +40,14 @@
                          MaxWidth="700" MaxHeight="350">
 
                 <!-- Advance Payment Card -->
-                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="18" Padding="28,32">
+                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="12" Padding="28,32">
                     <Border.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding OpenAdvanceCommand}"/>
                     </Border.InputBindings>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center" Margin="0,0,0,16"
+                        <Border Width="64" Height="64" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,16"
                                 Background="{DynamicResource BrandDangerGradientBrush}">
-                            <TextBlock Text="&#xE9D2;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS28}"
+                            <TextBlock Text="&#xE9D2;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS28}"
                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="{DynamicResource TablesAdvance}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
@@ -59,14 +59,14 @@
                 </Border>
 
                 <!-- Payment Signatures Card -->
-                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="18" Padding="28,32">
+                <Border Style="{StaticResource HoverLiftCard}" Margin="12" CornerRadius="12" Padding="28,32">
                     <Border.InputBindings>
                         <MouseBinding MouseAction="LeftClick" Command="{Binding OpenPaymentSignCommand}"/>
                     </Border.InputBindings>
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <Border Width="64" Height="64" CornerRadius="16" HorizontalAlignment="Center" Margin="0,0,0,16"
+                        <Border Width="64" Height="64" CornerRadius="12" HorizontalAlignment="Center" Margin="0,0,0,16"
                                 Background="{DynamicResource BrandInfoGradientBrush}">
-                            <TextBlock Text="&#xE8D2;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS28}"
+                            <TextBlock Text="&#xE8D2;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS28}"
                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="{DynamicResource TablesPayment}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"

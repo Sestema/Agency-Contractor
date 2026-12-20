@@ -4,7 +4,10 @@
         Title="{DynamicResource FinManageColumnsTitle}"
         Width="560" Height="720" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE70F;">
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -15,17 +18,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE70F;" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource FinManageColumnsTitle}"
-                           FontSize="{DynamicResource FS20}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock Text="{DynamicResource FinManageColumnsDesc}"
                            FontSize="{DynamicResource FS11}"
                            Foreground="{DynamicResource MutedForegroundBrush}"
-                           Margin="0,4,0,0"
+                           Margin="0"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
@@ -65,7 +62,7 @@
 
                                 <Border Grid.Column="0"
                                         Background="{DynamicResource AccentLightBrush}"
-                                        CornerRadius="9"
+                                        CornerRadius="8"
                                         Width="30"
                                         Height="30"
                                         VerticalAlignment="Center">
@@ -94,7 +91,7 @@
                                                 Background="{DynamicResource AccentLightBrush}"
                                                 Visibility="{Binding QrBadgeVisibility}">
                                             <TextBlock Text="QR"
-                                                       FontSize="{DynamicResource FS10}"
+                                                       FontSize="{DynamicResource FS11}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource AccentDarkBrush}"/>
                                         </Border>
@@ -113,7 +110,7 @@
                                         Margin="8,0,6,0"
                                         ToolTip="{DynamicResource FinEditFieldTitle}">
                                     <TextBlock Text="&#xE70F;"
-                                               FontFamily="Segoe MDL2 Assets"
+                                               FontFamily="{DynamicResource IconFont}"
                                                FontSize="{DynamicResource FS13}"
                                                Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
                                 </Button>
@@ -125,7 +122,7 @@
                                         Foreground="{DynamicResource ErrorBrush}"
                                         ToolTip="{DynamicResource TitleConfirmDelete}">
                                     <TextBlock Text="&#xE74D;"
-                                               FontFamily="Segoe MDL2 Assets"
+                                               FontFamily="{DynamicResource IconFont}"
                                                FontSize="{DynamicResource FS13}"
                                                Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"/>
                                 </Button>
@@ -147,7 +144,7 @@
                     <Border Style="{StaticResource SectionHeaderIconBadge}"
                             Background="{DynamicResource SuccessLightBrush}">
                         <TextBlock Text="&#xE710;"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource SuccessBrush}"
                                    HorizontalAlignment="Center"
@@ -216,14 +213,14 @@
                                 Style="{StaticResource FilledActionButton}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="&#xE710;"
-                                           FontFamily="Segoe MDL2 Assets"
+                                           FontFamily="{DynamicResource IconFont}"
                                            FontSize="{DynamicResource FS12}"
-                                           Foreground="White"
+                                           Foreground="{DynamicResource OnAccentBrush}"
                                            VerticalAlignment="Center"
                                            Margin="0,0,6,0"/>
                                 <TextBlock Text="{DynamicResource FinBtnAddField}"
                                            FontSize="{DynamicResource FS12}"
-                                           Foreground="White"
+                                           Foreground="{DynamicResource OnAccentBrush}"
                                            VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
@@ -246,7 +243,7 @@
                                  IsEnabled="False"
                                  VerticalContentAlignment="Center"/>
                         <TextBlock Text="{DynamicResource FinQrMessageHint}"
-                                   FontSize="{DynamicResource FS10}"
+                                   FontSize="{DynamicResource FS11}"
                                    Foreground="{DynamicResource MutedForegroundBrush}"
                                    TextWrapping="Wrap"
                                    Margin="0,4,0,0"/>
@@ -259,7 +256,7 @@
             <Button Click="Close_Click" Style="{StaticResource FilledActionButton}">
                 <TextBlock Text="{DynamicResource BtnDone}"
                            FontSize="{DynamicResource FS13}"
-                           Foreground="White"
+                           Foreground="{DynamicResource OnAccentBrush}"
                            FontWeight="SemiBold"/>
             </Button>
         </StackPanel>

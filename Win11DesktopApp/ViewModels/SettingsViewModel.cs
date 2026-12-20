@@ -2691,7 +2691,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 LoggingService.LogWarning("Settings.OpenNasPostgresGuide", ex.Message);
-                MessageBox.Show(Res("SettingsNasPostgresGuideOpenFailed"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("SettingsNasPostgresGuideOpenFailed"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -2795,7 +2795,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
 
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 string.Format(Res("SettingsPostgresResetConfirmMessageFmt"), PostgresDatabase),
                 Res("SettingsPostgresResetConfirmTitle"),
                 MessageBoxButton.YesNo,
@@ -2900,7 +2900,7 @@ namespace Win11DesktopApp.ViewModels
 
         private bool ConfirmAndRestartAsAdministrator()
         {
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 Res("SettingsPostgresAdminRestartConfirmMessage"),
                 Res("SettingsPostgresAdminRestartConfirmTitle"),
                 MessageBoxButton.YesNo,
@@ -3204,7 +3204,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
 
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 string.Format(Res("SettingsReplaceConfirmMessageFmt"), PostgresDatabase),
                 Res("SettingsReplaceConfirmTitle"),
                 MessageBoxButton.YesNo,
@@ -4477,7 +4477,7 @@ namespace Win11DesktopApp.ViewModels
 
             var title = Res("SettingsProfileLogoutTitle");
             var message = Res("SettingsProfileLogoutConfirm");
-            if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             try

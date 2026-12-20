@@ -21,7 +21,7 @@
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
                 <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource AccentBrush}">
                     <TextBlock Text="&#xE12A;" Style="{StaticResource PageHeaderIconText}"/>
@@ -40,10 +40,10 @@
                     Padding="10,6"
                     Style="{StaticResource FilledActionButton}">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
-                               Foreground="White" Margin="0,0,6,0"/>
+                    <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
+                               Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,6,0"/>
                     <TextBlock Text="{DynamicResource NewsRefresh}" FontSize="{DynamicResource FS12}"
-                               FontWeight="SemiBold" Foreground="White"/>
+                               FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                 </StackPanel>
             </Button>
         </Grid>
@@ -65,7 +65,7 @@
                     Background="{DynamicResource ContentBackgroundBrush}"
                     BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1"
-                    CornerRadius="10"
+                    CornerRadius="8"
                     Padding="10,0">
                 <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                          BorderThickness="0"
@@ -138,7 +138,7 @@
                              BorderThickness="0"
                              ScrollViewer.VerticalScrollBarVisibility="Auto">
                         <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                                 <Setter Property="Padding" Value="0"/>
                                 <Setter Property="Margin" Value="0,0,0,6"/>
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -150,16 +150,16 @@
                                         Background="{DynamicResource CardBackgroundBrush}"
                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="10">
+                                        CornerRadius="8">
                                     <StackPanel>
                                         <DockPanel LastChildFill="True">
                                             <Border DockPanel.Dock="Right"
                                                     Background="{DynamicResource AccentLightBrush}"
-                                                    CornerRadius="10"
+                                                    CornerRadius="8"
                                                     Padding="8,2"
                                                     Margin="8,0,0,0">
                                                 <TextBlock Text="{Binding SourceName}"
-                                                           FontSize="{DynamicResource FS10}"
+                                                           FontSize="{DynamicResource FS11}"
                                                            Foreground="{DynamicResource AccentDarkBrush}"/>
                                             </Border>
                                             <TextBlock Text="{Binding Title}"
@@ -177,7 +177,7 @@
 
                                         <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
                                             <TextBlock Text="{Binding PublishedAtUtc, StringFormat='{}{0:dd.MM.yyyy HH:mm}'}"
-                                                       FontSize="{DynamicResource FS10}"
+                                                       FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource MutedForegroundBrush}"/>
                                             <Border Background="{DynamicResource WarningLightBrush}"
                                                     CornerRadius="8"
@@ -194,7 +194,7 @@
                                                     </Style>
                                                 </Border.Style>
                                                 <TextBlock Text="{DynamicResource NewsImportant}"
-                                                           FontSize="{DynamicResource FS9}"
+                                                           FontSize="{DynamicResource FS11}"
                                                            Foreground="{DynamicResource WarningBrush}"/>
                                             </Border>
                                         </StackPanel>
@@ -233,7 +233,7 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
                                     <TextBlock Text="{Binding ArticlePanelTitle}"
-                                               FontSize="{DynamicResource FS16}"
+                                               FontSize="{DynamicResource FS15}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ForegroundBrush}"
                                                TextWrapping="Wrap"/>
@@ -251,7 +251,7 @@
                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8A7;" FontFamily="Segoe MDL2 Assets"
+                                        <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}"
                                                    FontSize="{DynamicResource FS12}"
                                                    Margin="0,0,6,0"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
@@ -285,10 +285,10 @@
                                         Padding="10,6"
                                         Background="{DynamicResource AccentBrush}"
                                         BorderBrush="{DynamicResource AccentBrush}"
-                                        Foreground="White">
+                                        Foreground="{DynamicResource OnAccentBrush}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE8D0;"
-                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontFamily="{DynamicResource IconFont}"
                                                    FontSize="{DynamicResource FS12}"
                                                    Margin="0,0,6,0"/>
                                         <TextBlock Text="{DynamicResource NewsTranslate}"
@@ -306,7 +306,7 @@
                                         Foreground="{DynamicResource AccentDarkBrush}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE7BA;"
-                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontFamily="{DynamicResource IconFont}"
                                                    FontSize="{DynamicResource FS12}"
                                                    Margin="0,0,6,0"/>
                                         <TextBlock Text="{DynamicResource NewsAiAnalyze}"
@@ -462,7 +462,7 @@
                                         BorderThickness="1"
                                         ToolTip="{DynamicResource NewsAiClose}">
                                     <TextBlock Text="&#xE711;"
-                                               FontFamily="Segoe MDL2 Assets"
+                                               FontFamily="{DynamicResource IconFont}"
                                                FontSize="{DynamicResource FS12}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"/>
@@ -505,7 +505,7 @@
                                 <Border Background="{DynamicResource ContentBackgroundBrush}"
                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="10"
+                                        CornerRadius="8"
                                         Padding="10,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
@@ -521,9 +521,9 @@
                                             <TextBlock Text="AI"
                                                        HorizontalAlignment="Center"
                                                        VerticalAlignment="Center"
-                                                       FontSize="{DynamicResource FS10}"
+                                                       FontSize="{DynamicResource FS11}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="White"/>
+                                                       Foreground="{DynamicResource OnAccentBrush}"/>
                                         </Border>
                                         <StackPanel Grid.Column="1">
                                             <TextBlock Text="{DynamicResource NewsAiSummaryTitle}"
@@ -581,7 +581,7 @@
                                                 <Border Margin="0,0,0,8"
                                                         Padding="10,8"
                                                         BorderThickness="1"
-                                                        CornerRadius="14"
+                                                        CornerRadius="12"
                                                         MaxWidth="520"
                                                         HorizontalAlignment="Left">
                                                     <Border.Style>
@@ -619,7 +619,7 @@
                                                                 <TextBlock Text="{Binding Header}"
                                                                            HorizontalAlignment="Center"
                                                                            VerticalAlignment="Center"
-                                                                           FontSize="{DynamicResource FS9}"
+                                                                           FontSize="{DynamicResource FS11}"
                                                                            FontWeight="SemiBold">
                                                                     <TextBlock.Style>
                                                                         <Style TargetType="TextBlock">
@@ -635,14 +635,14 @@
                                                             </Border>
                                                             <TextBlock Text="{Binding Header}"
                                                                        Margin="6,2,0,0"
-                                                                       FontSize="{DynamicResource FS10}"
+                                                                       FontSize="{DynamicResource FS11}"
                                                                        FontWeight="SemiBold">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock">
                                                                         <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
                                                                         <Style.Triggers>
                                                                             <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                                                <Setter Property="Foreground" Value="White"/>
+                                                                                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                                                             </DataTrigger>
                                                                         </Style.Triggers>
                                                                     </Style>
@@ -659,7 +659,7 @@
                                                                     <Setter Property="FontStyle" Value="Normal"/>
                                                                     <Style.Triggers>
                                                                         <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                                            <Setter Property="Foreground" Value="White"/>
+                                                                            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                                                         </DataTrigger>
                                                                         <DataTrigger Binding="{Binding IsPending}" Value="True">
                                                                             <Setter Property="FontStyle" Value="Italic"/>
@@ -705,10 +705,10 @@
                                             Padding="10,6"
                                             BorderThickness="0"
                                             Background="{DynamicResource AccentBrush}"
-                                            Foreground="White">
+                                            Foreground="{DynamicResource OnAccentBrush}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE715;"
-                                                       FontFamily="Segoe MDL2 Assets"
+                                                       FontFamily="{DynamicResource IconFont}"
                                                        FontSize="{DynamicResource FS12}"
                                                        Margin="0,0,6,0"/>
                                             <TextBlock Text="{DynamicResource NewsAiAsk}"

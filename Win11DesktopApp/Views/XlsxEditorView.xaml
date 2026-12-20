@@ -30,11 +30,11 @@
                 <Button Grid.Column="0" Command="{Binding GoBackCommand}"
                         Style="{StaticResource HeaderBackButton}"
                         Margin="0,0,10,0" ToolTip="{DynamicResource XlsxBack}">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
                 <TextBlock Grid.Column="1" Text="{Binding Title}" 
-                           FontSize="{DynamicResource FS16}" FontWeight="SemiBold" 
+                           FontSize="{DynamicResource FS15}" FontWeight="SemiBold" 
                            Foreground="{DynamicResource ForegroundBrush}"
                            VerticalAlignment="Center"/>
 
@@ -45,7 +45,7 @@
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                         VerticalAlignment="Center" ToolTip="{DynamicResource AIOverlayBtn}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" 
+                        <TextBlock Text="&#xE99A;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" 
                                    VerticalAlignment="Center" Margin="0,0,4,0"
                                    Foreground="{DynamicResource BrandAiGradientBrush}"/>
                         <TextBlock Text="AI" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
@@ -64,11 +64,11 @@
                 <Button Grid.Column="4"
                         Command="{Binding SaveCommand}"
                         Padding="14,5"
-                        Background="{DynamicResource AccentBrush}" Foreground="White" 
+                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}" 
                         BorderThickness="0" FontWeight="SemiBold"
                         VerticalAlignment="Center" Cursor="Hand">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource XlsxSave}" FontSize="{DynamicResource FS12}"/>
                     </StackPanel>
                 </Button>
@@ -150,7 +150,7 @@
                         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
                         <Setter Property="FontWeight" Value="SemiBold"/>
-                        <Setter Property="FontSize" Value="11"/>
+                        <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
                         <Setter Property="HorizontalContentAlignment" Value="Center"/>
                         <Setter Property="Padding" Value="6,4"/>
                         <Setter Property="BorderBrush" Value="{DynamicResource DividerBrush}"/>
@@ -160,7 +160,7 @@
                     <Style TargetType="DataGridRowHeader">
                         <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
                         <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
-                        <Setter Property="FontSize" Value="11"/>
+                        <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
                         <Setter Property="HorizontalContentAlignment" Value="Center"/>
                         <Setter Property="VerticalContentAlignment" Value="Center"/>
                         <Setter Property="Width" Value="42"/>
@@ -204,10 +204,10 @@
                     <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" 
                             Padding="12,8">
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS14}"
+                            <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
                                        Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{DynamicResource XlsxTagHint}"
-                                       FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                       FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                     </Border>
 
@@ -264,7 +264,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{DynamicResource CardBackgroundBrush}" 
-                                                            CornerRadius="4" Padding="8,5" Margin="0,0,0,3"
+                                                            CornerRadius="6" Padding="8,5" Margin="0,0,0,3"
                                                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                                                         <Grid>
                                                             <Grid.RowDefinitions>
@@ -289,17 +289,17 @@
                                                                     CommandParameter="{Binding}"
                                                                     Padding="8,2" Margin="4,0,2,0"
                                                                     Background="{DynamicResource AccentBrush}" 
-                                                                    Foreground="White" BorderThickness="0"
+                                                                    Foreground="{DynamicResource OnAccentBrush}" BorderThickness="0"
                                                                     VerticalAlignment="Center" Cursor="Hand"
                                                                     ToolTip="{DynamicResource XlsxInsertTag}">
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                                    <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS10}"/>
+                                                                    <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                                                                    <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS11}"/>
                                                                 </StackPanel>
                                                             </Button>
 
                                                             <Button Grid.Row="0" Grid.Column="2" Content="&#xE8C8;"
-                                                                    FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                                                                    FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                                                                     Command="{Binding DataContext.CopyTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                     CommandParameter="{Binding}"
                                                                     Width="26" Height="24"
@@ -310,7 +310,7 @@
 
                                                             <!-- Tag name (bottom) -->
                                                             <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                                                       FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                       FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                        FontFamily="Consolas"
                                                                        TextTrimming="CharacterEllipsis"
                                                                        Margin="0,2,0,0">
@@ -334,7 +334,7 @@
         <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}" Padding="4,2"
                 BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Text="&#xE7C4;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}" 
+                <TextBlock Text="&#xE7C4;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}" 
                            Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" Margin="4,0,8,0"/>
                 <ItemsControl ItemsSource="{Binding SheetNames}">
                     <ItemsControl.ItemsPanel>
@@ -387,15 +387,15 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,20,0">
                     <Border Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0"
                             Background="{DynamicResource AccentLightBrush}" BorderBrush="{DynamicResource AccentDarkBrush}" BorderThickness="1"/>
-                    <TextBlock Text="{DynamicResource XlsxMergeMaster}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
+                    <TextBlock Text="{DynamicResource XlsxMergeMaster}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
                                VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <Border Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0"
                             Background="{DynamicResource CardHoverBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"/>
-                    <TextBlock Text="{DynamicResource XlsxMergePart}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
+                    <TextBlock Text="{DynamicResource XlsxMergePart}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
                                VerticalAlignment="Center" Margin="0,0,14,0"/>
                     <Border Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0"
                             Background="White" BorderBrush="{DynamicResource AccentDarkBrush}" BorderThickness="1"/>
-                    <TextBlock Text="{DynamicResource XlsxTag}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource AccentDarkBrush}" FontWeight="SemiBold"
+                    <TextBlock Text="{DynamicResource XlsxTag}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource AccentDarkBrush}" FontWeight="SemiBold"
                                VerticalAlignment="Center"/>
                 </StackPanel>
                 <!-- Status message -->

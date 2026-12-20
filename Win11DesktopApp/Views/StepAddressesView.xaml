@@ -10,14 +10,14 @@
         <Geometry x:Key="GeomSalaryStep">M3 4.5C3 3.67 3.67 3 4.5 3H15.5C16.33 3 17 3.67 17 4.5V15.5C17 16.33 16.33 17 15.5 17H4.5C3.67 17 3 16.33 3 15.5V4.5ZM5.5 6V8.2H14.5V6H5.5ZM5.5 10V11.6H8.5V10H5.5ZM10 10V11.6H14.5V10H10ZM5.5 13.1V14.7H8.5V13.1H5.5ZM10 13.1V14.7H14.5V13.1H10Z</Geometry>
 
         <Style x:Key="AddrFieldLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
             <Setter Property="Margin" Value="1,0,0,3"/>
         </Style>
 
         <Style x:Key="AddrFieldInput" TargetType="TextBox" BasedOn="{StaticResource WizInput}">
-            <Setter Property="Height" Value="34"/>
+            <Setter Property="Height" Value="36"/>
             <Setter Property="Margin" Value="0,0,0,7"/>
         </Style>
 
@@ -35,7 +35,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Card" CornerRadius="10" BorderThickness="1"
+                        <Border x:Name="Card" CornerRadius="8" BorderThickness="1"
                                 BorderBrush="{DynamicResource CardBorderBrush}"
                                 Background="#E7F2EA">
                             <Grid>
@@ -66,18 +66,18 @@
             <StackPanel>
                 <!-- Header -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                    <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="10"
+                    <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="8"
                             Background="{DynamicResource AccentBrush}">
-                        <Path Data="{StaticResource GeomHomeStep}" Width="16" Height="16" Stretch="Uniform" Fill="White"
+                        <Path Data="{StaticResource GeomHomeStep}" Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Text="{DynamicResource StepAddresses}"
-                                   FontSize="{DynamicResource FS16}"
+                                   FontSize="{DynamicResource FS15}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}"/>
                         <TextBlock Text="{DynamicResource LabelWorkAddress}"
-                                   FontSize="11"
+                                   FontSize="{DynamicResource FS11}"
                                    Foreground="{DynamicResource MutedForegroundBrush}"
                                    Margin="0,1,0,0"/>
                     </StackPanel>
@@ -107,7 +107,7 @@
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="{DynamicResource LabelAddressLocal}"
-                                               FontSize="13"
+                                               FontSize="{DynamicResource FS13}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ForegroundBrush}"
                                                VerticalAlignment="Center"
@@ -186,7 +186,7 @@
                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <TextBlock Text="{DynamicResource LabelAddressAbroad}"
-                                               FontSize="13"
+                                               FontSize="{DynamicResource FS13}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ForegroundBrush}"
                                                VerticalAlignment="Center"
@@ -269,11 +269,11 @@
                                 </Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="{DynamicResource LabelWorkAddress}"
-                                               FontSize="13"
+                                               FontSize="{DynamicResource FS13}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ForegroundBrush}"/>
                                     <TextBlock Text="{DynamicResource LabelPosition}"
-                                               FontSize="11"
+                                               FontSize="{DynamicResource FS11}"
                                                Foreground="{DynamicResource MutedForegroundBrush}"/>
                                 </StackPanel>
                             </StackPanel>
@@ -313,7 +313,7 @@
                             </Grid>
                         </StackPanel>
 
-                        <Border Grid.Column="2" CornerRadius="10" Padding="14,12"
+                        <Border Grid.Column="2" CornerRadius="8" Padding="14,12"
                                 Background="{DynamicResource CardBackgroundBrush}"
                                 BorderBrush="{DynamicResource CardBorderBrush}"
                                 BorderThickness="1"
@@ -328,11 +328,11 @@
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource LabelPosition}"
-                                                   FontSize="13"
+                                                   FontSize="{DynamicResource FS13}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
                                         <TextBlock Text="{DynamicResource WizSalaryMonth}"
-                                                   FontSize="11"
+                                                   FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource MutedForegroundBrush}"/>
                                     </StackPanel>
                                 </StackPanel>
@@ -344,18 +344,18 @@
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{DynamicResource WizPosNumber}" Style="{StaticResource AddrFieldLabel}"/>
-                                        <TextBlock Text="{Binding SelectedPosition.PositionNumber}" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding SelectedPosition.PositionNumber}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,8"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="1">
                                         <TextBlock Text="{DynamicResource WizSalaryHour}" Style="{StaticResource AddrFieldLabel}"/>
-                                        <TextBlock Text="{Binding SelectedPosition.HourlySalary, StringFormat={}{0:N0} CZK/h}" FontSize="14" FontWeight="SemiBold"
+                                        <TextBlock Text="{Binding SelectedPosition.HourlySalary, StringFormat={}{0:N0} CZK/h}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource AccentDarkBrush}" Margin="0,0,0,8"/>
                                     </StackPanel>
                                 </Grid>
 
                                 <TextBlock Text="{DynamicResource WizSalaryMonth}" Style="{StaticResource AddrFieldLabel}"/>
-                                <TextBlock Text="{Binding SelectedPosition.MonthlySalaryBrutto, StringFormat={}{0:N0} CZK}" FontSize="15" FontWeight="Bold"
+                                <TextBlock Text="{Binding SelectedPosition.MonthlySalaryBrutto, StringFormat={}{0:N0} CZK}" FontSize="{DynamicResource FS15}" FontWeight="Bold"
                                            Foreground="{DynamicResource SuccessBrush}"/>
                             </StackPanel>
                         </Border>

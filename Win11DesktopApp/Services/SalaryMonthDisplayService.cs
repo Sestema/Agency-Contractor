@@ -170,13 +170,14 @@ namespace Win11DesktopApp.Services
             timing.SharedEntriesCount = sharedEntries.Count;
 
             var canonicalizeSw = Stopwatch.StartNew();
+            var folderLookup = _financeService.CreateEmployeeFolderLookup();
             foreach (var entry in sharedEntries)
             {
                 if (!allowedFirmNames.Contains(entry.FirmName))
                     continue;
 
                 var idLookupSw = Stopwatch.StartNew();
-                var canonicalId = TryResolveEmployeeIdBackground(entry.EmployeeFolder, entry.FullName, employeesSnapshot, out var resolveInsideLookupMs);
+                var canonicalId = TryResolveEmployeeIdBackground(entry.EmployeeFolder, entry.FullName, employeesSnapshot, folderLookup, out var resolveInsideLookupMs);
                 timing.CanonicalizeResolveMs += resolveInsideLookupMs;
                 timing.CanonicalizeIdLookupMs += Math.Max(0, idLookupSw.ElapsedMilliseconds - resolveInsideLookupMs);
                 if (!string.IsNullOrEmpty(canonicalId)
@@ -187,7 +188,7 @@ namespace Win11DesktopApp.Services
                 }
 
                 var resolveSw = Stopwatch.StartNew();
-                var resolved = _financeService.ResolveEmployeeFolder(entry.EmployeeFolder, entry.EmployeeId);
+                var resolved = _financeService.ResolveEmployeeFolder(entry.EmployeeFolder, entry.EmployeeId, folderLookup);
                 timing.CanonicalizeResolveMs += resolveSw.ElapsedMilliseconds;
                 if (resolved != entry.EmployeeFolder)
                 {
@@ -484,10 +485,11 @@ namespace Win11DesktopApp.Services
             string employeeFolder,
             string fullName,
             EmployeesSnapshot employeesSnapshot,
+            FinanceService.EmployeeFolderLookup folderLookup,
             out long resolveMs)
         {
             var resolveSw = Stopwatch.StartNew();
-            var folder = _financeService.ResolveEmployeeFolder(employeeFolder);
+            var folder = _financeService.ResolveEmployeeFolder(employeeFolder, null, folderLookup);
             resolveMs = resolveSw.ElapsedMilliseconds;
             if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
             {

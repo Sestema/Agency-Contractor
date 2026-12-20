@@ -19,6 +19,12 @@ public sealed class AiWindowFactory
         return new AITemplateOverlayWindow(_geminiApiService);
     }
 
+    /// <summary>The floating AI chat of the Word template editor.</summary>
+    public DocxAiAssistantWindow CreateDocxAssistantWindow(IDocxAiEditor editor)
+    {
+        return new DocxAiAssistantWindow(_geminiApiService, editor);
+    }
+
     public ReplaceDocumentWindow CreateReplaceDocumentWindow(
         string docType,
         EmployeeData data,

@@ -20,7 +20,7 @@ namespace Win11DesktopApp.Views
             {
                 var title = TryL("ConfirmPasswordTitle") ?? "Confirm password";
                 var message = TryL("ProfileErrPasswordRequired") ?? "Enter password.";
-                MessageBox.Show(this, message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(this, message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
                 PasswordBox.Focus();
                 return;
             }

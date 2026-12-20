@@ -172,6 +172,69 @@ namespace Win11DesktopApp.Services
             return result.ValueKind == JsonValueKind.String ? result.GetString() : string.Empty;
         }
 
+        /// <summary>The text the user selected in the editor, or an empty string.</summary>
+        public async Task<string> GetSelectedTextAsync()
+        {
+            var result = await RequestAsync("selectedText");
+            return result.ValueKind == JsonValueKind.String ? result.GetString() ?? string.Empty : string.Empty;
+        }
+
+        /// <summary>
+        /// Pictures of the document as the editor shows it: the editor is scrolled screen by screen and each
+        /// screen is captured (at most <paramref name="maxShots"/>), then the scroll goes back where it was.
+        /// </summary>
+        public async Task<List<byte[]>> CapturePagesAsync(int maxShots = 6)
+        {
+            var shots = new List<byte[]>();
+            var core = _webView?.CoreWebView2;
+            if (core == null)
+                return shots;
+
+            const string FindScroller = """
+                (() => {
+                  let best = null, area = 0;
+                  for (const e of document.querySelectorAll('*')) {
+                    const s = getComputedStyle(e).overflowY;
+                    if ((s === 'auto' || s === 'scroll') && e.scrollHeight > e.clientHeight + 20 && e.clientHeight > 200) {
+                      const a = e.clientWidth * e.clientHeight;
+                      if (a > area) { area = a; best = e; }
+                    }
+                  }
+                  const t = best || document.scrollingElement;
+                  window.__acShot = t;
+                  return { top: t.scrollTop, height: t.clientHeight, total: t.scrollHeight };
+                })()
+                """;
+            try
+            {
+                using var info = JsonDocument.Parse(await core.ExecuteScriptAsync(FindScroller));
+                var startTop = info.RootElement.GetProperty("top").GetDouble();
+                var height = Math.Max(200, info.RootElement.GetProperty("height").GetDouble());
+                var total = info.RootElement.GetProperty("total").GetDouble();
+                var step = height * 0.92;
+
+                for (var i = 0; i < maxShots && i * step < total; i++)
+                {
+                    var top = (i * step).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                    await core.ExecuteScriptAsync($"window.__acShot.scrollTop = {top};");
+                    await Task.Delay(450);
+                    using var stream = new MemoryStream();
+                    await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Jpeg, stream);
+                    shots.Add(stream.ToArray());
+                    if ((i + 1) * step >= total - 1)
+                        break;
+                }
+
+                await core.ExecuteScriptAsync(
+                    $"window.__acShot.scrollTop = {startTop.ToString(System.Globalization.CultureInfo.InvariantCulture)};");
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("DocxEditorWebHost.CapturePages", ex.Message);
+            }
+            return shots;
+        }
+
         public async Task<int> ReplaceTagsAsync(IReadOnlyList<(string ContextBefore, string ReplaceWhat, string Tag)> items)
         {
             var payload = new object[items.Count];

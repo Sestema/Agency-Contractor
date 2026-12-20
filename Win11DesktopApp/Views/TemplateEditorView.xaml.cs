@@ -7,12 +7,14 @@ using Win11DesktopApp.ViewModels;
 
 namespace Win11DesktopApp.Views
 {
-    public partial class TemplateEditorView : UserControl
+    public partial class TemplateEditorView : UserControl, IDocxAiEditor
     {
         private TemplateEditorViewModel? _vm;
         private DocxEditorWebHost? _host;
         private bool _documentReady;
         private bool _initSent;
+        private bool _dirtyAfterLoad;
+        private DocxAiAssistantWindow? _assistant;
 
         public TemplateEditorView()
         {
@@ -85,6 +87,11 @@ namespace Win11DesktopApp.Views
 
             _documentReady = false;
             _initSent = false;
+            if (_assistant != null)
+            {
+                _assistant.Close();
+                _assistant = null;
+            }
         }
 
         private void OnEditorReady()
@@ -106,6 +113,11 @@ namespace Win11DesktopApp.Views
             {
                 _documentReady = true;
                 _vm?.NotifyEditorLoaded();
+                if (_dirtyAfterLoad)
+                {
+                    _dirtyAfterLoad = false;
+                    _vm?.MarkDirty();
+                }
             }));
         }
 
@@ -274,6 +286,70 @@ namespace Win11DesktopApp.Views
                 return;
             _host.InsertText(tagText);
             _vm?.MarkDirty();
+        }
+
+        // ---------- the AI assistant ----------
+
+        private void AiAssistant_Click(object sender, RoutedEventArgs e)
+        {
+            if (_vm?.AiWindowFactory == null)
+                return;
+
+            if (_assistant == null)
+            {
+                _assistant = _vm.AiWindowFactory.CreateDocxAssistantWindow(this);
+                _assistant.Owner = Window.GetWindow(this);
+                var corner = AiAssistantButton.PointToScreen(new Point(AiAssistantButton.ActualWidth, AiAssistantButton.ActualHeight));
+                var source = PresentationSource.FromVisual(this);
+                if (source?.CompositionTarget != null)
+                    corner = source.CompositionTarget.TransformFromDevice.Transform(corner);
+                _assistant.WindowStartupLocation = WindowStartupLocation.Manual;
+                _assistant.Left = Math.Max(0, corner.X - _assistant.Width);
+                _assistant.Top = corner.Y + 8;
+            }
+
+            if (_assistant.IsVisible)
+                _assistant.Hide();
+            else
+                _assistant.Show();
+        }
+
+        bool IDocxAiEditor.IsReady => _documentReady && _host != null;
+
+        System.Collections.Generic.IReadOnlyList<Models.TagEntry> IDocxAiEditor.Tags
+            => _vm?.AiTags ?? System.Array.Empty<Models.TagEntry>();
+
+        System.Threading.Tasks.Task<byte[]?> IDocxAiEditor.GetDocxAsync() => GetDocxBytesAsync();
+
+        async System.Threading.Tasks.Task<string?> IDocxAiEditor.GetPlainTextAsync()
+            => _host == null || !_documentReady ? null : await _host.GetPlainTextAsync();
+
+        async System.Threading.Tasks.Task<string> IDocxAiEditor.GetSelectedTextAsync()
+        {
+            if (_host == null || !_documentReady)
+                return string.Empty;
+            try { return await _host.GetSelectedTextAsync(); }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("TemplateEditorView.GetSelectedText", ex.Message);
+                return string.Empty;
+            }
+        }
+
+        async System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<byte[]>> IDocxAiEditor.CapturePagesAsync()
+        {
+            if (_host == null || !_documentReady)
+                return System.Array.Empty<byte[]>();
+            return await _host.CapturePagesAsync();
+        }
+
+        void IDocxAiEditor.LoadDocx(byte[] docx)
+        {
+            if (_host == null || docx.Length == 0)
+                return;
+            _documentReady = false;
+            _dirtyAfterLoad = true;
+            _host.LoadDocument(docx);
         }
 
         private async System.Threading.Tasks.Task<byte[]?> GetDocxBytesAsync()

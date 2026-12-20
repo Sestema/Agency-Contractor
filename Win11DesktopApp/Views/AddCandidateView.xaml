@@ -11,10 +11,10 @@
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
 
-        <Style x:Key="WizInput" TargetType="TextBox">
+        <Style x:Key="WizInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS13}"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
@@ -24,7 +24,7 @@
         </Style>
 
         <Style x:Key="WizLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
             <Setter Property="Opacity" Value="0.7"/>
@@ -35,7 +35,7 @@
             <Setter Property="Height" Value="42"/>
             <Setter Property="Padding" Value="16,0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS13}"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="BorderThickness" Value="1.5"/>
             <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
@@ -52,7 +52,7 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -60,10 +60,10 @@
             </Setter>
         </Style>
 
-        <Style x:Key="WizCombo" TargetType="ComboBox">
+        <Style x:Key="WizCombo" TargetType="ComboBox" BasedOn="{StaticResource ThemedComboBox}">
             <Setter Property="Height" Value="36"/>
             <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS13}"/>
             <Setter Property="Margin" Value="0,0,0,10"/>
             <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
@@ -87,7 +87,7 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS18}"
+                    <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS18}"
                                Foreground="{DynamicResource AccentBrush}" Margin="0,0,10,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource CandAddTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
@@ -145,7 +145,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,20">
                         <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="8" Width="40" Height="40"
                                 BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
-                            <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="18"
+                            <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="18"
                                        Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="{DynamicResource CandStepPassport}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
@@ -159,7 +159,7 @@
                     <Button Command="{Binding UploadPassportCommand}" Style="{StaticResource UploadBtn}"
                             HorizontalAlignment="Center" Padding="24,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE8E5;" FontFamily="{DynamicResource IconFont}" FontSize="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{DynamicResource CandSelectPassport}" FontSize="{DynamicResource FS13}"/>
                         </StackPanel>
                     </Button>
@@ -188,7 +188,7 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Crop canvas -->
-                    <Border Grid.Column="0" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="10"
+                    <Border Grid.Column="0" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="8"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" ClipToBounds="True">
                         <Canvas x:Name="CropCanvas" Width="560" Height="380" Background="Transparent" Cursor="Cross">
                             <Image x:Name="CropImage" Width="560" Height="380" Stretch="Uniform"
@@ -203,10 +203,10 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="6" Width="28" Height="28"
                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
-                                <TextBlock Text="&#xE91B;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                <TextBlock Text="&#xE91B;" FontFamily="{DynamicResource IconFont}" FontSize="13"
                                            Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
-                            <TextBlock Text="{DynamicResource CandStepCrop}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                            <TextBlock Text="{DynamicResource CandStepCrop}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
                         </StackPanel>
 
@@ -232,13 +232,13 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="Bd" Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="8"
                                                 Width="40" Height="36" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
-                                            <TextBlock Text="&#xE7A7;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                            <TextBlock Text="&#xE7A7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                                        Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -249,13 +249,13 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border x:Name="Bd" Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="8"
                                                 Width="40" Height="36" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
-                                            <TextBlock Text="&#xE7A8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                            <TextBlock Text="&#xE7A8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                                        Foreground="{DynamicResource ForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <ControlTemplate.Triggers>
                                             <Trigger Property="IsMouseOver" Value="True">
                                                 <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                                <Setter Property="Foreground" Value="White"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                             </Trigger>
                                         </ControlTemplate.Triggers>
                                     </ControlTemplate>
@@ -270,7 +270,7 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bd" Background="{DynamicResource SuccessBrush}" CornerRadius="8" Padding="12,8">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock Text="&#xE771;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                            <TextBlock Text="&#xE771;" FontFamily="{DynamicResource IconFont}" FontSize="13"
                                                        Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                             <TextBlock Text="{DynamicResource WizEnhanceBtn}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="White"/>
                                         </StackPanel>
@@ -290,9 +290,9 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="Bd" Background="{DynamicResource AccentBrush}" CornerRadius="8" Padding="12,8">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                            <TextBlock Text="&#xE123;" FontFamily="Segoe MDL2 Assets" FontSize="13"
-                                                       Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                            <TextBlock Text="{DynamicResource WizCropApply}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="White"/>
+                                            <TextBlock Text="&#xE123;" FontFamily="{DynamicResource IconFont}" FontSize="13"
+                                                       Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                            <TextBlock Text="{DynamicResource WizCropApply}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -310,7 +310,7 @@
                                 BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                 Width="120" Height="120" ClipToBounds="True">
                             <Grid>
-                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="30"
+                                <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="30"
                                            Foreground="#CCC" HorizontalAlignment="Center" VerticalAlignment="Center"
                                            Visibility="{Binding HasCroppedPhoto, Converter={StaticResource InverseBoolToVis}}"/>
                                 <Image Source="{Binding CroppedPhotoPath}" Stretch="UniformToFill"
@@ -336,10 +336,10 @@
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                                 <Border Background="{DynamicResource AccentBrush}" CornerRadius="8" Width="32" Height="32" Opacity="0.15"/>
                                 <Border Background="Transparent" CornerRadius="8" Width="32" Height="32" Margin="-32,0,0,0">
-                                    <TextBlock Text="&#xE779;" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                    <TextBlock Text="&#xE779;" FontFamily="{DynamicResource IconFont}" FontSize="15"
                                                Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
-                                <TextBlock Text="{DynamicResource CandStepData}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold"
+                                <TextBlock Text="{DynamicResource CandStepData}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                             </StackPanel>
 
@@ -402,7 +402,7 @@
                             <!-- Notes -->
                             <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandNotes}"/>
                             <TextBox Height="70" AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top"
-                                     Margin="0,0,0,10" Padding="10,8" FontSize="13"
+                                     Margin="0,0,0,10" Padding="10,8" FontSize="{DynamicResource FS13}"
                                      BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                      Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource ForegroundBrush}"
                                      Text="{Binding Data.Notes, UpdateSourceTrigger=PropertyChanged}"/>
@@ -410,7 +410,7 @@
                     </ScrollViewer>
 
                     <!-- RIGHT: Passport preview -->
-                    <Border Grid.Column="1" Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="10"
+                    <Border Grid.Column="1" Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="8"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                             Padding="10" ClipToBounds="True">
                         <Grid>
@@ -420,7 +420,7 @@
                             </Grid.RowDefinitions>
 
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
-                                <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <TextBlock Text="{DynamicResource CandPassport}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
@@ -428,7 +428,7 @@
 
                             <Border Grid.Row="1" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="6" ClipToBounds="True">
                                 <Grid>
-                                    <TextBlock Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets" FontSize="36"
+                                    <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="36"
                                                Foreground="#CCC" HorizontalAlignment="Center" VerticalAlignment="Center"
                                                Visibility="{Binding HasPassportImage, Converter={StaticResource InverseBoolToVis}}"/>
                                     <Image x:Name="PassportZoomImage" Source="{Binding PassportPreviewPath}" Stretch="Uniform" Margin="4"
@@ -477,7 +477,7 @@
                     <Button Command="{Binding BackCommand}" Style="{StaticResource HeaderBackButton}"
                             Padding="12,0" Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                            <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource BtnBack}" FontSize="{DynamicResource FS13}" FontWeight="Medium"/>
                         </StackPanel>
@@ -503,8 +503,8 @@
                             </ControlTemplate>
                         </Button.Template>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource BtnNext}" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
-                            <TextBlock Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="White"/>
+                            <TextBlock Text="{DynamicResource BtnNext}" VerticalAlignment="Center" Foreground="{DynamicResource OnAccentBrush}" FontWeight="SemiBold"/>
+                            <TextBlock Text="&#xE72A;" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="6,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource OnAccentBrush}"/>
                         </StackPanel>
                     </Button>
 
@@ -528,8 +528,8 @@
                             </ControlTemplate>
                         </Button.Template>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="White"/>
-                            <TextBlock Text="{DynamicResource BtnSave}" VerticalAlignment="Center" Foreground="White" FontWeight="SemiBold"/>
+                            <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="14" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource OnAccentBrush}"/>
+                            <TextBlock Text="{DynamicResource BtnSave}" VerticalAlignment="Center" Foreground="{DynamicResource OnAccentBrush}" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>

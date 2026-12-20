@@ -524,7 +524,7 @@ namespace Win11DesktopApp.Views
                 panel.Children.Add(new TextBlock
                 {
                     Text = "\uED14",
-                    FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                    FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                     FontSize = 11,
                     Margin = new Thickness(4, 0, 0, 0),
                     VerticalAlignment = VerticalAlignment.Center,
@@ -1011,7 +1011,7 @@ namespace Win11DesktopApp.Views
                     var icon = new TextBlock
                     {
                         Text = "\uE783",
-                        FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                        FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                         FontSize = 11,
                         Foreground = errorBrush,
                         VerticalAlignment = VerticalAlignment.Center,
@@ -1101,7 +1101,7 @@ namespace Win11DesktopApp.Views
                             Content = new TextBlock
                             {
                                 Text = "\uE74D",
-                                FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                                FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                                 FontSize = 11,
                                 Foreground = errorFg
                             },

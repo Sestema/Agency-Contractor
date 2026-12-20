@@ -53,7 +53,7 @@ namespace Win11DesktopApp.Views
             SelectedRows = _rows.Where(r => r.IsSelected).ToList();
             if (SelectedRows.Count == 0)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     TryL("FinQrPrintEmpty") ?? "Select at least one person.",
                     TryL("FinQrPrintTitle") ?? "QR",
                     MessageBoxButton.OK,

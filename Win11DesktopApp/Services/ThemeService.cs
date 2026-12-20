@@ -114,6 +114,7 @@ namespace Win11DesktopApp.Services
                 res.Remove("AccentBrush");
                 res.Remove("AccentDarkBrush");
                 res.Remove("AccentLightBrush");
+                res.Remove("OnAccentBrush");
                 return;
             }
 
@@ -129,6 +130,25 @@ namespace Win11DesktopApp.Services
             res2["AccentBrush"] = new SolidColorBrush(baseColor) { Opacity = 1.0 };
             res2["AccentDarkBrush"] = new SolidColorBrush(dark);
             res2["AccentLightBrush"] = new SolidColorBrush(light);
+            res2["OnAccentBrush"] = new SolidColorBrush(OnAccentFor(baseColor));
+        }
+
+        /// <summary>
+        /// Text colour for a fill of the given accent: white on dark accents, a dark
+        /// shade of the same hue on light ones (WCAG relative luminance).
+        /// </summary>
+        public static Color OnAccentFor(Color accent)
+        {
+            static double Lin(byte v)
+            {
+                double c = v / 255.0;
+                return c <= 0.03928 ? c / 12.92 : Math.Pow((c + 0.055) / 1.055, 2.4);
+            }
+            double l = 0.2126 * Lin(accent.R) + 0.7152 * Lin(accent.G) + 0.0722 * Lin(accent.B);
+            double contrastWhite = 1.05 / (l + 0.05);
+            // Button labels are semibold, so 3:1 (the large-text level) keeps white
+            // on the usual mid-tone accents and switches only on really light ones.
+            return contrastWhite >= 3.0 ? Colors.White : Darken(accent, 0.82);
         }
 
         private static bool TryParseColor(string hex, out Color color)

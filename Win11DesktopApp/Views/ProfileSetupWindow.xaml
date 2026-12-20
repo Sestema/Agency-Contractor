@@ -8,7 +8,10 @@
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE77B;">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -62,7 +65,7 @@
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Column="0" Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource AccentLightBrush}">
-                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                                <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                            Foreground="{DynamicResource AccentDarkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="2" VerticalAlignment="Center">

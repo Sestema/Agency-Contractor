@@ -18,7 +18,8 @@ namespace Win11DesktopApp.Services
         private const string WholeHours = "#,##0;-#,##0;\"–\"";
         private const string Text = "#1F2933";
         private const string ZeroText = "#A9B0B8";
-        private const double NoteWidth = 42;
+        // A note stays on one line up to about 75 characters; only a longer one wraps.
+        private const double NoteWidth = 80;
         // The totals of the summary stand on the right: label in G–I, value in J.
         private const int SummaryFirst = 7;
         private const int SummaryValue = 10;
@@ -77,7 +78,7 @@ namespace Win11DesktopApp.Services
                 Frame(ws.Range(headerRow, 1, row, count), style);
             }
 
-            SetColumnWidths(ws, report, style, headerRow, row);
+            SetColumnWidths(ws, report, style, font, headerRow, row);
             WriteEnding(ws, row + 2, report, style, font);
 
             ws.SheetView.FreezeRows(headerRow);
@@ -124,7 +125,7 @@ namespace Win11DesktopApp.Services
                 for (var c = 0; c < columns.Count; c++)
                 {
                     WriteCell(ws.Cell(row, c + 1), columns[c], firm.Entries[i], i + 1, report, style);
-                    if (columns[c].Kind == Kind.Note) noteLines = NoteLines(firm.Entries[i].Note, font);
+                    if (columns[c].Kind == Kind.Note) noteLines = NoteLines(firm.Entries[i].Note, font, NoteColumnWidth(report, font));
                 }
                 if (style.Framed) ColumnLines(range, style);
                 ws.Row(row).Height = RowHeight(font, noteLines);
@@ -174,8 +175,29 @@ namespace Win11DesktopApp.Services
         private static double RowHeight(double font, int lines) => lines * font * 1.35 + 5;
 
         // Excel does not grow a row by itself once its height is set, so the lines are counted with a reserve.
-        private static int NoteLines(string? note, double font)
-            => string.IsNullOrEmpty(note) ? 1 : Math.Min(note.Split('\n').Sum(line => line.Length / (int)(NoteWidth * 12 / font) + 1), 20);
+        private static int NoteLines(string? note, double font, double width)
+            => string.IsNullOrEmpty(note) ? 1 : Math.Min(note.Split('\n').Sum(line => line.Length / Math.Max((int)(width * 12 / font) - 2, 1) + 1), 20);
+
+        // Excel measures a column in characters of an 11 pt font.
+        private static double Chars(int length, double font, double factor) => length * factor * font / 11 + 3;
+
+        /// <summary>As wide as the longest name, not wider.</summary>
+        private static double NameColumnWidth(SalaryStyledReport report, double font)
+        {
+            var longest = report.Entries.Select(e => e.DisplayName?.Length ?? 0).DefaultIfEmpty(0).Max();
+            return Math.Clamp(Chars(longest, font, 1.15), 16, 45);
+        }
+
+        /// <summary>As wide as the longest line of a note, but not wider than <see cref="NoteWidth"/>: a longer note wraps.</summary>
+        private static double NoteColumnWidth(SalaryStyledReport report, double font)
+        {
+            var longest = report.Entries
+                .SelectMany(e => (e.Note ?? string.Empty).Split('\n'))
+                .Select(line => line.Trim().Length)
+                .Append(report.Labels.ColNote.Length)
+                .Max();
+            return Math.Clamp(Chars(longest, font, 1.05), 12, NoteWidth);
+        }
 
         private static void WriteTotals(
             IXLWorksheet ws, int row, SalaryStyledReport report, IReadOnlyList<SalaryEntry> entries,
@@ -188,6 +210,7 @@ namespace Win11DesktopApp.Services
                 if (column.Total(entries) is not { } total) continue;
                 var format = withSymbol && column.Kind == Kind.Net ? Currency(report.Symbol, total) : FormatOf(column.Kind, total);
                 PutNumber(ws.Cell(row, c + 1), total, format, color, bold: true, mutedZero: false);
+                ws.Cell(row, c + 1).Style.Alignment.Horizontal = Align(column.Kind);
             }
         }
 
@@ -199,6 +222,7 @@ namespace Win11DesktopApp.Services
         {
             var labels = report.Labels;
             var top = row;
+            var tall = new HashSet<int>();
 
             // Left: the firms.
             Label(ws, row, labels.ColFirm, style.HeaderText, bold: true);
@@ -211,6 +235,13 @@ namespace Win11DesktopApp.Services
             foreach (var firm in report.FirmsByGross)
             {
                 Label(ws, row, firm.Name, Text);
+                // The name column fits the people, so a longer firm name goes on two lines.
+                if (Chars(firm.Name.Length, font, 1.05) > ws.Column(1).Width + ws.Column(2).Width)
+                {
+                    ws.Cell(row, 1).Style.Alignment.ShrinkToFit = false;
+                    ws.Cell(row, 1).Style.Alignment.WrapText = true;
+                    tall.Add(row);
+                }
                 ws.Range(row, 3, row, 4).Merge();
                 PutNumber(ws.Cell(row, 3), firm.Payable, Currency(report.Symbol, firm.Payable), Text, bold: true);
                 PutNumber(ws.Cell(row, 5), firm.Hours, FormatOf(Kind.Hours, firm.Hours), Text, bold: false);
@@ -278,6 +309,7 @@ namespace Win11DesktopApp.Services
             for (var r = top; r <= Math.Max(bottom, grandRow); r++)
                 ws.Row(r).Height = RowHeight(font, 1) + 3;
             ws.Row(grandRow).Height = font + 15;
+            foreach (var r in tall) ws.Row(r).Height = RowHeight(font, 2) + 3;
         }
 
         private static void SideLabel(IXLWorksheet ws, int row, int from, int to, string text, string color, bool bold = false, double? size = null)
@@ -300,7 +332,7 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        private static void SetColumnWidths(IXLWorksheet ws, SalaryStyledReport report, SalaryExportStyle style, int headerRow, int lastRow)
+        private static void SetColumnWidths(IXLWorksheet ws, SalaryStyledReport report, SalaryExportStyle style, double font, int headerRow, int lastRow)
         {
             for (var c = 1; c <= Math.Max(report.Columns.Count, SummaryValue); c++)
             {
@@ -316,16 +348,12 @@ namespace Win11DesktopApp.Services
                 }
                 else if (kind == Kind.Name)
                 {
-                    // This column also holds the firm names of the tables at the end.
-                    var longest = report.Entries
-                        .Select(e => e.DisplayName?.Length ?? 0)
-                        .Concat(report.Firms.Select(f => f.Name.Length))
-                        .DefaultIfEmpty(0).Max();
-                    ws.Column(c).Width = Math.Clamp(longest * 1.2 + 3, 30, 55);
+                    // A long firm name in the summary at the end wraps instead (see WriteEnding).
+                    ws.Column(c).Width = NameColumnWidth(report, font);
                 }
                 else if (kind == Kind.Note)
                 {
-                    ws.Column(c).Width = NoteWidth;
+                    ws.Column(c).Width = NoteColumnWidth(report, font);
                 }
                 else
                 {
@@ -404,8 +432,8 @@ namespace Win11DesktopApp.Services
         private static XLAlignmentHorizontalValues Align(Kind kind) => kind switch
         {
             Kind.Name or Kind.Note => XLAlignmentHorizontalValues.Left,
-            Kind.Number or Kind.Paid => XLAlignmentHorizontalValues.Center,
-            _ => XLAlignmentHorizontalValues.Right
+            // The numbers stand in the middle of their column.
+            _ => XLAlignmentHorizontalValues.Center
         };
 
         private static string FormatOf(Kind kind, decimal value) => kind switch

@@ -757,7 +757,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     var errTitle = Application.Current?.TryFindResource("TitleError") as string ?? "Error";
                     var errFmt = Application.Current?.TryFindResource("MsgErrorGeneric") as string ?? "Error: {0}";
-                    System.Windows.MessageBox.Show(string.Format(errFmt, ex.Message), errTitle, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                    AppMessageBox.Show(string.Format(errFmt, ex.Message), errTitle, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
                 }
             });
 
@@ -1577,7 +1577,7 @@ namespace Win11DesktopApp.ViewModels
             var currentProfile = _currentProfileService.CurrentProfile;
             if (currentProfile == null || string.IsNullOrWhiteSpace(currentProfile.ClientId))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     GetString("ConfirmPasswordNoProfile") ?? "User profile was not found. Deletion is blocked.",
                     GetString("ConfirmPasswordTitle") ?? "Confirm password",
                     MessageBoxButton.OK,
@@ -1597,7 +1597,7 @@ namespace Win11DesktopApp.ViewModels
             var authResult = await _profileAuthService.AuthenticateAsync(currentProfile.ClientId, passwordDialog.EnteredPassword);
             if (!authResult.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     GetString("ConfirmPasswordFailed") ?? "Wrong password.",
                     GetString("ConfirmPasswordTitle") ?? "Confirm password",
                     MessageBoxButton.OK,
@@ -1610,7 +1610,7 @@ namespace Win11DesktopApp.ViewModels
             var recycleResult = _recentlyDeletedService.MoveEmployeeToRecentlyDeleted(employee);
             if (!recycleResult.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(GetString("RecentlyDeletedMoveFailed") ?? "Failed to move employee to Recently Deleted: {0}", recycleResult.Message),
                     GetString("TitleError") ?? "Error",
                     MessageBoxButton.OK,

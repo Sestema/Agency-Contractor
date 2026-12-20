@@ -242,7 +242,7 @@ namespace Win11DesktopApp.ViewModels
             var folder = _service.SaveNewCandidate(Data, photoPath, passportPath);
             if (string.IsNullOrEmpty(folder))
             {
-                MessageBox.Show(Res("CandSaveFail"), Res("TitleError"),
+                AppMessageBox.Show(Res("CandSaveFail"), Res("TitleError"),
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
@@ -276,7 +276,7 @@ namespace Win11DesktopApp.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -309,7 +309,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 if (string.IsNullOrEmpty(PassportPreviewPath))
                 {
-                    MessageBox.Show(Res("MsgDocNotLoaded"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(Res("MsgDocNotLoaded"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -321,12 +321,12 @@ namespace Win11DesktopApp.ViewModels
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
             else
             {
-                MessageBox.Show(Res("MsgCropHint"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgCropHint"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -334,7 +334,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (string.IsNullOrEmpty(PassportPreviewPath))
             {
-                MessageBox.Show(Res("MsgNoImageRotate"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("MsgNoImageRotate"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -349,7 +349,7 @@ namespace Win11DesktopApp.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(ex.Message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -357,7 +357,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (string.IsNullOrEmpty(PassportPreviewPath) || !File.Exists(PassportPreviewPath))
             {
-                MessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -370,7 +370,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 var fmt = Res("MsgEditorOpenError");
-                MessageBox.Show(string.Format(fmt, ex.Message),
+                AppMessageBox.Show(string.Format(fmt, ex.Message),
                     Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }

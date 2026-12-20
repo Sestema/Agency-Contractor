@@ -5,7 +5,10 @@
         Width="620" Height="680" MinWidth="520" MinHeight="480"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8B7;">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -16,14 +19,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE8B7;" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource WizImportTitle}" FontSize="{DynamicResource FS18}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock Text="{DynamicResource WizImportHint}" FontSize="{DynamicResource FS11}" MaxWidth="480"
-                           Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                           Foreground="{DynamicResource MutedForegroundBrush}" Margin="0" TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
 
@@ -97,7 +95,7 @@
             </Grid>
         </Border>
 
-        <Border Grid.Row="3" x:Name="NotesBox" Margin="0,12,0,0" CornerRadius="10" Padding="14,10" Visibility="Collapsed"
+        <Border Grid.Row="3" x:Name="NotesBox" Margin="0,12,0,0" CornerRadius="8" Padding="14,10" Visibility="Collapsed"
                 Background="{DynamicResource WarningChipBackgroundBrush}"
                 BorderBrush="{DynamicResource WarningChipBorderBrush}" BorderThickness="1">
             <TextBlock x:Name="NotesText" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"

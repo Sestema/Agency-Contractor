@@ -448,7 +448,7 @@ public sealed class InvoicesDocumentsViewModel : ViewModelBase
 
         var title = Res("InvoicesTitle");
         var message = string.Format(Res("InvoicesMoveToTrashConfirm"), summary.Number);
-        if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         if (_storageService.MoveToTrash(summary.Id))
@@ -473,7 +473,7 @@ public sealed class InvoicesDocumentsViewModel : ViewModelBase
 
         var title = Res("InvoicesTitle");
         var message = string.Format(Res("InvoicesDeleteForeverConfirm"), summary.Number);
-        if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         if (_storageService.DeleteDocumentForever(summary.Id))

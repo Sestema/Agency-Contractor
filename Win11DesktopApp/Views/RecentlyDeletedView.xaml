@@ -39,7 +39,7 @@
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
                     <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource ErrorBrush}">
                         <TextBlock Text="&#xE74D;" Style="{StaticResource PageHeaderIconText}"/>
@@ -68,7 +68,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="&#xE721;"
                                    Grid.Column="0"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource SecondaryForegroundBrush}"
                                    VerticalAlignment="Center"
@@ -85,26 +85,26 @@
 
             <WrapPanel Grid.Row="1" Margin="0,0,0,12">
                 <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="10" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
+                        CornerRadius="8" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource RecentlyDeletedStatTotal}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding TotalCount}" FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding TotalCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="10" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
+                        CornerRadius="8" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource RecentlyDeletedStatExpiringSoon}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding ExpiringSoonCount}" FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding ExpiringSoonCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Border>
 
                 <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                        CornerRadius="10" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
+                        CornerRadius="8" Padding="12,8" Margin="0,0,8,6" MinWidth="170">
                     <StackPanel>
                         <TextBlock Text="{DynamicResource ArchiveResultsLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
+                        <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </Border>
             </WrapPanel>
@@ -117,7 +117,7 @@
                                 <Border Background="{DynamicResource CardBackgroundBrush}"
                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="14"
+                                        CornerRadius="12"
                                         Padding="16"
                                         Margin="0,0,0,10">
                                     <Grid>
@@ -137,7 +137,7 @@
                                             <Grid>
                                                 <Image Source="{Binding PhotoPath, Converter={StaticResource ThumbnailPathConverter}, ConverterParameter=96}" Stretch="UniformToFill" Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}"/>
                                                 <TextBlock Text="&#xE77B;"
-                                                           FontFamily="Segoe MDL2 Assets"
+                                                           FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS24}"
                                                            Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                            HorizontalAlignment="Center"
@@ -148,7 +148,7 @@
 
                                         <StackPanel Grid.Column="1" Margin="0,0,16,0">
                                             <TextBlock Text="{Binding FullName}"
-                                                       FontSize="{DynamicResource FS16}"
+                                                       FontSize="{DynamicResource FS15}"
                                                        FontWeight="SemiBold"
                                                        Foreground="{DynamicResource ForegroundBrush}"/>
                                             <TextBlock Text="{Binding PositionTitle}"
@@ -182,7 +182,7 @@
                                                     Style="{StaticResource HeaderGhostButton}"
                                                     Margin="0,0,0,8">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                                                     <TextBlock Text="{DynamicResource ArchiveViewProfile}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Button>
@@ -191,7 +191,7 @@
                                                     Style="{StaticResource FilledActionButton}"
                                                     Margin="0,0,0,8">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                                                     <TextBlock Text="{DynamicResource ArchiveRestore}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Button>
@@ -200,7 +200,7 @@
                                                     Style="{StaticResource HeaderGhostButton}"
                                                     Margin="0,0,0,8">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="&#xE7B8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                                                     <TextBlock Text="{DynamicResource DetBtnArchive}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Button>
@@ -208,7 +208,7 @@
                                                     CommandParameter="{Binding}"
                                                     Style="{StaticResource HeaderGhostButton}">
                                                 <StackPanel Orientation="Horizontal">
-                                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                                                    <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                                                     <TextBlock Text="{DynamicResource RecentlyDeletedDeleteForever}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                                                 </StackPanel>
                                             </Button>
@@ -224,13 +224,13 @@
                         Background="{DynamicResource CardBackgroundBrush}"
                         BorderBrush="{DynamicResource CardBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="14"
+                        CornerRadius="12"
                         Padding="28"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         MaxWidth="420">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS32}"
+                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS32}"
                                    HorizontalAlignment="Center" Foreground="{DynamicResource TertiaryForegroundBrush}" Margin="0,0,0,10"/>
                         <TextBlock Text="{DynamicResource RecentlyDeletedEmpty}"
                                    FontSize="{DynamicResource FS18}"
@@ -251,7 +251,7 @@
                 <Border Background="{DynamicResource CardBackgroundBrush}"
                         BorderBrush="{DynamicResource CardBorderBrush}"
                         BorderThickness="1"
-                        CornerRadius="16"
+                        CornerRadius="12"
                         Padding="22"
                         Width="460"
                         HorizontalAlignment="Center"
@@ -288,7 +288,7 @@
                             <Button Command="{Binding ConfirmArchiveCommand}"
                                     Style="{StaticResource FilledActionButton}">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE7B8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                                    <TextBlock Text="&#xE7B8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                                     <TextBlock Text="{DynamicResource DetBtnArchive}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                                 </StackPanel>
                             </Button>

@@ -252,7 +252,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (string.IsNullOrWhiteSpace(Employer.Name))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Application.Current?.TryFindResource("MsgEnterCompanyName") as string ?? "Enter company name.",
                     Application.Current?.TryFindResource("TitleError") as string ?? "Error",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -270,7 +270,7 @@ namespace Win11DesktopApp.ViewModels
                 string.Equals(c.Name?.Trim(), newName, StringComparison.OrdinalIgnoreCase));
             if (duplicateName)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Application.Current?.TryFindResource("MsgCompanyNameExists") as string ?? "A company with this name already exists.",
                     Application.Current?.TryFindResource("TitleError") as string ?? "Error",
                     MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -450,7 +450,7 @@ namespace Win11DesktopApp.ViewModels
             var employeeCount = Math.Max(employees.Count, employeeFolderCount);
             if (employeeCount > 0)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(Res("MsgCompanyHasEmployees"), employeeCount),
                     Res("TitleWarning"),
                     MessageBoxButton.OK,
@@ -458,7 +458,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
 
-            var result = MessageBox.Show(
+            var result = AppMessageBox.Show(
                 string.Format(Res("MsgConfirmDeleteCompany"), _originalCompany.Name),
                 Res("TitleDeleteCompany"),
                 MessageBoxButton.YesNo,

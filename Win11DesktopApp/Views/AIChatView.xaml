@@ -43,7 +43,7 @@
 
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
                     <Border Style="{StaticResource PageHeaderIconBadge}"
                             Background="{DynamicResource BrandAiGradientBrush}">
@@ -58,10 +58,10 @@
 
                 <Button Grid.Column="1" Command="{Binding NewChatCommand}" Style="{StaticResource FilledActionButton}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
-                                   Foreground="White" Margin="0,0,6,0"/>
+                        <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
+                                   Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,6,0"/>
                         <TextBlock Text="{DynamicResource AIChatNewChat}" FontSize="{DynamicResource FS12}"
-                                   FontWeight="SemiBold" Foreground="White"/>
+                                   FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                     </StackPanel>
                 </Button>
             </Grid>
@@ -97,7 +97,7 @@
                                                 <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FS11}"
                                                            Foreground="{DynamicResource ForegroundBrush}"
                                                            TextTrimming="CharacterEllipsis" MaxWidth="140"/>
-                                                <TextBlock Text="{Binding DateDisplay}" FontSize="9"
+                                                <TextBlock Text="{Binding DateDisplay}" FontSize="{DynamicResource FS11}"
                                                            Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4"
                                                            Margin="0,2,0,0"/>
                                             </StackPanel>
@@ -107,7 +107,7 @@
                                                     Background="Transparent" BorderThickness="0" Cursor="Hand"
                                                     Width="28" Height="28"
                                                     ToolTip="{DynamicResource AIChatDeleteChat}">
-                                                <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13"
+                                                <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13"
                                                            Foreground="{DynamicResource ErrorBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Button>
@@ -150,7 +150,7 @@
                                             <!-- User message (right aligned) -->
                                             <StackPanel HorizontalAlignment="Right" MaxWidth="520"
                                                         Visibility="{Binding IsUser, Converter={StaticResource BoolToVis}}">
-                                                <Border CornerRadius="10" Margin="0,0,0,4"
+                                                <Border CornerRadius="8" Margin="0,0,0,4"
                                                         HorizontalAlignment="Right"
                                                         Visibility="{Binding HasImage, Converter={StaticResource BoolToVis}}">
                                                     <Border.Clip>
@@ -175,19 +175,19 @@
                                                         </Style>
                                                     </Border.Style>
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                        <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                                                    Foreground="{DynamicResource InfoChipForegroundBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                         <TextBlock Text="{Binding FileName}" FontSize="{DynamicResource FS11}"
                                                                    Foreground="{DynamicResource InfoChipForegroundBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                                     </StackPanel>
                                                 </Border>
-                                                <Border Background="{DynamicResource PurpleBrush}" CornerRadius="16,16,4,16" Padding="14,10"
+                                                <Border Background="{DynamicResource PurpleBrush}" CornerRadius="12,12,6,12" Padding="14,10"
                                                         HorizontalAlignment="Right">
                                                     <StackPanel>
                                                         <TextBox Text="{Binding Text, Mode=OneWay}" Style="{StaticResource ChatSelectableText}"
                                                                  Foreground="White" CaretBrush="White"/>
                                                         <TextBlock Text="{Binding TimeDisplay}" Foreground="White" Opacity="0.67"
-                                                                   FontSize="10" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                                                   FontSize="{DynamicResource FS11}" HorizontalAlignment="Right" Margin="0,4,0,0"/>
                                                     </StackPanel>
                                                 </Border>
                                             </StackPanel>
@@ -204,7 +204,7 @@
                                                         </Style.Triggers>
                                                     </Style>
                                                 </StackPanel.Style>
-                                                <Border CornerRadius="16,16,16,4" Padding="14,10">
+                                                <Border CornerRadius="12,12,12,6" Padding="14,10">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}"/>
@@ -224,7 +224,7 @@
                                                                  CaretBrush="{DynamicResource ForegroundBrush}"/>
                                                         <TextBlock Text="{Binding TimeDisplay}" Opacity="0.4"
                                                                    Foreground="{DynamicResource ForegroundBrush}" 
-                                                                   FontSize="10" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                                                   FontSize="{DynamicResource FS11}" HorizontalAlignment="Right" Margin="0,4,0,0"/>
                                                     </StackPanel>
                                                 </Border>
                                             </StackPanel>
@@ -236,7 +236,7 @@
                             <!-- Typing indicator -->
                             <Border Visibility="{Binding IsTyping, Converter={StaticResource BoolToVis}}"
                                     HorizontalAlignment="Left" Margin="0,4,0,8"
-                                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="16,16,16,4" Padding="14,10">
+                                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12,12,12,6" Padding="14,10">
                                 <Border.Effect>
                                     <DropShadowEffect BlurRadius="4" ShadowDepth="1" Direction="270" Opacity="0.08"/>
                                 </Border.Effect>
@@ -293,14 +293,14 @@
                             Padding="10,6" HorizontalAlignment="Left"
                             BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                            <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                        Foreground="{DynamicResource PurpleBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBlock Text="{Binding AttachedFileName}" FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource ForegroundBrush}" MaxWidth="300" 
                                        TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <Button Command="{Binding RemoveFileCommand}" Background="Transparent" 
                                     BorderThickness="0" Cursor="Hand" Margin="8,0,0,0" Width="20" Height="20">
-                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="10"
                                            Foreground="{DynamicResource ErrorBrush}"/>
                             </Button>
                         </StackPanel>
@@ -323,7 +323,7 @@
                                     Width="38" Height="38" Background="Transparent" 
                                     BorderThickness="0" Cursor="Hand"
                                     ToolTip="{DynamicResource AIChatAttachImage}">
-                                <TextBlock Text="&#xE8B9;" FontFamily="Segoe MDL2 Assets" 
+                                <TextBlock Text="&#xE8B9;" FontFamily="{DynamicResource IconFont}" 
                                            FontSize="{DynamicResource FS16}" 
                                            Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5"/>
                             </Button>
@@ -344,7 +344,7 @@
                                             <Border.Background>
                                                 <DynamicResource ResourceKey="BrandAiGradientBrush"/>
                                             </Border.Background>
-                                            <TextBlock Text="&#xE724;" FontFamily="Segoe MDL2 Assets" 
+                                            <TextBlock Text="&#xE724;" FontFamily="{DynamicResource IconFont}" 
                                                        FontSize="16" Foreground="White"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>

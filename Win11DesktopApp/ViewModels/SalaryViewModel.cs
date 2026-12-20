@@ -3352,7 +3352,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 var msg = $"{L("FinAdvanceDeleteConfirm") ?? "Delete advance"} {FormatAmountWithCurrency(amount)}?";
                 var title = L("TitleWarning") ?? "Warning";
-                if (MessageBox.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                if (AppMessageBox.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;
             }
 
@@ -4956,7 +4956,7 @@ namespace Win11DesktopApp.ViewModels
                 entry.EmployeeFolder = resolvedFolder;
             if (!Directory.Exists(resolvedFolder))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     $"{L("MsgOpenFolderFail") ?? "Could not open folder."}\n\n{resolvedFolder}",
                     L("TitleWarning") ?? "Warning",
                     MessageBoxButton.OK,

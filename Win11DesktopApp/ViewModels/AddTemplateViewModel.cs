@@ -139,7 +139,7 @@ namespace Win11DesktopApp.ViewModels
                 if (detected == null)
                 {
                     UploadedFilePath = string.Empty;
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         Application.Current?.TryFindResource("MsgUnsupportedFormat") as string ?? "Unsupported format.",
                         Application.Current?.TryFindResource("TitleError") as string ?? "Error",
                         MessageBoxButton.OK, MessageBoxImage.Error);
@@ -149,7 +149,7 @@ namespace Win11DesktopApp.ViewModels
                 if (SelectedFormat == "DOCX" && detected != "DOCX")
                 {
                     UploadedFilePath = string.Empty;
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         Res("TplDocxImportOnlyDocx"),
                         Application.Current?.TryFindResource("TitleError") as string ?? "Error",
                         MessageBoxButton.OK, MessageBoxImage.Warning);
@@ -185,7 +185,7 @@ namespace Win11DesktopApp.ViewModels
                     if (!_templateService.TryValidateTemplateFile(UploadedFilePath, out var detectedFormat, out var error) || detectedFormat != "DOCX")
                     {
                         _templateService.LogTemplateError($"AddTemplate DOCX import validation failed: {UploadedFilePath} | {error}");
-                        MessageBox.Show(string.IsNullOrWhiteSpace(error) ? Res("TplDocxImportInvalid") : error, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                        AppMessageBox.Show(string.IsNullOrWhiteSpace(error) ? Res("TplDocxImportInvalid") : error, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
 
@@ -201,7 +201,7 @@ namespace Win11DesktopApp.ViewModels
                 if (!_templateService.TryValidateTemplateFile(UploadedFilePath, out var detectedFormat, out var error))
                 {
                     _templateService.LogTemplateError($"AddTemplate validation failed: {UploadedFilePath} | {error}");
-                    MessageBox.Show(error, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(error, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 

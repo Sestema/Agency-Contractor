@@ -1101,7 +1101,7 @@ namespace Win11DesktopApp.ViewModels
                 }
                 lines.Add(string.Empty);
                 lines.Add(Res("MoveDateWarnContinue"));
-                if (MessageBox.Show(string.Join("\n", lines), Res("MoveDateWarnTitle"),
+                if (AppMessageBox.Show(string.Join("\n", lines), Res("MoveDateWarnTitle"),
                         MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
                     return;
             }

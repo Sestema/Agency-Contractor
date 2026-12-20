@@ -451,7 +451,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (Selected == null || !PolicyService.EnsureWriteAllowed(Res("VacDelete")))
                 return;
-            var answer = MessageBox.Show(string.Format(Res("VacDeleteConfirmFmt"), Selected.Title), Res("TitleWarning"),
+            var answer = AppMessageBox.Show(string.Format(Res("VacDeleteConfirmFmt"), Selected.Title), Res("TitleWarning"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (answer != MessageBoxResult.Yes)
                 return;

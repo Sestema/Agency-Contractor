@@ -477,14 +477,15 @@ namespace Win11DesktopApp.Services
             var salaryHistoryCache = new Dictionary<string, List<SalaryHistoryRecord>>(StringComparer.OrdinalIgnoreCase);
 
             var resolveCacheSw = System.Diagnostics.Stopwatch.StartNew();
+            var folderLookup = CreateEmployeeFolderLookup();
             foreach (var pair in originalFolderByNormalizedKey)
             {
                 var normalizedFolder = pair.Key;
                 var originalFolder = pair.Value;
                 employeeIdByNormalizedKey.TryGetValue(normalizedFolder, out var knownEmployeeId);
                 var resolvedEmployeeFolder = !string.IsNullOrWhiteSpace(knownEmployeeId)
-                    ? ResolveEmployeeFolder(originalFolder, knownEmployeeId)
-                    : ResolveEmployeeFolder(originalFolder);
+                    ? ResolveEmployeeFolder(originalFolder, knownEmployeeId, folderLookup)
+                    : ResolveEmployeeFolder(originalFolder, null, folderLookup);
                 resolvedFolderCache[normalizedFolder] = resolvedEmployeeFolder;
                 employeeIdCache[normalizedFolder] = !string.IsNullOrWhiteSpace(knownEmployeeId)
                     ? knownEmployeeId
@@ -493,8 +494,31 @@ namespace Win11DesktopApp.Services
             resolveCacheMs = resolveCacheSw.ElapsedMilliseconds;
 
             var salaryHistoryLoadSw = System.Diagnostics.Stopwatch.StartNew();
+            // All people at once: the database is opened one time, not once per person.
+            try
+            {
+                var keys = originalFolderByNormalizedKey.Keys.ToList();
+                var histories = SalaryHistoryService.LoadSalaryHistoryFromResolvedFolders(
+                    keys.Select(key => (resolvedFolderCache[key], employeeIdCache[key])).ToList());
+                for (var i = 0; i < keys.Count; i++)
+                {
+                    salaryHistoryCache[keys[i]] = histories[i];
+                    salaryHistoryRecordsLoaded += histories[i].Count;
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("FinanceService.CalculateCarriedDebtForEntries",
+                    $"Reading all salary history at once failed, reading person by person. {ex.Message}");
+                salaryHistoryCache.Clear();
+                salaryHistoryRecordsLoaded = 0;
+            }
+
             foreach (var pair in originalFolderByNormalizedKey)
             {
+                if (salaryHistoryCache.ContainsKey(pair.Key))
+                    continue;
+
                 var normalizedFolder = pair.Key;
                 try
                 {
@@ -521,7 +545,7 @@ namespace Win11DesktopApp.Services
 
                 var resolvedEmployeeFolder = resolvedFolderCache.TryGetValue(normalizedFolder, out var resolvedFolder)
                     ? resolvedFolder
-                    : ResolveEmployeeFolder(request.employeeFolder);
+                    : ResolveEmployeeFolder(request.employeeFolder, null, folderLookup);
                 var employeeId = employeeIdCache.TryGetValue(normalizedFolder, out var cachedEmployeeId)
                     ? cachedEmployeeId
                     : ResolveEmployeeId(resolvedEmployeeFolder);
@@ -922,23 +946,87 @@ namespace Win11DesktopApp.Services
         }
 
         public string? ResolveByEmployeeId(string employeeId)
+            => ResolveByEmployeeId(employeeId, null);
+
+        private string? ResolveByEmployeeId(string employeeId, EmployeeFolderLookup? lookup)
         {
             if (string.IsNullOrEmpty(employeeId)) return null;
             if (TryGetCachedEmployeeFolder(employeeId, out var cached) && Directory.Exists(cached))
                 return cached;
 
+            // Reading all firms again gives the same answer within one opening of a month.
+            if (lookup != null && lookup.IndexRebuilt)
+                return null;
             BuildEmployeeIdIndex();
+            if (lookup != null) lookup.IndexRebuilt = true;
             if (TryGetCachedEmployeeFolder(employeeId, out cached) && Directory.Exists(cached))
                 return cached;
 
             return null;
         }
 
+        /// <summary>
+        /// The employee folders of all firms, looked at once at the start of one operation (opening a month),
+        /// so a person is not searched for with a disk check in every firm. It lives only for that operation:
+        /// it is not stored and the next operation looks at the disk again.
+        /// </summary>
+        public sealed class EmployeeFolderLookup
+        {
+            // Windows ignores the case and trailing dots and spaces of a folder name.
+            private static string Key(string name) => name.TrimEnd(' ', '.');
+
+            internal readonly List<(string folder, HashSet<string>? names)> Firms = new();
+            internal (string folder, HashSet<string>? names)? Archive;
+            internal bool IndexRebuilt;
+
+            internal static (string folder, HashSet<string>? names) Read(string folder)
+            {
+                try
+                {
+                    var names = Directory.GetDirectories(folder)
+                        .Select(path => Key(Path.GetFileName(path)))
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                    return (folder, names);
+                }
+                catch (Exception ex)
+                {
+                    // Could not list it: this firm is checked on the disk as before.
+                    LoggingService.LogWarning("FinanceService.EmployeeFolderLookup", $"Cannot list '{folder}': {ex.Message}");
+                    return (folder, null);
+                }
+            }
+
+            internal static bool Has((string folder, HashSet<string>? names) place, string folderName)
+                => place.names?.Contains(Key(folderName)) ?? Directory.Exists(Path.Combine(place.folder, folderName));
+        }
+
+        public EmployeeFolderLookup CreateEmployeeFolderLookup()
+        {
+            var lookup = new EmployeeFolderLookup();
+            if (string.IsNullOrEmpty(_folderService.RootPath))
+                return lookup;
+
+            foreach (var company in _companyService.Companies)
+            {
+                var empFolder = _folderService.GetEmployeesFolder(company.Name);
+                if (string.IsNullOrEmpty(empFolder) || !Directory.Exists(empFolder)) continue;
+                lookup.Firms.Add(EmployeeFolderLookup.Read(empFolder));
+            }
+
+            var archiveFolder = _folderService.GetArchiveFolder();
+            if (!string.IsNullOrEmpty(archiveFolder) && Directory.Exists(archiveFolder))
+                lookup.Archive = EmployeeFolderLookup.Read(archiveFolder);
+            return lookup;
+        }
+
         public string ResolveEmployeeFolder(string originalFolder, string? employeeId = null)
+            => ResolveEmployeeFolder(originalFolder, employeeId, null);
+
+        public string ResolveEmployeeFolder(string originalFolder, string? employeeId, EmployeeFolderLookup? lookup)
         {
             if (!string.IsNullOrEmpty(employeeId))
             {
-                var byId = ResolveByEmployeeId(employeeId);
+                var byId = ResolveByEmployeeId(employeeId, lookup);
                 if (byId != null) return byId;
             }
 
@@ -953,6 +1041,21 @@ namespace Win11DesktopApp.Services
             if (string.IsNullOrEmpty(folderName)) return originalFolder ?? "";
 
             if (string.IsNullOrEmpty(_folderService.RootPath)) return originalFolder ?? "";
+            if (lookup != null)
+            {
+                // The same order as below, but from one look at the folders instead of a disk check per firm.
+                foreach (var firm in lookup.Firms)
+                {
+                    var candidate = Path.Combine(firm.folder, folderName);
+                    if (EmployeeFolderLookup.Has(firm, folderName) && !IsGhostFolder(candidate))
+                        return candidate;
+                }
+
+                if (lookup.Archive is { } archive && EmployeeFolderLookup.Has(archive, folderName))
+                    return Path.Combine(archive.folder, folderName);
+                return originalFolder ?? "";
+            }
+
             foreach (var company in _companyService.Companies)
             {
                 var empFolder = _folderService.GetEmployeesFolder(company.Name);

@@ -55,6 +55,8 @@ export function App() {
         return;
       } else if (message.op === 'plainText') {
         result = readPlainText(editor);
+      } else if (message.op === 'selectedText') {
+        result = editor.query({ type: 'selectedText' }) ?? '';
       } else {
         result = replaceTagPlaceholders(editor, message.items ?? ([] as TagReplacement[]));
         scheduleHighlights();

@@ -111,6 +111,11 @@ namespace Win11DesktopApp.Services
         /// </summary>
         int RemapEmployeeFolder(string? employeeId, string? fromFolderA, string? fromFolderB, string toFolder);
         List<SalaryHistoryRecord> GetSalaryHistory(string employeeId, string employeeFolder);
+
+        /// <summary>The history of many people at once, in the same order. By default one by one.</summary>
+        List<List<SalaryHistoryRecord>> GetSalaryHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people)
+            => people.Select(person => GetSalaryHistory(person.employeeId, person.employeeFolder)).ToList();
+
         int RemoveDuplicateSalaryHistoryRecords();
     }
 
@@ -352,6 +357,9 @@ namespace Win11DesktopApp.Services
 
         public List<SalaryHistoryRecord> GetSalaryHistory(string employeeId, string employeeFolder)
             => _localDbService.GetSalaryHistory(employeeId, employeeFolder);
+
+        public List<List<SalaryHistoryRecord>> GetSalaryHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people)
+            => _localDbService.GetSalaryHistoryMany(people);
 
         public int RemoveDuplicateSalaryHistoryRecords()
             => _localDbService.RemoveDuplicateSalaryHistoryRecords();

@@ -160,7 +160,7 @@ namespace Win11DesktopApp.Views
         {
             if (_plan is not { } plan || _isMoving || !PolicyService.EnsureWriteAllowed(L("FirmMoveTitle")))
                 return;
-            if (MessageBox.Show(this, string.Format(L("FirmMoveConfirmFmt"), plan.Company.Name, _targetName), L("FirmMoveTitle"),
+            if (AppMessageBox.Show(this, string.Format(L("FirmMoveConfirmFmt"), plan.Company.Name, _targetName), L("FirmMoveTitle"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) != MessageBoxResult.Yes)
                 return;
 

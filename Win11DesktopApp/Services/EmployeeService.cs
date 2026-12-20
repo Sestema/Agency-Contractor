@@ -1503,7 +1503,7 @@ namespace Win11DesktopApp.Services
                     return;
                 }
 
-                MessageBox.Show(fullMessage, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(fullMessage, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
             });
         }
 

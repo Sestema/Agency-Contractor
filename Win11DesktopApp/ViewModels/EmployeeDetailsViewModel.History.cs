@@ -56,7 +56,7 @@ namespace Win11DesktopApp.ViewModels
             if (!PolicyService.EnsureWriteAllowed("Видалити запис з історії працівника"))
                 return;
 
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 Res("DetHistoryDeleteConfirm") ?? "Видалити цей запис з історії працівника?",
                 Res("TitleConfirmDelete") ?? "Підтвердження видалення",
                 MessageBoxButton.YesNo,

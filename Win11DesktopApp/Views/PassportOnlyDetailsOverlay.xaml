@@ -27,7 +27,7 @@
                 <MouseBinding MouseAction="LeftClick" Command="{Binding ClosePassportOnlyDetailsCommand}"/>
             </Border.InputBindings>
         </Border>
-        <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="16"
+        <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                 Width="720" MaxWidth="820" MaxHeight="560" Padding="24"
                 HorizontalAlignment="Center" VerticalAlignment="Center"
                 BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
@@ -49,11 +49,11 @@
                     <StackPanel Orientation="Horizontal">
                         <Border Width="42" Height="42" CornerRadius="12"
                                 Background="{DynamicResource BrandDangerGradientBrush}" Margin="0,0,12,0">
-                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="19"
+                            <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="19"
                                        Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{Binding PassportOnlyDialogTitle}" FontSize="{DynamicResource FS20}"
+                            <TextBlock Text="{Binding PassportOnlyDialogTitle}" FontSize="{DynamicResource FS18}"
                                        FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{Binding PassportOnlySummaryText}" FontSize="{DynamicResource FS12}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0"/>
@@ -62,8 +62,8 @@
                         </StackPanel>
                     </StackPanel>
                     <Button Grid.Column="1" Command="{Binding ClosePassportOnlyDetailsCommand}"
-                            Style="{StaticResource HeaderGhostButton}" Width="34" Height="34" VerticalAlignment="Top">
-                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                            Style="{StaticResource HeaderBackButton}" Width="34" Height="34" VerticalAlignment="Top">
+                        <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"/>
                     </Button>
                 </Grid>
 
@@ -116,10 +116,10 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="9"
+                                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
                                                             Background="{Binding StatusColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.12}"
                                                             Margin="0,0,10,0">
-                                                        <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                        <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                                                    Foreground="{Binding StatusColor, Converter={StaticResource HexToBrush}}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
@@ -181,10 +181,10 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="9"
+                                                    <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8"
                                                             Background="{Binding StatusColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.12}"
                                                             Margin="0,0,10,0">
-                                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                                                    Foreground="{Binding StatusColor, Converter={StaticResource HexToBrush}}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>

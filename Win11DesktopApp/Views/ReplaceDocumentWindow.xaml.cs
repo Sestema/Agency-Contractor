@@ -284,7 +284,7 @@ namespace Win11DesktopApp.Views
                 var ext = Path.GetExtension(normalizedPath);
                 if (!AllowedExtensions.Contains(ext))
                 {
-                    MessageBox.Show(Res("DragDropInvalidFormat"), Res("TitleError"),
+                    AppMessageBox.Show(Res("DragDropInvalidFormat"), Res("TitleError"),
                         MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
@@ -320,7 +320,7 @@ namespace Win11DesktopApp.Views
                 LoggingService.LogError("ReplaceDoc.LoadPreview", ex);
                 NoImageText.Text = Res("ReplDocLoadError");
                 NoImageText.Visibility = Visibility.Visible;
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(Res("MsgOpenFileError"), ex.Message),
                     Res("TitleError"),
                     MessageBoxButton.OK,
@@ -427,13 +427,13 @@ namespace Win11DesktopApp.Views
         {
             if (string.IsNullOrEmpty(_selectedFilePath) || !File.Exists(_selectedFilePath))
             {
-                MessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             if (_selectedIsPdf)
             {
-                MessageBox.Show(Res("ReplDocEditorNotForPdf"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("ReplDocEditorNotForPdf"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -454,7 +454,7 @@ namespace Win11DesktopApp.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     $"{Res("ReplDocLoadError")}\n{ex.Message}",
                     Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
@@ -464,12 +464,12 @@ namespace Win11DesktopApp.Views
         {
             if (!_geminiApiService.IsConfigured)
             {
-                MessageBox.Show(Res("AIChatNoModel"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("AIChatNoModel"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             if (string.IsNullOrEmpty(_selectedFilePath) || !File.Exists(_selectedFilePath))
             {
-                MessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -634,7 +634,7 @@ namespace Win11DesktopApp.Views
             var hasFile = !string.IsNullOrEmpty(_selectedFilePath) && File.Exists(_selectedFilePath);
             if (!hasFile && !_isEditCurrent)
             {
-                MessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 

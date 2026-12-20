@@ -4,7 +4,10 @@
         Title="{DynamicResource FinEditFieldTitle}"
         Width="440" Height="430" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE70F;">
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -14,17 +17,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE70F;" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource FinEditFieldTitle}"
-                           FontSize="{DynamicResource FS18}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock Text="{DynamicResource FinManageColumnsDesc}"
                            FontSize="{DynamicResource FS11}"
                            Foreground="{DynamicResource MutedForegroundBrush}"
-                           Margin="0,4,0,0"
+                           Margin="0"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
@@ -84,7 +81,7 @@
                              FontSize="{DynamicResource FS13}"
                              VerticalContentAlignment="Center"/>
                     <TextBlock Text="{DynamicResource FinQrMessageHint}"
-                               FontSize="{DynamicResource FS10}"
+                               FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                TextWrapping="Wrap"
                                Margin="0,4,0,0"/>

@@ -62,7 +62,8 @@ namespace Win11DesktopApp.Services
                 this,
                 _companyService,
                 _tagCatalogService,
-                _appSettingsService);
+                _appSettingsService,
+                _aiWindowFactory);
         }
 
         public XlsxEditorViewModel CreateXlsxEditor(string firmName, TemplateEntry template)

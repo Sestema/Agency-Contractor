@@ -5,7 +5,10 @@
         Width="660" SizeToContent="Height" WindowStartupLocation="CenterOwner"
         MaxHeight="{Binding Source={x:Static SystemParameters.WorkArea}, Path=Height, Mode=OneWay}"
         ResizeMode="NoResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE70F;">
 
     <Window.Resources>
         <Style x:Key="ColumnToggle" TargetType="ToggleButton">
@@ -46,17 +49,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE70F;" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
-            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
-                <TextBlock Text="{DynamicResource ReportColumnsDialogTitle}"
-                           FontSize="{DynamicResource FS20}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
+            <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{DynamicResource ReportColumnsDialogDesc}"
                            FontSize="{DynamicResource FS11}"
                            Foreground="{DynamicResource MutedForegroundBrush}"
-                           Margin="0,4,0,0" MaxWidth="520" HorizontalAlignment="Left"
+                           Margin="0" MaxWidth="520" HorizontalAlignment="Left"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
@@ -113,7 +110,7 @@
                     Style="{StaticResource FilledActionButton}">
                 <TextBlock Text="{DynamicResource BtnDone}"
                            FontSize="{DynamicResource FS13}"
-                           Foreground="White"
+                           Foreground="{DynamicResource OnAccentBrush}"
                            FontWeight="SemiBold"/>
             </Button>
         </Grid>

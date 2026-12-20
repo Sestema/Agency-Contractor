@@ -175,7 +175,7 @@
 
         <TextBlock Text="{DynamicResource DashLoading}"
                    FontFamily="Segoe UI Variable Small, Segoe UI"
-                   FontSize="12"
+                   FontSize="{DynamicResource FS12}"
                    Foreground="#BB00E5FF"
                    HorizontalAlignment="Center"
                    Margin="0,4,0,0"/>
@@ -183,7 +183,7 @@
         <TextBlock x:Name="VersionText"
                    Text="v0.0.0"
                    FontFamily="Segoe UI Variable Small, Segoe UI"
-                   FontSize="11"
+                   FontSize="{DynamicResource FS11}"
                    Foreground="#7700E5FF"
                    HorizontalAlignment="Center"
                    Margin="0,2,0,0"/>

@@ -1,6 +1,6 @@
 <UserControl x:Class="Win11DesktopApp.Views.CandidatesView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
@@ -11,40 +11,11 @@
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-        <Style x:Key="CandidateViewModeButton" TargetType="Button">
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="Margin" Value="0,0,4,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10"
-                                Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.9"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="CandidateViewModeButton" TargetType="Button" BasedOn="{StaticResource BtnSegment}">
         </Style>
 
         <Style x:Key="CandidateMetaIcon" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
             <Setter Property="FontSize" Value="{DynamicResource FS10}"/>
             <Setter Property="Foreground" Value="{DynamicResource TertiaryForegroundBrush}"/>
             <Setter Property="Margin" Value="0,0,4,0"/>
@@ -65,7 +36,7 @@
         </Style>
 
         <Style x:Key="CandidateChipText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FS10}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
     </UserControl.Resources>
@@ -87,7 +58,7 @@
 
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
                     <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource WarningBrush}">
                         <TextBlock Text="&#xE77B;" Style="{StaticResource PageHeaderIconText}"/>
@@ -106,10 +77,10 @@
 
                 <Button Grid.Column="1" Command="{Binding AddCandidateCommand}" Style="{StaticResource FilledActionButton}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
-                                   Foreground="White" Margin="0,0,6,0"/>
+                        <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
+                                   Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,6,0"/>
                         <TextBlock Text="{DynamicResource CandAdd}" FontSize="{DynamicResource FS13}"
-                                   FontWeight="SemiBold" Foreground="White"/>
+                                   FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                     </StackPanel>
                 </Button>
             </Grid>
@@ -134,7 +105,7 @@
                         </Grid.ColumnDefinitions>
                         <TextBlock Grid.Column="0"
                                    Text="&#xE721;"
-                                   FontFamily="Segoe MDL2 Assets"
+                                   FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS12}"
                                    Foreground="{DynamicResource TertiaryForegroundBrush}"
                                    VerticalAlignment="Center"
@@ -172,40 +143,39 @@
 
                 <!-- View mode toggle + Zoom -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Style="{StaticResource SegmentTrack}" Margin="0,0,12,0">
+                        <StackPanel Orientation="Horizontal">
                     <Button Command="{Binding SetViewModeCommand}" CommandParameter="List" ToolTip="{DynamicResource ViewList}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CandidateViewModeButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ViewMode}" Value="List">
-                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter Property="Foreground" Value="White"/>
-                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
-                        <TextBlock Text="&#xEA37;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xEA37;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
-                    <Button Command="{Binding SetViewModeCommand}" CommandParameter="Tiles" ToolTip="{DynamicResource ViewTiles}"
-                            Margin="0,0,12,0">
+                    <Button Command="{Binding SetViewModeCommand}" CommandParameter="Tiles" ToolTip="{DynamicResource ViewTiles}">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource CandidateViewModeButton}">
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding ViewMode}" Value="Tiles">
-                                        <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter Property="Foreground" Value="White"/>
-                                        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Button.Style>
-                        <TextBlock Text="&#xE8A9;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xE8A9;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
-                    <TextBlock Text="&#xE71E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}"
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="&#xE71E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
                                Foreground="#999" VerticalAlignment="Center" Margin="0,0,4,0"/>
                     <Slider Value="{Binding ZoomLevel}" Minimum="0.6" Maximum="1.6" Width="100"
                             TickFrequency="0.1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                    <TextBlock Text="&#xE8A3;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                    <TextBlock Text="&#xE8A3;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                Foreground="#999" VerticalAlignment="Center" Margin="4,0,0,0"/>
                 </StackPanel>
             </Grid>
@@ -235,7 +205,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource ModernInteractiveCard}"
-                                    CornerRadius="14" Padding="12,11" Margin="0,0,0,8" BorderThickness="1" Cursor="Hand"
+                                    CornerRadius="12" Padding="12,11" Margin="0,0,0,8" BorderThickness="1" Cursor="Hand"
                                     Background="{DynamicResource CardBackgroundBrush}"
                                     BorderBrush="{DynamicResource CardBorderBrush}"
                                     Effect="{x:Null}">
@@ -260,7 +230,7 @@
                                         <Grid>
                                             <Image Source="{Binding PhotoPath}" Stretch="UniformToFill"
                                                    Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}"/>
-                                            <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS18}"
+                                            <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS18}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InfoChipForegroundBrush}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -279,7 +249,7 @@
                                     <!-- Info -->
                                     <StackPanel Grid.Column="1" Margin="0,0,8,0">
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,3">
-                                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="{DynamicResource FS14}"
+                                            <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="{DynamicResource FS13}"
                                                        Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,8,0"/>
                                         </StackPanel>
                                         <WrapPanel Margin="0,0,0,5">
@@ -311,7 +281,7 @@
                                             <Border Style="{StaticResource CandidateChipBorder}"
                                                     Background="{DynamicResource InfoChipBackgroundBrush}" BorderBrush="{DynamicResource InfoChipBorderBrush}">
                                                 <TextBlock Style="{StaticResource CandidateChipText}" Foreground="{DynamicResource InfoChipForegroundBrush}">
-                                                    <Run Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets"/>
+                                                    <Run Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}"/>
                                                     <Run Text=" "/>
                                                     <Run Text="{Binding PassportNumber, Mode=OneWay}"/>
                                                 </TextBlock>
@@ -353,7 +323,7 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Style="{StaticResource ModernCard}"
-                                    CornerRadius="14" Padding="10" Margin="6,14,8,8" Width="258" BorderThickness="1"
+                                    CornerRadius="12" Padding="10" Margin="6,14,8,8" Width="258" BorderThickness="1"
                                     RenderTransformOrigin="0.5,0.5" Cursor="Hand"
                                     Background="{DynamicResource CardBackgroundBrush}"
                                     BorderBrush="{DynamicResource CardBorderBrush}"
@@ -380,7 +350,7 @@
                                             <Grid>
                                                 <Image Source="{Binding PhotoPath}" Stretch="UniformToFill"
                                                        Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}"/>
-                                                <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets"
+                                                <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS15}" HorizontalAlignment="Center"
                                                            VerticalAlignment="Center" Foreground="{DynamicResource InfoChipForegroundBrush}">
                                                     <TextBlock.Style>
@@ -399,18 +369,18 @@
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="{DynamicResource FS13}"
                                                        Foreground="{DynamicResource ForegroundBrush}"/>
-                                            <TextBlock Text="{Binding DesiredPosition}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,0"/>
+                                            <TextBlock Text="{Binding DesiredPosition}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,0"/>
                                         </StackPanel>
                                     </StackPanel>
 
                                     <!-- Phone + Location -->
-                                    <TextBlock FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,2">
-                                        <Run Text="&#xE717; " FontFamily="Segoe MDL2 Assets"/>
+                                    <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,2">
+                                        <Run Text="&#xE717; " FontFamily="{DynamicResource IconFont}"/>
                                         <Run Text="{Binding Phone, Mode=OneWay}"/>
                                     </TextBlock>
                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
                                         <TextBlock Text="&#xE81D;" Style="{StaticResource CandidateMetaIcon}"/>
-                                        <TextBlock FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}">
+                                        <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Text" Value="{Binding LocationDetails}"/>
@@ -428,20 +398,20 @@
                                     <WrapPanel Margin="0,5,0,0">
                                         <Border Style="{StaticResource CandidateChipBorder}"
                                                 Background="{DynamicResource InfoChipBackgroundBrush}" BorderBrush="{DynamicResource InfoChipBorderBrush}">
-                                            <TextBlock FontSize="{DynamicResource FS9}" FontWeight="SemiBold" Foreground="{DynamicResource InfoChipForegroundBrush}">
-                                                <Run Text="&#xE7C3;" FontFamily="Segoe MDL2 Assets"/>
+                                            <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource InfoChipForegroundBrush}">
+                                                <Run Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}"/>
                                                 <Run Text=" "/>
                                                 <Run Text="{Binding PassportNumber, Mode=OneWay}"/>
                                             </TextBlock>
                                         </Border>
                                         <Border Style="{StaticResource CandidateChipBorder}"
                                                 Background="{DynamicResource SuccessChipBackgroundBrush}" BorderBrush="{DynamicResource SuccessChipBorderBrush}">
-                                            <TextBlock FontSize="{DynamicResource FS9}" FontWeight="SemiBold" Foreground="{DynamicResource SuccessChipForegroundBrush}"
+                                            <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SuccessChipForegroundBrush}"
                                                        Text="{Binding PassportCountry}"/>
                                         </Border>
                                         <Border Style="{StaticResource CandidateChipBorder}"
                                                 Background="{DynamicResource WarningChipBackgroundBrush}" BorderBrush="{DynamicResource WarningChipBorderBrush}">
-                                            <TextBlock FontSize="{DynamicResource FS9}" FontWeight="SemiBold" Foreground="{DynamicResource WarningChipForegroundBrush}">
+                                            <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource WarningChipForegroundBrush}">
                                                 <Run Text="{DynamicResource CandAddedOn}"/>
                                                 <Run Text="{Binding DateAdded, Mode=OneWay}"/>
                                             </TextBlock>
@@ -518,7 +488,7 @@
                 </Border.InputBindings>
             </Border>
             <Border Style="{StaticResource ModernDialogCard}"
-                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="18"
+                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     MaxWidth="900" MaxHeight="700" Margin="20"
                     VerticalAlignment="Center" HorizontalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
@@ -542,7 +512,7 @@
                 </Border.InputBindings>
             </Border>
             <Border Style="{StaticResource ModernDialogCard}"
-                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="18"
+                    Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     MaxWidth="880" MaxHeight="850" Margin="30"
                     VerticalAlignment="Center" HorizontalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">

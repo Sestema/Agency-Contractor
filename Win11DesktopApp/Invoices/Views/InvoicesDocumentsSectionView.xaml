@@ -12,7 +12,7 @@
             <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="18"/>
             <Setter Property="Effect" Value="{DynamicResource CardShadow}"/>
         </Style>
@@ -46,7 +46,7 @@
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="#1426A69A"/>
@@ -79,7 +79,7 @@
             <Setter Property="Background" Value="#80FFFFFF"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="12,10"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
             <Setter Property="MinWidth" Value="150"/>
@@ -95,7 +95,7 @@
 
         <Border Grid.Row="0"
                 Margin="0,0,0,12"
-                CornerRadius="18"
+                CornerRadius="12"
                 BorderBrush="Transparent"
                 BorderThickness="0">
             <Border.Background>
@@ -119,34 +119,34 @@
                             Padding="10,5"
                             HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource InvoicesSectionDocuments}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="{DynamicResource InvoicesSectionDocuments}" FontSize="{DynamicResource FS28}" Style="{StaticResource PageHeaderTitleText}" Margin="0,12,0,0"/>
+                    <TextBlock Text="{DynamicResource InvoicesSectionDocuments}" FontSize="{DynamicResource FS24}" Style="{StaticResource PageHeaderTitleText}" Margin="0,12,0,0"/>
                     <TextBlock Text="{DynamicResource InvoicesDocumentsSubtitle}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                     <WrapPanel Margin="0,10,0,0">
                         <Border Style="{StaticResource InvoicesHeaderStatCard}">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource InvoicesStatTotal}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <TextBlock Text="{DynamicResource InvoicesStatTotal}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                 <TextBlock Text="{Binding TotalCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource InvoicesHeaderStatCard}">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource InvoicesStatDrafts}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <TextBlock Text="{DynamicResource InvoicesStatDrafts}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                 <TextBlock Text="{Binding DraftCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource InvoicesHeaderStatCard}">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource InvoicesStatOverdue}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <TextBlock Text="{DynamicResource InvoicesStatOverdue}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                 <TextBlock Text="{Binding OverdueCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource InvoicesHeaderStatCard}" Margin="0">
                             <StackPanel>
-                                <TextBlock Text="{DynamicResource ArchiveResultsLabel}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <TextBlock Text="{DynamicResource ArchiveResultsLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                 <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             </StackPanel>
                         </Border>
@@ -159,7 +159,7 @@
                     </Button>
                     <Button Command="{Binding RefreshCommand}" Style="{StaticResource FilledActionButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                            <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource NewsRefresh}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
@@ -206,7 +206,7 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="&#xE721;" Grid.Column="0" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                            <TextBlock Text="&#xE721;" Grid.Column="0" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <TextBox Grid.Column="1"
                                      Height="32"
@@ -275,8 +275,8 @@
 
                     <Border Grid.Column="4" Background="#80FFFFFF" BorderBrush="Transparent" BorderThickness="0" CornerRadius="12" Padding="10,8" Margin="0,0,10,0">
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource InvoicesFilterYear}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                            <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="{DynamicResource InvoicesFilterYear}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                            <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
                         </StackPanel>
                     </Border>
 
@@ -407,7 +407,7 @@
                     VerticalAlignment="Center"
                     MaxWidth="460">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource InvoicesEmptyTitle}" FontSize="{DynamicResource FS20}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource InvoicesEmptyTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource InvoicesEmptyDescription}" FontSize="{DynamicResource FS13}" TextAlignment="Center"
                                Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
                 </StackPanel>

@@ -2422,7 +2422,7 @@ namespace Win11DesktopApp.ViewModels
             lines.Add(string.Empty);
             lines.Add(Res("MoveDateWarnContinue"));
 
-            return MessageBox.Show(string.Join("\n", lines), Res("MoveDateWarnTitle"),
+            return AppMessageBox.Show(string.Join("\n", lines), Res("MoveDateWarnTitle"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
         }
 
@@ -2541,7 +2541,7 @@ namespace Win11DesktopApp.ViewModels
             var currentProfile = _currentProfileService.CurrentProfile;
             if (currentProfile == null || string.IsNullOrWhiteSpace(currentProfile.ClientId))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("ConfirmPasswordNoProfile"),
                     Res("ConfirmPasswordTitle"),
                     MessageBoxButton.OK,
@@ -2565,7 +2565,7 @@ namespace Win11DesktopApp.ViewModels
                 var authResult = await _profileAuthService.AuthenticateAsync(currentProfile.ClientId, passwordDialog.EnteredPassword);
                 if (!authResult.Success)
                 {
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         Res("ConfirmPasswordFailed"),
                         Res("ConfirmPasswordTitle"),
                         MessageBoxButton.OK,
@@ -2585,7 +2585,7 @@ namespace Win11DesktopApp.ViewModels
                 var recycleResult = _recentlyDeletedService.MoveEmployeeToRecentlyDeleted(summary);
                 if (!recycleResult.Success)
                 {
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         string.Format(Res("RecentlyDeletedMoveFailed"), recycleResult.Message),
                         Res("TitleError"),
                         MessageBoxButton.OK,
@@ -2742,7 +2742,7 @@ namespace Win11DesktopApp.ViewModels
             var fields = string.Join(Environment.NewLine, changes.Select(change => $"• {change.Label}: {change.OldValue} → {change.NewValue}"));
             var message = string.Format(Res("EmpBulkUpdateConfirmFmt"), targets.Count)
                           + Environment.NewLine + Environment.NewLine + fields;
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 message,
                 Res("EmpBulkUpdateTitle"),
                 MessageBoxButton.YesNo,
@@ -4488,7 +4488,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 }
 
-                MessageBox.Show(message, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(message, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Warning);
             });
         }
 

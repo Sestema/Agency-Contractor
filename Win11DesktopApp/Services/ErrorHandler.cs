@@ -51,7 +51,7 @@ namespace Win11DesktopApp.Services
 
                     _criticalDialogShown = true;
                     Application.Current?.Dispatcher?.Invoke(() =>
-                        MessageBox.Show(message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error));
+                        AppMessageBox.Show(message, Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error));
                     break;
             }
         }
@@ -77,7 +77,7 @@ namespace Win11DesktopApp.Services
 
                     _criticalDialogShown = true;
                     Application.Current?.Dispatcher?.Invoke(() =>
-                        MessageBox.Show($"{Res("MsgUnexpectedError")}\n\n{userMessage}",
+                        AppMessageBox.Show($"{Res("MsgUnexpectedError")}\n\n{userMessage}",
                             Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error));
                     break;
             }

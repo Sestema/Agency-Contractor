@@ -185,7 +185,7 @@ namespace Win11DesktopApp.Views
                     Foreground = Brush(text),
                     FontWeight = bold ? FontWeights.SemiBold : FontWeights.Normal,
                     Padding = new Thickness(4, 1.5, 4, 1.5),
-                    TextAlignment = i == 1 ? TextAlignment.Left : i is 0 or 6 || _style.IsClassic ? TextAlignment.Center : TextAlignment.Right
+                    TextAlignment = i == 1 ? TextAlignment.Left : TextAlignment.Center
                 };
                 Grid.SetColumn(cell, i);
                 grid.Children.Add(cell);

@@ -202,6 +202,24 @@ namespace Win11DesktopApp.Tests
 
         [Theory]
         [MemberData(nameof(NewStyles))]
+        public void Pdf_LongNamesAndNotes_FitWithEveryFontSize(string key)
+        {
+            // The name and the note columns follow their text, but they never squeeze the numbers out of the page.
+            var fields = Enumerable.Range(0, 6).Select(i => new CustomSalaryField
+                { Id = $"x{i}", Name = $"Velmi dlouhý název {i}", Operation = FieldOperation.Add, Order = i }).ToList();
+            var people = Enumerable.Range(0, 6).Select(i => Person("Firma", $"Hontsariuk-Svarychevska Valentyna Oleksandrivna {i}",
+                204.5m, 145, 0, 0, 0, i % 2 == 0, "Za ubytování 3000 Kč + Doplatek k ubytování 4000 Kč (77=770) " + new string('x', 40))).ToList();
+            var report = SalaryStyledReport.Build(2026, 10, people, fields, Expenses, null, new SalaryPdfExportLabels(), "Kč", AllStats);
+            for (var step = SalaryExportFontScale.MinStep; step <= SalaryExportFontScale.MaxStep; step++)
+            {
+                var path = Path.Combine(_folder, $"{key}-wide-{step}.pdf");
+                SalaryStyledPdfExportService.GenerateToFile(path, report, SalaryExportStyles.Get(key), step);
+                Assert.Contains(PdfPages(path), page => page.Contains("Valentyna"));
+            }
+        }
+
+        [Theory]
+        [MemberData(nameof(NewStyles))]
         public void Excel_ColoursTheWholeRowOfAPaidPerson(string key)
         {
             var path = Path.Combine(_folder, key + "-paid.xlsx");

@@ -24,7 +24,7 @@ namespace Win11DesktopApp
             using var mutex = new Mutex(initiallyOwned: false, AppMutexName);
             if (!TryAcquireMutex(mutex, isRestart))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     ResolveSingleInstanceMessage(),
                     "Agency Contractor",
                     MessageBoxButton.OK,

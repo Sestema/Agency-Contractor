@@ -212,7 +212,7 @@ namespace Win11DesktopApp
                             Res("MsgEmployeeIndexBuildFailed", "Employee index build in {1} failed. The program will keep using the current source. Details: {0}"),
                             postgresEmployeeIndexRebuild.Message,
                             "PostgreSQL");
-                        MessageBox.Show(
+                        AppMessageBox.Show(
                             failedMessage,
                             Res("TitleWarning", "Warning"),
                             MessageBoxButton.OK,
@@ -251,7 +251,7 @@ namespace Win11DesktopApp
                         Res("MsgEmployeeIndexBuildFailed", "Employee index build in {1} failed. The program will keep using the current source. Details: {0}"),
                         employeeIndexRebuild.Message,
                         indexStorageName);
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         failedMessage,
                         Res("TitleWarning", "Warning"),
                         MessageBoxButton.OK,
@@ -395,7 +395,7 @@ namespace Win11DesktopApp
                     || loginWindow.AuthenticatedMember == null
                     || CurrentProfileService.CurrentBusinessUser == null)
                 {
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         Res("BusinessUserLoginUsersNotImported"),
                         "Agency Contractor",
                         MessageBoxButton.OK,
@@ -588,7 +588,7 @@ namespace Win11DesktopApp
         {
             if (state.StartupAccess.IsBlocked)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("PolicyAccessBlocked", "Доступ до програми заблоковано адміністратором."),
                     "Agency Contractor",
                     MessageBoxButton.OK,
@@ -724,7 +724,11 @@ namespace Win11DesktopApp
             startupIntegrityService.RunQuickCheck();
 
             if (!string.IsNullOrEmpty(AppSettingsService.Settings.GeminiModel))
+            {
+                // A model Google shut down would show an empty choice and fail every call.
+                AppSettingsService.Settings.GeminiModel = GeminiApiService.NormalizeModel(AppSettingsService.Settings.GeminiModel);
                 GeminiApiService.SetModel(AppSettingsService.Settings.GeminiModel);
+            }
 
             return startupIntegrityService;
         }
@@ -1203,7 +1207,7 @@ namespace Win11DesktopApp
                     var requiredLine = string.Format(Res("PolicyRequiredVersionFmt", "Потрібна версія: {0}"), requiredVersion);
                     var closeLine = Res("PolicyVersionWillClose", "Програма буде закрита. Після оновлення її можна відкрити знову.");
 
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         $"{reason}\n\n{currentLine}\n{requiredLine}{adminMessage}\n\n{closeLine}",
                         "Agency Contractor",
                         MessageBoxButton.OK,

@@ -40,7 +40,7 @@ export interface TagReplacement {
 export interface RequestMessage {
   type: 'request';
   id: number;
-  op: 'save' | 'plainText' | 'replaceTags';
+  op: 'save' | 'plainText' | 'selectedText' | 'replaceTags';
   items?: TagReplacement[];
 }
 

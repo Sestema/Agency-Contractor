@@ -9,7 +9,10 @@
         WindowStartupLocation="CenterOwner"
         ResizeMode="CanResize"
         ShowInTaskbar="False"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE713;">
     <Window.Resources>
         <Style x:Key="StyleCard" TargetType="RadioButton">
             <Setter Property="Margin" Value="5,0"/>
@@ -51,13 +54,8 @@
                       VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
-                <TextBlock Text="{DynamicResource FinExportSettings}"
-                           FontSize="{DynamicResource FS18}"
-                           FontWeight="SemiBold"
-                           Foreground="{DynamicResource ForegroundBrush}"
-                           Margin="0,0,0,12"/>
                 <TextBlock Text="{DynamicResource FinExportStyleTitle}"
-                           FontSize="{DynamicResource FS14}"
+                           FontSize="{DynamicResource FS13}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource ForegroundBrush}"/>
                 <TextBlock Text="{DynamicResource FinExportStyleHint}"
@@ -80,7 +78,7 @@
                             <CheckBox x:Name="HideZeroPayoutBox"
                                       Checked="HideZeroPayout_Changed"
                                       Unchecked="HideZeroPayout_Changed"
-                                      FontSize="{DynamicResource FS14}"
+                                      FontSize="{DynamicResource FS13}"
                                       FontWeight="SemiBold"
                                       Foreground="{DynamicResource ForegroundBrush}"
                                       Cursor="Hand"
@@ -114,7 +112,7 @@
                         <Border Style="{StaticResource DialogPreviewSurface}" Padding="14,12">
                             <StackPanel>
                             <TextBlock Text="{DynamicResource FinExportFontSizeTitle}"
-                                       FontSize="{DynamicResource FS14}"
+                                       FontSize="{DynamicResource FS13}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{DynamicResource FinExportFontSizeHint}"
@@ -157,7 +155,7 @@
                     <Border Grid.Column="2" Style="{StaticResource DialogPreviewSurface}" Padding="14,12">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource FinExportColumnsTitle}"
-                                       FontSize="{DynamicResource FS14}"
+                                       FontSize="{DynamicResource FS13}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{DynamicResource FinExportColumnsHint}"

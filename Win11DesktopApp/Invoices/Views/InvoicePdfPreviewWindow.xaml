@@ -11,7 +11,10 @@
         MinWidth="860"
         MinHeight="620"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8A5;">
     <Grid Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -26,13 +29,9 @@
             </Grid.ColumnDefinitions>
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource AccentBrush}">
-                    <TextBlock Text="&#xE8A5;" Style="{StaticResource PageHeaderIconText}"/>
-                </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource InvoicesPreviewWindowTitle}" Style="{StaticResource PageHeaderTitleText}"/>
                     <TextBlock x:Name="TxtSubtitle"
-                               Margin="0,2,0,0"
+                               Margin="0"
                                FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                Text="{DynamicResource InvoicesPreviewLoading}"/>
@@ -48,7 +47,7 @@
                     <TextBlock Text="{DynamicResource InvoicesPreviewOpenExternal}"
                                FontSize="{DynamicResource FS12}"
                                FontWeight="SemiBold"
-                               Foreground="White"/>
+                               Foreground="{DynamicResource OnAccentBrush}"/>
                 </Button>
                 <Button x:Name="BtnSaveAs"
                         Click="BtnSaveAs_Click"
@@ -58,7 +57,7 @@
                     <TextBlock Text="{DynamicResource InvoicesPreviewSaveAs}"
                                FontSize="{DynamicResource FS12}"
                                FontWeight="SemiBold"
-                               Foreground="White"/>
+                               Foreground="{DynamicResource OnAccentBrush}"/>
                 </Button>
                 <Button x:Name="BtnClose"
                         Click="BtnClose_Click"
@@ -67,7 +66,7 @@
                     <TextBlock Text="{DynamicResource InvoicesPreviewClose}"
                                FontSize="{DynamicResource FS12}"
                                FontWeight="SemiBold"
-                               Foreground="White"/>
+                               Foreground="{DynamicResource OnAccentBrush}"/>
                 </Button>
             </StackPanel>
         </Grid>

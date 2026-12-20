@@ -17,6 +17,7 @@
     <SolidColorBrush x:Key="AccentBrush" Color="#B36A2C"/>
     <SolidColorBrush x:Key="AccentDarkBrush" Color="#8A4D15"/>
     <SolidColorBrush x:Key="AccentLightBrush" Color="#FFE0B8"/>
+    <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SuccessBrush" Color="#6B8F3C"/>
     <SolidColorBrush x:Key="SuccessLightBrush" Color="#F0F5E8"/>
     <SolidColorBrush x:Key="WarningBrush" Color="#D97706"/>

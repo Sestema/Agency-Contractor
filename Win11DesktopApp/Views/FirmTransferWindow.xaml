@@ -5,7 +5,10 @@
         Width="680" Height="760" MinWidth="560" MinHeight="520"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8DE;">
     <Grid Margin="24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -15,14 +18,9 @@
         </Grid.RowDefinitions>
 
         <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE8DE;" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource FirmMoveTitle}" FontSize="{DynamicResource FS18}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock x:Name="TargetText" FontSize="{DynamicResource FS11}" MaxWidth="530"
-                           Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                           Foreground="{DynamicResource MutedForegroundBrush}" Margin="0" TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
 
@@ -55,7 +53,7 @@
 
                 <ScrollViewer x:Name="Preview" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
                     <StackPanel Margin="0,0,8,0">
-                        <Border x:Name="NotesBox" Margin="0,0,0,14" CornerRadius="10" Padding="14,10" Visibility="Collapsed"
+                        <Border x:Name="NotesBox" Margin="0,0,0,14" CornerRadius="8" Padding="14,10" Visibility="Collapsed"
                                 Background="{DynamicResource WarningChipBackgroundBrush}"
                                 BorderBrush="{DynamicResource WarningChipBorderBrush}" BorderThickness="1">
                             <TextBlock x:Name="NotesText" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"

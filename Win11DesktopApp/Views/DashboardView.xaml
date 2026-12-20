@@ -54,7 +54,7 @@
         </Style>
 
         <Style x:Key="StatCardIconGlyph" TargetType="TextBlock">
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
             <Setter Property="FontSize" Value="20"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
             <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -63,7 +63,7 @@
 
         <Style x:Key="DragHandle" TargetType="TextBlock">
             <Setter Property="Text" Value="&#xE700;"/>
-            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{DynamicResource TertiaryForegroundBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
@@ -144,7 +144,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <TextBlock Style="{StaticResource DragHandle}" Tag="grip"
                                MouseLeftButtonDown="Grip_MouseLeftButtonDown"/>
-                    <TextBlock Text="&#xE7BA;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                    <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="16"
                                Foreground="{DynamicResource ErrorBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DashExpiringSoon}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}"/>
@@ -157,7 +157,7 @@
                         HorizontalAlignment="Stretch"
                         Visibility="{Binding DataContext.ExpiringDocs.Count, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IntToVis}, ConverterParameter=invert}">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="40"
+                        <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="40"
                                    Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                         <TextBlock Text="{DynamicResource DashAllOk}" FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Center" TextAlignment="Center"/>
@@ -182,10 +182,10 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
 
-                                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10"
+                                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="8"
                                                 Margin="0,0,12,0" VerticalAlignment="Center"
                                                 Background="{Binding SeverityColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.12}">
-                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets" FontSize="15"
+                                            <TextBlock Text="{Binding Icon}" FontFamily="{DynamicResource IconFont}" FontSize="15"
                                                        Foreground="{Binding SeverityColor, Converter={StaticResource HexToBrush}}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
@@ -239,7 +239,7 @@
                         <Border Style="{StaticResource DashboardWidgetCard}" Margin="0,0,4,8">
                             <StackPanel>
                                 <TextBlock Text="{Binding DataContext.TotalEmployeesAllTime, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
                                 <TextBlock Text="{DynamicResource DashEfficiencyEmployeesAllTime}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -247,7 +247,7 @@
                         <Border Style="{StaticResource DashboardWidgetCard}" Margin="4,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="{Binding DataContext.GeneratedDocumentsCount, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
                                 <TextBlock Text="{DynamicResource DashEfficiencyGeneratedDocs}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -255,7 +255,7 @@
                         <Border Style="{StaticResource DashboardWidgetCard}" Margin="0,0,4,0">
                             <StackPanel>
                                 <TextBlock Text="{Binding DataContext.ProgramTimeText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
+                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource InfoBrush}"/>
                                 <TextBlock Text="{DynamicResource DashEfficiencyProgramTime}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -263,7 +263,7 @@
                         <Border Style="{StaticResource DashboardWidgetCard}" Margin="4,0,0,0">
                             <StackPanel>
                                 <TextBlock Text="{Binding DataContext.SavedTimeText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           FontSize="{DynamicResource FS20}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
                                 <TextBlock Text="{DynamicResource DashEfficiencySavedTime}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -310,13 +310,13 @@
         <!-- ===== WIDGET: Salary Overview ===== -->
         <!-- ===== Charts under the salary table: minimal style (big number, one line, thin graphics) ===== -->
         <Style x:Key="ChartBigNumber" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FS20}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS18}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
         <Style x:Key="ChartSmallText" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="{DynamicResource FS10}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
         </Style>
@@ -432,7 +432,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
                     <TextBlock Style="{StaticResource DragHandle}" Tag="grip"
                                MouseLeftButtonDown="Grip_MouseLeftButtonDown"/>
-                    <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                    <TextBlock Text="&#xE8C7;" FontFamily="{DynamicResource IconFont}" FontSize="16"
                                Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DashWidgetSalary}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}"/>
@@ -449,7 +449,7 @@
                         HorizontalAlignment="Stretch"
                         Visibility="{Binding DataContext.SalaryMonths.Count, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IntToVis}, ConverterParameter=invert}">
                     <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="36"
+                        <TextBlock Text="&#xE8C7;" FontFamily="{DynamicResource IconFont}" FontSize="36"
                                    Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                         <TextBlock Text="{DynamicResource DashSalaryEmpty}" FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" TextAlignment="Center"/>
@@ -478,28 +478,28 @@
                                 <ColumnDefinition Width="70"/>
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0" Text="{DynamicResource DashSalColMonth}" TextAlignment="Left" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="1" Text="{DynamicResource DashSalColGross}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="2" Text="{DynamicResource DashSalColAdvances}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="3" Text="{DynamicResource DashSalColAdjust}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="4" Text="{DynamicResource DashSalColNet}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="5" Text="{DynamicResource DashSalColExpenses}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="6" Text="{DynamicResource DashSalColTotal}" TextAlignment="Right" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                             <TextBlock Grid.Column="7" Text="{DynamicResource DashSalColStatus}" TextAlignment="Center" Margin="6,0"
-                                           FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
@@ -552,7 +552,7 @@
                                             <TextBlock Grid.Column="6" Text="{Binding TotalCell}" TextAlignment="Right" Margin="6,0" FontWeight="SemiBold"
                                                        FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
-                                            <Border Grid.Column="7" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="9" Padding="7,1"
+                                            <Border Grid.Column="7" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="8" Padding="7,1"
                                                     Background="{Binding StatusColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.14}">
                                                 <TextBlock Text="{Binding StatusCell}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                                            Foreground="{Binding StatusColor, Converter={StaticResource HexToBrush}}"/>
@@ -588,7 +588,7 @@
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                     <TextBlock Style="{StaticResource DragHandle}" Tag="grip"
                                MouseLeftButtonDown="Grip_MouseLeftButtonDown"/>
-                    <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="16"
+                    <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="16"
                                Foreground="{DynamicResource AccentBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DashWidgetCharts}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}"/>
@@ -606,7 +606,7 @@
                         </ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Tag="{Binding}" AllowDrop="True" Margin="0,0,8,8" CornerRadius="10" Padding="10,8"
+                                <Border Tag="{Binding}" AllowDrop="True" Margin="0,0,8,8" CornerRadius="8" Padding="10,8"
                                         Background="{DynamicResource WindowBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                         DragEnter="ChartBlock_DragEnter" DragOver="ChartBlock_DragOver" DragLeave="ChartBlock_DragLeave" Drop="ChartBlock_Drop">
                                     <Grid>
@@ -615,10 +615,10 @@
                                             <RowDefinition Height="*"/>
                                         </Grid.RowDefinitions>
                                         <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                                            <TextBlock Text="&#xE700;" FontFamily="Segoe MDL2 Assets" FontSize="11" Cursor="SizeAll" Margin="0,1,7,0"
+                                            <TextBlock Text="&#xE700;" FontFamily="{DynamicResource IconFont}" FontSize="11" Cursor="SizeAll" Margin="0,1,7,0"
                                                        Foreground="{DynamicResource TertiaryForegroundBrush}" ToolTip="{DynamicResource DashChartDragHint}"
                                                        MouseLeftButtonDown="ChartGrip_MouseLeftButtonDown"/>
-                                            <TextBlock FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                            <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                        VerticalAlignment="Center">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -680,7 +680,7 @@
 
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
                 <Border Style="{StaticResource PageHeaderIconBadge}"
                         Background="{DynamicResource BrandPrimaryGradientBrush}">
@@ -707,18 +707,18 @@
                         Style="{StaticResource DashboardPrimaryGhostButton}"
                         Margin="0,0,8,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                        <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource PurpleBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                         <TextBlock Text="{DynamicResource AIReportBtn}" FontSize="{DynamicResource FS13}"
                                    Foreground="{DynamicResource PurpleBrush}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
                 <Button Command="{Binding RefreshCommand}"
-                        Style="{StaticResource HeaderGhostButton}"
+                        Style="{StaticResource HeaderBackButton}"
                         Width="36"
                         Height="36"
                         ToolTip="{DynamicResource DashLoading}">
-                    <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -736,7 +736,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{DynamicResource MainStatMonthlyMovement}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding MonthlyMovementSummaryText}" FontSize="{DynamicResource FS26}" FontWeight="Bold"
+                        <TextBlock Text="{Binding MonthlyMovementSummaryText}" FontSize="{DynamicResource FS24}" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,4,0,0"/>
                         <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                             <TextBlock Text="{DynamicResource MainStatAddedShort}" FontSize="{DynamicResource FS11}"
@@ -800,7 +800,7 @@
                         </Grid>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource DashDocsOkTitle}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                            <TextBlock Text="{Binding DocsOkOfText}" FontSize="{DynamicResource FS20}" FontWeight="Bold"
+                            <TextBlock Text="{Binding DocsOkOfText}" FontSize="{DynamicResource FS18}" FontWeight="Bold"
                                        Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             <TextBlock Text="{Binding DocsDetailText}" FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource ErrorBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
@@ -823,7 +823,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{DynamicResource DashWidgetActiveEmployees}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding TotalEmployees}" FontSize="{DynamicResource FS26}" FontWeight="Bold"
+                        <TextBlock Text="{Binding TotalEmployees}" FontSize="{DynamicResource FS24}" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,4,0,0"/>
                         <TextBlock Text="{DynamicResource DashAllCompanies}" FontSize="{DynamicResource FS11}"
                                    Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,4,0,0"/>
@@ -845,7 +845,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel>
                         <TextBlock Text="{DynamicResource SearchCatCompanies}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                        <TextBlock Text="{Binding TotalCompanies}" FontSize="{DynamicResource FS26}" FontWeight="Bold"
+                        <TextBlock Text="{Binding TotalCompanies}" FontSize="{DynamicResource FS24}" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,4,0,0"/>
                         <TextBlock Text="{DynamicResource DashVisibleCompanies}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,4,0,0"/>
                     </StackPanel>
@@ -1004,7 +1004,7 @@
             <Border HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     Padding="22,18"
-                    CornerRadius="14"
+                    CornerRadius="12"
                     Background="{DynamicResource ContentBackgroundBrush}"
                     BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1">
@@ -1046,7 +1046,7 @@
                     <MouseBinding MouseAction="LeftClick" Command="{Binding CloseCompanyDetailsCommand}"/>
                 </Border.InputBindings>
             </Border>
-            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="16"
+            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     Width="660" MaxWidth="780" MaxHeight="560" Padding="24"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
@@ -1068,11 +1068,11 @@
                         <StackPanel Orientation="Horizontal">
                             <Border Width="42" Height="42" CornerRadius="12"
                                     Background="{DynamicResource BrandAiGradientBrush}" Margin="0,0,12,0">
-                                <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="19"
+                                <TextBlock Text="&#xE80F;" FontFamily="{DynamicResource IconFont}" FontSize="19"
                                            Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{DynamicResource SearchCatCompanies}" FontSize="{DynamicResource FS20}"
+                                <TextBlock Text="{DynamicResource SearchCatCompanies}" FontSize="{DynamicResource FS18}"
                                            FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
                                 <TextBlock FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0">
@@ -1086,8 +1086,8 @@
                             </StackPanel>
                         </StackPanel>
                         <Button Grid.Column="1" Command="{Binding CloseCompanyDetailsCommand}"
-                                Style="{StaticResource HeaderGhostButton}" Width="34" Height="34">
-                            <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                                Style="{StaticResource HeaderBackButton}" Width="34" Height="34">
+                            <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"/>
                         </Button>
                     </Grid>
 
@@ -1178,7 +1178,7 @@
                     <MouseBinding MouseAction="LeftClick" Command="{Binding CloseAIReportCommand}"/>
                 </Border.InputBindings>
             </Border>
-            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="16"
+            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     MaxWidth="600" MaxHeight="520" Padding="28"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
@@ -1193,9 +1193,9 @@
                     </Grid.RowDefinitions>
 
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                        <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="20"
+                        <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="20"
                                    Foreground="{DynamicResource PurpleBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                        <TextBlock Text="{DynamicResource AIReportTitle}" FontSize="{DynamicResource FS20}"
+                        <TextBlock Text="{DynamicResource AIReportTitle}" FontSize="{DynamicResource FS18}"
                                    FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}"/>
                     </StackPanel>
 
@@ -1211,7 +1211,7 @@
 
                     <Button Grid.Row="2" Command="{Binding CloseAIReportCommand}"
                             Padding="24,8" Margin="0,14,0,0" HorizontalAlignment="Center"
-                            Background="{DynamicResource AccentBrush}" Foreground="White"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}"
                             BorderThickness="0" Cursor="Hand" FontWeight="SemiBold">
                         <TextBlock Text="{DynamicResource DetBtnClose}" FontSize="{DynamicResource FS13}"/>
                     </Button>

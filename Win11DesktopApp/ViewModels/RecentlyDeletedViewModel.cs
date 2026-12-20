@@ -180,7 +180,7 @@ namespace Win11DesktopApp.ViewModels
                 TryL("RecentlyDeletedConfirmRestoreMessage") ?? "Restore employee \"{0}\"?",
                 item.FullName);
             var title = TryL("RecentlyDeletedTitle") ?? "Recently Deleted";
-            if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             IsLoading = true;
@@ -189,7 +189,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (!result.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(TryL("RecentlyDeletedRestoreFailed") ?? "Failed to restore employee: {0}", result.Message),
                     TryL("TitleError") ?? "Error",
                     MessageBoxButton.OK,
@@ -207,7 +207,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (result.FinanceRemapPartial)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(
                         TryL("RecentlyDeletedRestoreFinancePartial")
                         ?? "Employee {0} was restored, but financial records were only partly updated. Check advances.",
@@ -308,7 +308,7 @@ namespace Win11DesktopApp.ViewModels
             var currentProfile = _currentProfileService.CurrentProfile;
             if (currentProfile == null || string.IsNullOrWhiteSpace(currentProfile.ClientId))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     TryL("ConfirmPasswordNoProfile") ?? "User profile was not found. Deletion is blocked.",
                     TryL("ConfirmPasswordTitle") ?? "Confirm password",
                     MessageBoxButton.OK,
@@ -328,7 +328,7 @@ namespace Win11DesktopApp.ViewModels
             var authResult = await _profileAuthService.AuthenticateAsync(currentProfile.ClientId, passwordDialog.EnteredPassword);
             if (!authResult.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     TryL("ConfirmPasswordFailed") ?? "Wrong password.",
                     TryL("ConfirmPasswordTitle") ?? "Confirm password",
                     MessageBoxButton.OK,
@@ -340,7 +340,7 @@ namespace Win11DesktopApp.ViewModels
                 TryL("RecentlyDeletedConfirmDeleteForeverMessage") ?? "Delete employee \"{0}\" forever?",
                 item.FullName);
             var title = TryL("RecentlyDeletedTitle") ?? "Recently Deleted";
-            if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             IsLoading = true;
@@ -349,7 +349,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (!result.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.Format(TryL("RecentlyDeletedDeleteForeverFailed") ?? "Failed to delete employee forever: {0}", result.Message),
                     TryL("TitleError") ?? "Error",
                     MessageBoxButton.OK,

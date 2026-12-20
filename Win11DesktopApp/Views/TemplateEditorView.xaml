@@ -22,11 +22,12 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
                 <Border Style="{StaticResource PageHeaderIconBadge}"
                         Background="{DynamicResource BrandPrimaryGradientBrush}">
@@ -41,13 +42,24 @@
                 </StackPanel>
             </StackPanel>
 
-            <Border Grid.Column="1"
+            <Button x:Name="AiAssistantButton" Grid.Column="1" Click="AiAssistant_Click"
+                    Style="{StaticResource FilledActionButton}"
+                    Background="{DynamicResource BrandAiGradientBrush}"
+                    Padding="14,7" Margin="0,0,10,0" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE99A;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
+                               Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="{DynamicResource AIOverlayBtn}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+
+            <Border Grid.Column="2"
                     Style="{StaticResource CompactInfoCard}"
                     Padding="12,8"
                     VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE70B;"
-                               FontFamily="Segoe MDL2 Assets"
+                               FontFamily="{DynamicResource IconFont}"
                                FontSize="{DynamicResource FS12}"
                                Foreground="{DynamicResource AccentBrush}"
                                Margin="0,0,8,0"
@@ -94,7 +106,7 @@
                     <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" 
                             Padding="12,8" CornerRadius="6,6,0,0">
                         <StackPanel>
-                            <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS14}"
+                            <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
                                        Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,8"/>
                             <Grid>
                                 <TextBox Text="{Binding TagSearchQuery, UpdateSourceTrigger=PropertyChanged}"
@@ -135,7 +147,7 @@
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
                                                     <Border Background="{DynamicResource CardBackgroundBrush}" 
-                                                            CornerRadius="4" Padding="8,5" Margin="0,0,0,3">
+                                                            CornerRadius="6" Padding="8,5" Margin="0,0,0,3">
                                                         <Grid>
                                                             <Grid.RowDefinitions>
                                                                 <RowDefinition Height="Auto"/>
@@ -158,14 +170,14 @@
                                                             <Button Grid.Row="0" Grid.Column="1" Content="{DynamicResource EditorInsert}"
                                                                     Command="{Binding DataContext.InsertTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                     CommandParameter="{Binding}"
-                                                                    Padding="6,1" FontSize="{DynamicResource FS10}" Margin="4,0,2,0"
+                                                                    Padding="6,1" FontSize="{DynamicResource FS11}" Margin="4,0,2,0"
                                                                     Background="{DynamicResource AccentBrush}" 
-                                                                    Foreground="White" BorderThickness="0"
+                                                                    Foreground="{DynamicResource OnAccentBrush}" BorderThickness="0"
                                                                     VerticalAlignment="Center" Cursor="Hand"/>
 
                                                             <!-- Copy button -->
                                                             <Button Grid.Row="0" Grid.Column="2" Content="&#xE8C8;"
-                                                                    FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}"
+                                                                    FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
                                                                     Command="{Binding DataContext.CopyTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                     CommandParameter="{Binding}"
                                                                     Width="24" Height="22"
@@ -176,7 +188,7 @@
 
                                                             <!-- Tag name (bottom) -->
                                                             <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                                                       FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                       FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                        FontFamily="Consolas"
                                                                        TextTrimming="CharacterEllipsis">
                                                                 <Run Text="${"/><Run Text="{Binding Tag}"/><Run Text="}"/>

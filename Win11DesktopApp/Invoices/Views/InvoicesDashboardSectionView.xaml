@@ -11,7 +11,7 @@
             <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="16"/>
             <Setter Property="Effect" Value="{DynamicResource CardShadow}"/>
         </Style>
@@ -38,7 +38,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="10"
+                                CornerRadius="8"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                               VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
@@ -92,7 +92,7 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel>
-            <Border CornerRadius="16"
+            <Border CornerRadius="12"
                     Padding="16"
                     Margin="0,0,0,12"
                     BorderBrush="{DynamicResource CardBorderBrush}"
@@ -112,7 +112,7 @@
 
                     <StackPanel>
                         <TextBlock Text="{DynamicResource InvoicesWelcomeTitle}"
-                                   FontSize="{DynamicResource FS22}"
+                                   FontSize="{DynamicResource FS18}"
                                    FontWeight="SemiBold"
                                    Foreground="White"/>
                         <TextBlock Text="{DynamicResource InvoicesWelcomeSubtitle}"
@@ -138,7 +138,7 @@
                     <Border Grid.Column="1"
                             Margin="16,0,0,0"
                             Background="#14FFFFFF"
-                            CornerRadius="14"
+                            CornerRadius="12"
                             Padding="14">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource InvoicesSectionHome}"
@@ -163,7 +163,7 @@
             <Border Style="{StaticResource DashboardSectionCard}">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource InvoicesDashboardSectionsTitle}"
-                               FontSize="{DynamicResource FS19}"
+                               FontSize="{DynamicResource FS18}"
                                FontWeight="SemiBold"/>
                     <TextBlock Text="{DynamicResource InvoicesDashboardSectionsHint}"
                                FontSize="{DynamicResource FS12}"
@@ -175,8 +175,8 @@
                         <Button Command="{Binding OpenDocumentsCommand}" Style="{StaticResource DashboardNavCardButton}">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionDocuments}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionDocuments}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesDashboardCardDocumentsHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -184,8 +184,8 @@
                         <Button Command="{Binding OpenCompaniesCommand}" Style="{StaticResource DashboardNavCardButton}">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE716;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionCompanies}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE716;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionCompanies}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesPlaceholderCompaniesHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -193,8 +193,8 @@
                         <Button Command="{Binding OpenCustomersCommand}" Style="{StaticResource DashboardNavCardButton}">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionCustomers}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionCustomers}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesPlaceholderCustomersHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -202,8 +202,8 @@
                         <Button Command="{Binding OpenItemsCommand}" Style="{StaticResource DashboardNavCardButton}">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE14C;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionItems}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE14C;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionItems}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesPlaceholderItemsHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -211,8 +211,8 @@
                         <Button Command="{Binding OpenBankAccountsCommand}" Style="{StaticResource DashboardNavCardButton}">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE825;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionBankAccounts}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE825;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionBankAccounts}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesPlaceholderBankAccountsHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
@@ -220,8 +220,8 @@
                         <Button Command="{Binding OpenTrashCommand}" Style="{StaticResource DashboardNavCardButton}" Margin="0,0,0,10">
                             <Border Style="{StaticResource DashboardNavCardBodyStyle}">
                                 <StackPanel>
-                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
-                                    <TextBlock Text="{DynamicResource InvoicesSectionTrash}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" Margin="0,10,0,0"/>
+                                    <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="20" Foreground="{DynamicResource AccentBrush}"/>
+                                    <TextBlock Text="{DynamicResource InvoicesSectionTrash}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold" Margin="0,10,0,0"/>
                                     <TextBlock Text="{DynamicResource InvoicesPlaceholderTrashHint}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>

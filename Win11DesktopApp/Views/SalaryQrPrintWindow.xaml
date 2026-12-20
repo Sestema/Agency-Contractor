@@ -4,7 +4,10 @@
         Title="{DynamicResource FinQrPrintTitle}"
         Width="560" Height="640" WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE749;">
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -15,17 +18,11 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xE749;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource FinQrPrintTitle}"
-                           FontSize="{DynamicResource FS18}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock Text="{DynamicResource FinQrPrintDesc}"
                            FontSize="{DynamicResource FS11}"
                            Foreground="{DynamicResource MutedForegroundBrush}"
-                           Margin="0,4,0,0"
+                           Margin="0"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
@@ -38,7 +35,7 @@
                          HorizontalContentAlignment="Stretch"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
+                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                             <Setter Property="Padding" Value="0"/>
                             <Setter Property="Margin" Value="0,0,0,6"/>
                             <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
@@ -81,7 +78,7 @@
                     Margin="0,0,8,0" Padding="16,8" Style="{StaticResource HeaderGhostButton}"/>
             <Button Click="Print_Click" Style="{StaticResource FilledActionButton}" Padding="20,8">
                 <TextBlock Text="{DynamicResource FinQrPrint}" FontSize="{DynamicResource FS13}"
-                           Foreground="White" FontWeight="SemiBold"/>
+                           Foreground="{DynamicResource OnAccentBrush}" FontWeight="SemiBold"/>
             </Button>
         </StackPanel>
     </Grid>

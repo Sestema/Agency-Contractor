@@ -8,7 +8,7 @@
         <Geometry x:Key="GeomBank">M10 2.2L17.5 6V7.8H2.5V6L10 2.2ZM4.5 9.2H6.5V14.5H4.5V9.2ZM9 9.2H11V14.5H9V9.2ZM13.5 9.2H15.5V14.5H13.5V9.2ZM2.5 15.8H17.5V17.6H2.5V15.8Z</Geometry>
 
         <Style x:Key="AddFieldLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
             <Setter Property="Margin" Value="1,0,0,4"/>
@@ -36,13 +36,13 @@
             <StackPanel>
                 <!-- Header -->
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-                    <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="10"
+                    <Border Style="{StaticResource PageHeaderIconBadge}" Width="36" Height="36" CornerRadius="8"
                             Background="{DynamicResource AccentBrush}">
-                        <Path Data="{StaticResource GeomCheckStep}" Width="16" Height="16" Stretch="Uniform" Fill="White"
+                        <Path Data="{StaticResource GeomCheckStep}" Width="16" Height="16" Stretch="Uniform" Fill="{DynamicResource OnAccentBrush}"
                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="{DynamicResource StepAdditional}"
-                               FontSize="{DynamicResource FS16}"
+                               FontSize="{DynamicResource FS15}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}"
                                VerticalAlignment="Center"/>
@@ -67,7 +67,7 @@
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="{DynamicResource WizPhone}"
-                                           FontSize="13"
+                                           FontSize="{DynamicResource FS13}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource ForegroundBrush}"
                                            VerticalAlignment="Center"/>
@@ -149,7 +149,7 @@
                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                 </Border>
                                 <TextBlock Text="{DynamicResource EmployeeBankSection}"
-                                           FontSize="13"
+                                           FontSize="{DynamicResource FS13}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource ForegroundBrush}"
                                            VerticalAlignment="Center"/>

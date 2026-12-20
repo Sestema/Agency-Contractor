@@ -86,7 +86,7 @@ namespace Win11DesktopApp.Views
                 {
                     var fmt = Res("MsgFileOpenError", "Could not open file:\n{0}");
                     var ttl = Res("TitleError", "Error");
-                    MessageBox.Show(string.Format(fmt, ex.Message), ttl, MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(string.Format(fmt, ex.Message), ttl, MessageBoxButton.OK, MessageBoxImage.Error);
                     Close();
                 };
                 return;

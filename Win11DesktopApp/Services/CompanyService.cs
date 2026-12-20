@@ -407,7 +407,7 @@ namespace Win11DesktopApp.Services
                 company.Name = oldName;
                 company.NameHistory = previousHistory;
                 LoggingService.LogError("CompanyService.UpdateCompany", ex);
-                MessageBox.Show(string.Format(Res("MsgCompanySaveError"), ex.Message), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(string.Format(Res("MsgCompanySaveError"), ex.Message), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }

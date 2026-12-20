@@ -94,7 +94,7 @@ namespace Win11DesktopApp.ViewModels
             SaveCommand = new RelayCommand(o => Save());
             DeleteCommand = new RelayCommand(async o =>
             {
-                var result = MessageBox.Show(
+                var result = AppMessageBox.Show(
                     string.Format(Res("CandDeleteConfirm"), FullName),
                     Res("TitleWarning"), MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes)
@@ -143,7 +143,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (!_service.SaveData(_folder, Data))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Application.Current?.TryFindResource("MsgSaveFail") as string ?? "Failed to save.",
                     Application.Current?.TryFindResource("TitleError") as string ?? "Error",
                     MessageBoxButton.OK,

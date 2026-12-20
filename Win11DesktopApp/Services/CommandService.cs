@@ -146,7 +146,7 @@ namespace Win11DesktopApp.Services
             {
                 if (modal)
                 {
-                    MessageBox.Show(message, Res("CmdAdminMessageTitle", "Повідомлення адміністратора"), MessageBoxButton.OK, MessageBoxImage.Information);
+                    AppMessageBox.Show(message, Res("CmdAdminMessageTitle", "Повідомлення адміністратора"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 

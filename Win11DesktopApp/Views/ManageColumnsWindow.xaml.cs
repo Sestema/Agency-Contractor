@@ -165,7 +165,7 @@ namespace Win11DesktopApp.Views
                 if (item == null) return;
 
                 var msg = TryL("FinConfirmDeleteField") ?? $"Delete field '{item.Name}'?";
-                if (MessageBox.Show(string.Format(msg, item.Name), TryL("TitleConfirmDelete") ?? "Confirm",
+                if (AppMessageBox.Show(string.Format(msg, item.Name), TryL("TitleConfirmDelete") ?? "Confirm",
                         MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
                 {
                     _financeService.RemoveCustomField(fieldId);

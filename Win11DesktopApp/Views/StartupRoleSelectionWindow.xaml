@@ -8,7 +8,10 @@
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE716;">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -60,7 +63,7 @@
                             Style="{StaticResource HeaderGhostButton}">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource StartupRoleOwnerTitle}"
-                                       FontSize="{DynamicResource FS16}"
+                                       FontSize="{DynamicResource FS15}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{DynamicResource StartupRoleOwnerDescription}"
@@ -77,12 +80,12 @@
                             Style="{StaticResource FilledActionButton}">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource StartupRoleMemberTitle}"
-                                       FontSize="{DynamicResource FS16}"
+                                       FontSize="{DynamicResource FS15}"
                                        FontWeight="SemiBold"
-                                       Foreground="White"/>
+                                       Foreground="{DynamicResource OnAccentBrush}"/>
                             <TextBlock Text="{DynamicResource StartupRoleMemberDescription}"
                                        FontSize="{DynamicResource FS11}"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource OnAccentBrush}"
                                        Opacity="0.92"
                                        TextWrapping="Wrap"
                                        Margin="0,8,0,0"/>

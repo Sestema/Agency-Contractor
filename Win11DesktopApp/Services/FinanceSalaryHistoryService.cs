@@ -161,6 +161,23 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>
+        /// The same as <see cref="LoadSalaryHistoryFromResolvedFolder"/> for many people, in the same order.
+        /// With the local database it is opened once for all of them.
+        /// </summary>
+        public List<List<SalaryHistoryRecord>> LoadSalaryHistoryFromResolvedFolders(IReadOnlyList<(string employeeFolder, string? employeeId)> people)
+        {
+            if (_useLocalDb && _salaryHistoryStorage != null)
+            {
+                return _salaryHistoryStorage
+                    .GetSalaryHistoryMany(people.Select(person => (person.employeeId ?? string.Empty, person.employeeFolder)).ToList())
+                    .Select(DeduplicateSalaryHistoryRecords)
+                    .ToList();
+            }
+
+            return people.Select(person => LoadSalaryHistoryFromResolvedFolder(person.employeeFolder, person.employeeId)).ToList();
+        }
+
         public List<SalaryHistoryRecord> LoadSalaryHistoryFromResolvedFolder(string employeeFolder, string? employeeId = null)
         {
             if (_useLocalDb && _salaryHistoryStorage != null)

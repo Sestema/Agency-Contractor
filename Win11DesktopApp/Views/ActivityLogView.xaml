@@ -34,14 +34,14 @@
 
             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,8,0">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
                 <Border Style="{StaticResource PageHeaderIconBadge}" Background="{DynamicResource WarningBrush}">
                     <TextBlock Text="&#xE81C;" Style="{StaticResource PageHeaderIconText}"/>
                 </Border>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource BtnActivityLog}" FontSize="{DynamicResource FS20}" Style="{StaticResource PageHeaderTitleText}"/>
-                    <TextBlock FontSize="{DynamicResource FS10}"
+                    <TextBlock Text="{DynamicResource BtnActivityLog}" FontSize="{DynamicResource FS18}" Style="{StaticResource PageHeaderTitleText}"/>
+                    <TextBlock FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                Margin="0,1,0,0">
                         <Run Text="{Binding FilteredCount}"/>
@@ -58,7 +58,7 @@
                         Height="34"
                         Margin="0,0,6,0"
                         ToolTip="{DynamicResource ActLogExport}">
-                    <TextBlock Text="&#xE8A1;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="&#xE8A1;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource AccentBrush}"/>
                 </Button>
                 <Button Command="{Binding ClearAllCommand}"
                         Style="{StaticResource ToolbarIconButton}"
@@ -66,14 +66,14 @@
                         Height="34"
                         Margin="0,0,6,0"
                         ToolTip="{DynamicResource ActLogClearAll}">
-                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorBrush}"/>
+                    <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorBrush}"/>
                 </Button>
                 <Button Command="{Binding ClearFilterCommand}"
                         Style="{StaticResource ToolbarIconButton}"
                         Width="34"
                         Height="34"
                         ToolTip="{DynamicResource ActLogClearFilter}">
-                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ForegroundBrush}"/>
+                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ForegroundBrush}"/>
                 </Button>
             </StackPanel>
         </Grid>
@@ -98,7 +98,7 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                    <TextBlock Text="&#xE721;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5"
                                VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBox Grid.Column="1"
@@ -123,7 +123,7 @@
 
                     <TextBlock Grid.Column="0"
                                Text="{DynamicResource ActLogDateFrom}"
-                               FontSize="{DynamicResource FS9}"
+                               FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,6,0"/>
@@ -136,7 +136,7 @@
 
                     <TextBlock Grid.Column="3"
                                Text="{DynamicResource ActLogDateTo}"
-                               FontSize="{DynamicResource FS9}"
+                               FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,6,0"/>
@@ -158,7 +158,7 @@
 
                     <TextBlock Grid.Column="0"
                                Text="{DynamicResource LabelCompany}"
-                               FontSize="{DynamicResource FS9}"
+                               FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                VerticalAlignment="Center"
                                Margin="0,0,6,0"/>
@@ -190,7 +190,7 @@
                                 CommandParameter="{Binding Key}">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
-                                    <Border x:Name="Bd" CornerRadius="13" Padding="{TemplateBinding Padding}"
+                                    <Border x:Name="Bd" CornerRadius="12" Padding="{TemplateBinding Padding}"
                                             BorderThickness="1.5">
                                         <Border.Style>
                                             <Style TargetType="Border">
@@ -199,7 +199,7 @@
                                             </Style>
                                         </Border.Style>
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Icon}" FontFamily="Segoe MDL2 Assets"
+                                            <TextBlock Text="{Binding Icon}" FontFamily="{DynamicResource IconFont}"
                                                        FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -207,7 +207,7 @@
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
-                                            <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FS10}"
+                                            <TextBlock Text="{Binding DisplayName}" FontSize="{DynamicResource FS11}"
                                                        VerticalAlignment="Center">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
@@ -250,7 +250,7 @@
                 <!-- Empty state -->
                 <TextBlock Text="{DynamicResource ActLogEmpty}"
                            HorizontalAlignment="Center" VerticalAlignment="Center"
-                           FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4">
+                           FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Visibility" Value="Visible"/>
@@ -292,7 +292,7 @@
                                 <DataTemplate>
                                     <Border Background="{DynamicResource SurfaceBrush}" Padding="16,10,16,6">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets"
+                                            <TextBlock Text="&#xE787;" FontFamily="{DynamicResource IconFont}"
                                                        FontSize="{DynamicResource FS12}"
                                                        Foreground="{DynamicResource AccentBrush}"
                                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -301,8 +301,8 @@
                                                        Foreground="{DynamicResource ForegroundBrush}"/>
                                             <Border Background="{DynamicResource AccentBrush}" CornerRadius="8"
                                                     Padding="7,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding ItemCount}" FontSize="{DynamicResource FS10}"
-                                                           Foreground="White" FontWeight="Bold"/>
+                                                <TextBlock Text="{Binding ItemCount}" FontSize="{DynamicResource FS11}"
+                                                           Foreground="{DynamicResource OnAccentBrush}" FontWeight="Bold"/>
                                             </Border>
                                         </StackPanel>
                                     </Border>
@@ -361,7 +361,7 @@
                                                 </Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                        <TextBlock FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -418,7 +418,7 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="{Binding DisplayDescription}" FontSize="{DynamicResource FS12}"
                                                    Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
-                                        <TextBlock Text="{Binding DisplayDetails}" FontSize="{DynamicResource FS10}"
+                                        <TextBlock Text="{Binding DisplayDetails}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,3,0,0"
                                                    TextWrapping="Wrap">
                                             <TextBlock.Style>
@@ -433,7 +433,7 @@
                                             </TextBlock.Style>
                                         </TextBlock>
                                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
-                                            <TextBlock Text="{Binding FirmName}" FontSize="{DynamicResource FS10}"
+                                            <TextBlock Text="{Binding FirmName}" FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5"/>
                                             <Button Margin="6,0,0,0" Cursor="Hand" Background="Transparent" BorderThickness="0" Padding="0"
                                                     Command="{Binding DataContext.OpenEmployeeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -441,7 +441,7 @@
                                                 <Button.Template>
                                                     <ControlTemplate TargetType="Button">
                                                         <TextBlock x:Name="EmpName" Text="{Binding EmployeeName}"
-                                                                   FontSize="{DynamicResource FS10}"
+                                                                   FontSize="{DynamicResource FS11}"
                                                                    Foreground="{DynamicResource AccentBrush}" Opacity="0.8"/>
                                                         <ControlTemplate.Triggers>
                                                             <Trigger Property="IsMouseOver" Value="True">
@@ -504,11 +504,11 @@
                                                 </Style>
                                             </Button.Style>
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE777;" FontFamily="Segoe MDL2 Assets"
+                                                <TextBlock Text="&#xE777;" FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS10}"
                                                            Margin="0,0,5,0"
                                                            VerticalAlignment="Center"/>
-                                                <TextBlock FontSize="{DynamicResource FS10}" VerticalAlignment="Center">
+                                                <TextBlock FontSize="{DynamicResource FS11}" VerticalAlignment="Center">
                                                     <TextBlock.Style>
                                                         <Style TargetType="TextBlock">
                                                             <Setter Property="Text" Value="{DynamicResource ActLogUndo}"/>
@@ -522,7 +522,7 @@
                                                 </TextBlock>
                                             </StackPanel>
                                         </Button>
-                                        <TextBlock Text="{Binding ActorName}" FontSize="{DynamicResource FS10}"
+                                        <TextBlock Text="{Binding ActorName}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Right">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -535,7 +535,7 @@
                                                 </Style>
                                             </TextBlock.Style>
                                         </TextBlock>
-                                        <TextBlock Text="{Binding TimeDisplay}" FontSize="{DynamicResource FS10}"
+                                        <TextBlock Text="{Binding TimeDisplay}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4"
                                                    HorizontalAlignment="Right"/>
                                     </StackPanel>

@@ -38,31 +38,26 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <Border Grid.Column="0"
-                            Width="28"
-                            Height="28"
-                            CornerRadius="8"
+                            Width="26"
+                            Height="26"
+                            CornerRadius="6"
                             Background="{DynamicResource AccentLightBrush}"
                             Margin="0,0,10,0"
                             VerticalAlignment="Center">
-                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" 
-                                   FontSize="14" Foreground="White" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        <TextBlock Text="&#xE99A;" FontFamily="{DynamicResource IconFont}" 
+                                   FontSize="14" Foreground="{DynamicResource AccentDarkBrush}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="AI Template Assistant" FontSize="13" FontWeight="SemiBold"
+                        <TextBlock Text="AI Template Assistant" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                    Foreground="White" VerticalAlignment="Center"/>
                         <TextBlock Text="AI helper for current template"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                   Margin="0,2,0,0"/>
+                                   FontSize="{DynamicResource FS11}"
+                                   Foreground="White" Opacity="0.85"
+                                   Margin="0,1,0,0"/>
                     </StackPanel>
-                    <Button Grid.Column="2"
-                            Click="CloseButton_Click"
-                            Style="{StaticResource ToolbarInlineIconButton}"
-                            Background="{DynamicResource AccentLightBrush}"
-                            BorderBrush="{DynamicResource CardBorderBrush}"
-                            Foreground="White">
-                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="White"/>
-                    </Button>
+                    <Button Grid.Column="2" Click="CloseButton_Click" Content="&#xE8BB;"
+                            Style="{StaticResource AppWindowCloseButton}" Foreground="White"
+                            ToolTip="{DynamicResource DetTooltipClose}" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
 
@@ -75,10 +70,10 @@
                             Padding="10,6"
                             Margin="0,0,8,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="12"
-                                       Foreground="White" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="{DynamicResource AIAnalyzeTemplate}" FontSize="11" FontWeight="SemiBold"
-                                       Foreground="White" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="12"
+                                       Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="{DynamicResource AIAnalyzeTemplate}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Button x:Name="BtnSuggestTags"
@@ -88,10 +83,10 @@
                             Foreground="{DynamicResource WarningChipForegroundBrush}"
                             Padding="10,6">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE8EC;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                            <TextBlock Text="&#xE8EC;" FontFamily="{DynamicResource IconFont}" FontSize="12"
                                        Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBlock Text="{DynamicResource AISuggestTags}" FontSize="11" FontWeight="SemiBold"
+                            <TextBlock Text="{DynamicResource AISuggestTags}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                        Foreground="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Foreground}"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
@@ -119,13 +114,13 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12">
+                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="{DynamicResource FS12}">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding IsUser}" Value="True">
-                                                        <Setter Property="Foreground" Value="White"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -149,7 +144,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBox x:Name="InputBox" Grid.Column="0" 
-                                 FontSize="12" Background="Transparent" BorderThickness="0" Padding="8,6"
+                                 FontSize="{DynamicResource FS12}" Background="Transparent" BorderThickness="0" Padding="8,6"
                                  Foreground="{DynamicResource ForegroundBrush}"
                                  AcceptsReturn="False" TextWrapping="Wrap" MaxLines="3"
                                  KeyDown="InputBox_KeyDown"/>
@@ -160,8 +155,8 @@
                                 Style="{StaticResource FilledActionButton}"
                                 Background="{DynamicResource BrandAiGradientBrush}"
                                 Padding="0">
-                            <TextBlock Text="&#xE724;" FontFamily="Segoe MDL2 Assets" FontSize="13"
-                                       Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE724;" FontFamily="{DynamicResource IconFont}" FontSize="13"
+                                       Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Button>
                     </Grid>
                 </Border>

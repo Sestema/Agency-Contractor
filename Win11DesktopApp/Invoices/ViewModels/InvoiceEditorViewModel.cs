@@ -1352,7 +1352,7 @@ public sealed class InvoiceEditorViewModel : ViewModelBase, ICleanable
 
         var message = string.Format(Res("InvoicesDuplicateNumberConfirm"), _document.Number);
         var title = Res("InvoicesTitle");
-        return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
+        return AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes;
     }
 
     private void EnsureLinkedReceiptDefaults()

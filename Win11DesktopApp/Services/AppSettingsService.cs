@@ -668,7 +668,7 @@ namespace Win11DesktopApp.Services
                     return;
                 }
 
-                MessageBox.Show(message, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(message, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Warning);
             });
         }
 

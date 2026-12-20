@@ -221,7 +221,7 @@ namespace Win11DesktopApp.ViewModels
                     var resolved = ResolveEmployeeFolder(entry.FirmName, entry.EmployeeName);
                     if (resolved == null)
                     {
-                        MessageBox.Show(
+                        AppMessageBox.Show(
                             Res("MsgEmployeeProfileMissing"),
                             Res("TitleWarning"),
                             MessageBoxButton.OK,
@@ -518,7 +518,7 @@ namespace Win11DesktopApp.ViewModels
             var currentProfile = _currentProfileService.CurrentProfile;
             if (currentProfile == null || string.IsNullOrWhiteSpace(currentProfile.ClientId))
             {
-                MessageBox.Show(Res("ConfirmPasswordNoProfile"), Res("ConfirmPasswordTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("ConfirmPasswordNoProfile"), Res("ConfirmPasswordTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
 
@@ -529,7 +529,7 @@ namespace Win11DesktopApp.ViewModels
             var authResult = await _profileAuthService.AuthenticateAsync(currentProfile.ClientId, passwordWindow.EnteredPassword);
             if (!authResult.Success)
             {
-                MessageBox.Show(Res("ConfirmPasswordFailed"), Res("ConfirmPasswordTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("ConfirmPasswordFailed"), Res("ConfirmPasswordTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
             return true;
@@ -542,7 +542,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (!IsTransferUndoEligible(entry, _undoableRestoreOperationIds, DateTime.Now))
             {
-                MessageBox.Show(Res("ActLogUndoUnavailable"), Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("ActLogUndoUnavailable"), Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -550,14 +550,14 @@ namespace Win11DesktopApp.ViewModels
             var check = await Task.Run(() => _historyCleanupService.CheckTransferUndo(entry.RelatedOperationId));
             if (!check.CanUndo)
             {
-                MessageBox.Show(check.Reason, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(check.Reason, Res("TitleWarning"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
             if (!await ConfirmWithPasswordAsync())
                 return;
 
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 string.Format(Res("ActLogUndoTransferConfirmFmt"), check.EmployeeName, check.RestoredFirm, check.OriginalFirm),
                 Res("TitleWarning"),
                 MessageBoxButton.YesNo,
@@ -568,7 +568,7 @@ namespace Win11DesktopApp.ViewModels
             var result = await _historyCleanupService.UndoTransferAsync(entry.RelatedOperationId);
             if (!result.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     string.IsNullOrWhiteSpace(result.Message) ? Res("ActLogUndoFailed") : result.Message,
                     Res("TitleError"),
                     MessageBoxButton.OK,
@@ -628,7 +628,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (!CanUndoArchive(entry))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("ActLogUndoUnavailable"),
                     Res("TitleWarning"),
                     MessageBoxButton.OK,
@@ -639,7 +639,7 @@ namespace Win11DesktopApp.ViewModels
             var currentProfile = _currentProfileService.CurrentProfile;
             if (currentProfile == null || string.IsNullOrWhiteSpace(currentProfile.ClientId))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("ConfirmPasswordNoProfile"),
                     Res("ConfirmPasswordTitle"),
                     MessageBoxButton.OK,
@@ -657,7 +657,7 @@ namespace Win11DesktopApp.ViewModels
             var authResult = await _profileAuthService.AuthenticateAsync(currentProfile.ClientId, passwordWindow.EnteredPassword);
             if (!authResult.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("ConfirmPasswordFailed"),
                     Res("ConfirmPasswordTitle"),
                     MessageBoxButton.OK,
@@ -665,7 +665,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
 
-            var confirm = MessageBox.Show(
+            var confirm = AppMessageBox.Show(
                 Res("ActLogUndoConfirm"),
                 Res("TitleWarning"),
                 MessageBoxButton.YesNo,
@@ -676,7 +676,7 @@ namespace Win11DesktopApp.ViewModels
             var result = await _employeeService.UndoArchiveAsync(entry.RelatedOperationId);
             if (!result.Success)
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     Res("ActLogUndoFailed"),
                     Res("TitleError"),
                     MessageBoxButton.OK,
@@ -696,7 +696,7 @@ namespace Win11DesktopApp.ViewModels
                 relatedOperationId: result.UndoOperationId);
 
             await LoadEntriesAsync();
-            MessageBox.Show(
+            AppMessageBox.Show(
                 Res("ActLogUndoSuccess"),
                 Res("TitleSuccess"),
                 MessageBoxButton.OK,
@@ -755,7 +755,7 @@ namespace Win11DesktopApp.ViewModels
                     "Експортовано журнал дій → Excel",
                     details: BuildExportDetailsForLog(dlg.FileName));
 
-                MessageBox.Show(Res("ActLogExported"), Res("TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("ActLogExported"), Res("TitleSuccess"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
@@ -788,7 +788,7 @@ namespace Win11DesktopApp.ViewModels
 
         private void ClearAllHistory()
         {
-            var result = MessageBox.Show(Res("ActLogClearConfirm"), Res("TitleWarning"),
+            var result = AppMessageBox.Show(Res("ActLogClearConfirm"), Res("TitleWarning"),
                 MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (result != MessageBoxResult.Yes) return;
 

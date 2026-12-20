@@ -42,7 +42,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="11"
+                                CornerRadius="12"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
@@ -75,7 +75,7 @@
                                 Background="{TemplateBinding Background}"
                                 BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="13"
+                                CornerRadius="12"
                                 Padding="{TemplateBinding Padding}"
                                 SnapsToDevicePixels="True">
                             <ContentPresenter VerticalAlignment="Center"/>
@@ -96,7 +96,7 @@
 
         <Style x:Key="MainHeaderUnifiedChip" TargetType="Border">
             <Setter Property="Height" Value="46"/>
-            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="10,0,14,0"/>
             <Setter Property="Background" Value="{DynamicResource HeaderStatChipBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
@@ -218,7 +218,7 @@
 
                 <!-- Center: Search Box -->
                 <Grid Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="{DynamicResource UiSearchW}">
-                    <Border Style="{StaticResource ToolbarSearchContainer}" CornerRadius="20" Padding="6,0"
+                    <Border Style="{StaticResource ToolbarSearchContainer}" CornerRadius="12" Padding="6,0"
                             Height="{DynamicResource UiControlH}">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -226,7 +226,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource UiGlyphMd}"
+                            <TextBlock Grid.Column="0" Text="&#xE721;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource UiGlyphMd}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" Margin="10,0,6,0"/>
                             <TextBox x:Name="GlobalSearchBox" Grid.Column="1" Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
                                      PreviewKeyDown="GlobalSearchBox_PreviewKeyDown"
@@ -259,11 +259,11 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,4,0">
                                 <Button Command="{Binding AISearchCommand}" Style="{StaticResource ToolbarInlineIconButton}"
                                         ToolTip="{DynamicResource AISearchTooltip}">
-                                    <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource PurpleBrush}"/>
+                                    <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource PurpleBrush}"/>
                                 </Button>
                                 <Button Command="{Binding ClearSearchCommand}" Style="{StaticResource ToolbarInlineIconButton}"
                                         Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -301,7 +301,7 @@
                                                                     </Grid.ColumnDefinitions>
                                                                     <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0"
                                                                             Background="{Binding CategoryColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.15}">
-                                                                        <TextBlock Text="{Binding CategoryIcon}" FontFamily="Segoe MDL2 Assets" FontSize="14"
+                                                                        <TextBlock Text="{Binding CategoryIcon}" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                                    Foreground="{Binding CategoryColor, Converter={StaticResource HexToBrush}}"/>
                                                                     </Border>
@@ -311,9 +311,9 @@
                                                                         <TextBlock Text="{Binding Subtitle}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                                    TextTrimming="CharacterEllipsis"/>
                                                                     </StackPanel>
-                                                                    <Border Grid.Column="2" CornerRadius="10" Padding="8,3" VerticalAlignment="Center"
+                                                                    <Border Grid.Column="2" CornerRadius="8" Padding="8,3" VerticalAlignment="Center"
                                                                             Background="{Binding CategoryColor, Converter={StaticResource HexToBrush}, ConverterParameter=0.1}">
-                                                                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FS10}"
+                                                                        <TextBlock Text="{Binding Category}" FontSize="{DynamicResource FS11}"
                                                                                    Foreground="{Binding CategoryColor, Converter={StaticResource HexToBrush}}"/>
                                                                     </Border>
                                                                 </Grid>
@@ -366,7 +366,7 @@
                                AllowsTransparency="True"
                                PopupAnimation="Fade"
                                VerticalOffset="8">
-                            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="18"
+                            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                     MinWidth="360" MaxWidth="440" MaxHeight="460" Padding="12"
                                     Effect="{DynamicResource DialogShadow}">
@@ -387,7 +387,7 @@
                                                   VerticalAlignment="Center"/>
                                         </Border>
                                         <TextBlock Text="{DynamicResource WorkspaceSwitcherTitle}"
-                                                   FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                                                   FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
@@ -421,7 +421,7 @@
                                                                             <ColumnDefinition Width="*"/>
                                                                             <ColumnDefinition Width="Auto"/>
                                                                         </Grid.ColumnDefinitions>
-                                                                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="10" Margin="0,0,10,0"
+                                                                        <Border Grid.Column="0" Width="32" Height="32" CornerRadius="8" Margin="0,0,10,0"
                                                                                 VerticalAlignment="Center"
                                                                                 Background="{Binding DisplayName, Converter={StaticResource NameToColor}}">
                                                                             <TextBlock Text="{Binding DisplayName, Converter={StaticResource FirstCharConverter}}"
@@ -483,7 +483,7 @@
                                 ToolTip="{DynamicResource NotificationsTitle}">
                             <Grid Width="{DynamicResource UiAvatarSm}" Height="{DynamicResource UiAvatarSm}">
                                 <TextBlock Text="&#xEA8F;"
-                                           FontFamily="Segoe MDL2 Assets"
+                                           FontFamily="{DynamicResource IconFont}"
                                            FontSize="{DynamicResource UiNotifIcon}"
                                            Foreground="{DynamicResource ForegroundBrush}"
                                            HorizontalAlignment="Center"
@@ -509,7 +509,7 @@
                             <Border Width="340"
                                     MaxHeight="420"
                                     Padding="12"
-                                    CornerRadius="18"
+                                    CornerRadius="12"
                                     Background="{DynamicResource ContentBackgroundBrush}"
                                     BorderBrush="{DynamicResource CardBorderBrush}"
                                     BorderThickness="1"
@@ -528,7 +528,7 @@
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <TextBlock Text="{DynamicResource NotificationsTitle}"
-                                                   FontSize="{DynamicResource FS16}"
+                                                   FontSize="{DynamicResource FS15}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"
                                                    VerticalAlignment="Center"/>
@@ -606,7 +606,7 @@
                                                     <DataTemplate>
                                                         <Border Margin="0,0,0,8"
                                                                 Padding="10"
-                                                                CornerRadius="14"
+                                                                CornerRadius="12"
                                                                 Background="{DynamicResource CardBackgroundBrush}"
                                                                 BorderBrush="{DynamicResource CardBorderBrush}"
                                                                 BorderThickness="1">
@@ -622,7 +622,7 @@
                                                                         VerticalAlignment="Top"
                                                                         Margin="0,0,10,0">
                                                                     <TextBlock Text="{Binding Icon}"
-                                                                               FontFamily="Segoe MDL2 Assets"
+                                                                               FontFamily="{DynamicResource IconFont}"
                                                                                FontSize="14"
                                                                                Foreground="{DynamicResource SuccessBrush}"
                                                                                HorizontalAlignment="Center"
@@ -642,7 +642,7 @@
                                                                 </StackPanel>
                                                                 <TextBlock Grid.Column="2"
                                                                            Text="{Binding CreatedAtText}"
-                                                                           FontSize="{DynamicResource FS10}"
+                                                                           FontSize="{DynamicResource FS11}"
                                                                            Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                                            Margin="8,2,0,0"
                                                                            VerticalAlignment="Top"/>
@@ -683,7 +683,7 @@
                             Background="{DynamicResource CardBackgroundBrush}"
                             BorderBrush="{DynamicResource CardBorderBrush}"
                             BorderThickness="1"
-                            CornerRadius="18"
+                            CornerRadius="12"
                             Padding="0"
                             SnapsToDevicePixels="True"
                             UseLayoutRounding="True"
@@ -733,7 +733,7 @@
                                 <StackPanel VerticalAlignment="Center" MaxWidth="200"
                                             ToolTip="{Binding SelectedCompanyDisplayName}">
                                     <TextBlock Text="{Binding SelectedCompanyDisplayName}"
-                                               FontSize="{DynamicResource FS14}"
+                                               FontSize="{DynamicResource FS13}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource ForegroundBrush}"
                                                TextTrimming="CharacterEllipsis"/>
@@ -756,7 +756,7 @@
                                     Visibility="{Binding HasSelectedCompany, Converter={StaticResource BoolToVis}}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <!-- Three states: still counting (neutral), no problems (green), has problems (orange) -->
-                                    <Border Width="30" Height="30" CornerRadius="9"
+                                    <Border Width="30" Height="30" CornerRadius="8"
                                             Margin="0,0,9,0" VerticalAlignment="Center">
                                         <Border.Style>
                                             <Style TargetType="Border">
@@ -794,9 +794,9 @@
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource MainStatProblems}"
-                                                   FontSize="{DynamicResource FS10}"
+                                                   FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                                        <TextBlock FontSize="{DynamicResource FS14}"
+                                        <TextBlock FontSize="{DynamicResource FS13}"
                                                    FontWeight="Bold">
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
@@ -827,7 +827,7 @@
                                     VerticalAlignment="Center"
                                     Visibility="{Binding HasSelectedCompany, Converter={StaticResource BoolToVis}}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Border Width="30" Height="30" CornerRadius="9"
+                                    <Border Width="30" Height="30" CornerRadius="8"
                                             Background="#1A3B82F6"
                                             Margin="0,0,9,0" VerticalAlignment="Center">
                                         <Path Data="{StaticResource IconPeople}"
@@ -839,10 +839,10 @@
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource MainStatEmployees}"
-                                                   FontSize="{DynamicResource FS10}"
+                                                   FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                         <TextBlock Text="{Binding SelectedCompanyEmployeesCount}"
-                                                   FontSize="{DynamicResource FS14}"
+                                                   FontSize="{DynamicResource FS13}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource InfoChipForegroundBrush}"/>
                                     </StackPanel>
@@ -878,10 +878,10 @@
                                                            VerticalAlignment="Center"/>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{Binding WeatherDescription}"
-                                                   FontSize="{DynamicResource FS10}"
+                                                   FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                         <TextBlock Text="{Binding WeatherTempText}"
-                                                   FontSize="{DynamicResource FS14}"
+                                                   FontSize="{DynamicResource FS13}"
                                                    FontWeight="Bold"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
                                     </StackPanel>
@@ -895,7 +895,7 @@
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="{Binding CurrentDayText}"
                                                VerticalAlignment="Center"
-                                               FontSize="{DynamicResource FS26}"
+                                               FontSize="{DynamicResource FS24}"
                                                FontWeight="SemiBold"
                                                Foreground="{DynamicResource InfoChipForegroundBrush}"/>
                                     <StackPanel VerticalAlignment="Center" Margin="9,0,0,0">
@@ -912,7 +912,7 @@
                                             Background="{DynamicResource CardBorderBrush}"/>
                                     <TextBlock Text="{Binding CurrentTimeText}"
                                                VerticalAlignment="Center"
-                                               FontSize="{DynamicResource FS16}"
+                                               FontSize="{DynamicResource FS15}"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource ForegroundBrush}"/>
                                 </StackPanel>
@@ -1003,14 +1003,14 @@
                                             Background="{DynamicResource DrawerHeaderIconBackgroundBrush}"
                                             BorderBrush="{DynamicResource DrawerHeaderIconBorderBrush}"
                                             BorderThickness="1" Margin="0,0,14,0">
-                                        <TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS20}"
+                                        <TextBlock Text="&#xE80F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS20}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"
                                                    Foreground="{DynamicResource DrawerHeaderForegroundBrush}"/>
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource DrawerTitle}"
                                                    FontFamily="{DynamicResource AppDisplayFontFamily}"
-                                                   FontSize="{DynamicResource FS20}" FontWeight="SemiBold"
+                                                   FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource DrawerHeaderForegroundBrush}"/>
                                         <TextBlock Text="{DynamicResource MainSelectCompany}"
                                                    FontSize="{DynamicResource FS12}"
@@ -1026,7 +1026,7 @@
                                     <Button.Template>
                                         <ControlTemplate TargetType="Button">
                                             <Border x:Name="CloseBd" Background="Transparent" CornerRadius="8">
-                                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets"
+                                                <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS13}"
                                                            Foreground="{DynamicResource DrawerHeaderCloseForegroundBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -1042,12 +1042,12 @@
                                 </Button>
                             </Grid>
 
-                            <Border Margin="0,14,0,0" CornerRadius="10"
+                            <Border Margin="0,14,0,0" CornerRadius="8"
                                     Background="{DynamicResource DrawerHeaderChipBackgroundBrush}"
                                     BorderBrush="{DynamicResource DrawerHeaderChipBorderBrush}"
                                     BorderThickness="1" Padding="12,8">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE73E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                                    <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                                Foreground="{DynamicResource DrawerHeaderChipIconBrush}"
                                                Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock FontSize="{DynamicResource FS12}" VerticalAlignment="Center">
@@ -1072,7 +1072,7 @@
 
                     <Border Grid.Column="0"
                             Style="{StaticResource ToolbarSearchContainer}"
-                            CornerRadius="10"
+                            CornerRadius="8"
                             Height="38"
                             Margin="0,0,8,0">
                         <Grid Margin="10,0">
@@ -1082,7 +1082,7 @@
                             </Grid.ColumnDefinitions>
                             <TextBlock Grid.Column="0"
                                        Text="&#xE721;"
-                                       FontFamily="Segoe MDL2 Assets"
+                                       FontFamily="{DynamicResource IconFont}"
                                        FontSize="{DynamicResource FS12}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                        VerticalAlignment="Center"
@@ -1139,9 +1139,9 @@
                                             Background="{TemplateBinding Background}"
                                             BorderBrush="{TemplateBinding BorderBrush}"
                                             BorderThickness="{TemplateBinding BorderThickness}"
-                                            CornerRadius="10">
+                                            CornerRadius="8">
                                         <TextBlock Text="&#xE71C;"
-                                                   FontFamily="Segoe MDL2 Assets"
+                                                   FontFamily="{DynamicResource IconFont}"
                                                    FontSize="{DynamicResource FS13}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                    HorizontalAlignment="Center"
@@ -1164,7 +1164,7 @@
                                IsOpen="{Binding IsCompanySortMenuOpen, Mode=TwoWay}"
                                AllowsTransparency="True"
                                PopupAnimation="Fade">
-                            <Border CornerRadius="10" Padding="6"
+                            <Border CornerRadius="8" Padding="6"
                                     Background="{DynamicResource CardBackgroundBrush}"
                                     BorderBrush="{DynamicResource CardBorderBrush}"
                                     BorderThickness="1"
@@ -1175,7 +1175,7 @@
                                 </Border.Effect>
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource MainCompanySortTitle}"
-                                               FontSize="{DynamicResource FS10}"
+                                               FontSize="{DynamicResource FS11}"
                                                Foreground="{DynamicResource MutedForegroundBrush}"
                                                Margin="8,2,8,6"/>
                                     <Button Command="{Binding SetCompanySortCommand}" CommandParameter="Default" Margin="0,0,0,2">
@@ -1322,7 +1322,7 @@
 
                                     <!-- Company info -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource FS14}"
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
                                                    Foreground="{DynamicResource ForegroundBrush}"
                                                    TextTrimming="CharacterEllipsis"/>
                                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -1332,7 +1332,7 @@
                                     </StackPanel>
 
                                     <!-- Chevron -->
-                                    <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" 
+                                    <TextBlock Grid.Column="2" Text="&#xE76C;" FontFamily="{DynamicResource IconFont}" 
                                                FontSize="{DynamicResource FS14}" Foreground="{DynamicResource TertiaryForegroundBrush}" VerticalAlignment="Center"/>
                                 </Grid>
                             </DataTemplate>
@@ -1344,7 +1344,7 @@
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,1,0,0">
                     <Button Command="{Binding OpenAddCompanyDialogCommand}" 
                             Height="46" Cursor="Hand"
-                            Background="{DynamicResource AccentBrush}" Foreground="White" 
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}" 
                             BorderThickness="0" HorizontalContentAlignment="Center">
                         <Button.Template>
                             <ControlTemplate TargetType="Button">
@@ -1366,9 +1366,9 @@
                             </ControlTemplate>
                         </Button.Template>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" 
+                            <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" 
                                        Margin="0,0,10,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource BtnAddNewCompany}" FontSize="{DynamicResource FS14}" 
+                            <TextBlock Text="{DynamicResource BtnAddNewCompany}" FontSize="{DynamicResource FS13}" 
                                        FontWeight="SemiBold" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -1401,7 +1401,7 @@
             </Border>
             <Border Background="{DynamicResource ContentBackgroundBrush}"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="16" Padding="24" MaxWidth="460"
+                    CornerRadius="12" Padding="24" MaxWidth="460"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="{Binding WorkspaceSwitchTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
@@ -1414,7 +1414,7 @@
                             <TextBlock Text="{DynamicResource WorkspaceConfirmCancel}" FontSize="{DynamicResource FS13}"/>
                         </Button>
                         <Button Command="{Binding ConfirmWorkspaceSwitchCommand}" Style="{StaticResource FilledActionButton}">
-                            <TextBlock Text="{Binding WorkspaceSwitchConfirmText}" FontSize="{DynamicResource FS13}" Foreground="White"/>
+                            <TextBlock Text="{Binding WorkspaceSwitchConfirmText}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource OnAccentBrush}"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>

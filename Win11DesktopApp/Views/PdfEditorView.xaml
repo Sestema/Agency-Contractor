@@ -29,11 +29,11 @@
                 <Button Grid.Column="0" Command="{Binding GoBackCommand}"
                         Style="{StaticResource HeaderBackButton}"
                         Margin="0,0,10,0" ToolTip="{DynamicResource XlsxBack}">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
                 <TextBlock Grid.Column="1" Text="{Binding Title}" 
-                           FontSize="{DynamicResource FS16}" FontWeight="SemiBold" 
+                           FontSize="{DynamicResource FS15}" FontWeight="SemiBold" 
                            Foreground="{DynamicResource ForegroundBrush}"
                            VerticalAlignment="Center"/>
 
@@ -45,7 +45,7 @@
                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                         VerticalAlignment="Center" ToolTip="{DynamicResource AIOverlayBtn}">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE99A;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" 
+                        <TextBlock Text="&#xE99A;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" 
                                    VerticalAlignment="Center" Margin="0,0,4,0"
                                    Foreground="{DynamicResource BrandAiGradientBrush}"/>
                         <TextBlock Text="AI" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
@@ -64,11 +64,11 @@
                 <Button Grid.Column="4"
                         Command="{Binding SaveCommand}"
                         Padding="14,5"
-                        Background="{DynamicResource AccentBrush}" Foreground="White" 
+                        Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}" 
                         BorderThickness="0" FontWeight="SemiBold"
                         VerticalAlignment="Center" Cursor="Hand">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                         <TextBlock Text="{DynamicResource XlsxSave}" FontSize="{DynamicResource FS12}"/>
                     </StackPanel>
                 </Button>
@@ -96,7 +96,7 @@
                             BorderThickness="1"
                             Foreground="{DynamicResource AccentBrush}"
                             Cursor="Hand">
-                        <TextBlock Text="&#xE76B;" FontFamily="Segoe MDL2 Assets"
+                        <TextBlock Text="&#xE76B;" FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS12}"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
@@ -118,7 +118,7 @@
                             BorderThickness="1"
                             Foreground="{DynamicResource AccentBrush}"
                             Cursor="Hand">
-                        <TextBlock Text="&#xE76C;" FontFamily="Segoe MDL2 Assets"
+                        <TextBlock Text="&#xE76C;" FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS12}"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center"
@@ -129,7 +129,7 @@
 
                     <!-- Zoom -->
                     <Button Command="{Binding ZoomOutCommand}" 
-                            Content="&#xE71F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                            Content="&#xE71F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                             Width="26" Height="24" Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource ForegroundBrush}" Cursor="Hand"
                             ToolTip="{DynamicResource PdfZoomOut}"/>
@@ -137,12 +137,12 @@
                                Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
                                Margin="2,0" MinWidth="34" TextAlignment="Center"/>
                     <Button Command="{Binding ZoomInCommand}" 
-                            Content="&#xE8A3;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                            Content="&#xE8A3;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                             Width="26" Height="24" Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource ForegroundBrush}" Cursor="Hand"
                             ToolTip="{DynamicResource PdfZoomIn}"/>
                     <Button Command="{Binding ZoomResetCommand}" 
-                            Content="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}"
+                            Content="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}"
                             Width="22" Height="22" Background="Transparent" BorderThickness="0"
                             Foreground="{DynamicResource SecondaryForegroundBrush}" Cursor="Hand" Margin="2,0,0,0"
                             ToolTip="{DynamicResource PdfZoomReset}"/>
@@ -154,7 +154,7 @@
                                   Width="26" Height="24" Background="Transparent" BorderThickness="1"
                                   BorderBrush="{DynamicResource CardBorderBrush}" Cursor="Hand"
                                   ToolTip="{DynamicResource PdfShowGrid}">
-                        <TextBlock Text="&#xF0E2;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                        <TextBlock Text="&#xF0E2;" FontFamily="{DynamicResource IconFont}" FontSize="12"
                                    Foreground="{DynamicResource ForegroundBrush}"/>
                     </ToggleButton>
 
@@ -163,14 +163,14 @@
                                   Width="26" Height="24" Background="Transparent" BorderThickness="1"
                                   BorderBrush="{DynamicResource CardBorderBrush}" Cursor="Hand"
                                   ToolTip="{DynamicResource PdfSnapGrid}">
-                        <TextBlock Text="&#xE752;" FontFamily="Segoe MDL2 Assets" FontSize="12"
+                        <TextBlock Text="&#xE752;" FontFamily="{DynamicResource IconFont}" FontSize="12"
                                    Foreground="{DynamicResource ForegroundBrush}"/>
                     </ToggleButton>
 
                     <!-- Grid step -->
-                    <TextBlock Text="{DynamicResource PdfGridStep}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource PdfGridStep}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="8,0,3,0"/>
-                    <ComboBox Width="48" Height="22" FontSize="10" VerticalContentAlignment="Center"
+                    <ComboBox Width="48" Height="22" FontSize="{DynamicResource FS11}" VerticalContentAlignment="Center"
                               SelectedItem="{Binding GridSpacingPt}" IsEditable="True">
                         <ComboBox.Items>
                             <system:Double xmlns:system="clr-namespace:System;assembly=mscorlib">6</system:Double>
@@ -185,9 +185,9 @@
 
                     <Border Width="1" Background="{DynamicResource CardBorderBrush}" Margin="10,4"/>
 
-                    <TextBlock Text="{DynamicResource PdfModeLabel}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource PdfModeLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="0,0,4,0"/>
-                    <ComboBox Width="140" Height="24" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="140" Height="24" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               ItemsSource="{Binding AvailablePdfModes}"
                               SelectedValuePath="Key"
                               DisplayMemberPath="Label"
@@ -204,14 +204,14 @@
                             <SolidColorBrush Color="#FFF3E0"/>
                         </Border.Background>
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="10" 
+                            <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="10" 
                                        Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock Text="{DynamicResource PdfEditing}" FontSize="10" Foreground="{DynamicResource WarningBrush}"
+                            <TextBlock Text="{DynamicResource PdfEditing}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}"
                                        VerticalAlignment="Center" Margin="0,0,3,0"/>
-                            <TextBlock Text="{Binding EditingTagLabel}" FontSize="10" Foreground="{DynamicResource WarningBrush}"
+                            <TextBlock Text="{Binding EditingTagLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}"
                                        FontWeight="SemiBold" FontFamily="Consolas" VerticalAlignment="Center"/>
                             <Button Command="{Binding DeselectCommand}" Content="&#xE711;"
-                                    FontFamily="Segoe MDL2 Assets" FontSize="9"
+                                    FontFamily="{DynamicResource IconFont}" FontSize="9"
                                     Width="18" Height="18" Background="Transparent" BorderThickness="0"
                                     Foreground="{DynamicResource WarningBrush}" Cursor="Hand" Margin="6,0,0,0"
                                     ToolTip="{DynamicResource PdfDeselect}"/>
@@ -220,36 +220,36 @@
 
                     <Button Command="{Binding AddInlineTextRowCommand}"
                             Padding="10,3" Margin="0,0,8,0"
-                            Background="{DynamicResource AccentBrush}" Foreground="White"
+                            Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource OnAccentBrush}"
                             BorderThickness="0" Cursor="Hand"
                             ToolTip="{DynamicResource PdfAddInlineTextRow}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource PdfInlineTextRowShort}" FontSize="{DynamicResource FS10}" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource PdfInlineTextRowShort}" FontSize="{DynamicResource FS11}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 
                     <Button Command="{Binding AddFieldCommand}"
                             Padding="10,3" Margin="0,0,8,0"
-                            Background="{DynamicResource AccentDarkBrush}" Foreground="White"
+                            Background="{DynamicResource AccentDarkBrush}" Foreground="{DynamicResource OnAccentBrush}"
                             BorderThickness="0" Cursor="Hand"
                             ToolTip="{DynamicResource PdfAddField}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE74C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="{DynamicResource PdfFieldShort}" FontSize="{DynamicResource FS10}" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE74C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}" Margin="0,0,4,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="{DynamicResource PdfFieldShort}" FontSize="{DynamicResource FS11}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
 
                     <StackPanel Orientation="Horizontal"
                                 Visibility="{Binding IsEditingTemplatePlacement, Converter={StaticResource BoolToVis}}"
                                 Margin="0,0,8,0">
-                        <TextBlock Text="{Binding TemplateEditorLabel}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                        <TextBlock Text="{Binding TemplateEditorLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                    VerticalAlignment="Center" Margin="0,0,4,0"/>
                         <TextBox x:Name="InlineTemplateTextBox"
                                  Width="280"
                                  Text="{Binding InlineTemplateText, UpdateSourceTrigger=PropertyChanged}"
                                  Padding="6,3"
-                                 FontSize="{DynamicResource FS10}"
+                                 FontSize="{DynamicResource FS11}"
                                  SelectionChanged="InlineTemplateTextBox_SelectionChanged"
                                  GotKeyboardFocus="InlineTemplateTextBox_GotKeyboardFocus"
                                  LostKeyboardFocus="InlineTemplateTextBox_LostKeyboardFocus"
@@ -257,9 +257,9 @@
                     </StackPanel>
 
                     <!-- Font size -->
-                    <TextBlock Text="{DynamicResource EditorFontSize}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource EditorFontSize}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="0,0,3,0"/>
-                    <ComboBox Width="50" Height="22" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="50" Height="22" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               SelectedItem="{Binding NewTagFontSize}" IsEditable="True">
                         <ComboBox.Items>
                             <system:Double xmlns:system="clr-namespace:System;assembly=mscorlib">7</system:Double>
@@ -277,16 +277,16 @@
                     </ComboBox>
 
                     <!-- Font family -->
-                    <TextBlock Text="{DynamicResource EditorFontFamily}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource EditorFontFamily}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="8,0,3,0"/>
-                    <ComboBox Width="110" Height="22" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="110" Height="22" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               ItemsSource="{Binding AvailableFonts}"
                               SelectedItem="{Binding NewTagFontFamily}"/>
 
                     <!-- Max width -->
-                    <TextBlock Text="{Binding WidthEditorLabel}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{Binding WidthEditorLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="8,0,3,0"/>
-                    <ComboBox Width="55" Height="22" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="55" Height="22" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               SelectedItem="{Binding NewTagMaxWidth}" IsEditable="True">
                         <ComboBox.Items>
                             <system:Double xmlns:system="clr-namespace:System;assembly=mscorlib">0</system:Double>
@@ -299,10 +299,10 @@
                         </ComboBox.Items>
                     </ComboBox>
 
-                    <TextBlock Text="{DynamicResource PdfFieldHeight}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource PdfFieldHeight}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="8,0,3,0"
                                Visibility="{Binding IsEditingFieldPlacement, Converter={StaticResource BoolToVis}}"/>
-                    <ComboBox Width="55" Height="22" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="55" Height="22" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               SelectedItem="{Binding NewFieldHeight}" IsEditable="True"
                               Visibility="{Binding IsEditingFieldPlacement, Converter={StaticResource BoolToVis}}">
                         <ComboBox.Items>
@@ -317,10 +317,10 @@
                         </ComboBox.Items>
                     </ComboBox>
 
-                    <TextBlock Text="{DynamicResource EditorAlignment}" FontSize="10" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    <TextBlock Text="{DynamicResource EditorAlignment}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                VerticalAlignment="Center" Margin="8,0,3,0"
                                Visibility="{Binding IsEditingFieldPlacement, Converter={StaticResource BoolToVis}}"/>
-                    <ComboBox Width="110" Height="22" VerticalContentAlignment="Center" FontSize="10"
+                    <ComboBox Width="110" Height="22" VerticalContentAlignment="Center" FontSize="{DynamicResource FS11}"
                               ItemsSource="{Binding AvailableTextAlignments}"
                               SelectedValuePath="Key"
                               DisplayMemberPath="Label"
@@ -397,10 +397,10 @@
                             <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" Padding="12,8"
                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1">
                                 <StackPanel>
-                                    <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS14}"
+                                    <TextBlock Text="{DynamicResource EditorTagCatalog}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
                                                Foreground="{DynamicResource ForegroundBrush}"/>
                                     <TextBlock Text="{DynamicResource PdfClickToPlace}"
-                                               FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                               FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                 </StackPanel>
                             </Border>
 
@@ -443,7 +443,7 @@
                                                     <ItemsControl.ItemTemplate>
                                                         <DataTemplate>
                                                             <Border Background="{DynamicResource CardBackgroundBrush}" 
-                                                                    CornerRadius="4" Padding="8,5" Margin="0,0,0,3"
+                                                                    CornerRadius="6" Padding="8,5" Margin="0,0,0,3"
                                                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                                                                 <Grid>
                                                                     <Grid.RowDefinitions>
@@ -467,17 +467,17 @@
                                                                             CommandParameter="{Binding}"
                                                                             Padding="8,2" Margin="4,0,2,0"
                                                                             Background="{DynamicResource AccentBrush}" 
-                                                                            Foreground="White" BorderThickness="0"
+                                                                            Foreground="{DynamicResource OnAccentBrush}" BorderThickness="0"
                                                                             VerticalAlignment="Center" Cursor="Hand"
                                                                             ToolTip="{DynamicResource PdfPlaceTag}">
                                                                         <StackPanel Orientation="Horizontal">
-                                                                            <TextBlock Text="&#xE819;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}" Margin="0,0,3,0" VerticalAlignment="Center"/>
-                                                                            <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS10}"/>
+                                                                            <TextBlock Text="&#xE819;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}" Margin="0,0,3,0" VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS11}"/>
                                                                         </StackPanel>
                                                                     </Button>
 
                                                                     <Button Grid.Row="0" Grid.Column="2" Content="&#xE8C8;"
-                                                                            FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                                                                            FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                                                                             Command="{Binding DataContext.CopyTagCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                             CommandParameter="{Binding}"
                                                                             Width="26" Height="24"
@@ -487,7 +487,7 @@
                                                                             ToolTip="{DynamicResource EditorCopyTag}"/>
 
                                                                     <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                                                               FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                               FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                                FontFamily="Consolas"
                                                                                TextTrimming="CharacterEllipsis"
                                                                                Margin="0,2,0,0">
@@ -542,7 +542,7 @@
                                     <ItemsControl ItemsSource="{Binding AllPlacements}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border CornerRadius="4" Padding="6,3" Margin="0,0,0,2"
+                                                <Border CornerRadius="6" Padding="6,3" Margin="0,0,0,2"
                                                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                                         Cursor="Hand" MouseLeftButtonDown="PlacedTag_Click">
                                                     <Border.Tag>
@@ -576,20 +576,20 @@
                                                             <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource AccentDarkBrush}"
                                                                        TextTrimming="CharacterEllipsis"
                                                                        Text="{Binding DisplayLabel, Mode=OneWay}"/>
-                                                            <TextBlock FontSize="9" Foreground="{DynamicResource SecondaryForegroundBrush}">
+                                                            <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}">
                                                                 <Run Text="P"/><Run Text="{Binding Page, Mode=OneWay}"/>
                                                                 <Run Text=" | "/>
                                                                 <Run Text="{Binding FontSize, StringFormat={}{0}pt, Mode=OneWay}"/>
                                                                 <Run Text=" | "/>
                                                                 <Run Text="{Binding FontFamily, Mode=OneWay}"/>
                                                             </TextBlock>
-                                                            <TextBlock FontSize="9" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                            <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                        Text="{Binding OverlayText, Mode=OneWay}"
                                                                        TextTrimming="CharacterEllipsis"
                                                                        Visibility="{Binding IsTemplatePlacement, Converter={StaticResource BoolToVis}}"/>
                                                         </StackPanel>
                                                         <Button Grid.Column="1" Content="&#xE74D;" 
-                                                                FontFamily="Segoe MDL2 Assets" FontSize="10"
+                                                                FontFamily="{DynamicResource IconFont}" FontSize="10"
                                                                 Command="{Binding DataContext.RemovePlacementCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                 CommandParameter="{Binding}"
                                                                 Width="20" Height="20"
@@ -630,7 +630,7 @@
                                          ScrollViewer.VerticalScrollBarVisibility="Auto"
                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                                     <ListBox.ItemContainerStyle>
-                                        <Style TargetType="ListBoxItem">
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                                             <Setter Property="Padding" Value="0"/>
                                             <Setter Property="Margin" Value="0,0,0,4"/>
                                             <Setter Property="Background" Value="Transparent"/>
@@ -641,7 +641,7 @@
                                     </ListBox.ItemContainerStyle>
                                     <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <Border CornerRadius="4" Padding="8,6"
+                                            <Border CornerRadius="6" Padding="8,6"
                                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                                                     Cursor="Hand" MouseLeftButtonDown="FormField_Click">
                                                 <Border.Style>
@@ -669,17 +669,17 @@
                                                 <StackPanel>
                                                     <TextBlock Text="{Binding PreferredDisplayName}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource AccentDarkBrush}"/>
-                                                    <TextBlock FontSize="9" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,4"
+                                                    <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,4"
                                                                Text="{Binding ContextText}" TextWrapping="Wrap"/>
-                                                    <TextBlock FontSize="9" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,4">
+                                                    <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,1,0,4">
                                                         <Run Text="{DynamicResource PdfFormFieldType}"/>
                                                         <Run Text=": "/>
                                                         <Run Text="{Binding FieldType}"/>
                                                     </TextBlock>
-                                                    <TextBlock FontSize="9" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,4"
+                                                    <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,4"
                                                                Text="{Binding LocationText}"/>
                                                     <TextBox Text="{Binding TemplateText, UpdateSourceTrigger=PropertyChanged}"
-                                                             Padding="6,3" FontSize="{DynamicResource FS10}"
+                                                             Padding="6,3" FontSize="{DynamicResource FS11}"
                                                              SelectionChanged="FormFieldTemplateTextBox_SelectionChanged"
                                                              GotKeyboardFocus="FormFieldTemplateTextBox_GotKeyboardFocus"
                                                              LostKeyboardFocus="FormFieldTemplateTextBox_LostKeyboardFocus"
@@ -732,7 +732,7 @@
                                     <StackPanel Grid.Column="0">
                                         <TextBlock Text="{DynamicResource PdfAiHeader}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
-                                        <TextBlock Text="{DynamicResource PdfAiHint}" FontSize="{DynamicResource FS10}"
+                                        <TextBlock Text="{DynamicResource PdfAiHint}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0" TextWrapping="Wrap"/>
                                     </StackPanel>
                                     <Button Grid.Column="1"
@@ -740,12 +740,12 @@
                                             Padding="10,4"
                                             Margin="8,0,0,0"
                                             Background="{DynamicResource AccentBrush}"
-                                            Foreground="White"
+                                            Foreground="{DynamicResource OnAccentBrush}"
                                             BorderThickness="0"
                                             Cursor="Hand">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xE9CE;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}" Margin="0,0,4,0"/>
-                                            <TextBlock Text="{DynamicResource PdfAiAnalyze}" FontSize="{DynamicResource FS10}"/>
+                                            <TextBlock Text="&#xE9CE;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}" Margin="0,0,4,0"/>
+                                            <TextBlock Text="{DynamicResource PdfAiAnalyze}" FontSize="{DynamicResource FS11}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Grid.Column="2"
@@ -757,7 +757,7 @@
                                             Foreground="{DynamicResource ForegroundBrush}"
                                             Cursor="Hand"
                                             ToolTip="{DynamicResource PdfDeselect}">
-                                        <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}"/>
+                                        <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"/>
                                     </Button>
                                 </Grid>
                             </Border>
@@ -765,7 +765,7 @@
                             <TextBlock Grid.Row="1"
                                        Margin="12,8,12,6"
                                        Text="{Binding AIPdfSuggestionsStatus}"
-                                       FontSize="{DynamicResource FS10}"
+                                       FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                        TextWrapping="Wrap"/>
 
@@ -778,7 +778,7 @@
                                      ScrollViewer.VerticalScrollBarVisibility="Auto"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                             <ListBox.ItemContainerStyle>
-                                <Style TargetType="ListBoxItem">
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
                                     <Setter Property="Padding" Value="0"/>
                                     <Setter Property="Margin" Value="0,0,0,6"/>
                                     <Setter Property="Background" Value="Transparent"/>
@@ -803,41 +803,41 @@
                                                            Foreground="{DynamicResource AccentDarkBrush}"
                                                            TextTrimming="CharacterEllipsis"/>
                                                 <Border DockPanel.Dock="Right"
-                                                        CornerRadius="10"
+                                                        CornerRadius="8"
                                                         Padding="6,2"
                                                         Margin="8,0,0,0"
                                                         Background="{DynamicResource AccentLightBrush}">
                                                     <TextBlock Text="{Binding Confidence}"
-                                                               FontSize="9"
+                                                               FontSize="{DynamicResource FS11}"
                                                                Foreground="{DynamicResource AccentBrush}"
                                                                FontWeight="SemiBold"/>
                                                 </Border>
                                             </DockPanel>
 
-                                            <TextBlock FontSize="9"
+                                            <TextBlock FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                        Margin="0,2,0,4"
                                                        Text="{Binding FieldLocationText}"/>
 
                                             <TextBlock Text="{DynamicResource PdfAiSuggestedText}"
-                                                       FontSize="9"
+                                                       FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                             <TextBlock Text="{Binding SuggestedText}"
-                                                       FontSize="{DynamicResource FS10}"
+                                                       FontSize="{DynamicResource FS11}"
                                                        FontFamily="Consolas"
                                                        Foreground="{DynamicResource ForegroundBrush}"
                                                        TextWrapping="Wrap"
                                                        Margin="0,1,0,4"/>
 
                                             <TextBlock Text="{DynamicResource PdfAiTagsUsed}"
-                                                       FontSize="9"
+                                                       FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                             <ItemsControl ItemsSource="{Binding TagDisplayLines}"
                                                           Margin="0,1,0,4">
                                                 <ItemsControl.ItemTemplate>
                                                     <DataTemplate>
                                                         <TextBlock Text="{Binding}"
-                                                                   FontSize="9"
+                                                                   FontSize="{DynamicResource FS11}"
                                                                    Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                    TextWrapping="Wrap"/>
                                                     </DataTemplate>
@@ -845,10 +845,10 @@
                                             </ItemsControl>
 
                                             <TextBlock Text="{DynamicResource PdfAiReason}"
-                                                       FontSize="9"
+                                                       FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                             <TextBlock Text="{Binding Reason}"
-                                                       FontSize="9"
+                                                       FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource ForegroundBrush}"
                                                        TextWrapping="Wrap"
                                                        Margin="0,1,0,6"/>
@@ -863,16 +863,16 @@
                                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                                         BorderThickness="1"
                                                         Cursor="Hand">
-                                                    <TextBlock Text="{DynamicResource PdfAiIgnore}" FontSize="{DynamicResource FS10}"/>
+                                                    <TextBlock Text="{DynamicResource PdfAiIgnore}" FontSize="{DynamicResource FS11}"/>
                                                 </Button>
                                                 <Button Command="{Binding DataContext.ApplyAIPdfSuggestionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}"
                                                         Padding="8,3"
                                                         Background="{DynamicResource AccentBrush}"
-                                                        Foreground="White"
+                                                        Foreground="{DynamicResource OnAccentBrush}"
                                                         BorderThickness="0"
                                                         Cursor="Hand">
-                                                    <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS10}"/>
+                                                    <TextBlock Text="{DynamicResource EditorInsert}" FontSize="{DynamicResource FS11}"/>
                                                 </Button>
                                             </StackPanel>
                                         </StackPanel>
@@ -898,11 +898,11 @@
                 <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="0,0,16,0">
                     <Border Width="14" Height="14" CornerRadius="2" Margin="0,0,4,0"
                             Background="{DynamicResource AccentLightBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"/>
-                    <TextBlock Text="{DynamicResource PdfTagMarker}" FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
+                    <TextBlock Text="{DynamicResource PdfTagMarker}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" 
                                VerticalAlignment="Center"/>
                 </StackPanel>
                 <TextBlock Grid.Column="1" Text="{Binding CoordinateText}" 
-                           FontSize="{DynamicResource FS10}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontFamily="Consolas"
+                           FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontFamily="Consolas"
                            VerticalAlignment="Center" Margin="0,0,16,0"/>
                 <TextBlock Grid.Column="2" Text="{Binding StatusMessage}" 
                            FontSize="{DynamicResource FS11}" Foreground="{DynamicResource AccentBrush}"

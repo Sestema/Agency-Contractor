@@ -444,7 +444,7 @@ namespace Win11DesktopApp.Views
                 var deleteBtn = new Button
                 {
                     Content = "\uE711",
-                    FontFamily = new FontFamily("Segoe MDL2 Assets"),
+                    FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
                     FontSize = Math.Max(7, scaledFontSize * 0.55),
                     Width = deleteSize,
                     Height = deleteSize,

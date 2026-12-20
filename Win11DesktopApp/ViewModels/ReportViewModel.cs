@@ -2508,7 +2508,7 @@ namespace Win11DesktopApp.ViewModels
             var resolvedFolder = financeService.ResolveEmployeeFolder(row.EmployeeFolder);
             if (!Directory.Exists(resolvedFolder))
             {
-                MessageBox.Show(
+                AppMessageBox.Show(
                     $"{GetString("MsgOpenFolderFail")}\n\n{resolvedFolder}",
                     GetString("TitleWarning"),
                     MessageBoxButton.OK,
@@ -2654,7 +2654,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 LoggingService.LogWarning("ReportViewModel.EnsureExportPathReady", ex.Message);
-                MessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message),
+                AppMessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message),
                     GetString("ReportExportErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
@@ -2860,7 +2860,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (workbook.Worksheets.Count == 0)
                 {
-                    MessageBox.Show(GetString("ReportNoSheets"), GetString("ReportNoSheetsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
+                    AppMessageBox.Show(GetString("ReportNoSheets"), GetString("ReportNoSheetsTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
                     return;
                 }
 
@@ -2874,7 +2874,7 @@ namespace Win11DesktopApp.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message), GetString("ReportExportErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message), GetString("ReportExportErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -3133,7 +3133,7 @@ namespace Win11DesktopApp.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message), GetString("ReportExportErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
+                AppMessageBox.Show(string.Format(GetString("ReportExportError"), ex.Message), GetString("ReportExportErrorTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

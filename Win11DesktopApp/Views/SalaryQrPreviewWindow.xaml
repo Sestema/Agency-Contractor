@@ -5,7 +5,10 @@
         Width="500" SizeToContent="Height" MinHeight="640"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xED14;">
 
     <Grid Margin="24">
         <Grid.RowDefinitions>
@@ -15,24 +18,18 @@
         </Grid.RowDefinitions>
 
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
-            <Border Style="{StaticResource PageHeaderIconBadge}">
-                <TextBlock Text="&#xED14;" FontFamily="Segoe MDL2 Assets" Style="{StaticResource PageHeaderIconText}"/>
-            </Border>
             <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="{DynamicResource FinQrTitle}"
-                           FontSize="{DynamicResource FS18}"
-                           Style="{StaticResource PageHeaderTitleText}"/>
                 <TextBlock x:Name="NameText"
                            FontSize="{DynamicResource FS13}"
                            Foreground="{DynamicResource MutedForegroundBrush}"
-                           Margin="0,4,0,0"
+                           Margin="0"
                            TextWrapping="Wrap"/>
             </StackPanel>
         </StackPanel>
 
         <Border Grid.Row="1" Style="{StaticResource DialogSectionCard}">
             <StackPanel>
-                <TextBlock x:Name="AmountText" FontSize="{DynamicResource FS20}" FontWeight="SemiBold"
+                <TextBlock x:Name="AmountText" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                            Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10"/>
                 <TextBlock x:Name="AccountText" FontSize="{DynamicResource FS13}"
                            Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
@@ -57,7 +54,7 @@
         <Button Grid.Row="2" Click="Close_Click" HorizontalAlignment="Right" Margin="0,16,0,0"
                 Style="{StaticResource FilledActionButton}">
             <TextBlock Text="{DynamicResource BtnDone}" FontSize="{DynamicResource FS13}"
-                       Foreground="White" FontWeight="SemiBold"/>
+                       Foreground="{DynamicResource OnAccentBrush}" FontWeight="SemiBold"/>
         </Button>
     </Grid>
 </Window>

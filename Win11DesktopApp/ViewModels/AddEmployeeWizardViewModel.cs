@@ -642,7 +642,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 LoggingService.LogWarning("AddEmployeeWizardViewModel.OpenCurrentPreviewFile", ex.Message);
-                MessageBox.Show(Res("MsgOpenFileFail"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("MsgOpenFileFail"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 
@@ -923,7 +923,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 LoggingService.LogWarning("AddEmployeeWizardViewModel.UploadDocument",
                     $"Invalid path for '{type}': {ex.Message}");
-                MessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message),
+                AppMessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message),
                     Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
@@ -932,7 +932,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 LoggingService.LogWarning("AddEmployeeWizardViewModel.UploadDocument",
                     $"Source file not found for '{type}': {normalizedPath}");
-                MessageBox.Show(Res("MsgFileNotFound"), Res("TitleWarning"),
+                AppMessageBox.Show(Res("MsgFileNotFound"), Res("TitleWarning"),
                     MessageBoxButton.OK, MessageBoxImage.Warning);
                 return false;
             }
@@ -943,7 +943,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     LoggingService.LogWarning("AddEmployeeWizardViewModel.UploadDocument",
                         $"Source file is empty for '{type}': {normalizedPath}");
-                    MessageBox.Show(Res("MsgOpenFileFail"), Res("TitleError"),
+                    AppMessageBox.Show(Res("MsgOpenFileFail"), Res("TitleError"),
                         MessageBoxButton.OK, MessageBoxImage.Error);
                     return false;
                 }
@@ -952,7 +952,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 LoggingService.LogWarning("AddEmployeeWizardViewModel.UploadDocument",
                     $"Cannot inspect source file for '{type}': {ex.Message}");
-                MessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message),
+                AppMessageBox.Show(string.Format(Res("MsgOpenFileError"), ex.Message),
                     Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
@@ -998,7 +998,7 @@ namespace Win11DesktopApp.ViewModels
             var ext = Path.GetExtension(normalizedPath);
             if (!AllowedExtensions.Contains(ext))
             {
-                MessageBox.Show(Res("DragDropInvalidFormat"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("DragDropInvalidFormat"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
             ProcessUploadedFile(normalizedPath, type);
@@ -1111,7 +1111,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 LoggingService.LogWarning("AddEmployeeWizardViewModel.RotateCurrentImage",
                     $"Image not found for rotate: {sourcePath}");
-                MessageBox.Show(Res("MsgNoImageRotate"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                AppMessageBox.Show(Res("MsgNoImageRotate"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
@@ -1196,7 +1196,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     LoggingService.LogWarning("AddEmployeeWizardViewModel.ApplyCrop",
                         $"Photo source not available for crop: {photoSource}");
-                    MessageBox.Show(Res("MsgDocNotLoaded"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(Res("MsgDocNotLoaded"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
 
@@ -1213,7 +1213,7 @@ namespace Win11DesktopApp.ViewModels
             }
             else
             {
-                MessageBox.Show(Res("MsgCropHint"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgCropHint"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
             }
         }
 
@@ -1230,7 +1230,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (string.IsNullOrEmpty(currentPath) || !File.Exists(currentPath))
             {
-                MessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
+                AppMessageBox.Show(Res("MsgUploadFirst"), Res("MsgHint"), MessageBoxButton.OK, MessageBoxImage.Information);
                 return;
             }
 
@@ -1243,7 +1243,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 var fmt = Res("MsgEditorOpenError");
-                MessageBox.Show(string.Format(fmt, ex.Message),
+                AppMessageBox.Show(string.Format(fmt, ex.Message),
                     Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
@@ -1446,7 +1446,7 @@ namespace Win11DesktopApp.ViewModels
             if (string.IsNullOrEmpty(title))
                 title = "Warning";
 
-            var result = MessageBox.Show(
+            var result = AppMessageBox.Show(
                 lines.ToString().TrimEnd(),
                 title,
                 MessageBoxButton.YesNo,
@@ -1477,7 +1477,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 var msg = Res("MsgWizUnsavedClose") ?? "Є незбережені дані. Закрити без збереження?";
                 var title = Res("MsgWizUnsavedTitle") ?? "Скасувати";
-                if (MessageBox.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                if (AppMessageBox.Show(msg, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;
             }
             Close();
@@ -2409,7 +2409,7 @@ namespace Win11DesktopApp.ViewModels
 
         private static void ShowDocumentProcessingError(string prefix, Exception ex)
         {
-            MessageBox.Show($"{prefix}\n\n{ex.Message}", Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
+            AppMessageBox.Show($"{prefix}\n\n{ex.Message}", Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

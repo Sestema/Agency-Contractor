@@ -8,7 +8,10 @@
         SizeToContent="Height"
         ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8B7;">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -24,17 +27,11 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Style="{StaticResource PageHeaderIconBadge}">
-                            <TextBlock Text="&#xE8B7;" Style="{StaticResource PageHeaderIconText}"/>
-                        </Border>
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource MemberRootFolderTitle}"
-                                       FontSize="{DynamicResource FS24}"
-                                       Style="{StaticResource PageHeaderTitleText}"/>
                             <TextBlock Text="{DynamicResource MemberRootFolderDescription}"
                                        FontSize="{DynamicResource FS12}"
                                        Foreground="{DynamicResource MutedForegroundBrush}"
-                                       Margin="0,3,0,0"
+                                       Margin="0"
                                        TextWrapping="Wrap"/>
                         </StackPanel>
                     </StackPanel>

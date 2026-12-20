@@ -1,6 +1,10 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options">
+    <!-- Icon font for all glyph icons: Windows 11 Fluent icons, with the Windows 10
+         MDL2 font as fallback (same code points). Change icon style here only. -->
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets, Segoe UI Symbol</FontFamily>
+
     <!-- Modern unified module geometries (24x24, frozen StreamGeometry for zero iGPU overhead) -->
 
     <!-- People / Employees: main person + secondary silhouette -->

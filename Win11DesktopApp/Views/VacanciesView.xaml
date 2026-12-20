@@ -42,34 +42,8 @@
             <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
         </Style>
 
-        <Style x:Key="VacSoftButton" TargetType="Button">
-            <Setter Property="Padding" Value="12,6"/>
+        <Style x:Key="VacSoftButton" TargetType="Button" BasedOn="{StaticResource BtnSecondary}">
             <Setter Property="Margin" Value="0,0,6,0"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
-            <Setter Property="Background" Value="{DynamicResource ContentBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="9" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
         </Style>
 
         <!-- Rounded frame for an editable ComboBox; the ComboBox itself draws no border -->
@@ -91,7 +65,7 @@
             </Style.Triggers>
         </Style>
 
-        <Style x:Key="VacEditableCombo" TargetType="ComboBox">
+        <Style x:Key="VacEditableCombo" TargetType="ComboBox" BasedOn="{StaticResource ThemedComboBox}">
             <Setter Property="IsEditable" Value="True"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -211,8 +185,8 @@
 
         <!-- Status pill -->
         <DataTemplate x:Key="VacStatusPill">
-            <Border CornerRadius="9" Padding="8,1" x:Name="Pill" Background="#1A1D9E75">
-                <TextBlock x:Name="PillText" Text="{DynamicResource VacStatusOpen}" FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="#1D9E75"/>
+            <Border CornerRadius="8" Padding="8,1" x:Name="Pill" Background="#1A1D9E75">
+                <TextBlock x:Name="PillText" Text="{DynamicResource VacStatusOpen}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="#1D9E75"/>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFilled}" Value="True">
@@ -250,7 +224,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Command="{Binding GoBackCommand}" Style="{StaticResource HeaderBackButton}" Margin="0,0,10,0">
-                        <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                        <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                     </Button>
                     <Border Style="{StaticResource PageHeaderIconBadge}" Background="#1D9E75">
                         <TextBlock Text="&#xE821;" Style="{StaticResource PageHeaderIconText}"/>
@@ -262,24 +236,24 @@
                 </StackPanel>
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding RefreshCommand}" ToolTip="{DynamicResource VacRefresh}">
-                        <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"/>
+                        <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"/>
                     </Button>
                     <Button Style="{StaticResource VacSoftButton}" Click="ContactButton_Click">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE717;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xE717;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{DynamicResource VacContactButton}"/>
                         </StackPanel>
                     </Button>
                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding ExportListCommand}" Margin="0,0,10,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xEA90;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="&#xEA90;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                             <TextBlock Text="{DynamicResource VacPdfAll}"/>
                         </StackPanel>
                     </Button>
                     <Button Command="{Binding AddCommand}" Style="{StaticResource FilledActionButton}">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}" Foreground="White" Margin="0,0,6,0"/>
-                            <TextBlock Text="{DynamicResource VacAdd}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="White"/>
+                            <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource OnAccentBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="{DynamicResource VacAdd}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -298,7 +272,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"
+                        <TextBlock Text="&#xE721;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
                                    Foreground="{DynamicResource TertiaryForegroundBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox Grid.Column="1" BorderThickness="0" Background="Transparent" VerticalAlignment="Center" VerticalContentAlignment="Center"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
@@ -311,7 +285,7 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Filter}" Value="active">
                                         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -324,7 +298,7 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Filter}" Value="closed">
                                         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -337,7 +311,7 @@
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Filter}" Value="all">
                                         <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                        <Setter Property="Foreground" Value="White"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -420,7 +394,7 @@
                 </Border>
 
                 <!-- DETAILS -->
-                <Border Grid.Column="2" CornerRadius="14" BorderThickness="1" Background="{DynamicResource CardBackgroundBrush}"
+                <Border Grid.Column="2" CornerRadius="12" BorderThickness="1" Background="{DynamicResource CardBackgroundBrush}"
                         BorderBrush="{DynamicResource CardBorderBrush}"
                         Visibility="{Binding HasSelected, Converter={StaticResource BoolToVis}}">
                     <ScrollViewer Style="{StaticResource ThinScroll}" Padding="20,16">
@@ -447,18 +421,18 @@
                                 <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" MaxWidth="420">
                                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             ToolTip="{DynamicResource VacEdit}" Margin="0,0,6,6">
-                                        <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"/>
+                                        <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"/>
                                     </Button>
                                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.ExportPosterCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Margin="0,0,6,6">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xEA90;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="&#xEA90;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{DynamicResource VacPdfPoster}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.ExportImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             ToolTip="{DynamicResource VacImageTip}" Margin="0,0,6,6">
                                         <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                            <TextBlock Text="&#xEB9F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                             <TextBlock Text="{DynamicResource VacImage}"/>
                                         </StackPanel>
                                     </Button>
@@ -491,7 +465,7 @@
                                     </Button>
                                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             ToolTip="{DynamicResource VacDelete}" Margin="0,0,0,6">
-                                        <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
+                                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
                                     </Button>
                                 </WrapPanel>
                             </Grid>
@@ -521,7 +495,7 @@
                             <WrapPanel Margin="0,12,0,0">
                                 <ContentControl Content="{Binding}" ContentTemplate="{StaticResource VacChips}" Margin="0,0,10,6" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,14,6" Visibility="{Binding HasNeededFrom, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="&#xE787;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
+                                    <TextBlock Text="&#xE787;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                VerticalAlignment="Center" Margin="0,0,5,0"/>
                                     <TextBlock FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}">
                                         <Run Text="{DynamicResource VacFrom}"/>
@@ -529,12 +503,12 @@
                                     </TextBlock>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,14,6" Visibility="{Binding HasPay, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="&#xE8C7;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
+                                    <TextBlock Text="&#xE8C7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                VerticalAlignment="Center" Margin="0,0,5,0"/>
                                     <TextBlock Text="{Binding Pay}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,14,6" Visibility="{Binding HasCity, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="&#xE81D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
+                                    <TextBlock Text="&#xE81D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                VerticalAlignment="Center" Margin="0,0,5,0"/>
                                     <TextBlock Text="{Binding City}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}"/>
                                 </StackPanel>
@@ -550,7 +524,7 @@
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{DynamicResource VacNotes}" Style="{StaticResource VacSectionTitle}"/>
-                                <Border CornerRadius="10" Padding="10,8" Background="#14BA7517">
+                                <Border CornerRadius="8" Padding="10,8" Background="#14BA7517">
                                     <TextBlock Text="{Binding Notes}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
                                 </Border>
                             </StackPanel>
@@ -588,12 +562,12 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </Border.Style>
-                                                    <TextBlock Text="{Binding SourceText}" FontSize="{DynamicResource FS10}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                    <TextBlock Text="{Binding SourceText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                                 </Border>
                                                 <Button Grid.Column="4" Style="{StaticResource ToolbarInlineIconButton}" ToolTip="{DynamicResource VacFoundRemove}"
                                                         Command="{Binding DataContext.RemovePersonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                         CommandParameter="{Binding}">
-                                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS10}"/>
+                                                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}"/>
                                                 </Button>
                                             </Grid>
                                         </Border>
@@ -611,7 +585,7 @@
                                 <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="0"
                                         Command="{Binding DataContext.CopyAdCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                     <StackPanel Orientation="Horizontal">
-                                        <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="&#xE8C8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                         <TextBlock Text="{DynamicResource VacAdCopy}"/>
                                     </StackPanel>
                                 </Button>
@@ -665,20 +639,20 @@
                                         <Button Style="{StaticResource VacSoftButton}" Margin="0,0,6,0"
                                                 Command="{Binding DataContext.CopyAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE8C8;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="&#xE8C8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{DynamicResource VacAiImageCopy}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource VacSoftButton}" Margin="0,0,6,0"
                                                 Command="{Binding DataContext.SaveAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                             <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                                <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{DynamicResource VacAiImageSaveAs}"/>
                                             </StackPanel>
                                         </Button>
                                         <Button Style="{StaticResource VacSoftButton}" ToolTip="{DynamicResource VacAiImageDelete}"
                                                 Command="{Binding DataContext.DeleteAiImageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"/>
                                         </Button>
                                     </StackPanel>
                                 </WrapPanel>
@@ -697,7 +671,7 @@
                                     <Run Text="{DynamicResource VacFirmNote}"/>
                                     <Run Text="{Binding FirmName, Mode=OneWay}"/>
                                 </TextBlock>
-                                <Border CornerRadius="10" Padding="10,8" Background="{DynamicResource WindowBackgroundBrush}"
+                                <Border CornerRadius="8" Padding="10,8" Background="{DynamicResource WindowBackgroundBrush}"
                                         BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                                     <TextBlock Text="{Binding DataContext.FirmNote, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
@@ -712,7 +686,7 @@
         <!-- EDITOR OVERLAY -->
         <Grid Panel.ZIndex="100" Visibility="{Binding IsEditorOpen, Converter={StaticResource BoolToVis}}" Style="{StaticResource OverlayFadeInGrid}">
             <Border Background="{DynamicResource OverlayBrush}"/>
-            <Border Style="{StaticResource ModernDialogCard}" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="18"
+            <Border Style="{StaticResource ModernDialogCard}" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     Width="760" MaxHeight="860" Margin="30" VerticalAlignment="Center" HorizontalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                 <Grid DataContext="{Binding Editor}" Margin="24,20">
@@ -855,7 +829,7 @@
                                 <ToggleButton.Template>
                                     <ControlTemplate TargetType="ToggleButton">
                                         <StackPanel Orientation="Horizontal" Background="Transparent">
-                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="10" VerticalAlignment="Center"
+                                            <TextBlock x:Name="Arrow" Text="&#xE76C;" FontFamily="{DynamicResource IconFont}" FontSize="10" VerticalAlignment="Center"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,8,0"/>
                                             <TextBlock x:Name="Caption" Text="{DynamicResource VacNotesBlock}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
@@ -892,7 +866,7 @@
                                 Command="{Binding DataContext.CancelEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                         <Button Grid.Column="2" Style="{StaticResource FilledActionButton}"
                                 Command="{Binding DataContext.SaveEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                            <TextBlock Text="{DynamicResource VacSave}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="White"/>
+                            <TextBlock Text="{DynamicResource VacSave}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                         </Button>
                     </Grid>
                 </Grid>
@@ -902,7 +876,7 @@
         <!-- CONTACT OVERLAY -->
         <Grid Panel.ZIndex="100" Visibility="{Binding IsContactOpen, Converter={StaticResource BoolToVis}}" Style="{StaticResource OverlayFadeInGrid}">
             <Border Background="{DynamicResource OverlayBrush}" MouseLeftButtonDown="ContactOverlay_MouseLeftButtonDown"/>
-            <Border Style="{StaticResource ModernDialogCard}" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="18"
+            <Border Style="{StaticResource ModernDialogCard}" Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
                     Width="440" VerticalAlignment="Center" HorizontalAlignment="Center"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
                 <StackPanel Margin="24,20">
@@ -919,7 +893,7 @@
                         <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone2, UpdateSourceTrigger=PropertyChanged}"/>
                         <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
                                 Command="{Binding RemovePhoneCommand}" CommandParameter="2" ToolTip="{DynamicResource VacContactRemovePhone}">
-                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#E24B4A"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="#E24B4A"/>
                         </Button>
                     </Grid>
                     <Grid Visibility="{Binding IsPhone3Shown, Converter={StaticResource BoolToVis}}">
@@ -930,13 +904,13 @@
                         <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone3, UpdateSourceTrigger=PropertyChanged}"/>
                         <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
                                 Command="{Binding RemovePhoneCommand}" CommandParameter="3" ToolTip="{DynamicResource VacContactRemovePhone}">
-                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="13" Foreground="#E24B4A"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="#E24B4A"/>
                         </Button>
                     </Grid>
                     <Button Style="{StaticResource VacSoftButton}" HorizontalAlignment="Left" Margin="0,-2,0,12" Padding="12,5"
                             Command="{Binding AddPhoneCommand}" Visibility="{Binding CanAddPhone, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="11" VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource VacContactAddPhone}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -947,7 +921,7 @@
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,6,0,0">
                         <Button Style="{StaticResource VacSoftButton}" Content="{DynamicResource BtnCancel}" Margin="0,0,8,0" Padding="16,8" Click="ContactCancel_Click"/>
                         <Button Style="{StaticResource FilledActionButton}" Command="{Binding SaveContactCommand}">
-                            <TextBlock Text="{DynamicResource VacSave}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="White"/>
+                            <TextBlock Text="{DynamicResource VacSave}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource OnAccentBrush}"/>
                         </Button>
                     </StackPanel>
                 </StackPanel>

@@ -59,7 +59,7 @@ public sealed class InvoicesTrashViewModel : ViewModelBase
 
         var title = Res("InvoicesTitle");
         var message = string.Format(Res("InvoicesTrashRestoreConfirm"), item.Number);
-        if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+        if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return;
 
         if (_storageService.RestoreFromTrash(item.Id))
@@ -84,7 +84,7 @@ public sealed class InvoicesTrashViewModel : ViewModelBase
 
         var title = Res("InvoicesTitle");
         var message = string.Format(Res("InvoicesTrashDeleteForeverConfirm"), item.Number);
-        if (MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+        if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
             return;
 
         if (_storageService.DeleteTrashEntryForever(item.Id))

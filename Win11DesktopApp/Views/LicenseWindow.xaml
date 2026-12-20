@@ -6,7 +6,10 @@
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanResizeWithGrip"
         MinWidth="460" MinHeight="500"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8D7;">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
@@ -40,12 +43,12 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource AccentLightBrush}">
-                                        <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                                        <TextBlock Text="&#xE8D7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                                    Foreground="{DynamicResource AccentDarkBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource LicenseAccessStatusTitle}"
-                                                   FontSize="{DynamicResource FS14}"
+                                                   FontSize="{DynamicResource FS13}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
                                         <TextBlock Text="{DynamicResource LicenseAccessStatusDescription}"
@@ -56,7 +59,7 @@
                                 </StackPanel>
                                 <TextBlock x:Name="TxtStatus"
                                            Text="{DynamicResource LicenseChecking}"
-                                           FontSize="{DynamicResource FS16}"
+                                           FontSize="{DynamicResource FS15}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource ErrorBrush}"
                                            TextWrapping="Wrap"/>
@@ -80,12 +83,12 @@
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                     <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource InfoLightBrush}">
-                                        <TextBlock Text="&#xE943;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                                        <TextBlock Text="&#xE943;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                                    Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="{DynamicResource LicenseMachineIdTitle}"
-                                                   FontSize="{DynamicResource FS14}"
+                                                   FontSize="{DynamicResource FS13}"
                                                    FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"/>
                                         <TextBlock Text="{DynamicResource LicenseMachineIdDescription}"
@@ -109,7 +112,7 @@
                     <StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource InfoLightBrush}">
-                                <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}"
+                                <TextBlock Text="&#xE946;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
                                            Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
@@ -129,10 +132,10 @@
                                 Style="{StaticResource FilledActionButton}"
                                 HorizontalAlignment="Stretch">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS15}"
-                                           Foreground="White" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                <TextBlock Text="{DynamicResource LicenseRefreshAccess}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
-                                           Foreground="White" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS15}"
+                                           Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="{DynamicResource LicenseRefreshAccess}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </StackPanel>
@@ -170,9 +173,9 @@
                                     Style="{StaticResource HeaderGhostButton}"
                                     HorizontalAlignment="Stretch">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBlock Text="&#xE8D7;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS15}"
+                                    <TextBlock Text="&#xE8D7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS15}"
                                                VerticalAlignment="Center" Margin="0,0,8,0"/>
-                                    <TextBlock Text="{DynamicResource LicenseSelectLegacyKey}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                                    <TextBlock Text="{DynamicResource LicenseSelectLegacyKey}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
@@ -207,7 +210,7 @@
                                FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource TertiaryForegroundBrush}"/>
                     <TextBlock Text="{DynamicResource LicenseContinueHint}"
-                               FontSize="{DynamicResource FS10}"
+                               FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                Margin="0,2,0,0"/>
                 </StackPanel>

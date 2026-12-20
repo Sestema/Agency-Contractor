@@ -237,7 +237,7 @@ namespace Win11DesktopApp.ViewModels
                     {
                         if (!File.Exists(fullPath))
                         {
-                            MessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            AppMessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
                         _navigationService.NavigateTo(_templateViewModelFactory.CreateXlsxEditor(_firmName, template));
@@ -246,7 +246,7 @@ namespace Win11DesktopApp.ViewModels
                     {
                         if (!File.Exists(fullPath))
                         {
-                            MessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            AppMessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
                         _navigationService.NavigateTo(_templateViewModelFactory.CreatePdfEditor(_firmName, template));
@@ -255,7 +255,7 @@ namespace Win11DesktopApp.ViewModels
                     {
                         if (!File.Exists(fullPath))
                         {
-                            MessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            AppMessageBox.Show(GetString("MsgTemplateNotFound") ?? "Template not found.", GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
                         _pendingTemplateFilePath = fullPath;
@@ -275,7 +275,7 @@ namespace Win11DesktopApp.ViewModels
                     var msgFormat = GetString("MsgConfirmDeleteTemplate") ?? "Ви впевнені, що хочете видалити шаблон '{0}'?";
                     var title = GetString("TitleConfirmDelete") ?? "Підтвердження";
 
-                    var result = MessageBox.Show(string.Format(msgFormat, template.Name),
+                    var result = AppMessageBox.Show(string.Format(msgFormat, template.Name),
                                                  title,
                                                  MessageBoxButton.YesNo,
                                                  MessageBoxImage.Warning);
@@ -292,7 +292,7 @@ namespace Win11DesktopApp.ViewModels
                         }
                         catch (System.Exception ex)
                         {
-                            MessageBox.Show(string.Format(GetString("MsgDeleteError") ?? "Delete error: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                            AppMessageBox.Show(string.Format(GetString("MsgDeleteError") ?? "Delete error: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                         }
                     }
                 }
@@ -335,7 +335,7 @@ namespace Win11DesktopApp.ViewModels
                     var result = _templateService.RenameTemplate(_firmName, _renamingTemplate, newName);
                     if (result == TemplateRenameResult.NameTaken)
                     {
-                        MessageBox.Show(
+                        AppMessageBox.Show(
                             GetString("TplRenameExists") ?? "A template with this name already exists. Choose another name.",
                             GetString("TplRenameTitle") ?? "Rename Template",
                             MessageBoxButton.OK,
@@ -351,7 +351,7 @@ namespace Win11DesktopApp.ViewModels
                 }
                 catch (System.Exception ex)
                 {
-                    MessageBox.Show(string.Format(GetString("MsgRenameError") ?? "Rename error: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(string.Format(GetString("MsgRenameError") ?? "Rename error: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             });
 
@@ -378,7 +378,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (companies.Count == 0)
                 {
-                    MessageBox.Show(
+                    AppMessageBox.Show(
                         GetString("TplCopyNoCompanies") ?? "There are no other companies available for copying the template.",
                         GetString("TitleError") ?? "Error",
                         MessageBoxButton.OK,
@@ -417,7 +417,7 @@ namespace Win11DesktopApp.ViewModels
                 }
                 catch (System.Exception ex)
                 {
-                    MessageBox.Show(string.Format(GetString("MsgOpenFileError") ?? "Could not open file: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
+                    AppMessageBox.Show(string.Format(GetString("MsgOpenFileError") ?? "Could not open file: {0}", ex.Message), GetString("TitleError") ?? "Error", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             });
         }

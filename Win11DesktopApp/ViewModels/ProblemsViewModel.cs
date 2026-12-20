@@ -986,7 +986,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 LoggingService.LogWarning("ProblemsViewModel.EnsureExportPathReady", ex.Message);
-                MessageBox.Show(ResF("ProbPdfExportError", ex.Message), Res("ProbPdfError") ?? "Error",
+                AppMessageBox.Show(ResF("ProbPdfExportError", ex.Message), Res("ProbPdfError") ?? "Error",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
@@ -1230,7 +1230,7 @@ namespace Win11DesktopApp.ViewModels
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ResF("ProbPdfExportError", ex.Message), Res("ProbPdfError") ?? "Error",
+                AppMessageBox.Show(ResF("ProbPdfExportError", ex.Message), Res("ProbPdfError") ?? "Error",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

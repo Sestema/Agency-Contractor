@@ -5,7 +5,10 @@
         Title="{DynamicResource ReplDocTitle}" Width="780" Height="580"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
         MinWidth="650" MinHeight="480"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8AB;">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:ImagePathConverter x:Key="ImagePathConverter"/>
@@ -29,13 +32,13 @@
                 <Border Style="{StaticResource PageHeaderIconBadge}">
                     <TextBlock Text="&#xE8F1;" Style="{StaticResource PageHeaderIconText}"/>
                 </Border>
-                <TextBlock x:Name="TitleBlock" FontSize="{DynamicResource FS20}" Style="{StaticResource PageHeaderTitleText}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TitleBlock" FontSize="{DynamicResource FS18}" Style="{StaticResource PageHeaderTitleText}" VerticalAlignment="Center"/>
             </StackPanel>
 
             <Button Grid.Column="1" x:Name="BtnCancelHeader" Click="BtnCancel_Click"
-                    Style="{StaticResource HeaderGhostButton}"
+                    Style="{StaticResource HeaderBackButton}"
                     Width="36" Height="36">
-                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
             </Button>
         </Grid>
 
@@ -70,14 +73,14 @@
                     <StackPanel x:Name="PagerPanel" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center"
                                 Margin="0,4,0,6" Visibility="Collapsed">
                         <Button x:Name="BtnPrevPage" Click="BtnPrevPage_Click"
-                                Content="&#xE76B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                Content="&#xE76B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                 Width="28" Height="26" Background="Transparent" BorderThickness="0"
                                 Foreground="{DynamicResource ForegroundBrush}" Cursor="Hand"/>
                         <TextBlock x:Name="PageText" Text="1 / 1" VerticalAlignment="Center"
                                    FontSize="{DynamicResource FS12}" Margin="8,0"
                                    Foreground="{DynamicResource ForegroundBrush}"/>
                         <Button x:Name="BtnNextPage" Click="BtnNextPage_Click"
-                                Content="&#xE76C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                                Content="&#xE76C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                 Width="28" Height="26" Background="Transparent" BorderThickness="0"
                                 Foreground="{DynamicResource ForegroundBrush}" Cursor="Hand"/>
                     </StackPanel>
@@ -88,7 +91,7 @@
                                 Style="{StaticResource FilledActionButton}"
                                 Cursor="Hand" FontWeight="SemiBold" ToolTip="{DynamicResource ReplDocUpload}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE898;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE898;" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="{DynamicResource ReplDocUpload}" FontSize="{DynamicResource FS12}"/>
                             </StackPanel>
                         </Button>
@@ -96,7 +99,7 @@
                                 Style="{StaticResource HeaderGhostButton}" Cursor="Hand"
                                 ToolTip="{DynamicResource ReplDocEdit}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                                <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
                                 <TextBlock Text="{DynamicResource ReplDocEdit}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}"/>
                             </StackPanel>
                         </Button>
@@ -104,7 +107,7 @@
                                 Style="{StaticResource DialogAccentSoftButton}" Cursor="Hand"
                                 ToolTip="AI Scan">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE9D9;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="&#xE9D9;" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                                 <TextBlock Text="AI Scan" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"/>
                             </StackPanel>
                         </Button>
@@ -119,7 +122,7 @@
                     <StackPanel x:Name="FieldsPanel" Margin="16">
                         <!-- AI status -->
                         <StackPanel x:Name="AIScanStatusPanel" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed">
-                            <TextBlock x:Name="AIScanSpinner" Text="&#xE895;" FontFamily="Segoe MDL2 Assets"
+                            <TextBlock x:Name="AIScanSpinner" Text="&#xE895;" FontFamily="{DynamicResource IconFont}"
                                        FontSize="14" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"
                                        RenderTransformOrigin="0.5,0.5" Visibility="Collapsed">
                                 <TextBlock.RenderTransform>
@@ -145,10 +148,10 @@
             </Button>
             <Button x:Name="BtnSave" Click="BtnSave_Click" Padding="20,8"
                     Style="{StaticResource FilledActionButton}"
-                    Foreground="White"
+                    Foreground="{DynamicResource OnAccentBrush}"
                     Cursor="Hand" FontWeight="SemiBold">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="13" Margin="0,0,6,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DetBtnSave}" FontSize="{DynamicResource FS13}"/>
                 </StackPanel>
             </Button>

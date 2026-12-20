@@ -25,13 +25,13 @@
 
                 <Button Grid.Column="0" Command="{Binding GoBackCommand}"
                         Style="{StaticResource HeaderBackButton}">
-                    <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
+                    <TextBlock Text="&#xE72B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"/>
                 </Button>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <Border CornerRadius="10" Width="44" Height="44"
+                    <Border CornerRadius="8" Width="44" Height="44"
                             Background="{DynamicResource BrandInfoGradientBrush}">
-                        <TextBlock Text="&#xE8D2;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS20}"
+                        <TextBlock Text="&#xE8D2;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS20}"
                                    Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="{DynamicResource PaySignTitle}" FontSize="{DynamicResource FS24}" FontWeight="SemiBold"
@@ -44,7 +44,7 @@
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
                     CornerRadius="12" Padding="{StaticResource CardInnerPaddingCompact}" Margin="0,0,0,12">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE946;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"
+                    <TextBlock Text="&#xE946;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
                                Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                     <TextBlock Text="{DynamicResource PaySignDesc}" FontSize="{DynamicResource FS13}"
                                Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
@@ -54,7 +54,7 @@
             <!-- Parameters: Month + Agency + Date -->
             <Border Grid.Row="2" Background="{DynamicResource CardBackgroundBrush}"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="14" Padding="{StaticResource CardInnerPadding}" Margin="0,0,0,12">
+                    CornerRadius="12" Padding="{StaticResource CardInnerPadding}" Margin="0,0,0,12">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -70,11 +70,11 @@
                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
                             <ComboBox ItemsSource="{Binding Months}" SelectedItem="{Binding SelectedMonth}"
-                                      Width="70" FontSize="{DynamicResource FS14}" Padding="8,6" Margin="0,0,10,0"/>
-                            <TextBlock Text="/" FontSize="{DynamicResource FS16}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                      Width="70" FontSize="{DynamicResource FS13}" Padding="8,6" Margin="0,0,10,0"/>
+                            <TextBlock Text="/" FontSize="{DynamicResource FS15}" VerticalAlignment="Center" Margin="0,0,10,0"
                                        Foreground="{DynamicResource ForegroundBrush}"/>
                             <ComboBox ItemsSource="{Binding Years}" SelectedItem="{Binding SelectedYear}"
-                                      Width="90" FontSize="{DynamicResource FS14}" Padding="8,6"/>
+                                      Width="90" FontSize="{DynamicResource FS13}" Padding="8,6"/>
                         </StackPanel>
                     </StackPanel>
 
@@ -85,7 +85,7 @@
                         <ComboBox ItemsSource="{Binding Agencies}"
                                   SelectedItem="{Binding SelectedAgency}"
                                   DisplayMemberPath="DisplayName"
-                                  FontSize="{DynamicResource FS14}" Padding="8,6"/>
+                                  FontSize="{DynamicResource FS13}" Padding="8,6"/>
                     </StackPanel>
 
                     <!-- Payment date -->
@@ -93,7 +93,7 @@
                         <TextBlock Text="{DynamicResource PaySignPayDate}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,8"/>
                         <TextBox Text="{Binding PaymentDate, UpdateSourceTrigger=PropertyChanged}"
-                                 FontSize="{DynamicResource FS14}" Padding="10,8"
+                                 FontSize="{DynamicResource FS13}" Padding="10,8"
                                  Background="{DynamicResource WindowBackgroundBrush}"
                                  Foreground="{DynamicResource ForegroundBrush}"
                                  BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
@@ -110,7 +110,7 @@
             <!-- Firms list -->
             <Border Grid.Row="3" Background="{DynamicResource CardBackgroundBrush}"
                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                    CornerRadius="14" Padding="{StaticResource CardInnerPadding}" Margin="0,0,0,12">
+                    CornerRadius="12" Padding="{StaticResource CardInnerPadding}" Margin="0,0,0,12">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -152,7 +152,7 @@
                         <ItemsControl ItemsSource="{Binding Firms}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <Border Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="10"
+                                    <Border Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="8"
                                             Padding="14,10" Margin="0,0,0,5">
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -162,7 +162,7 @@
                                             </Grid.ColumnDefinitions>
                                             <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center"
                                                       Margin="0,0,12,0"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding FirmName}" FontSize="{DynamicResource FS14}" FontWeight="Medium"
+                                            <TextBlock Grid.Column="1" Text="{Binding FirmName}" FontSize="{DynamicResource FS13}" FontWeight="Medium"
                                                        Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
                                             <Border Grid.Column="2" Style="{StaticResource CounterChipBorder}"
                                                     Background="{DynamicResource InfoChipBackgroundBrush}"
@@ -197,14 +197,14 @@
                 <Button Grid.Column="1" Command="{Binding GeneratePdfCommand}" Cursor="Hand">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border x:Name="Bd" CornerRadius="10" Padding="22,12">
+                            <Border x:Name="Bd" CornerRadius="8" Padding="22,12">
                                 <Border.Background>
                                     <DynamicResource ResourceKey="BrandInfoHorizontalGradientBrush"/>
                                 </Border.Background>
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE9F9;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS15}"
+                                    <TextBlock Text="&#xE9F9;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS15}"
                                                Foreground="White" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                    <TextBlock Text="{DynamicResource PaySignGenerate}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                                    <TextBlock Text="{DynamicResource PaySignGenerate}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                Foreground="White" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>

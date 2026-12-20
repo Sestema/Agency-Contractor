@@ -5,7 +5,10 @@
         xmlns:models="clr-namespace:Win11DesktopApp.Models"
         Title="{DynamicResource ScanWindowTitle}" Width="1120" Height="720"
         WindowStartupLocation="CenterOwner" MinWidth="920" MinHeight="620"
-        Background="{DynamicResource WindowBackgroundBrush}">
+        Background="{DynamicResource WindowBackgroundBrush}"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE8A5;">
     <Window.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -33,19 +36,11 @@
 
         <Grid Grid.Row="0" Margin="0,0,0,14">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <Border Style="{StaticResource PageHeaderIconBadge}">
-                    <TextBlock Text="&#xE8A5;" Style="{StaticResource PageHeaderIconText}"/>
-                </Border>
-                <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-                    <TextBlock Text="{DynamicResource ScanWindowTitle}" FontSize="{DynamicResource FS22}" Style="{StaticResource PageHeaderTitleText}"/>
+                <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="{DynamicResource ScanWindowSubtitle}" FontSize="{DynamicResource FS11}"
-                               Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,2,0,0"/>
+                               Foreground="{DynamicResource MutedForegroundBrush}" Margin="0"/>
                 </StackPanel>
             </StackPanel>
-            <Button HorizontalAlignment="Right" Command="{Binding CancelCommand}"
-                    Style="{StaticResource HeaderGhostButton}" Width="36" Height="36">
-                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS14}"/>
-            </Button>
         </Grid>
 
         <Grid Grid.Row="1">
@@ -100,7 +95,7 @@
                         <Button Command="{Binding ScanPageCommand}" Margin="0,0,0,8" Padding="12,10" Cursor="Hand"
                                 Style="{StaticResource FilledActionButton}" IsEnabled="{Binding CanScan}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8A5;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
+                                <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
                                 <TextBlock Text="{DynamicResource ScanBtnScan}" FontSize="{DynamicResource FS12}"/>
                             </StackPanel>
                         </Button>
@@ -108,7 +103,7 @@
                         <Button Command="{Binding ScanViaDialogCommand}" Margin="0,0,0,8" Padding="12,10" Cursor="Hand"
                                 Style="{StaticResource HeaderGhostButton}" IsEnabled="{Binding CanScan}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE7F4;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
+                                <TextBlock Text="&#xE7F4;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
                                 <TextBlock Text="{DynamicResource ScanBtnWindowsScan}" FontSize="{DynamicResource FS12}"/>
                             </StackPanel>
                         </Button>
@@ -116,7 +111,7 @@
                         <Button Command="{Binding ImportFromFileCommand}" Padding="12,10" Cursor="Hand"
                                 Style="{StaticResource HeaderGhostButton}">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE8E5;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
+                                <TextBlock Text="&#xE8E5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Margin="0,0,8,0"/>
                                 <TextBlock Text="{DynamicResource ScanBtnImport}" FontSize="{DynamicResource FS12}"/>
                             </StackPanel>
                         </Button>
@@ -159,11 +154,11 @@
                         </Button>
                         <Button Command="{Binding MovePageUpCommand}" Width="34" Height="34" Margin="0,0,4,0" Cursor="Hand"
                                 Style="{StaticResource ToolbarIconButton}">
-                            <TextBlock Text="&#xE110;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                            <TextBlock Text="&#xE110;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"/>
                         </Button>
                         <Button Command="{Binding MovePageDownCommand}" Width="34" Height="34" Margin="0,0,4,0" Cursor="Hand"
                                 Style="{StaticResource ToolbarIconButton}">
-                            <TextBlock Text="&#xE111;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}"/>
+                            <TextBlock Text="&#xE111;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"/>
                         </Button>
                         <Button Command="{Binding DeletePageCommand}" Padding="10,7" Cursor="Hand"
                                 Style="{StaticResource HeaderGhostButton}"
@@ -180,7 +175,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-                    <TextBlock Grid.Row="0" FontSize="{DynamicResource FS14}" FontWeight="SemiBold"
+                    <TextBlock Grid.Row="0" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10">
                         <Run Text="{DynamicResource ScanPagesTitle}"/>
                         <Run Text=" ("/>
@@ -232,7 +227,7 @@
                     <Button Command="{Binding FinishCommand}" Padding="18,10" Cursor="Hand"
                             Style="{StaticResource FilledActionButton}" FontWeight="SemiBold">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,8,0"/>
+                            <TextBlock Text="&#xE74E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,8,0"/>
                             <TextBlock Text="{DynamicResource ScanBtnFinish}" FontSize="{DynamicResource FS13}"/>
                         </StackPanel>
                     </Button>

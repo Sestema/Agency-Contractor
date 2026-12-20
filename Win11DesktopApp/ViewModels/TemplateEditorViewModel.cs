@@ -48,6 +48,12 @@ namespace Win11DesktopApp.ViewModels
 
         public ObservableCollection<TagGroupViewModel> TagGroups { get; }
 
+        /// <summary>Opens the floating AI assistant; null where the editor runs without one (tests).</summary>
+        internal AiWindowFactory? AiWindowFactory { get; }
+
+        /// <summary>The tags the AI may use: the same as in the catalog on the right.</summary>
+        public IReadOnlyList<TagEntry> AiTags => TagGroups.SelectMany(group => group.Tags).GroupBy(tag => tag.Tag).Select(g => g.First()).ToList();
+
         private string _tagSearchQuery = string.Empty;
         public string TagSearchQuery
         {
@@ -260,8 +266,10 @@ namespace Win11DesktopApp.ViewModels
             TemplateViewModelFactory? templateViewModelFactory = null,
             CompanyService? companyService = null,
             TagCatalogService? tagCatalogService = null,
-            AppSettingsService? appSettingsService = null)
+            AppSettingsService? appSettingsService = null,
+            AiWindowFactory? aiWindowFactory = null)
         {
+            AiWindowFactory = aiWindowFactory;
             _firmName = firmName;
             _template = template;
             _templateService = templateService ?? throw new InvalidOperationException("TemplateService is not initialized.");
@@ -463,7 +471,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (IsDirty)
             {
-                var result = MessageBox.Show(
+                var result = AppMessageBox.Show(
                     Res("EditorUnsavedClose"),
                     Res("EditorUnsavedTitle"),
                     MessageBoxButton.YesNo,

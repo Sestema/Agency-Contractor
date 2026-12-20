@@ -11,7 +11,7 @@
             <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="CornerRadius" Value="12"/>
             <Setter Property="Padding" Value="18"/>
             <Setter Property="Effect" Value="{DynamicResource CardShadow}"/>
         </Style>
@@ -43,7 +43,7 @@
 
         <Border Grid.Row="0"
                 Margin="0,0,0,14"
-                CornerRadius="20"
+                CornerRadius="12"
                 BorderBrush="{DynamicResource CardBorderBrush}"
                 BorderThickness="1">
             <Border.Background>
@@ -67,18 +67,18 @@
                             Padding="10,5"
                             HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource AccentBrush}" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource InvoicesSectionTrash}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="{DynamicResource InvoicesSectionTrash}" FontSize="{DynamicResource FS28}" Style="{StaticResource PageHeaderTitleText}" Margin="0,12,0,0"/>
+                    <TextBlock Text="{DynamicResource InvoicesSectionTrash}" FontSize="{DynamicResource FS24}" Style="{StaticResource PageHeaderTitleText}" Margin="0,12,0,0"/>
                     <TextBlock Text="{DynamicResource InvoicesTrashSubtitle}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,6,0,0" TextWrapping="Wrap"/>
                 </StackPanel>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
                     <Button Command="{Binding RefreshCommand}" Style="{StaticResource FilledActionButton}">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE72C;" FontFamily="Segoe MDL2 Assets" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
+                            <TextBlock Text="&#xE72C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource NewsRefresh}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
@@ -144,7 +144,7 @@
                     VerticalAlignment="Center"
                     MaxWidth="460">
                 <StackPanel>
-                    <TextBlock Text="{DynamicResource InvoicesTrashEmptyTitle}" FontSize="{DynamicResource FS20}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{DynamicResource InvoicesTrashEmptyTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource InvoicesTrashEmptyDescription}"
                                FontSize="{DynamicResource FS13}"
                                TextAlignment="Center"
