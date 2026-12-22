@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Npgsql;
 
 namespace Win11DesktopApp.Services;
 
@@ -22,12 +23,10 @@ public sealed class SharedOperationLockService
 
     public IDisposable? TryAcquire(string operation, TimeSpan timeout)
     {
-        var folder = _folderService.GetLocksFolder();
-        if (string.IsNullOrWhiteSpace(folder))
+        var lockPath = PrepareLockPath(operation);
+        if (lockPath == null)
             return null;
 
-        Directory.CreateDirectory(folder);
-        var lockPath = Path.Combine(folder, Sanitize(operation) + ".lock");
         var deadline = DateTime.UtcNow + timeout;
 
         while (DateTime.UtcNow <= deadline)
@@ -48,12 +47,10 @@ public sealed class SharedOperationLockService
     /// </summary>
     public async Task<IDisposable?> TryAcquireAsync(string operation, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
-        var folder = _folderService.GetLocksFolder();
-        if (string.IsNullOrWhiteSpace(folder))
+        var lockPath = PrepareLockPath(operation);
+        if (lockPath == null)
             return null;
 
-        Directory.CreateDirectory(folder);
-        var lockPath = Path.Combine(folder, Sanitize(operation) + ".lock");
         var deadline = DateTime.UtcNow + timeout;
 
         while (DateTime.UtcNow <= deadline)
@@ -75,8 +72,47 @@ public sealed class SharedOperationLockService
         return null;
     }
 
+    private string? PrepareLockPath(string operation)
+    {
+        if (ServerWorkspace.IsActive)
+            return string.Empty; // the lock is in the database
+
+        var folder = _folderService.GetLocksFolder();
+        if (string.IsNullOrWhiteSpace(folder))
+            return null;
+
+        Directory.CreateDirectory(folder);
+        return Path.Combine(folder, Sanitize(operation) + ".lock");
+    }
+
+    /// <summary>
+    /// PostgreSQL holds the lock as long as this connection is open, so a closed or crashed program never leaves
+    /// one behind.
+    /// </summary>
+    private static NpgsqlConnection? TryLockOnServer(ServerSession server, string operation)
+    {
+        var connection = new NpgsqlConnection(server.DatabaseConnectionString(timeout: 10, commandTimeout: 15, pooling: false, keepAlive: 30));
+        try
+        {
+            connection.Open();
+            using var command = new NpgsqlCommand("SELECT pg_try_advisory_lock(hashtextextended(@operation, 0));", connection);
+            command.Parameters.AddWithValue("operation", operation.ToLowerInvariant());
+            if (command.ExecuteScalar() is true)
+                return connection;
+        }
+        catch (Exception ex) when (ex is NpgsqlException or IOException or TimeoutException)
+        {
+            LoggingService.LogWarning("SharedOperationLockService.TryLockOnServer", ex.Message);
+        }
+        connection.Dispose();
+        return null;
+    }
+
     private IDisposable? TryCreateLock(string lockPath, string operation)
     {
+        if (ServerWorkspace.Current is { } server)
+            return TryLockOnServer(server, operation);
+
         TryRemoveStaleLock(lockPath);
 
         try

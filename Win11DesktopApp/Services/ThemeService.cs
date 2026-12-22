@@ -115,6 +115,8 @@ namespace Win11DesktopApp.Services
                 res.Remove("AccentDarkBrush");
                 res.Remove("AccentLightBrush");
                 res.Remove("OnAccentBrush");
+                res.Remove("RowHoverBrush");
+                res.Remove("RowSelectedBrush");
                 return;
             }
 
@@ -131,6 +133,8 @@ namespace Win11DesktopApp.Services
             res2["AccentDarkBrush"] = new SolidColorBrush(dark);
             res2["AccentLightBrush"] = new SolidColorBrush(light);
             res2["OnAccentBrush"] = new SolidColorBrush(OnAccentFor(baseColor));
+            res2["RowHoverBrush"] = new SolidColorBrush(Color.FromArgb((byte)(isDark ? 0x24 : 0x14), baseColor.R, baseColor.G, baseColor.B));
+            res2["RowSelectedBrush"] = new SolidColorBrush(Color.FromArgb((byte)(isDark ? 0x42 : 0x2A), baseColor.R, baseColor.G, baseColor.B));
         }
 
         /// <summary>

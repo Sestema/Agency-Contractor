@@ -5,6 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
              xmlns:ctrl="clr-namespace:Win11DesktopApp.Controls"
+             xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d" 
              d:DesignHeight="700" d:DesignWidth="900">
 
@@ -211,6 +212,11 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            <!-- Data source: folder or server -->
+            <Border Grid.Row="1" Visibility="{Binding IsServerSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <views:DataSourceCard DataContext="{Binding DataSource}"/>
+            </Border>
+
             <!-- Users & Roles Section -->
             <Border Grid.Row="1" Style="{StaticResource SettingsSectionCard}" Padding="24,22"
                     Visibility="{Binding IsUsersAdminSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
@@ -256,7 +262,7 @@
                                 </StackPanel>
                                 <Border Grid.Column="1"
                                         Padding="10,6"
-                                        CornerRadius="999"
+                                        CornerRadius="8"
                                         Background="{DynamicResource InfoChipBackgroundBrush}"
                                         BorderBrush="{DynamicResource InfoChipForegroundBrush}"
                                         BorderThickness="1"
@@ -475,7 +481,7 @@
                                                            VerticalAlignment="Center"/>
                                                 <Border Grid.Column="2"
                                                         Padding="8,4"
-                                                        CornerRadius="999"
+                                                        CornerRadius="8"
                                                         Background="{DynamicResource SurfaceBrush}"
                                                         BorderBrush="{DynamicResource CardBorderBrush}"
                                                         BorderThickness="1">
@@ -566,7 +572,7 @@
 
                                                 <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Border Padding="8,5"
-                                                            CornerRadius="999"
+                                                            CornerRadius="8"
                                                             Background="{DynamicResource SurfaceBrush}"
                                                             BorderBrush="{DynamicResource CardBorderBrush}"
                                                             BorderThickness="1"
@@ -740,7 +746,7 @@
                         <Border Grid.Column="1" VerticalAlignment="Center"
                                 Background="{DynamicResource WindowBackgroundBrush}"
                                 BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                                CornerRadius="999" Padding="7,5,12,5">
+                                CornerRadius="8" Padding="7,5,12,5">
                             <StackPanel Orientation="Horizontal">
                                 <Ellipse Width="16" Height="16" Fill="{Binding SelectedThemeOption.Wallpaper}"/>
                                 <TextBlock Text="{Binding SelectedThemeOption.Title}" Margin="7,0,8,0"
@@ -1214,7 +1220,7 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
                         <Border Background="{DynamicResource ErrorLightBrush}" CornerRadius="8" Width="36" Height="36" VerticalAlignment="Center">
                             <TextBlock Text="&#xE81C;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS16}"
-                                       Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource HistCleanupTitle}"
@@ -1275,7 +1281,7 @@
 
             <!-- Root Folder Card -->
             <Border Grid.Row="10" Style="{StaticResource SettingsSectionCard}" Padding="20,18"
-                    Visibility="{Binding IsOwnerProgramSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    Visibility="{Binding IsFolderSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -1286,7 +1292,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
                                 <TextBlock Text="&#xED25;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
-                                           Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{DynamicResource LabelRootFolder}" 
@@ -1328,7 +1334,7 @@
                                FontSize="{DynamicResource FS11}" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.5"
                                Margin="0,0,0,8" TextWrapping="Wrap"/>
                     <TextBlock Text="{Binding WorkspaceListStatus}"
-                               FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningBrush}"
+                               FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningTextBrush}"
                                Margin="0,0,0,8" TextWrapping="Wrap"
                                Visibility="{Binding WorkspaceListStatus, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
                     <ItemsControl ItemsSource="{Binding Workspaces}">
@@ -1362,10 +1368,10 @@
                                                        Visibility="{Binding StatusText, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsActive}" Value="True">
-                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -1455,10 +1461,10 @@
                             </StackPanel>
                         </StackPanel>
 
-                        <Border Grid.Column="1" Padding="10,6" CornerRadius="999" BorderThickness="1">
+                        <Border Grid.Column="1" Padding="10,6" CornerRadius="8" BorderThickness="1">
                             <Border.Style>
                                 <Style TargetType="Border">
-                                    <Setter Property="Background" Value="#FFF4F4F4"/>
+                                    <Setter Property="Background" Value="{DynamicResource TagNeutralBackgroundBrush}"/>
                                     <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
                                     <Style.Triggers>
                                         <DataTrigger Binding="{Binding IsGeminiConfigured}" Value="True">
@@ -1472,7 +1478,7 @@
                                 <Ellipse Width="8" Height="8" VerticalAlignment="Center" Margin="0,0,6,0">
                                     <Ellipse.Style>
                                         <Style TargetType="Ellipse">
-                                            <Setter Property="Fill" Value="#9E9E9E"/>
+                                            <Setter Property="Fill" Value="{DynamicResource TagNeutralForegroundBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsGeminiConfigured}" Value="True">
                                                     <Setter Property="Fill" Value="{DynamicResource SuccessBrush}"/>
@@ -1485,11 +1491,11 @@
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Text" Value="{DynamicResource AIStatusNotLoaded}"/>
-                                            <Setter Property="Foreground" Value="#7A7A7A"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TagNeutralForegroundBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsGeminiConfigured}" Value="True">
                                                     <Setter Property="Text" Value="{DynamicResource AIStatusReady}"/>
-                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -1566,7 +1572,7 @@
                                 </StackPanel>
 
                                 <TextBlock Text="{Binding GeminiTestResult}" FontSize="{DynamicResource FS11}"
-                                           Foreground="{DynamicResource SuccessBrush}" Margin="0,8,0,0" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource SuccessTextBrush}" Margin="0,8,0,0" TextWrapping="Wrap"
                                            Visibility="{Binding GeminiTestResult, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
                             </StackPanel>
                         </Border>
@@ -1600,7 +1606,7 @@
 
             <!-- Telegram Bot Section -->
             <Border Grid.Row="12" Style="{StaticResource SettingsSectionCard}" Padding="24,22"
-                    Visibility="{Binding IsServerSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    Visibility="{Binding IsFolderServersSection, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
@@ -1823,7 +1829,7 @@
 
             <!-- Web Panel Section -->
             <Border Grid.Row="13" Style="{StaticResource SettingsSectionCard}" Padding="24,22"
-                    Visibility="{Binding IsServerSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    Visibility="{Binding IsFolderServersSection, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                     <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
@@ -2090,7 +2096,7 @@
                                                 <TextBlock Text="{DynamicResource SettingsProfileLogoutButton}"
                                                            FontSize="{DynamicResource FS12}"
                                                            FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource WarningBrush}"/>
+                                                           Foreground="{DynamicResource WarningTextBrush}"/>
                                             </Button>
                                             <Button Command="{Binding EditProfileCommand}"
                                                     Padding="12,7"
@@ -2164,26 +2170,26 @@
                                         <Border Grid.Column="1"
                                                 VerticalAlignment="Top"
                                                 Padding="12,6"
-                                                CornerRadius="999"
+                                                CornerRadius="8"
                                                 BorderThickness="1"
                                                 Margin="8,0,0,0"
                                                 Visibility="{Binding HasAccessPlan, Converter={StaticResource BooleanToVisibilityConverter}}">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="#FFF6E5"/>
-                                                    <Setter Property="BorderBrush" Value="#F2E0B5"/>
+                                                    <Setter Property="Background" Value="{DynamicResource WarningChipBackgroundBrush}"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource WarningChipBorderBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding AccessPlanCode}" Value="standard">
-                                                            <Setter Property="Background" Value="#EAF2FF"/>
-                                                            <Setter Property="BorderBrush" Value="#D3E3FF"/>
+                                                            <Setter Property="Background" Value="{DynamicResource InfoChipBackgroundBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource InfoChipBorderBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding AccessPlanCode}" Value="pro">
-                                                            <Setter Property="Background" Value="#EAF8ED"/>
-                                                            <Setter Property="BorderBrush" Value="#D4EFD9"/>
+                                                            <Setter Property="Background" Value="{DynamicResource SuccessChipBackgroundBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessChipBorderBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding AccessPlanCode}" Value="business">
-                                                            <Setter Property="Background" Value="#F3E8FF"/>
-                                                            <Setter Property="BorderBrush" Value="#E0CCFF"/>
+                                                            <Setter Property="Background" Value="{DynamicResource TagPurpleBackgroundBrush}"/>
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource TagPurpleBorderBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -2193,16 +2199,16 @@
                                                        FontWeight="Bold">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="#A46A00"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningChipForegroundBrush}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding AccessPlanCode}" Value="standard">
-                                                                <Setter Property="Foreground" Value="#355C8C"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource InfoChipForegroundBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding AccessPlanCode}" Value="pro">
-                                                                <Setter Property="Foreground" Value="#2E7D32"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding AccessPlanCode}" Value="business">
-                                                                <Setter Property="Foreground" Value="#6A1B9A"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource TagPurpleForegroundBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -2292,7 +2298,7 @@
 
                                     <StackPanel>
                                         <Border Padding="12,7"
-                                                CornerRadius="999"
+                                                CornerRadius="8"
                                                 BorderThickness="1"
                                                 Background="{DynamicResource WindowBackgroundBrush}"
                                                 BorderBrush="{DynamicResource CardBorderBrush}"
@@ -2421,10 +2427,10 @@
                             <TextBlock Text="{Binding ProfileStatusMessage}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding ProfileStatusIsError}" Value="True">
-                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
@@ -2437,7 +2443,7 @@
 
             <!-- Database Section -->
             <Border Grid.Row="15" Style="{StaticResource SettingsSectionCard}" Padding="24,22"
-                    Visibility="{Binding IsServerSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    Visibility="{Binding IsFolderServersSection, Converter={StaticResource BooleanToVisibilityConverter}}">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
                         <Border Style="{StaticResource SettingsSectionIconBadge}" Background="{DynamicResource InfoLightBrush}">
@@ -3137,14 +3143,14 @@
                                     <Border Margin="0,12,0,0"
                                             Padding="10,8"
                                             CornerRadius="8"
-                                            BorderBrush="#B91C1C"
+                                            BorderBrush="{DynamicResource ErrorChipBorderBrush}"
                                             BorderThickness="1"
                                             Background="{DynamicResource CardBackgroundBrush}">
                                         <StackPanel>
                                             <TextBlock Text="{DynamicResource SettingsRepeatMigrationTitle}"
                                                        FontSize="{DynamicResource FS11}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#F87171"/>
+                                                       Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
                                             <TextBlock Text="{DynamicResource SettingsRepeatMigrationDesc}"
                                                        Margin="0,4,0,8"
                                                        FontSize="{DynamicResource FS11}"
@@ -3158,7 +3164,7 @@
                                                 <TextBlock Text="{Binding ReplacePostgresFromSqliteActionText}"
                                                            FontSize="{DynamicResource FS12}"
                                                            FontWeight="SemiBold"
-                                                           Foreground="#B91C1C"/>
+                                                           Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
                                             </Button>
                                         </StackPanel>
                                     </Border>
@@ -3205,13 +3211,13 @@
                                     Padding="12,10"
                                     CornerRadius="12"
                                     Background="{DynamicResource SurfaceBrush}"
-                                    BorderBrush="#B91C1C"
+                                    BorderBrush="{DynamicResource ErrorChipBorderBrush}"
                                     BorderThickness="1">
                                 <StackPanel>
                                     <TextBlock Text="{DynamicResource SettingsPostgresResetTitle}"
                                                FontSize="{DynamicResource FS12}"
                                                FontWeight="SemiBold"
-                                               Foreground="#F87171"/>
+                                               Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
                                     <TextBlock Text="{Binding PostgresResetHint}"
                                                Margin="0,4,0,10"
                                                FontSize="{DynamicResource FS11}"
@@ -3225,7 +3231,7 @@
                                             <TextBlock Text="{DynamicResource SettingsPostgresResetButton}"
                                                        FontSize="{DynamicResource FS12}"
                                                        FontWeight="SemiBold"
-                                                       Foreground="#B91C1C"/>
+                                                       Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
                                         </Button>
                                         <TextBlock Text="{Binding PostgresResetStatus}"
                                                    Margin="12,0,0,0"
@@ -3284,7 +3290,7 @@
                                                        Foreground="{DynamicResource MutedForegroundBrush}"/>
                                             <Border Margin="8,0,0,0"
                                                     Padding="10,4"
-                                                    CornerRadius="999"
+                                                    CornerRadius="8"
                                                     BorderThickness="1">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
@@ -3300,8 +3306,8 @@
                                                                 <Setter Property="BorderBrush" Value="{DynamicResource SuccessChipBorderBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding AccessPlanCode}" Value="business">
-                                                                <Setter Property="Background" Value="#F3E8FF"/>
-                                                                <Setter Property="BorderBrush" Value="#E0CCFF"/>
+                                                                <Setter Property="Background" Value="{DynamicResource TagPurpleBackgroundBrush}"/>
+                                                                <Setter Property="BorderBrush" Value="{DynamicResource TagPurpleBorderBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -3320,7 +3326,7 @@
                                                                     <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding AccessPlanCode}" Value="business">
-                                                                    <Setter Property="Foreground" Value="#6A1B9A"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource TagPurpleForegroundBrush}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -3703,7 +3709,7 @@
 
                         <TextBlock Text="{Binding BusinessUserEditorStatus}"
                                    FontSize="{DynamicResource FS12}"
-                                   Foreground="{DynamicResource WarningBrush}"
+                                   Foreground="{DynamicResource WarningTextBrush}"
                                    TextWrapping="Wrap"
                                    Visibility="{Binding BusinessUserEditorStatus, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
                     </StackPanel>
@@ -3795,8 +3801,8 @@
                                             <StackPanel Orientation="Horizontal"
                                                         Visibility="{Binding IsHidingBlocked, Converter={StaticResource BooleanToVisibilityConverter}}">
                                                 <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="11"
-                                                           Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,2,4,0"/>
-                                                <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}" Margin="0,2,0,0">
+                                                           Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="0,2,4,0"/>
+                                                <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningTextBrush}" Margin="0,2,0,0">
                                                     <Run Text="{DynamicResource SettingsFirmsHasEmployees}"/>
                                                     <Run Text="{Binding ActiveEmployeeCount, Mode=OneWay}"/>
                                                     <Run Text="{DynamicResource SettingsFirmsEmployeesCount}"/>

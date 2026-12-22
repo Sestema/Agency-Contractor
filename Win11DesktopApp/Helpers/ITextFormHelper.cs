@@ -35,7 +35,7 @@ namespace Win11DesktopApp.Helpers
             PdfReader? reader = null;
             try
             {
-                reader = new PdfReader(pdfPath);
+                reader = new PdfReader(ServerWorkspace.LocalPath(pdfPath));
                 var form = reader.AcroFields;
                 if (form?.Fields == null || form.Fields.Count == 0)
                 {
@@ -112,7 +112,7 @@ namespace Win11DesktopApp.Helpers
             var succeeded = false;
             try
             {
-                reader = new PdfReader(templatePath);
+                reader = new PdfReader(ServerWorkspace.LocalPath(templatePath));
                 output = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.Read);
                 createdOutput = true;
                 stamper = new PdfStamper(reader, output);
@@ -184,7 +184,7 @@ namespace Win11DesktopApp.Helpers
             var succeeded = false;
             try
             {
-                reader = new PdfReader(templatePath);
+                reader = new PdfReader(ServerWorkspace.LocalPath(templatePath));
                 var probe = reader.AcroFields;
                 if (probe?.Fields == null || probe.Fields.Count == 0)
                 {

@@ -6,7 +6,9 @@
              xmlns:invModels="clr-namespace:Win11DesktopApp.Invoices.Models"
              mc:Ignorable="d"
              d:DesignHeight="760"
-             d:DesignWidth="1100">
+             d:DesignWidth="1100"
+             xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <Style x:Key="InvoicesSurfaceCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
@@ -34,7 +36,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ListBoxItem">
                         <Border x:Name="TabBorder"
-                                Background="#0A26A69A"
+                                Background="{DynamicResource SurfaceBrush}"
                                 BorderBrush="Transparent"
                                 BorderThickness="0"
                                 CornerRadius="12"
@@ -43,13 +45,13 @@
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
+                            </Trigger>
                             <Trigger Property="IsSelected" Value="True">
                                 <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource AccentBrush}"/>
                                 <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                 <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="TabBorder" Property="Background" Value="#1426A69A"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -67,16 +69,10 @@
             <Setter Property="Padding" Value="14,7"/>
         </Style>
 
-        <Style x:Key="InvoicesActionMiniButton" TargetType="Button" BasedOn="{StaticResource HeaderGhostButton}">
-            <Setter Property="Padding" Value="8,5"/>
-            <Setter Property="Margin" Value="0,0,6,0"/>
-            <Setter Property="MinWidth" Value="0"/>
-        </Style>
-
         <Style x:Key="InvoicesGridRowStyle" TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}"/>
 
         <Style x:Key="InvoicesHeaderStatCard" TargetType="Border">
-            <Setter Property="Background" Value="#80FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="CornerRadius" Value="12"/>
@@ -97,14 +93,8 @@
                 Margin="0,0,0,12"
                 CornerRadius="12"
                 BorderBrush="Transparent"
-                BorderThickness="0">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FFF7FBFA" Offset="0"/>
-                    <GradientStop Color="#FFF1F8F6" Offset="0.6"/>
-                    <GradientStop Color="#FFEAF4F1" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
+                BorderThickness="0"
+            Background="{DynamicResource CardBackgroundBrush}">
             <Grid Margin="14">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -112,10 +102,10 @@
                 </Grid.ColumnDefinitions>
 
                 <StackPanel Grid.Column="0">
-                    <Border Background="#1426A69A"
+                    <Border Background="{DynamicResource AccentLightBrush}"
                             BorderBrush="Transparent"
                             BorderThickness="0"
-                            CornerRadius="999"
+                            CornerRadius="8"
                             Padding="10,5"
                             HorizontalAlignment="Left">
                         <StackPanel Orientation="Horizontal">
@@ -273,7 +263,7 @@
                                 Height="34"
                                 Margin="0,0,10,0"/>
 
-                    <Border Grid.Column="4" Background="#80FFFFFF" BorderBrush="Transparent" BorderThickness="0" CornerRadius="12" Padding="10,8" Margin="0,0,10,0">
+                    <Border Grid.Column="4" Background="{DynamicResource SurfaceBrush}" BorderBrush="Transparent" BorderThickness="0" CornerRadius="12" Padding="10,8" Margin="0,0,10,0">
                         <StackPanel>
                             <TextBlock Text="{DynamicResource InvoicesFilterYear}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                             <TextBlock Text="{Binding FilteredCount}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
@@ -299,6 +289,7 @@
                           CanUserAddRows="False"
                           CanUserDeleteRows="False"
                           CanUserResizeRows="False"
+                          h:AdaptiveColumns.Enabled="True"
                           IsReadOnly="True"
                           HeadersVisibility="Column"
                           GridLinesVisibility="Horizontal"
@@ -314,13 +305,13 @@
                         <StaticResource ResourceKey="InvoicesGridCellStyle"/>
                     </DataGrid.CellStyle>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnNumber}" Binding="{Binding Number}" Width="150"/>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnSupplier}" Binding="{Binding SupplierName}" Width="*"/>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnCustomer}" Binding="{Binding CustomerName}" Width="*"/>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnAmount}" Binding="{Binding TotalLabel}" Width="130"/>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnIssueDate}" Binding="{Binding IssueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="120"/>
-                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnDueDate}" Binding="{Binding DueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="120"/>
-                        <DataGridTemplateColumn Header="{DynamicResource InvoicesColumnStatus}" Width="128">
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnNumber}" Binding="{Binding Number}" Width="100*" MinWidth="84" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnSupplier}" Binding="{Binding SupplierName}" Width="150*" MinWidth="98" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnCustomer}" Binding="{Binding CustomerName}" Width="150*" MinWidth="84" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnAmount}" Binding="{Binding TotalLabel}" Width="125*" MinWidth="118" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnIssueDate}" Binding="{Binding IssueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="100*" MinWidth="92" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTextColumn Header="{DynamicResource InvoicesColumnDueDate}" Binding="{Binding DueDate, StringFormat={}{0:dd.MM.yyyy}}" Width="100*" MinWidth="90" ElementStyle="{StaticResource TableCellText}"/>
+                        <DataGridTemplateColumn Header="{DynamicResource InvoicesColumnStatus}" Width="125*" MinWidth="118">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
                                     <Border>
@@ -363,36 +354,35 @@
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                        <DataGridTemplateColumn Header="{DynamicResource InvoicesColumnActions}" Width="340">
+                        <DataGridTemplateColumn Header="{DynamicResource InvoicesColumnActions}" Width="164" MinWidth="164" CanUserResize="False">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <WrapPanel>
+                                    <StackPanel Orientation="Horizontal">
                                         <Button Command="{Binding DataContext.OpenDocumentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}"
-                                                Style="{StaticResource InvoicesActionMiniButton}">
-                                            <TextBlock Text="{DynamicResource InvoicesActionEdit}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"/>
+                                                ToolTip="{DynamicResource InvoicesActionEdit}"
+                                                Style="{StaticResource TableActionButton}">
+                                            <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" Foreground="{DynamicResource ForegroundBrush}"/>
                                         </Button>
                                         <Button Command="{Binding DataContext.PreviewDocumentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}"
-                                                Style="{StaticResource InvoicesActionMiniButton}">
-                                            <TextBlock Text="{DynamicResource InvoicesActionPreviewPdf}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"/>
+                                                ToolTip="{DynamicResource InvoicesActionPreviewPdf}"
+                                                Style="{StaticResource TableActionButton}">
+                                            <TextBlock Text="&#xE890;" FontFamily="{DynamicResource IconFont}" Foreground="{DynamicResource ForegroundBrush}"/>
                                         </Button>
                                         <Button Command="{Binding DataContext.DuplicateDocumentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}"
-                                                Style="{StaticResource InvoicesActionMiniButton}">
-                                            <TextBlock Text="{DynamicResource InvoicesActionCopy}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"/>
+                                                ToolTip="{DynamicResource InvoicesActionCopy}"
+                                                Style="{StaticResource TableActionButton}">
+                                            <TextBlock Text="&#xE8C8;" FontFamily="{DynamicResource IconFont}" Foreground="{DynamicResource ForegroundBrush}"/>
                                         </Button>
                                         <Button Command="{Binding DataContext.MoveToTrashCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}"
-                                                Style="{StaticResource InvoicesActionMiniButton}">
-                                            <TextBlock Text="{DynamicResource InvoicesActionTrash}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"/>
+                                                ToolTip="{DynamicResource InvoicesActionTrash}"
+                                                Style="{StaticResource TableActionButton}">
+                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                         </Button>
-                                        <Button Command="{Binding DataContext.DeleteForeverCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"
-                                                Style="{StaticResource InvoicesActionMiniButton}">
-                                            <TextBlock Text="{DynamicResource InvoicesActionDeleteForever}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"/>
-                                        </Button>
-                                    </WrapPanel>
+                                    </StackPanel>
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
@@ -406,11 +396,7 @@
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
                     MaxWidth="460">
-                <StackPanel>
-                    <TextBlock Text="{DynamicResource InvoicesEmptyTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                    <TextBlock Text="{DynamicResource InvoicesEmptyDescription}" FontSize="{DynamicResource FS13}" TextAlignment="Center"
-                               Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,10,0,0" TextWrapping="Wrap"/>
-                </StackPanel>
+                <controls:EmptyState Glyph="&#xE8A5;" Title="{DynamicResource InvoicesEmptyTitle}" Description="{DynamicResource InvoicesEmptyDescription}"/>
             </Border>
         </Grid>
     </Grid>

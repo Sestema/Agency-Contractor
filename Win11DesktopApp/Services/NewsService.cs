@@ -41,7 +41,7 @@ namespace Win11DesktopApp.Services
         {
             var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
             var appFolder = System.IO.Path.Combine(appData, "AgencyContractor");
-            System.IO.Directory.CreateDirectory(appFolder);
+            Directory.CreateDirectory(appFolder);
             _cachePath = System.IO.Path.Combine(appFolder, "news-cache.json");
 
             _sources = new List<NewsSourceDefinition>

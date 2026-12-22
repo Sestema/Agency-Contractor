@@ -5,7 +5,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="1000">
+             d:DesignHeight="600" d:DesignWidth="1000"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
@@ -209,27 +210,7 @@
             <Grid Visibility="{Binding IsEditorLoading, Converter={StaticResource BoolToVis}}"
                   Grid.ColumnSpan="3">
                 <Border Background="{DynamicResource OverlayBrush}" CornerRadius="12" Opacity="0.38"/>
-                <Border HorizontalAlignment="Center"
-                        VerticalAlignment="Center"
-                        Padding="20,16"
-                        CornerRadius="12"
-                        Background="{DynamicResource ContentBackgroundBrush}"
-                        BorderBrush="{DynamicResource CardBorderBrush}"
-                        BorderThickness="1">
-                    <StackPanel Orientation="Horizontal">
-                        <ProgressBar Width="72"
-                                     Height="6"
-                                     IsIndeterminate="True"
-                                     Foreground="{DynamicResource AccentBrush}"
-                                     Margin="0,0,10,0"
-                                     VerticalAlignment="Center"/>
-                        <TextBlock Text="{DynamicResource EditorLoading}"
-                                   FontSize="{DynamicResource FS13}"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource ForegroundBrush}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                </Border>
+                <controls:LoadingState Text="{DynamicResource EditorLoading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
         </Grid>
 

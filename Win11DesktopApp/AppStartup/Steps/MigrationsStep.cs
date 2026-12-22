@@ -10,8 +10,11 @@ namespace Win11DesktopApp.AppStartup.Steps
 
         public Task<StartupStepResult> RunAsync(StartupContext ctx, CancellationToken ct)
         {
-            App.RunStartupMigrations();
-            ctx.App.StartStatisticsSession();
+            if (!App.IsServerMode)
+            {
+                App.RunStartupMigrations();
+                ctx.App.StartStatisticsSession();
+            }
             LoggingService.LogInfo("App", "All services initialized");
             ctx.LogStartupPhase("services_initialized");
             return Task.FromResult(StartupStepResult.Continue);

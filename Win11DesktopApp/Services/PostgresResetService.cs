@@ -30,6 +30,9 @@ namespace Win11DesktopApp.Services
 
         public async Task<PostgresResetResult> DropApplicationSchemasAsync(CancellationToken cancellationToken = default)
         {
+            if (ServerWorkspace.IsActive)
+                return new PostgresResetResult { ErrorMessage = ServerWorkspace.Text("ServerErrorNoRight") };
+
             var settings = _settingsService.Settings;
             var databaseName = string.IsNullOrWhiteSpace(settings.PostgresDatabase)
                 ? "agency_db"

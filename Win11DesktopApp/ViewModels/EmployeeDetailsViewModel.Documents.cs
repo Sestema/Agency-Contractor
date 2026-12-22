@@ -28,7 +28,70 @@ namespace Win11DesktopApp.ViewModels
             GenerateStatusMessage = string.Empty;
             var templates = _templateService.GetTemplates(_firmName);
             AvailableTemplates = new ObservableCollection<TemplateEntry>(templates);
+            MadeDocuments = [];
             IsGenerateDialogOpen = true;
+            _ = LoadMadeDocumentsAsync();
+        }
+
+        // ---- Documents already made: found, printed and saved to this PC without the folder ----
+
+        private static readonly string[] MadeDocumentTypes = [".docx", ".doc", ".xlsx", ".xls", ".pdf", ".rtf"];
+
+        private IReadOnlyList<MadeDocument> _madeDocuments = [];
+        public IReadOnlyList<MadeDocument> MadeDocuments
+        {
+            get => _madeDocuments;
+            private set => SetProperty(ref _madeDocuments, value);
+        }
+
+        private async Task LoadMadeDocumentsAsync()
+        {
+            try
+            {
+                var folder = _employeeFolder;
+                // Passport, visa and the like have their own place on the Documents tab.
+                var files = Data.Files ?? new EmployeeFiles();
+                var known = new[] { files.Passport, files.PassportPage2, files.Visa, files.VisaPage2, files.Insurance, files.WorkPermit, files.Photo }
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Select(name => Path.GetFileName(name))
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+                MadeDocuments = await Task.Run(() => FindMadeDocuments(folder, known));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LoggingService.LogWarning("EmployeeDetailsViewModel.LoadMadeDocuments", ex.Message);
+            }
+        }
+
+        internal static List<MadeDocument> FindMadeDocuments(string folder, IReadOnlySet<string> except) =>
+            !Directory.Exists(folder) ? [] : Directory.EnumerateFiles(folder)
+                .Where(path => MadeDocumentTypes.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase)
+                    && !Path.GetFileName(path).StartsWith("~$", StringComparison.Ordinal) // helper file of an open Word
+                    && !except.Contains(Path.GetFileName(path)))
+                .Select(path => new MadeDocument(path, Path.GetFileName(path), File.GetLastWriteTime(path)))
+                .OrderByDescending(document => document.Changed)
+                .ToList();
+
+        private async Task SaveMadeDocumentAsync(MadeDocument? document)
+        {
+            if (document == null || !PolicyService.EnsureExportsAllowed(Res("DetGenMadeSave")))
+                return;
+
+            var extension = Path.GetExtension(document.Path);
+            var dialog = new SaveFileDialog { FileName = document.Name, DefaultExt = extension, Filter = $"{extension.TrimStart('.').ToUpperInvariant()}|*{extension}" };
+            if (dialog.ShowDialog() != true)
+                return;
+
+            try
+            {
+                await Task.Run(() => File.Copy(document.Path, dialog.FileName, overwrite: true));
+                ToastService.Instance.Success(string.Format(Res("DetGenMadeSavedFmt"), Path.GetFileName(dialog.FileName)));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LoggingService.LogWarning("EmployeeDetailsViewModel.SaveMadeDocument", ex.Message);
+                ToastService.Instance.Error(string.Format(Res("MsgErrorFmt"), ex.Message));
+            }
         }
 
         private async Task GenerateDocumentAsync(TemplateEntry? template)
@@ -132,6 +195,7 @@ namespace Win11DesktopApp.ViewModels
             finally
             {
                 IsGenerating = false;
+                await LoadMadeDocumentsAsync();
             }
         }
 
@@ -493,4 +557,7 @@ namespace Win11DesktopApp.ViewModels
             }
         }
     }
+
+    /// <summary>A document in the folder of the employee.</summary>
+    public sealed record MadeDocument(string Path, string Name, DateTime Changed);
 }

@@ -61,7 +61,7 @@
                                            Text="{DynamicResource LicenseChecking}"
                                            FontSize="{DynamicResource FS15}"
                                            FontWeight="SemiBold"
-                                           Foreground="{DynamicResource ErrorBrush}"
+                                           Foreground="{DynamicResource ErrorTextBrush}"
                                            TextWrapping="Wrap"/>
                                 <TextBlock x:Name="TxtStatusDetail"
                                            Text=""
@@ -190,7 +190,7 @@
                                    Foreground="{DynamicResource SecondaryForegroundBrush}"
                                    Margin="0,0,0,6"/>
                         <TextBlock x:Name="TxtResult" Text="" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"
-                                   Foreground="{DynamicResource SuccessBrush}"/>
+                                   Foreground="{DynamicResource SuccessTextBrush}"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

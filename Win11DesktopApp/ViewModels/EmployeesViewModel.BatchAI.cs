@@ -689,11 +689,7 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = item.DocumentPath,
-                    UseShellExecute = true
-                });
+                ServerExplorer.OpenFile(item.DocumentPath);
             }
             catch (Exception ex)
             {

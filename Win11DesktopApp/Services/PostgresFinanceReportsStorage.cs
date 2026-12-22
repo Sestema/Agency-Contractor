@@ -147,7 +147,7 @@ ORDER BY year DESC, month DESC;";
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

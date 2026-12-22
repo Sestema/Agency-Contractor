@@ -6,6 +6,7 @@
              xmlns:primitives="clr-namespace:System.Windows.Controls.Primitives;assembly=PresentationFramework"
              xmlns:system="clr-namespace:System;assembly=mscorlib"
              xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls"
              xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework">
     <Application.Resources>
         <ResourceDictionary>
@@ -458,8 +459,32 @@
                 <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
             </Style>
 
+            <!-- Employee status: an even pill with a dot. Radius is half of the height,
+                 because WPF draws a bigger radius as an oval. -->
+            <Style x:Key="StatusPill" TargetType="Border">
+                <Setter Property="MinHeight" Value="22"/>
+                <Setter Property="CornerRadius" Value="11"/>
+                <Setter Property="Padding" Value="10,0"/>
+                <Setter Property="HorizontalAlignment" Value="Left"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <Style x:Key="StatusPillDot" TargetType="Ellipse">
+                <Setter Property="Width" Value="6"/>
+                <Setter Property="Height" Value="6"/>
+                <Setter Property="Margin" Value="0,0,5,0"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+
+            <Style x:Key="StatusPillText" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
+                <Setter Property="FontWeight" Value="Medium"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            </Style>
+
             <Style x:Key="TableStatusBadge" TargetType="Border">
-                <Setter Property="CornerRadius" Value="999"/>
+                <Setter Property="CornerRadius" Value="8"/>
                 <Setter Property="Padding" Value="8,3"/>
                 <Setter Property="MinWidth" Value="56"/>
                 <Setter Property="HorizontalAlignment" Value="Left"/>
@@ -878,6 +903,7 @@
                                 <ContentPresenter x:Name="ContentSite" IsHitTestVisible="False"
                                                   Content="{TemplateBinding SelectionBoxItem}"
                                                   ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                                  ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                                   Margin="10,6,28,6" VerticalAlignment="Center" HorizontalAlignment="Left">
                                     <ContentPresenter.Resources>
                                         <Style TargetType="TextBlock">
@@ -1439,6 +1465,25 @@
             <Style TargetType="ProgressBar" BasedOn="{StaticResource ThemedProgressBar}"/>
 
             <!-- ===== Expander: chevron that turns when opened, no Windows circle ===== -->
+            <!-- Icon button in a table row; give it a ToolTip -->
+            <Style x:Key="TableActionButton" TargetType="Button" BasedOn="{StaticResource HeaderGhostButton}">
+                <Setter Property="Width" Value="30"/>
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="MinWidth" Value="0"/>
+                <Setter Property="Padding" Value="0"/>
+                <Setter Property="Margin" Value="0,0,4,0"/>
+                <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+                <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+
+            <!-- One-line cell text: shortened with dots, the full text is in the tooltip -->
+            <Style x:Key="TableCellText" TargetType="TextBlock">
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Margin" Value="2,0"/>
+                <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+            </Style>
+
             <Style x:Key="ThemedExpander" TargetType="Expander">
                 <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
                 <Setter Property="Background" Value="Transparent"/>
@@ -1612,6 +1657,112 @@
                 <Style.Resources>
                     <SolidColorBrush x:Key="{x:Static SystemColors.ControlBrushKey}" Color="Transparent"/>
                 </Style.Resources>
+            </Style>
+
+            <!-- ===== Shared "nothing here" and "loading" blocks (Controls/EmptyState.cs) ===== -->
+            <Style TargetType="controls:EmptyState">
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="controls:EmptyState">
+                            <StackPanel HorizontalAlignment="Center" MaxWidth="380">
+                                <Border x:Name="Badge" Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
+                                        Background="{DynamicResource SurfaceBrush}"
+                                        BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+                                    <TextBlock x:Name="Icon" Text="{TemplateBinding Glyph}" FontFamily="{DynamicResource IconFont}"
+                                               FontSize="24" Foreground="{TemplateBinding GlyphBrush}"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock x:Name="TitleText" Text="{TemplateBinding Title}" Margin="0,14,0,0"
+                                           FontSize="{DynamicResource FS15}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ForegroundBrush}"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <TextBlock x:Name="DescText" Text="{TemplateBinding Description}" Margin="0,6,0,0"
+                                           FontSize="{DynamicResource FS13}" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource MutedForegroundBrush}"
+                                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                                <ContentPresenter x:Name="Actions" Margin="0,16,0,0" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="Description" Value="">
+                                    <Setter TargetName="DescText" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="Description" Value="{x:Null}">
+                                    <Setter TargetName="DescText" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="Content" Value="{x:Null}">
+                                    <Setter TargetName="Actions" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="GlyphBrush" Value="{x:Null}">
+                                    <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                </Trigger>
+                                <Trigger Property="IsCompact" Value="True">
+                                    <Setter TargetName="Badge" Property="Width" Value="40"/>
+                                    <Setter TargetName="Badge" Property="Height" Value="40"/>
+                                    <Setter TargetName="Badge" Property="CornerRadius" Value="20"/>
+                                    <Setter TargetName="Icon" Property="FontSize" Value="17"/>
+                                    <Setter TargetName="TitleText" Property="Margin" Value="0,10,0,0"/>
+                                    <Setter TargetName="TitleText" Property="FontSize" Value="{DynamicResource FS13}"/>
+                                    <Setter TargetName="DescText" Property="Margin" Value="0,4,0,0"/>
+                                    <Setter TargetName="DescText" Property="FontSize" Value="{DynamicResource FS12}"/>
+                                    <Setter TargetName="Actions" Property="Margin" Value="0,12,0,0"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style TargetType="controls:LoadingState">
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="Focusable" Value="False"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="controls:LoadingState">
+                            <Border x:Name="Card" Padding="24,20" CornerRadius="12" MinWidth="260"
+                                    Background="{DynamicResource ContentBackgroundBrush}"
+                                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                    Effect="{DynamicResource CardShadow}">
+                                <StackPanel x:Name="Panel">
+                                    <ProgressBar x:Name="Bar" IsIndeterminate="{Binding IsVisible, RelativeSource={RelativeSource TemplatedParent}}"
+                                                 Height="4" Margin="0,0,0,14"/>
+                                    <TextBlock x:Name="MainText" Text="{TemplateBinding Text}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="Sub" Text="{TemplateBinding SubText}" Margin="0,6,0,0" FontSize="{DynamicResource FS12}"
+                                               Foreground="{DynamicResource MutedForegroundBrush}" TextAlignment="Center" TextWrapping="Wrap"
+                                               HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="SubText" Value="">
+                                    <Setter TargetName="Sub" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="SubText" Value="{x:Null}">
+                                    <Setter TargetName="Sub" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                                <Trigger Property="IsInline" Value="True">
+                                    <Setter TargetName="Card" Property="Padding" Value="0"/>
+                                    <Setter TargetName="Card" Property="MinWidth" Value="0"/>
+                                    <Setter TargetName="Card" Property="Background" Value="Transparent"/>
+                                    <Setter TargetName="Card" Property="BorderThickness" Value="0"/>
+                                    <Setter TargetName="Card" Property="Effect" Value="{x:Null}"/>
+                                    <Setter TargetName="Panel" Property="Orientation" Value="Horizontal"/>
+                                    <Setter TargetName="Bar" Property="Width" Value="84"/>
+                                    <Setter TargetName="Bar" Property="Margin" Value="0,0,10,0"/>
+                                    <Setter TargetName="Bar" Property="VerticalAlignment" Value="Center"/>
+                                    <Setter TargetName="MainText" Property="FontWeight" Value="Normal"/>
+                                    <Setter TargetName="MainText" Property="FontSize" Value="{DynamicResource FS12}"/>
+                                    <Setter TargetName="MainText" Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                    <Setter TargetName="Sub" Property="Visibility" Value="Collapsed"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
             </Style>
 
             <!-- Every plain ComboBox and DatePicker gets the themed look. -->

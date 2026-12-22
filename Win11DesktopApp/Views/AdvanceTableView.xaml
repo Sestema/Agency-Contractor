@@ -111,7 +111,7 @@
                                                     CornerRadius="8" Padding="10,4">
                                                 <TextBlock Style="{StaticResource CounterChipText}"
                                                            FontWeight="Medium"
-                                                           Foreground="{DynamicResource SuccessBrush}">
+                                                           Foreground="{DynamicResource SuccessTextBrush}">
                                                     <Run Text="{Binding EmployeeCount, Mode=OneWay}"/>
                                                     <Run Text=" "/>
                                                     <Run Text="{DynamicResource BtnEmployees}"/>

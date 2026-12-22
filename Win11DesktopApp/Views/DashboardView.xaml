@@ -145,7 +145,7 @@
                     <TextBlock Style="{StaticResource DragHandle}" Tag="grip"
                                MouseLeftButtonDown="Grip_MouseLeftButtonDown"/>
                     <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="16"
-                               Foreground="{DynamicResource ErrorBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource ErrorTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{DynamicResource DashExpiringSoon}" FontSize="{DynamicResource FS15}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}"/>
                 </StackPanel>
@@ -263,7 +263,7 @@
                         <Border Style="{StaticResource DashboardWidgetCard}" Margin="4,0,0,0">
                             <StackPanel>
                                 <TextBlock Text="{Binding DataContext.SavedTimeText, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                           FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource SuccessTextBrush}"/>
                                 <TextBlock Text="{DynamicResource DashEfficiencySavedTime}" FontSize="{DynamicResource FS11}"
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap"/>
                             </StackPanel>
@@ -288,7 +288,7 @@
                             <TextBlock Text="{DynamicResource DashEfficiencySavedTime}" FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                             <TextBlock Text="{Binding DataContext.SavedTimeText, RelativeSource={RelativeSource AncestorType=UserControl}}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Right"/>
+                                       Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Right"/>
                         </DockPanel>
                         <ProgressBar Grid.Row="1" Minimum="0" Maximum="{Binding DataContext.EfficiencyChartMaxMinutes, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                      Value="{Binding DataContext.SavedMinutes, RelativeSource={RelativeSource AncestorType=UserControl}}" Foreground="{DynamicResource SuccessBrush}"
@@ -448,15 +448,7 @@
                         VerticalAlignment="Center"
                         HorizontalAlignment="Stretch"
                         Visibility="{Binding DataContext.SalaryMonths.Count, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource IntToVis}, ConverterParameter=invert}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE8C7;" FontFamily="{DynamicResource IconFont}" FontSize="36"
-                                   Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                        <TextBlock Text="{DynamicResource DashSalaryEmpty}" FontSize="{DynamicResource FS13}"
-                                   Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" TextAlignment="Center"/>
-                        <TextBlock Text="{DynamicResource DashSalaryEmptyMsg}" FontSize="{DynamicResource FS11}"
-                                   Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"
-                                   TextWrapping="Wrap" TextAlignment="Center"/>
-                    </StackPanel>
+                    <controls:EmptyState Glyph="&#xE8C7;" Title="{DynamicResource DashSalaryEmpty}" Description="{DynamicResource DashSalaryEmptyMsg}" IsCompact="True"/>
                 </Border>
 
                 <!-- Salary table: gross − advances ± extras/deductions = to pay, + firm expenses = total -->
@@ -526,16 +518,16 @@
                                                        FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Column="2" Text="{Binding AdvancesCell}" TextAlignment="Right" Margin="6,0"
-                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center"
+                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Column="3" Text="{Binding AdjustmentsCell}" TextAlignment="Right" Margin="6,0" FontSize="{DynamicResource FS12}"
                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock">
-                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsAdjustmentNegative}" Value="True">
-                                                                <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsNotStarted}" Value="True">
                                                                 <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
@@ -545,9 +537,9 @@
                                                 </TextBlock.Style>
                                             </TextBlock>
                                             <TextBlock x:Name="NetCell" Grid.Column="4" Text="{Binding NetCell}" TextAlignment="Right" Margin="6,0" FontSize="{DynamicResource FS12}"
-                                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Column="5" Text="{Binding ExpensesCell}" TextAlignment="Right" Margin="6,0"
-                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"
+                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center"
                                                        TextTrimming="CharacterEllipsis"/>
                                             <TextBlock Grid.Column="6" Text="{Binding TotalCell}" TextAlignment="Right" Margin="6,0" FontWeight="SemiBold"
                                                        FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"
@@ -562,7 +554,7 @@
                                     <DataTemplate.Triggers>
                                         <DataTrigger Binding="{Binding IsNotStarted}" Value="True">
                                             <Setter TargetName="SalaryRow" Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
-                                            <Setter TargetName="NetCell" Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                            <Setter TargetName="NetCell" Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                         </DataTrigger>
                                         <Trigger SourceName="SalaryRow" Property="IsMouseOver" Value="True">
                                             <Setter TargetName="SalaryRow" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
@@ -742,11 +734,11 @@
                             <TextBlock Text="{DynamicResource MainStatAddedShort}" FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                             <TextBlock Text="{Binding MonthlyEmployeesAddedCount}" FontSize="{DynamicResource FS11}"
-                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessBrush}" Margin="5,0,10,0"/>
+                                       FontWeight="SemiBold" Foreground="{DynamicResource SuccessTextBrush}" Margin="5,0,10,0"/>
                             <TextBlock Text="{DynamicResource MainStatArchivedShort}" FontSize="{DynamicResource FS11}"
                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                             <TextBlock Text="{Binding MonthlyEmployeesArchivedCount}" FontSize="{DynamicResource FS11}"
-                                       FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" Margin="5,0,0,0"/>
+                                       FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" Margin="5,0,0,0"/>
                         </StackPanel>
                         <Grid Margin="0,8,0,0">
                             <Grid.RowDefinitions>
@@ -803,7 +795,7 @@
                             <TextBlock Text="{Binding DocsOkOfText}" FontSize="{DynamicResource FS18}" FontWeight="Bold"
                                        Foreground="{DynamicResource ForegroundBrush}" Margin="0,2,0,0"/>
                             <TextBlock Text="{Binding DocsDetailText}" FontSize="{DynamicResource FS11}"
-                                       Foreground="{DynamicResource ErrorBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                                       Foreground="{DynamicResource ErrorTextBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </StackPanel>
                     <Border Grid.Column="1" Style="{StaticResource StatCardIconBadge}">
@@ -1001,22 +993,7 @@
         <!-- Loading Overlay -->
         <Grid Grid.RowSpan="3" Visibility="{Binding IsPageLoadingVisible, Converter={StaticResource BoolToVis}}">
             <Border Background="{DynamicResource OverlayBrush}" CornerRadius="12"/>
-            <Border HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Padding="22,18"
-                    CornerRadius="12"
-                    Background="{DynamicResource ContentBackgroundBrush}"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1">
-                <StackPanel Orientation="Horizontal">
-                    <ProgressBar IsIndeterminate="True" Width="84" Height="6" Margin="0,0,12,0"
-                                 Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource DividerBrush}"
-                                 VerticalAlignment="Center"/>
-                    <TextBlock Text="{DynamicResource DashLoading}" FontSize="{DynamicResource FS13}"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                </StackPanel>
-            </Border>
+            <controls:LoadingState Text="{DynamicResource DashLoading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Employee Details Overlay -->
@@ -1114,10 +1091,7 @@
                                            Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Right"/>
                             </Grid>
 
-                            <TextBlock Grid.Row="1" Text="{DynamicResource DashCompaniesEmpty}"
-                                       FontSize="{DynamicResource FS13}" Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                       VerticalAlignment="Center" TextAlignment="Center"
-                                       Visibility="{Binding CompanyStats.Count, Converter={StaticResource IntToVis}, ConverterParameter=invert}"/>
+                            <controls:EmptyState Glyph="&#xE8B7;" Title="{DynamicResource DashCompaniesEmpty}" IsCompact="True" Grid.Row="1" VerticalAlignment="Center" Visibility="{Binding CompanyStats.Count, Converter={StaticResource IntToVis}, ConverterParameter=invert}"/>
                             <ScrollViewer Grid.Row="1" Style="{StaticResource ThinScroll}"
                                           Visibility="{Binding CompanyStats.Count, Converter={StaticResource IntToVis}}">
                                 <ItemsControl ItemsSource="{Binding CompanyStats}">
@@ -1150,7 +1124,7 @@
                                                     <Border Grid.Column="2" CornerRadius="8" Padding="8,4" HorizontalAlignment="Right"
                                                             VerticalAlignment="Center" Background="{DynamicResource ErrorLightBrush}">
                                                         <TextBlock Text="{Binding ProblemCount}" FontSize="{DynamicResource FS13}"
-                                                                   FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}"/>
+                                                                   FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                     </Border>
                                                     <TextBlock Grid.Column="3" Text="{Binding TemplateCount}" FontSize="{DynamicResource FS13}"
                                                                FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"

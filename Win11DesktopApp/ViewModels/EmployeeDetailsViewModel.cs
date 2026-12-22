@@ -1393,6 +1393,8 @@ namespace Win11DesktopApp.ViewModels
         public string FullName => $"{Data.FirstName} {Data.LastName}";
 
         // ---- Generate Document ----
+        public ICommand OpenMadeDocumentCommand { get; private set; } = null!;
+        public ICommand SaveMadeDocumentCommand { get; private set; } = null!;
         private bool _isGenerateDialogOpen;
         public bool IsGenerateDialogOpen
         {
@@ -2141,6 +2143,8 @@ namespace Win11DesktopApp.ViewModels
 
             OpenGenerateDialogCommand = new RelayCommand(o => OpenGenerateDialog(), _ => !IsReadOnlyMode);
             CloseGenerateDialogCommand = new RelayCommand(o => IsGenerateDialogOpen = false);
+            OpenMadeDocumentCommand = new RelayCommand(o => OpenFile((o as MadeDocument)?.Path ?? string.Empty));
+            SaveMadeDocumentCommand = new AsyncRelayCommand(o => SaveMadeDocumentAsync(o as MadeDocument));
             GenerateFromTemplateCommand = new AsyncRelayCommand(o => GenerateDocumentAsync(o as TemplateEntry), _ => !IsReadOnlyMode);
 
             OpenFolderCommand = new RelayCommand(o =>
@@ -2150,11 +2154,7 @@ namespace Win11DesktopApp.ViewModels
 
                 try
                 {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = _employeeFolder,
-                        UseShellExecute = true
-                    });
+                    ServerExplorer.OpenFolder(_employeeFolder);
                 }
                 catch (Exception ex) { LoggingService.LogError("EmployeeDetailsViewModel.OpenFolder", ex); StatusMessage = Res("MsgOpenFolderFail"); }
             });
@@ -2288,15 +2288,11 @@ namespace Win11DesktopApp.ViewModels
                     return;
 
                 var folderPath = System.IO.Path.Combine(_employeeFolder, "CustomDocs");
-                if (!System.IO.Directory.Exists(folderPath))
-                    System.IO.Directory.CreateDirectory(folderPath);
+                if (!Directory.Exists(folderPath))
+                    Directory.CreateDirectory(folderPath);
                 try
                 {
-                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                    {
-                        FileName = folderPath,
-                        UseShellExecute = true
-                    });
+                    ServerExplorer.OpenFolder(folderPath);
                 }
                 catch (Exception ex) { LoggingService.LogError("OpenCustomDocFolder", ex); }
             });
@@ -2684,7 +2680,7 @@ namespace Win11DesktopApp.ViewModels
                 _employeeService.RepairEmployeeProfile(_employeeFolder, Data, _firmName);
                 var oldData = _employeeService.LoadEmployeeData(_employeeFolder);
 
-                if (_employeeService.SaveEmployeeData(_employeeFolder, Data, notifyUser: false))
+                if (_employeeService.SaveEmployeeData(_employeeFolder, Data)) // a failure is told, not only written under the form
                 {
                     var bulkUpdatedCount = 0;
                     if (oldData != null)
@@ -2708,6 +2704,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 StatusMessage = ex.Message;
+                ErrorHandler.Report("EmployeeDetailsViewModel.SaveProfile", ex, ErrorSeverity.Error);
             }
             finally
             {
@@ -4138,11 +4135,7 @@ namespace Win11DesktopApp.ViewModels
             }
             try
             {
-                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
-                {
-                    FileName = path,
-                    UseShellExecute = true
-                });
+                ServerExplorer.OpenFile(path);
             }
             catch (Exception ex)
             {

@@ -41,7 +41,7 @@ namespace Win11DesktopApp.Services
 
         private static AppSettingsService.AppSettings? Settings => _appSettingsService?.Settings;
 
-        public static bool IsReadOnlyMode => CurrentPolicy.ReadOnlyMode || (Settings?.AdminReadOnlyMode ?? false);
+        public static bool IsReadOnlyMode => ServerWorkspace.IsViewOnly || CurrentPolicy.ReadOnlyMode || (Settings?.AdminReadOnlyMode ?? false);
         public static bool IsExportsDisabled => CurrentPolicy.DisableExports || (Settings?.AdminDisableExports ?? false);
         public static bool IsAIDisabled => CurrentPolicy.DisableAI || (Settings?.AdminDisableAI ?? false);
 
@@ -183,7 +183,9 @@ namespace Win11DesktopApp.Services
                 return true;
 
             var message = string.Format(
-                Res("PolicyReadOnlyFmt", "Дія «{0}» вимкнена. Клієнт переведений у режим лише перегляду адміністратором."),
+                ServerWorkspace.IsViewOnly
+                    ? Res("ServerViewOnlyFmt", "Дія «{0}» поки недоступна. На сервері лише перегляд.")
+                    : Res("PolicyReadOnlyFmt", "Дія «{0}» вимкнена. Клієнт переведений у режим лише перегляду адміністратором."),
                 LocalizeAction(actionName));
             ToastService.Instance.Warning(message);
             return false;

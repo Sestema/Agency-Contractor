@@ -195,8 +195,8 @@ WHERE (@employeeId <> '' AND COALESCE(employee_id, '') <> '' AND lower(employee_
    OR (@originalFolder <> '' AND lower(COALESCE(employee_folder, '')) = lower(@originalFolder))
    OR (@deletedFolder <> '' AND lower(COALESCE(employee_folder, '')) = lower(@deletedFolder));";
             command.Parameters.AddWithValue("employeeId", id);
-            command.Parameters.AddWithValue("originalFolder", original);
-            command.Parameters.AddWithValue("deletedFolder", deleted);
+            command.Parameters.AddWithValue("originalFolder", ServerWorkspace.ToStored(original));
+            command.Parameters.AddWithValue("deletedFolder", ServerWorkspace.ToStored(deleted));
             return command.ExecuteNonQuery();
         }
 
@@ -230,7 +230,7 @@ WHERE (
         OR (@fromFolderB <> '' AND lower(COALESCE(employee_folder, '')) = lower(@fromFolderB))
       )
   AND lower(COALESCE(employee_folder, '')) <> lower(@toFolder);";
-            command.Parameters.AddWithValue("toFolder", target);
+            command.Parameters.AddWithValue("toFolder", ServerWorkspace.ToStored(target));
             command.Parameters.AddWithValue("employeeId", id);
             command.Parameters.AddWithValue("fromFolderA", fromA);
             command.Parameters.AddWithValue("fromFolderB", fromB);
@@ -350,7 +350,7 @@ WHERE source_year = @sourceYear
                 command.Parameters.AddWithValue("sourceMonth", monthDb.month);
                 command.Parameters.AddWithValue("firmName", firmName ?? string.Empty);
                 command.Parameters.AddWithValue("employeeId", employeeId ?? string.Empty);
-                command.Parameters.AddWithValue("employeeFolder", employeeFolder ?? string.Empty);
+                command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(employeeFolder));
                 command.ExecuteNonQuery();
             }
         }
@@ -382,7 +382,7 @@ WHERE (source_year::text || '-' || lpad(source_month::text, 2, '0')) < @beforeMo
             {
                 var monthKey = $"{reader.GetInt32(0):D4}-{reader.GetInt32(1):D2}";
                 var employeeId = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
-                var employeeFolder = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
+                var employeeFolder = reader.IsDBNull(3) ? string.Empty : ServerWorkspace.FromStored(reader.GetString(3));
                 var firmName = reader.IsDBNull(4) ? string.Empty : reader.GetString(4);
                 var netSalary = reader.IsDBNull(5) ? 0m : ParseDecimal(reader.GetString(5));
                 var status = reader.IsDBNull(6) ? string.Empty : reader.GetString(6);
@@ -581,7 +581,7 @@ WHERE lower(firm_name) = lower(@oldName);";
 
             var normalizedPrefixes = companyFolderPrefixes
                 .Where(prefix => !string.IsNullOrWhiteSpace(prefix))
-                .Select(prefix => prefix.TrimEnd('\\', '/'))
+                .Select(prefix => ServerWorkspace.ToStored(prefix.TrimEnd('\\', '/')))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
             if (normalizedPrefixes.Count == 0)
@@ -682,8 +682,8 @@ WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
         AND lower(substr(COALESCE(employee_folder, ''), 1, length(@oldFolder))) = lower(@oldFolder)
         AND substr(COALESCE(employee_folder, ''), length(@oldFolder) + 1, 1) = '\'
       );";
-            command.Parameters.AddWithValue("oldFolder", oldCompanyFolder.TrimEnd('\\', '/'));
-            command.Parameters.AddWithValue("newFolder", newCompanyFolder.TrimEnd('\\', '/'));
+            command.Parameters.AddWithValue("oldFolder", ServerWorkspace.ToStored(oldCompanyFolder.TrimEnd('\\', '/')));
+            command.Parameters.AddWithValue("newFolder", ServerWorkspace.ToStored(newCompanyFolder.TrimEnd('\\', '/')));
             var updated = command.ExecuteNonQuery();
             transaction.Commit();
             return updated;
@@ -698,13 +698,13 @@ WHERE lower(COALESCE(employee_folder, '')) = lower(@oldFolder)
         {
             command.Parameters.AddWithValue("oldName", oldName);
             command.Parameters.AddWithValue("newName", newName);
-            command.Parameters.AddWithValue("oldFolder", oldCompanyFolder ?? string.Empty);
-            command.Parameters.AddWithValue("newFolder", newCompanyFolder ?? string.Empty);
+            command.Parameters.AddWithValue("oldFolder", ServerWorkspace.ToStored(oldCompanyFolder));
+            command.Parameters.AddWithValue("newFolder", ServerWorkspace.ToStored(newCompanyFolder));
         }
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)
@@ -830,7 +830,7 @@ WHERE source_year = @year
             command.Parameters.AddWithValue("month", month);
             command.Parameters.AddWithValue("firmName", entry.FirmName ?? string.Empty);
             command.Parameters.AddWithValue("employeeId", entry.EmployeeId ?? string.Empty);
-            command.Parameters.AddWithValue("employeeFolder", entry.EmployeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(entry.EmployeeFolder));
             command.ExecuteNonQuery();
         }
 
@@ -869,7 +869,7 @@ INSERT INTO salary.salary_entries (
             command.Parameters.AddWithValue("year", year);
             command.Parameters.AddWithValue("month", month);
             command.Parameters.AddWithValue("employeeId", entry.EmployeeId ?? string.Empty);
-            command.Parameters.AddWithValue("employeeFolder", entry.EmployeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(entry.EmployeeFolder));
             command.Parameters.AddWithValue("fullName", entry.FullName ?? string.Empty);
             command.Parameters.AddWithValue("hoursWorked", ToInvariant(entry.HoursWorked));
             command.Parameters.AddWithValue("hourlyRate", ToInvariant(entry.HourlyRate));
@@ -904,7 +904,7 @@ LIMIT 1;";
             command.Parameters.AddWithValue("month", month);
             command.Parameters.AddWithValue("firmName", entry.FirmName ?? string.Empty);
             command.Parameters.AddWithValue("employeeId", entry.EmployeeId ?? string.Empty);
-            command.Parameters.AddWithValue("employeeFolder", entry.EmployeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(entry.EmployeeFolder));
             var currentUpdatedAt = command.ExecuteScalar() as string ?? string.Empty;
             if (string.IsNullOrWhiteSpace(currentUpdatedAt)
                 || string.Equals(currentUpdatedAt, entry.UpdatedAt ?? string.Empty, StringComparison.Ordinal))
@@ -953,7 +953,7 @@ ON CONFLICT(source_year, source_month, id) DO UPDATE SET
             return new SalaryEntry
             {
                 EmployeeId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
-                EmployeeFolder = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                EmployeeFolder = reader.IsDBNull(1) ? string.Empty : ServerWorkspace.FromStored(reader.GetString(1)),
                 FullName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
                 FirmName = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
                 HoursWorked = reader.IsDBNull(4) ? 0m : ParseDecimal(reader.GetString(4)),

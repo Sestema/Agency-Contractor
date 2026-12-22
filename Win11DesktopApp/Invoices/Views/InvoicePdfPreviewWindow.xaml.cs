@@ -34,7 +34,7 @@ public partial class InvoicePdfPreviewWindow : Window
             PdfWebView.NavigationCompleted += PdfWebView_NavigationCompleted;
             PdfWebView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = true;
             PdfWebView.CoreWebView2.Settings.AreDevToolsEnabled = false;
-            PdfWebView.CoreWebView2.Navigate(new Uri(_pdfPath).AbsoluteUri);
+            PdfWebView.CoreWebView2.Navigate(new Uri(ServerWorkspace.LocalPath(_pdfPath)).AbsoluteUri);
         }
         catch (Exception ex)
         {

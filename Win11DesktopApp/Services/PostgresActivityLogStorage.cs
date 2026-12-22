@@ -52,7 +52,7 @@ ORDER BY timestamp DESC, id DESC;";
                     Category = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
                     FirmName = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                     EmployeeName = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
-                    EmployeeFolder = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                    EmployeeFolder = reader.IsDBNull(6) ? string.Empty : ServerWorkspace.FromStored(reader.GetString(6)),
                     Description = reader.IsDBNull(7) ? string.Empty : reader.GetString(7),
                     OldValue = reader.IsDBNull(8) ? string.Empty : reader.GetString(8),
                     NewValue = reader.IsDBNull(9) ? string.Empty : reader.GetString(9),
@@ -87,8 +87,8 @@ WHERE (@originalFolder <> '' AND lower(employee_folder) = lower(@originalFolder)
         AND lower(employee_name) = lower(@employeeName)
         AND lower(firm_name) = lower(@firmName)
       );";
-            command.Parameters.AddWithValue("originalFolder", originalFolder ?? string.Empty);
-            command.Parameters.AddWithValue("deletedFolder", deletedFolder ?? string.Empty);
+            command.Parameters.AddWithValue("originalFolder", ServerWorkspace.ToStored(originalFolder));
+            command.Parameters.AddWithValue("deletedFolder", ServerWorkspace.ToStored(deletedFolder));
             command.Parameters.AddWithValue("employeeName", employeeName ?? string.Empty);
             command.Parameters.AddWithValue("firmName", firmName ?? string.Empty);
             command.ExecuteNonQuery();
@@ -105,7 +105,7 @@ WHERE (@originalFolder <> '' AND lower(employee_folder) = lower(@originalFolder)
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)
@@ -207,7 +207,7 @@ ON CONFLICT(id) DO UPDATE SET
             command.Parameters.AddWithValue("category", entry.Category ?? string.Empty);
             command.Parameters.AddWithValue("firmName", entry.FirmName ?? string.Empty);
             command.Parameters.AddWithValue("employeeName", entry.EmployeeName ?? string.Empty);
-            command.Parameters.AddWithValue("employeeFolder", entry.EmployeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(entry.EmployeeFolder));
             command.Parameters.AddWithValue("description", entry.Description ?? string.Empty);
             command.Parameters.AddWithValue("oldValue", entry.OldValue ?? string.Empty);
             command.Parameters.AddWithValue("newValue", entry.NewValue ?? string.Empty);

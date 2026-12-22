@@ -156,7 +156,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (BtnMaximize != null)
             {
                 BtnMaximize.Content = "\uE923";
-                BtnMaximize.ToolTip = "Restore";
+                BtnMaximize.SetResourceReference(ToolTipProperty, "WindowRestore");
             }
         }
         else
@@ -165,7 +165,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             if (BtnMaximize != null)
             {
                 BtnMaximize.Content = "\uE922";
-                BtnMaximize.ToolTip = "Maximize";
+                BtnMaximize.SetResourceReference(ToolTipProperty, "WindowMaximize");
             }
         }
     }

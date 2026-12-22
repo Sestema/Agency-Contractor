@@ -306,14 +306,14 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border CornerRadius="999"
-                                    Padding="10,5"
-                                    Margin="0,0,8,0"
-                                    Background="{Binding Data.Status, Converter={StaticResource StatusBg}}">
-                                <TextBlock Text="{Binding Data.Status, Converter={StaticResource StatusDisplayConverter}, FallbackValue='—'}"
-                                           FontSize="{DynamicResource FS11}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{Binding Data.Status, Converter={StaticResource StatusColor}}"/>
+                            <Border Style="{StaticResource StatusPill}" Margin="0,0,8,0"
+                                    Background="{Binding Data.Status, Converter={StaticResource StatusBg}}"
+                                    ToolTip="{Binding Data.Status, Converter={StaticResource StatusDisplayConverter}}">
+                                <DockPanel>
+                                    <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusPillDot}" Fill="{Binding Data.Status, Converter={StaticResource StatusColor}}"/>
+                                    <TextBlock Style="{StaticResource StatusPillText}" Text="{Binding Data.Status, Converter={StaticResource StatusDisplayConverter}, FallbackValue='—'}"
+                                               Foreground="{Binding Data.Status, Converter={StaticResource StatusColor}}"/>
+                                </DockPanel>
                             </Border>
                             <Border Style="{StaticResource CompactInfoCard}"
                                     Padding="10,5"
@@ -397,7 +397,7 @@
                                                             VerticalAlignment="Center">
                                                     <TextBlock Text="&#xE722;"
                                                                FontFamily="{DynamicResource IconFont}"
-                                                               FontSize="{DynamicResource FS30}"
+                                                               FontSize="{DynamicResource FS32}"
                                                                Foreground="{DynamicResource TertiaryForegroundBrush}"
                                                                HorizontalAlignment="Center"/>
                                                     <TextBlock Text="{DynamicResource DetNoPhoto}"
@@ -517,7 +517,7 @@
                                             </Grid.ColumnDefinitions>
                                             <Border Style="{StaticResource SidebarFactIcon}" Background="{DynamicResource ErrorLightBrush}">
                                                 <TextBlock Text="&#xE7C1;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
-                                                           Foreground="{DynamicResource ErrorBrush}"
+                                                           Foreground="{DynamicResource ErrorTextBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                             <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
@@ -596,7 +596,7 @@
                                         Visibility="{Binding IsNotArchiveMode, Converter={StaticResource BoolToVis}}"
                                         Background="Transparent"
                                         BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
-                                        Foreground="{DynamicResource ErrorBrush}" HorizontalContentAlignment="Center"
+                                        Foreground="{DynamicResource ErrorTextBrush}" HorizontalContentAlignment="Center"
                                         Style="{StaticResource SidebarSecondaryButton}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE7B8;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -609,7 +609,7 @@
                                         ToolTip="{DynamicResource EmpTooltipDelete}"
                                         Background="Transparent"
                                         BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1"
-                                        Foreground="{DynamicResource ErrorBrush}" HorizontalContentAlignment="Center"
+                                        Foreground="{DynamicResource ErrorTextBrush}" HorizontalContentAlignment="Center"
                                         Style="{StaticResource SidebarSecondaryButton}">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Margin="0,0,8,0" VerticalAlignment="Center"/>
@@ -1621,9 +1621,9 @@
                                             <!-- Personal -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                 <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
-                                                    <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Text="{DynamicResource DetSecPersonal}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessBrush}"/>
+                                                <TextBlock Text="{DynamicResource DetSecPersonal}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessTextBrush}"/>
                                             </StackPanel>
                                             <Border Style="{StaticResource DetailsSectionCard}">
                                                 <StackPanel>
@@ -1827,9 +1827,9 @@
                                             <!-- Passport -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                 <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
-                                                    <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Text="{DynamicResource DetSecPassport}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessBrush}"/>
+                                                <TextBlock Text="{DynamicResource DetSecPassport}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessTextBrush}"/>
                                             </StackPanel>
                                             <Border Style="{StaticResource DetailsSectionCard}">
                                                 <StackPanel>
@@ -1920,9 +1920,9 @@
                                                 </StackPanel.Style>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                     <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource WarningLightBrush}">
-                                                        <TextBlock Text="&#xE8C9;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE8C9;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
-                                                    <TextBlock Text="{DynamicResource DetDocInsurance}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource WarningBrush}"/>
+                                                    <TextBlock Text="{DynamicResource DetDocInsurance}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource WarningTextBrush}"/>
                                                 </StackPanel>
                                                 <Border Style="{StaticResource DetailsSectionCard}">
                                                     <StackPanel>
@@ -1964,9 +1964,9 @@
                                                 </StackPanel.Style>
                                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                     <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource ErrorLightBrush}">
-                                                        <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
-                                                    <TextBlock Text="{DynamicResource DetDocWorkPermit}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource ErrorBrush}"/>
+                                                    <TextBlock Text="{DynamicResource DetDocWorkPermit}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                 </StackPanel>
                                                 <Border Style="{StaticResource DetailsSectionCard}">
                                                     <StackPanel>
@@ -2108,9 +2108,9 @@
                                                         Margin="0,0,0,8"
                                                         Visibility="{Binding ShowBankAccountCard, Converter={StaticResource BoolToVis}}">
                                                 <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
-                                                    <TextBlock Text="&#xE825;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE825;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                 </Border>
-                                                <TextBlock Text="{DynamicResource EmployeeBankSection}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessBrush}"/>
+                                                <TextBlock Text="{DynamicResource EmployeeBankSection}" Style="{StaticResource DetailsSectionTitle}" Foreground="{DynamicResource SuccessTextBrush}"/>
                                             </StackPanel>
                                             <Border Style="{StaticResource DetailsSectionCard}"
                                                     Visibility="{Binding ShowBankAccountCard, Converter={StaticResource BoolToVis}}">
@@ -2169,7 +2169,7 @@
                                     </Grid>
 
                                     <!-- Status message -->
-                                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource ErrorBrush}" Margin="0,4,0,0" FontSize="{DynamicResource FS12}"/>
+                                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource ErrorTextBrush}" Margin="0,4,0,0" FontSize="{DynamicResource FS12}"/>
                                 </StackPanel>
                                 </ScrollViewer>
 
@@ -2247,7 +2247,7 @@
                                                                                    VerticalAlignment="Center"
                                                                                    Text="{Binding Timestamp, StringFormat='{}{0:dd.MM.yyyy  HH:mm}'}"/>
                                                                     </StackPanel>
-                                                                    <Border CornerRadius="999" Padding="7,1" Margin="0,0,8,2"
+                                                                    <Border CornerRadius="8" Padding="7,1" Margin="0,0,8,2"
                                                                             Background="{DynamicResource AccentLightBrush}"
                                                                             Visibility="{Binding ActorName, Converter={StaticResource StringToVis}}">
                                                                         <TextBlock Text="{Binding ActorName}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
@@ -2287,11 +2287,7 @@
                                     <!-- Empty state -->
                                     <Border Style="{StaticResource CompactEmptyStateCard}"
                                             Visibility="{Binding HasHistory, Converter={StaticResource InverseBoolToVis}}">
-                                        <StackPanel HorizontalAlignment="Center">
-                                            <TextBlock Text="&#xE81C;" Style="{StaticResource CompactEmptyStateIconText}"/>
-                                            <TextBlock Text="{DynamicResource DetHistoryEmpty}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                                            <TextBlock Text="{DynamicResource DetHistoryEmptyMsg}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                                        </StackPanel>
+                                        <ctrl:EmptyState Glyph="&#xE81C;" Title="{DynamicResource DetHistoryEmpty}" Description="{DynamicResource DetHistoryEmptyMsg}" IsCompact="True"/>
                                     </Border>
                                     </Grid>
                                 </Grid>
@@ -2379,7 +2375,7 @@
                                                         </Grid.ColumnDefinitions>
                                                         <Border Height="1" VerticalAlignment="Center" Background="{DynamicResource CardBorderBrush}"/>
                                                         <Border Grid.Column="1" Margin="10,0"
-                                                                CornerRadius="999" Padding="4,4,12,4"
+                                                                CornerRadius="8" Padding="4,4,12,4"
                                                                 BorderThickness="1"
                                                                 Background="{DynamicResource CardBackgroundBrush}"
                                                                 BorderBrush="{DynamicResource CardBorderBrush}">
@@ -2430,7 +2426,7 @@
                                                                                 <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
                                                                                 <Style.Triggers>
                                                                                     <DataTrigger Binding="{Binding IsNegativeNet}" Value="True">
-                                                                                        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                                        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                                     </DataTrigger>
                                                                                 </Style.Triggers>
                                                                             </Style>
@@ -2441,7 +2437,7 @@
 
                                                             <!-- Advance and extra columns, coloured by their real operation -->
                                                             <WrapPanel Margin="0,8,0,0" Visibility="{Binding HasSalary, Converter={StaticResource BoolToVis}}">
-                                                                <Border CornerRadius="999" Padding="9,3" Margin="0,0,6,4"
+                                                                <Border CornerRadius="8" Padding="9,3" Margin="0,0,6,4"
                                                                         Background="{DynamicResource ErrorChipBackgroundBrush}"
                                                                         Visibility="{Binding HasSalaryAdvance, Converter={StaticResource BoolToVis}}">
                                                                     <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource ErrorChipForegroundBrush}">
@@ -2456,7 +2452,7 @@
                                                                     </ItemsControl.ItemsPanel>
                                                                     <ItemsControl.ItemTemplate>
                                                                         <DataTemplate>
-                                                                            <Border CornerRadius="999" Padding="9,3" Margin="0,0,6,4">
+                                                                            <Border CornerRadius="8" Padding="9,3" Margin="0,0,6,4">
                                                                                 <Border.Style>
                                                                                     <Style TargetType="Border">
                                                                                         <Setter Property="Background" Value="{DynamicResource WarningChipBackgroundBrush}"/>
@@ -2507,10 +2503,10 @@
                                                                     Visibility="{Binding HasCarriedDebt, Converter={StaticResource BoolToVis}}">
                                                                 <StackPanel Orientation="Horizontal">
                                                                     <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="11"
-                                                                               Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                               Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock Text="{DynamicResource FinDebtCarried}" FontSize="{DynamicResource FS11}" 
-                                                                               Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center">
+                                                                               Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center">
                                                                         <Run Text="{Binding CarriedDebt, StringFormat='{}{0:N0}', Mode=OneWay}"/>
                                                                         <Run Text=" Kč"/>
                                                                     </TextBlock>
@@ -2523,10 +2519,10 @@
                                                                     Visibility="{Binding HasDebt, Converter={StaticResource BoolToVis}}">
                                                                 <StackPanel Orientation="Horizontal">
                                                                     <TextBlock Text="&#xE783;" FontFamily="{DynamicResource IconFont}" FontSize="11"
-                                                                               Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                               Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock Text="{DynamicResource FinDebtLabel}" FontSize="{DynamicResource FS11}" 
-                                                                               Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center">
+                                                                               Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center">
                                                                         <Run Text="{Binding MonthBalance, StringFormat='{}{0:N0}', Mode=OneWay}"/>
                                                                         <Run Text=" Kč"/>
                                                                     </TextBlock>
@@ -2565,11 +2561,11 @@
                                                                                     <TextBlock.Style>
                                                                                         <Style TargetType="TextBlock">
                                                                                             <Setter Property="Text" Value="&#xE9CE;"/>
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                                                                             <Style.Triggers>
                                                                                                 <DataTrigger Binding="{Binding IsDeducted}" Value="True">
                                                                                                     <Setter Property="Text" Value="&#xE73E;"/>
-                                                                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                                                                 </DataTrigger>
                                                                                             </Style.Triggers>
                                                                                         </Style>
@@ -2591,7 +2587,7 @@
                                                                                            VerticalAlignment="Center" Margin="0,0,6,0">
                                                                                     <TextBlock.Style>
                                                                                         <Style TargetType="TextBlock">
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                                                                             <Style.Triggers>
                                                                                                 <DataTrigger Binding="{Binding IsDeducted}" Value="True">
                                                                                                     <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
@@ -2619,7 +2615,7 @@
                                                                                         <TextBlock.Style>
                                                                                             <Style TargetType="TextBlock">
                                                                                                 <Setter Property="Text" Value="{DynamicResource FinAdvanceNotDeducted}"/>
-                                                                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                                                                <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                                                                                 <Style.Triggers>
                                                                                                     <DataTrigger Binding="{Binding IsDeducted}" Value="True">
                                                                                                         <Setter Property="Text" Value="{DynamicResource FinAdvanceDeducted}"/>
@@ -2645,11 +2641,7 @@
                                     <!-- Empty state -->
                                     <Border Style="{StaticResource CompactEmptyStateCard}"
                                             Visibility="{Binding HasSalaryHistory, Converter={StaticResource InverseBoolToVis}}">
-                                        <StackPanel HorizontalAlignment="Center">
-                                            <TextBlock Text="&#xE8C7;" Style="{StaticResource CompactEmptyStateIconText}"/>
-                                            <TextBlock Text="{DynamicResource DetSalaryEmpty}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                                            <TextBlock Text="{DynamicResource DetSalaryEmptyMsg}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                                        </StackPanel>
+                                        <ctrl:EmptyState Glyph="&#xE8C7;" Title="{DynamicResource DetSalaryEmpty}" Description="{DynamicResource DetSalaryEmptyMsg}" IsCompact="True"/>
                                     </Border>
                                     </Grid>
                                 </Grid>
@@ -2890,29 +2882,7 @@
 
         <Grid Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
             <Border Background="{DynamicResource OverlayBrush}"/>
-            <Border HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Padding="22,18"
-                    CornerRadius="12"
-                    Background="{DynamicResource ContentBackgroundBrush}"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1">
-                <StackPanel Orientation="Horizontal">
-                    <ProgressBar Width="78"
-                                 Height="6"
-                                 IsIndeterminate="True"
-                                 Foreground="{DynamicResource AccentBrush}"
-                                 Margin="0,0,12,0"
-                                 VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding BusyMessage}"
-                               FontSize="{DynamicResource FS13}"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource ForegroundBrush}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap"
-                               MaxWidth="320"/>
-                </StackPanel>
-            </Border>
+            <ctrl:LoadingState Text="{Binding BusyMessage}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- ===== Generate Document Dialog Overlay ===== -->
@@ -2923,7 +2893,7 @@
                 </Border.InputBindings>
             </Border>
             <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12" 
-                    Width="520" MaxHeight="500"
+                    Width="520" MaxHeight="640"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
                     Padding="24">
                 <Border.Effect>
@@ -2934,6 +2904,7 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
@@ -3043,7 +3014,54 @@
                         </ItemsControl>
                     </ScrollViewer>
 
-                    <TextBlock Grid.Row="3" Text="{Binding GenerateStatusMessage}" 
+                    <StackPanel Grid.Row="3" Margin="0,10,0,0">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding MadeDocuments.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="{DynamicResource DetGenMade}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,6"/>
+                        <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding MadeDocuments}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="0,0,0,1" Padding="0,4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource TableCellText}" FontSize="{DynamicResource FS12}"
+                                                           Foreground="{DynamicResource ForegroundBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Changed, StringFormat='dd.MM.yyyy HH:mm'}" Margin="10,0"
+                                                           VerticalAlignment="Center" FontSize="{DynamicResource FS11}"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                <Button Grid.Column="2" Style="{StaticResource TableActionButton}" ToolTip="{DynamicResource DetGenMadeOpen}"
+                                                        Command="{Binding DataContext.OpenMadeDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}"/>
+                                                </Button>
+                                                <Button Grid.Column="3" Style="{StaticResource TableActionButton}" ToolTip="{DynamicResource DetGenMadeSave}"
+                                                        Command="{Binding DataContext.SaveMadeDocumentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                        CommandParameter="{Binding}">
+                                                    <TextBlock Text="&#xE896;" FontFamily="{DynamicResource IconFont}"/>
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="4" Text="{Binding GenerateStatusMessage}" 
                                TextWrapping="Wrap" Margin="0,10,0,0" 
                                FontSize="{DynamicResource FS12}" Foreground="{DynamicResource AccentBrush}"/>
                 </Grid>
@@ -3073,7 +3091,7 @@
                     <TextBlock Text="{DynamicResource DetArchiveDateLabel}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,6"/>
                     <TextBox Text="{Binding ArchiveEndDate, UpdateSourceTrigger=PropertyChanged}" 
                              Padding="10,8" FontSize="{DynamicResource FS13}" Margin="0,0,0,16"/>
-                    <TextBlock Text="{Binding ArchiveStatus}" Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FS12}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding ArchiveStatus}" Foreground="{DynamicResource ErrorTextBrush}" FontSize="{DynamicResource FS12}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button Command="{Binding CancelArchiveCommand}" Padding="16,8" Margin="0,0,8,0"
                                 Background="{DynamicResource ContentBackgroundBrush}" 
@@ -3116,7 +3134,7 @@
                                TextAlignment="Center" Margin="0,0,0,10"/>
                     <TextBlock Text="{DynamicResource DetDeleteEmployeeDesc}" TextAlignment="Center" TextWrapping="Wrap"
                                Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="{DynamicResource FS12}" Margin="0,0,0,16"/>
-                    <TextBlock Text="{Binding DeleteEmployeeStatus}" Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FS12}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding DeleteEmployeeStatus}" Foreground="{DynamicResource ErrorTextBrush}" FontSize="{DynamicResource FS12}" Margin="0,0,0,10" TextWrapping="Wrap"/>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                         <Button Command="{Binding CancelDeleteEmployeeCommand}" Padding="16,8" Margin="0,0,8,0"
                                 Background="{DynamicResource ContentBackgroundBrush}" 
@@ -3607,7 +3625,7 @@
                     </StackPanel>
                     <!-- Error message -->
                     <TextBlock Text="{Binding AddCustomDocError}" FontSize="{DynamicResource FS12}"
-                               Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap"
+                               Foreground="{DynamicResource ErrorTextBrush}" TextWrapping="Wrap"
                                Margin="0,0,0,12"
                                Visibility="{Binding AddCustomDocError, Converter={StaticResource StringToVis}}"/>
 

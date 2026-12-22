@@ -101,7 +101,7 @@
                         <TextBlock x:Name="SelectedRowsText"
                                    FontSize="{DynamicResource FS18}"
                                    FontWeight="SemiBold"
-                                   Foreground="{DynamicResource SuccessBrush}"
+                                   Foreground="{DynamicResource SuccessTextBrush}"
                                    Margin="0,4,0,0"/>
                     </StackPanel>
                 </Border>
@@ -116,7 +116,7 @@
                         <TextBlock Text="&#xE8B5;"
                                    FontFamily="{DynamicResource IconFont}"
                                    FontSize="{DynamicResource FS13}"
-                                   Foreground="{DynamicResource SuccessBrush}"
+                                   Foreground="{DynamicResource SuccessTextBrush}"
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
                     </Border>
@@ -279,12 +279,12 @@
 
                                             <Border Grid.Column="3"
                                                     Background="{DynamicResource SuccessLightBrush}"
-                                                    CornerRadius="999"
+                                                    CornerRadius="8"
                                                     Padding="10,4"
                                                     VerticalAlignment="Center">
                                                 <TextBlock FontSize="{DynamicResource FS11}"
                                                            FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource SuccessBrush}">
+                                                           Foreground="{DynamicResource SuccessTextBrush}">
                                                     <Run Text="{Binding EmployeeCount, Mode=OneWay}"/>
                                                 </TextBlock>
                                             </Border>
@@ -337,12 +337,12 @@
 
                                                             <Border Grid.Column="2"
                                                                     Background="{DynamicResource SuccessLightBrush}"
-                                                                    CornerRadius="999"
+                                                                    CornerRadius="8"
                                                                     Padding="10,4"
                                                                     VerticalAlignment="Center">
                                                                 <TextBlock FontSize="{DynamicResource FS11}"
                                                                            FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource SuccessBrush}">
+                                                                           Foreground="{DynamicResource SuccessTextBrush}">
                                                                     <Run Text="{Binding EmployeeCount}"/>
                                                                 </TextBlock>
                                                             </Border>

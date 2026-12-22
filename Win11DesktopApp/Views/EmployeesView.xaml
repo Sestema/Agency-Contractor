@@ -9,7 +9,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
              mc:Ignorable="d"
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -50,7 +51,7 @@
             <Setter Property="Foreground" Value="{DynamicResource StatusMessageBrush}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding IsError}" Value="True">
-                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsLoading}" Value="True">
                     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
@@ -245,8 +246,8 @@
         </Style>
         <Style x:Key="EmpStatChipBorder" TargetType="Border">
             <Setter Property="CornerRadius" Value="8"/>
-            <Setter Property="Height" Value="32"/>
-            <Setter Property="Padding" Value="9,3"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Padding" Value="3,0,11,0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="UseLayoutRounding" Value="True"/>
@@ -360,9 +361,9 @@
 
         <Style x:Key="EmpStatChipLabelText" TargetType="TextBlock">
             <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
-            <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="SnapsToDevicePixels" Value="True"/>
             <Setter Property="UseLayoutRounding" Value="True"/>
@@ -1028,18 +1029,28 @@
                                     </Trigger>
                                     <DataTrigger Binding="{Binding StatFilter}" Value="all">
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Style="{StaticResource EmpStatIconBadge}" Background="{DynamicResource InfoChipForegroundBrush}">
-                                            <TextBlock Text="&#xE716;" Style="{StaticResource EmpStatChipGlyph}" Foreground="White"/>
+                                        <Border Style="{StaticResource EmpStatIconBadge}" Background="{DynamicResource AccentBrush}">
+                                            <TextBlock Text="&#xE716;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource OnAccentBrush}"/>
                                         </Border>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding TotalCount}"
-                                                       Style="{StaticResource EmpStatChipValueText}"
-                                                       Foreground="{DynamicResource ForegroundBrush}"/>
+                                            <TextBlock Text="{Binding TotalCount}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource EmpStatChipValueText}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding StatFilter}" Value="all">
+                                                                <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
                                             <TextBlock Text="{DynamicResource EmpStatTotal}"
                                                        Style="{StaticResource EmpStatChipLabelText}"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
@@ -1061,6 +1072,7 @@
                                     </Trigger>
                                     <DataTrigger Binding="{Binding StatFilter}" Value="problems">
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -1069,10 +1081,10 @@
                                         <Border>
                                             <Border.Style>
                                                 <Style TargetType="Border" BasedOn="{StaticResource EmpStatIconBadge}">
-                                                    <Setter Property="Background" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource WarningChipBackgroundBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding ProblemsCount}" Value="0">
-                                                            <Setter Property="Background" Value="{DynamicResource TertiaryForegroundBrush}"/>
+                                                            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -1080,7 +1092,12 @@
                                             <TextBlock Text="&#xE7BA;">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource EmpStatChipGlyph}">
-                                                        <Setter Property="Foreground" Value="White"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding ProblemsCount}" Value="0">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TertiaryForegroundBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
@@ -1127,6 +1144,7 @@
                                     </Trigger>
                                     <DataTrigger Binding="{Binding StatFilter}" Value="new">
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
@@ -1135,10 +1153,10 @@
                                         <Border>
                                             <Border.Style>
                                                 <Style TargetType="Border" BasedOn="{StaticResource EmpStatIconBadge}">
-                                                    <Setter Property="Background" Value="{DynamicResource SuccessChipForegroundBrush}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource SuccessChipBackgroundBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding NewThisMonth}" Value="0">
-                                                            <Setter Property="Background" Value="{DynamicResource TertiaryForegroundBrush}"/>
+                                                            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -1146,7 +1164,12 @@
                                             <TextBlock Text="&#xE710;">
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource EmpStatChipGlyph}">
-                                                        <Setter Property="Foreground" Value="White"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding NewThisMonth}" Value="0">
+                                                                <Setter Property="Foreground" Value="{DynamicResource TertiaryForegroundBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
                                                     </Style>
                                                 </TextBlock.Style>
                                             </TextBlock>
@@ -1198,16 +1221,34 @@
                             </Style>
                         </Border.Style>
                                     <StackPanel Orientation="Horizontal">
-                                        <Border Style="{StaticResource EmpStatIconBadge}" Background="{DynamicResource InfoChipForegroundBrush}">
-                                            <TextBlock Text="&#xE8A5;" Style="{StaticResource EmpStatChipGlyph}" Foreground="White"/>
+                                        <Border Style="{StaticResource EmpStatIconBadge}" Background="{DynamicResource InfoChipBackgroundBrush}">
+                                            <TextBlock Text="&#xE8A5;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource InfoChipForegroundBrush}"/>
                                         </Border>
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding DocumentPackagePercentText}"
-                                                       Style="{StaticResource EmpStatChipValueText}"
-                                                       Foreground="{DynamicResource ForegroundBrush}"/>
                                             <TextBlock Text="{DynamicResource EmpStatDocumentPackage}"
                                                        Style="{StaticResource EmpStatChipLabelText}"
+                                                       Margin="0"
                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <!-- Readiness bar: orange while incomplete, green at 100%. -->
+                                            <ProgressBar Value="{Binding DocumentPackagePercent, Mode=OneWay}" Minimum="0" Maximum="100"
+                                                         Width="56" Height="5" Margin="9,0,7,0" VerticalAlignment="Center"
+                                                         Background="{DynamicResource DividerBrush}" BorderThickness="0"
+                                                         IsHitTestVisible="False">
+                                                <ProgressBar.Style>
+                                                    <Style TargetType="ProgressBar" BasedOn="{StaticResource {x:Type ProgressBar}}">
+                                                        <Setter Property="Foreground" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding DocumentPackagePercent}" Value="100">
+                                                                <Setter Property="Foreground" Value="{DynamicResource SuccessChipForegroundBrush}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ProgressBar.Style>
+                                            </ProgressBar>
+                                            <TextBlock Text="{Binding DocumentPackagePercentText}"
+                                                       Style="{StaticResource EmpStatChipValueText}"
+                                                       FontSize="{DynamicResource FS12}"
+                                                       Foreground="{DynamicResource ForegroundBrush}"/>
                                         </StackPanel>
                         </StackPanel>
                     </Border>
@@ -1424,7 +1465,7 @@
                     </Grid.Style>
                             <!-- TABLE VIEW -->
                             <DataGrid x:Name="EmployeeTableGrid" ItemsSource="{Binding EmployeesForTable}" AutoGenerateColumns="False" IsReadOnly="True"
-                                      Loaded="EmployeeTableGrid_Loaded" Unloaded="EmployeeTableGrid_Unloaded"
+                                      Loaded="EmployeeTableGrid_Loaded" Unloaded="EmployeeTableGrid_Unloaded" SizeChanged="EmployeeTableGrid_SizeChanged"
                                       CanUserSortColumns="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                       BorderThickness="0" Background="Transparent" RowBackground="{DynamicResource CardBackgroundBrush}"
                                       AlternatingRowBackground="{DynamicResource ContentBackgroundBrush}"
@@ -1462,7 +1503,8 @@
                                     </Style>
                                 </DataGrid.RowStyle>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Binding="{Binding FullName}" Width="*" SortMemberPath="Name">
+                                <!-- Every data column is a star: the numbers are proportions, so the table follows the window width. -->
+                                    <DataGridTextColumn Binding="{Binding FullName}" Width="180*" MinWidth="100" SortMemberPath="Name">
                                         <DataGridTextColumn.Header>
                                             <TextBlock Text="{DynamicResource EmpSortName}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
                                         </DataGridTextColumn.Header>
@@ -1478,7 +1520,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Binding="{Binding PositionTitle}" Width="1.2*" SortMemberPath="Position">
+                                    <DataGridTextColumn Binding="{Binding PositionTitle}" Width="150*" MinWidth="64" SortMemberPath="Position">
                                         <DataGridTextColumn.Header>
                                             <TextBlock Text="{DynamicResource LabelPosTitle}" TextTrimming="CharacterEllipsis"/>
                                         </DataGridTextColumn.Header>
@@ -1488,28 +1530,29 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTemplateColumn Width="76" SortMemberPath="Status">
+                                    <DataGridTemplateColumn Width="150*" MinWidth="98" SortMemberPath="Status">
                                         <DataGridTemplateColumn.Header><TextBlock Text="{DynamicResource EmpSortStatus}" TextTrimming="CharacterEllipsis"/></DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border Style="{StaticResource TableStatusBadge}"
-                                                        HorizontalAlignment="Center"
-                                                        MaxWidth="68"
-                                                        Background="{Binding Status, Converter={StaticResource StatusBg}}">
-                                                    <TextBlock Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}"
-                                                               Style="{StaticResource TableStatusText}"
-                                                               Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                <Border Style="{StaticResource StatusPill}" HorizontalAlignment="Center"
+                                                        Background="{Binding Status, Converter={StaticResource StatusBg}}"
+                                                        ToolTip="{Binding Status, Converter={StaticResource StatusDisplayConverter}}">
+                                                    <DockPanel>
+                                                        <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusPillDot}" Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                        <TextBlock Style="{StaticResource StatusPillText}" Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}"
+                                                                   Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                    </DockPanel>
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Binding="{Binding StartDate}" Width="74" SortMemberPath="StartDate">
+                                    <DataGridTextColumn Binding="{Binding StartDate}" Width="90*" MinWidth="70" SortMemberPath="StartDate">
                                         <DataGridTextColumn.Header><TextBlock Text="{DynamicResource WizStartDate}" TextTrimming="CharacterEllipsis"/></DataGridTextColumn.Header>
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource TableCenterText}"/>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Binding="{Binding Phone}" Width="92" SortMemberPath="Phone">
+                                    <DataGridTextColumn Binding="{Binding Phone}" Width="120*" MinWidth="74" SortMemberPath="Phone">
                                         <DataGridTextColumn.Header><TextBlock Text="{DynamicResource WizPhone}" TextTrimming="CharacterEllipsis"/></DataGridTextColumn.Header>
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource TableCenterText}">
@@ -1517,7 +1560,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Binding="{Binding Email}" Width="*" SortMemberPath="Email">
+                                    <DataGridTextColumn Binding="{Binding Email}" Width="170*" MinWidth="60" SortMemberPath="Email">
                                         <DataGridTextColumn.Header><TextBlock Text="Email" TextTrimming="CharacterEllipsis"/></DataGridTextColumn.Header>
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock" BasedOn="{StaticResource TableCenterText}">
@@ -1525,7 +1568,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Binding="{Binding ContractType}" Width="0.7*" SortMemberPath="Contract">
+                                    <DataGridTextColumn Binding="{Binding ContractType}" Width="90*" MinWidth="46" SortMemberPath="Contract">
                                         <DataGridTextColumn.Header>
                                             <TextBlock Text="{DynamicResource LabelContractType}" TextTrimming="CharacterEllipsis"/>
                                         </DataGridTextColumn.Header>
@@ -1535,7 +1578,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTemplateColumn Width="78" SortMemberPath="Passport">
+                                    <DataGridTemplateColumn Width="86*" MinWidth="78" SortMemberPath="Passport">
                                         <DataGridTemplateColumn.Header><TextBlock Text="{DynamicResource EmpBadgePassport}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/></DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -1594,7 +1637,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Width="78" SortMemberPath="Visa">
+                                    <DataGridTemplateColumn Width="86*" MinWidth="78" SortMemberPath="Visa">
                                         <DataGridTemplateColumn.Header><TextBlock Text="{DynamicResource EmpBadgeVisa}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/></DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -1656,7 +1699,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Width="78" SortMemberPath="Insurance">
+                                    <DataGridTemplateColumn Width="86*" MinWidth="78" SortMemberPath="Insurance">
                                         <DataGridTemplateColumn.Header><TextBlock Text="{DynamicResource EmpBadgeInsurance}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/></DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -1718,7 +1761,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Width="78" SortMemberPath="Permit">
+                                    <DataGridTemplateColumn Width="86*" MinWidth="78" SortMemberPath="Permit">
                                         <DataGridTemplateColumn.Header><TextBlock Text="{DynamicResource EmpBadgeWorkPermit}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center"/></DataGridTemplateColumn.Header>
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
@@ -1786,7 +1829,7 @@
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTemplateColumn Header="" Width="52" SortMemberPath="Actions">
+                                    <DataGridTemplateColumn Header="" Width="84" MinWidth="84" CanUserResize="False" SortMemberPath="Actions">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -1882,8 +1925,14 @@
                                                 <StackPanel Grid.Column="2" Margin="0,0,8,0">
                                                     <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
                                                         <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,8,0"/>
-                                                        <Border CornerRadius="8" Padding="6,1" VerticalAlignment="Center" Background="{Binding Status, Converter={StaticResource StatusBg}}">
-                                                            <TextBlock Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                        <Border Style="{StaticResource StatusPill}"
+                                                                Background="{Binding Status, Converter={StaticResource StatusBg}}"
+                                                                ToolTip="{Binding Status, Converter={StaticResource StatusDisplayConverter}}">
+                                                            <DockPanel>
+                                                                <Ellipse DockPanel.Dock="Left" Style="{StaticResource StatusPillDot}" Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                                <TextBlock Style="{StaticResource StatusPillText}" Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}"
+                                                                           Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                            </DockPanel>
                                                         </Border>
                                                     </StackPanel>
                                                     <TextBlock Text="{Binding PositionTitle}" FontSize="{DynamicResource FS11}" Foreground="#888" Margin="0,0,0,4"/>
@@ -2171,17 +2220,18 @@
                                                                            ToolTip="{Binding FullName}"/>
                                                             </StackPanel>
                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0">
-                                                                <Border CornerRadius="999" Padding="8,3"
-                                                                        BorderThickness="1"
-                                                                        BorderBrush="{DynamicResource EmployeeDocSuccessCardBorderBrush}"
+                                                                <Border VerticalAlignment="Center"
+                                                                        Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=22}"
+                                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=11}"
+                                                                        Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='10,0,10,0'}"
                                                                         Background="{Binding Status, Converter={StaticResource StatusBg}}">
                                                                     <StackPanel Orientation="Horizontal">
-                                                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,4,0"
+                                                                        <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,5,0"
                                                                                  Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
                                                                         <TextBlock Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}"
                                                                                    Style="{StaticResource EmployeeTileClearText}"
-                                                                                   FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=9}" FontWeight="Medium"
-                                                                                   Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                                                   FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=10}" FontWeight="Medium"
+                                                                                   Foreground="{Binding Status, Converter={StaticResource StatusColor}}" VerticalAlignment="Center"/>
                                                                     </StackPanel>
                                                                 </Border>
                                                                 <Grid Margin="4,0,0,0" Tag="EmployeeCardMoreMenu">
@@ -2419,13 +2469,13 @@
                                                         Background="{DynamicResource EmployeeTileDocsPanelBrush}"
                                                         BorderBrush="{DynamicResource EmployeeTileDocsPanelBorderBrush}"
                                                         BorderThickness="1"
-                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=20}">
+                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=12}">
                                                         <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,8,5,4;5,6,5,6'}"/>
+                                                            <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='3,3,3,3;3,3,3,3'}"/>
                                                                 <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding EmployeeType}" Value="work_permit">
-                                                                    <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='5,6,5,6'}"/>
+                                                                    <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='3,3,3,3'}"/>
                                                                 </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -2449,6 +2499,9 @@
                                                         <ColumnDefinition Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=8}"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
+                                                    <!-- Thin dividers between the documents of the one-bar row -->
+                                                    <Border Grid.Column="1" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"><Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding EmployeeType}" Value="passport_only"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
+                                                    <Border Grid.Column="3" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"><Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding EmployeeType}" Value="passport_only"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
                                                     <!-- Passport -->
                                                     <Border Grid.Row="0" Grid.Column="0" ToolTip="{Binding PassportExpiry}"
                                                             Tag="passport"
@@ -2456,13 +2509,16 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
-                                                        <Border.Style>
+                                                            <Border.Style>
                                                             <Style TargetType="Border">
-                                                                        <Style.Triggers>
+                                                                <Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
+                                                                <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
                                                                     <DataTrigger Binding="{Binding EmployeeType}" Value="passport_only">
                                                                         <Setter Property="Grid.ColumnSpan" Value="5"/>
                                                                     </DataTrigger>
@@ -2479,10 +2535,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -2512,13 +2568,16 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
-                                                        <Border.Style>
+                                                            <Border.Style>
                                                             <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
                                                                 <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
                                                                     <DataTrigger Binding="{Binding EmployeeType}" Value="passport_only">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
                                                                     </DataTrigger>
@@ -2535,10 +2594,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -2568,13 +2627,16 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
-                                                        <Border.Style>
+                                                            <Border.Style>
                                                             <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
                                                                 <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
                                                                     <DataTrigger Binding="{Binding EmployeeType}" Value="passport_only">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
                                                                     </DataTrigger>
@@ -2591,10 +2653,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -2638,15 +2700,28 @@
                                                         <ColumnDefinition Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=4}"/>
                                                         <ColumnDefinition Width="{DynamicResource EmployeeDocRowPermitWidth}"/>
                                                     </Grid.ColumnDefinitions>
+                                                    <!-- Thin dividers between the documents of the one-bar row -->
+                                                    <Border Grid.Column="1" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
+                                                    <Border Grid.Column="3" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
+                                                    <Border Grid.Column="5" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
 
                                                     <Border Grid.Column="0" ToolTip="{Binding PassportExpiry}" Tag="passport" Cursor="Hand"
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
+                                                            <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
+                                                                <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                            </Border.Style>
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
@@ -2657,7 +2732,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -2681,10 +2756,19 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
+                                                            <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
+                                                                <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                            </Border.Style>
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
@@ -2695,7 +2779,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -2719,10 +2803,19 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
+                                                            <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
+                                                                <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                            </Border.Style>
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
@@ -2733,7 +2826,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -2757,10 +2850,19 @@
                                                             MouseLeftButtonUp="EmployeeDocumentButton_MouseLeftButtonUp"
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            h:PressAssist.Track="True"
                                                             BorderBrush="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
+                                                            <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"/>
+                                                                <Style.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentHover}"/></Trigger>
+                                                                <Trigger Property="h:PressAssist.IsPressed" Value="True"><Setter Property="Background" Value="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=SegmentPressed}"/></Trigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                            </Border.Style>
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
@@ -2771,7 +2873,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -2895,14 +2997,12 @@
                                                               Checked="EmployeeSelectionCheckBox_Changed"
                                                               Unchecked="EmployeeSelectionCheckBox_Changed"
                                                               Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
-                                                    <Border Grid.Column="1" CornerRadius="999" Padding="8,3"
-                                                            BorderThickness="1"
-                                                            Background="{DynamicResource CardBackgroundBrush}"
-                                                            BorderBrush="{DynamicResource EmployeeDocSuccessCardBorderBrush}">
+                                                    <Border Grid.Column="1" VerticalAlignment="Center" MinHeight="24" CornerRadius="12" Padding="10,0"
+                                                            Background="{Binding Status, Converter={StaticResource StatusBg}}">
                                                         <StackPanel Orientation="Horizontal">
-                                                            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,4,0" Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                            <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,5,0" Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
                                                             <TextBlock Text="{Binding Status, Converter={StaticResource StatusDisplayConverter}}" Style="{StaticResource EmployeeTileClearText}"
-                                                                       FontSize="{DynamicResource FS11}" FontWeight="Medium" Foreground="{Binding Status, Converter={StaticResource StatusColor}}"/>
+                                                                       FontSize="{DynamicResource FS11}" FontWeight="Medium" Foreground="{Binding Status, Converter={StaticResource StatusColor}}" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                     </Border>
                                                     <Grid Grid.Column="3" Tag="EmployeeCardMoreMenu">
@@ -3280,21 +3380,14 @@
                                 </Style.Triggers>
                             </Style>
                         </Border.Style>
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <TextBlock Text="&#xE77B;" Style="{StaticResource CompactEmptyStateIconText}" FontSize="{DynamicResource FS28}"/>
-                            <TextBlock Text="{Binding StatusMessage}"
-                                       Style="{StaticResource CompactEmptyStateTitleText}"
-                                       Margin="0,0,0,10"/>
-                            <Button Content="{DynamicResource BtnSelectCompany}"
+                        <controls:EmptyState Glyph="&#xE77B;" Title="{Binding StatusMessage}"><StackPanel HorizontalAlignment="Center"><Button Command="{Binding AddEmployeeCommand}" ><Button.Style><Style TargetType="Button" BasedOn="{StaticResource BtnPrimary}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsCompanySelected}" Value="True"/><Condition Binding="{Binding HasActiveFilters}" Value="False"/></MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger></Style.Triggers></Style></Button.Style><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource BtnAddEmployee}" VerticalAlignment="Center"/></StackPanel></Button><Button Content="{DynamicResource BtnSelectCompany}"
                                     Command="{Binding SelectCompanyCommand}"
                                     Style="{StaticResource HeaderGhostButton}"
-                                    Visibility="{Binding IsCompanySelected, Converter={StaticResource InverseBoolToVis}}"/>
-                            <Button Content="{DynamicResource EmpClearFilters}"
+                                    Visibility="{Binding IsCompanySelected, Converter={StaticResource InverseBoolToVis}}"/><Button Content="{DynamicResource EmpClearFilters}"
                                     Command="{Binding ClearFiltersCommand}"
                                     Style="{StaticResource HeaderGhostButton}"
                                     HorizontalAlignment="Center"
-                                    Visibility="{Binding HasActiveFilters, Converter={StaticResource BoolToVis}}"/>
-                        </StackPanel>
+                                    Visibility="{Binding HasActiveFilters, Converter={StaticResource BoolToVis}}"/></StackPanel></controls:EmptyState>
                     </Border>
                 </Grid>
             </Grid>
@@ -3329,40 +3422,7 @@
                 </Style>
             </Grid.Style>
             <Border Background="{DynamicResource OverlayBrush}" Opacity="0.58"/>
-            <Border HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Padding="24,20"
-                    CornerRadius="12"
-                    Background="{DynamicResource ContentBackgroundBrush}"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1">
-                <StackPanel MinWidth="250">
-                    <ProgressBar IsIndeterminate="{Binding IsLoading}"
-                                 Height="6"
-                                 Margin="0,0,0,14"
-                                 Foreground="{DynamicResource AccentBrush}"
-                                 Background="{DynamicResource DividerBrush}"/>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE7B8;"
-                                   FontFamily="{DynamicResource IconFont}"
-                                   FontSize="{DynamicResource FS16}"
-                                   Foreground="{DynamicResource AccentBrush}"
-                                   Margin="0,0,8,0"
-                                   VerticalAlignment="Center"/>
-                        <TextBlock Text="{Binding LoadingMessage}"
-                                   FontSize="{DynamicResource FS13}"
-                                   FontWeight="SemiBold"
-                                   Foreground="{DynamicResource ForegroundBrush}"
-                                   VerticalAlignment="Center"/>
-                    </StackPanel>
-                    <TextBlock Text="{DynamicResource EmpLoadingDetails}"
-                               Margin="0,8,0,0"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap"
-                               FontSize="{DynamicResource FS11}"
-                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                </StackPanel>
-            </Border>
+            <controls:LoadingState Text="{Binding LoadingMessage}" SubText="{DynamicResource EmpLoadingDetails}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- Add Employee Dialog -->
@@ -3586,7 +3646,7 @@
                                                     <TextBlock Text="{Binding OkText}"
                                                                FontSize="{DynamicResource FS11}"
                                                                FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                                 </Border>
                                                 <Border Grid.Column="1"
                                                         Background="{DynamicResource CardHoverBrush}"
@@ -3656,11 +3716,11 @@
                                                                             <TextBlock.Style>
                                                                                 <Style TargetType="TextBlock">
                                                                                     <Setter Property="Text" Value="&#xE711;"/>
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsPresent}" Value="True">
                                                                                             <Setter Property="Text" Value="&#xE73E;"/>
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>
@@ -3672,10 +3732,10 @@
                                                                                    VerticalAlignment="Center">
                                                                             <TextBlock.Style>
                                                                                 <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsPresent}" Value="True">
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>
@@ -3711,11 +3771,11 @@
                                                                             <TextBlock.Style>
                                                                                 <Style TargetType="TextBlock">
                                                                                     <Setter Property="Text" Value="&#xE711;"/>
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsScanned}" Value="True">
                                                                                             <Setter Property="Text" Value="&#xE73E;"/>
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>
@@ -3727,10 +3787,10 @@
                                                                                    VerticalAlignment="Center">
                                                                             <TextBlock.Style>
                                                                                 <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                                     <Style.Triggers>
                                                                                         <DataTrigger Binding="{Binding IsScanned}" Value="True">
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                                                         </DataTrigger>
                                                                                     </Style.Triggers>
                                                                                 </Style>

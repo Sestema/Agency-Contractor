@@ -89,7 +89,7 @@
                             <TextBlock Text="{DynamicResource FinExportHideZeroPayoutOnTitle}"
                                        FontSize="{DynamicResource FS12}"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SuccessBrush}"
+                                       Foreground="{DynamicResource SuccessTextBrush}"
                                        Margin="0,10,0,0"/>
                             <TextBlock Text="{DynamicResource FinExportHideZeroPayoutOn}"
                                        FontSize="{DynamicResource FS12}"

@@ -214,7 +214,7 @@
                             <Border Grid.Column="0" Background="{DynamicResource WindowBackgroundBrush}" CornerRadius="8" 
                                     MinHeight="44" Padding="6"
                                     BorderBrush="{DynamicResource DividerBrush}" BorderThickness="1">
-                                <Image Source="{Binding PassportPreviewPath}" MaxHeight="140" Stretch="Uniform"
+                                <Image Source="{Binding PassportPreviewPath, Converter={StaticResource ImagePathConverter}}" MaxHeight="140" Stretch="Uniform"
                                        HorizontalAlignment="Center"/>
                             </Border>
                             <Button Grid.Column="1" Command="{Binding BrowsePassportCommand}" 
@@ -295,9 +295,9 @@
                                     Height="{TemplateBinding Height}">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" 
-                                               Foreground="{DynamicResource ErrorBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                               Foreground="{DynamicResource ErrorTextBrush}" Margin="0,0,8,0" VerticalAlignment="Center"/>
                                     <TextBlock Text="{DynamicResource CandDelete}" FontSize="{DynamicResource FS12}" 
-                                               FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center"/>
+                                               FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Border>
                             <ControlTemplate.Triggers>

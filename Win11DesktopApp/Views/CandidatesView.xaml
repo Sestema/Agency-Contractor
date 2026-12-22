@@ -7,7 +7,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d"
-             d:DesignHeight="700" d:DesignWidth="1000">
+             d:DesignHeight="700" d:DesignWidth="1000"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
@@ -228,7 +229,7 @@
                                             <EllipseGeometry Center="22,22" RadiusX="22" RadiusY="22"/>
                                         </Border.Clip>
                                         <Grid>
-                                            <Image Source="{Binding PhotoPath}" Stretch="UniformToFill"
+                                            <Image Source="{Binding PhotoPath, Converter={StaticResource ThumbnailPathConverter}, ConverterParameter=200}" Stretch="UniformToFill"
                                                    Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}"/>
                                             <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS18}"
                                                        HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource InfoChipForegroundBrush}">
@@ -348,7 +349,7 @@
                                                 <EllipseGeometry Center="18,18" RadiusX="18" RadiusY="18"/>
                                             </Border.Clip>
                                             <Grid>
-                                                <Image Source="{Binding PhotoPath}" Stretch="UniformToFill"
+                                                <Image Source="{Binding PhotoPath, Converter={StaticResource ThumbnailPathConverter}, ConverterParameter=200}" Stretch="UniformToFill"
                                                        Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVis}}"/>
                                                 <TextBlock Text="&#xE77B;" FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS15}" HorizontalAlignment="Center"
@@ -470,12 +471,7 @@
                         </Style.Triggers>
                     </Style>
                 </Border.Style>
-                <StackPanel HorizontalAlignment="Center">
-                    <TextBlock Text="&#xE77B;" Style="{StaticResource CompactEmptyStateIconText}" FontSize="{DynamicResource FS28}" Foreground="#FFB74D"/>
-                    <TextBlock Text="{DynamicResource CandEmpty}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                    <TextBlock Text="{DynamicResource CandAddTitle}"
-                               Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                </StackPanel>
+                <controls:EmptyState Glyph="&#xE77B;" Title="{DynamicResource CandEmpty}" Description="{DynamicResource CandAddTitle}"><Button Command="{Binding AddCandidateCommand}" Style="{StaticResource BtnPrimary}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource CandAdd}" VerticalAlignment="Center"/></StackPanel></Button></controls:EmptyState>
             </Border>
         </Grid>
 

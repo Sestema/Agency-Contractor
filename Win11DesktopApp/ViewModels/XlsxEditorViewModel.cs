@@ -45,6 +45,7 @@ namespace Win11DesktopApp.ViewModels
         private bool _navigateBackScheduled;
 
         private XLWorkbook? _workbook;
+        private string _workFile = string.Empty; // the file itself, or a copy of a server file
         private Dictionary<string, DataTable> _sheetData = new();
 
         // ===== Merge tracking =====
@@ -291,7 +292,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 }
 
-                _workbook = new XLWorkbook(_xlsxFilePath);
+                _workbook = new XLWorkbook(_workFile = ServerWorkspace.EditableCopy(_xlsxFilePath));
                 var names = new ObservableCollection<string>();
                 foreach (var ws in _workbook.Worksheets)
                 {
@@ -453,6 +454,7 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 _workbook.Save();
+                ServerWorkspace.SaveCopy(_workFile, _xlsxFilePath);
                 StatusMessage = Res("XlsxSaved");
             }
             catch (Exception ex)

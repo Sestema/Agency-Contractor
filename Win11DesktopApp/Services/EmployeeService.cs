@@ -224,7 +224,7 @@ namespace Win11DesktopApp.Services
             var result = new List<string>();
             try
             {
-                using var docReader = DocLib.Instance.GetDocReader(pdfPath, new PageDimensions(2));
+                using var docReader = DocLib.Instance.GetDocReader(ServerWorkspace.LocalPath(pdfPath), new PageDimensions(2));
                 int pageCount = docReader.GetPageCount();
                 int pagesToRender = maxPages.HasValue
                     ? Math.Min(pageCount, Math.Max(0, maxPages.Value))
@@ -1093,6 +1093,13 @@ namespace Win11DesktopApp.Services
                 UpsertEmployeeIndex(employeeFolder, data, firmName);
                 return true;
             }
+            catch (ServerRefusedException ex)
+            {
+                // Told even when the caller shows its own message: only this one says what to do.
+                LoggingService.LogWarning("EmployeeService.SaveEmployeeData", ex.Message);
+                NotifySaveFailure(ex is ServerChangedException ? Res("ServerCardChanged") : ex.Message);
+                return false;
+            }
             catch (Exception ex)
             {
                 LoggingService.LogError("EmployeeService.SaveEmployeeData", ex);
@@ -1112,7 +1119,7 @@ namespace Win11DesktopApp.Services
 
         /// <summary>The file is held by another program (usually OneDrive) and could not be replaced.</summary>
         internal static bool IsFileBusy(Exception ex)
-            => ex is SafeFileRecoveryException or IOException or UnauthorizedAccessException;
+            => ex is SafeFileRecoveryException or IOException or UnauthorizedAccessException && ex is not ServerRefusedException;
 
         /// <summary>Runs the write; while the file is busy, waits and tries again a few times.</summary>
         internal static void RetryWhileFileBusy(Action write, Action<int> sleep, string pathForLog)

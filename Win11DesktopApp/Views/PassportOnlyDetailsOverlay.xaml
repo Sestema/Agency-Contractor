@@ -157,7 +157,7 @@
                                         HorizontalAlignment="Right" VerticalAlignment="Center"
                                         Background="{DynamicResource ErrorLightBrush}">
                                     <TextBlock Text="{Binding PassportOnlyEndedCount}" FontSize="{DynamicResource FS11}"
-                                               FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}"
+                                               FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}"
                                                HorizontalAlignment="Center" TextAlignment="Center" MinWidth="32"/>
                                 </Border>
                             </Grid>

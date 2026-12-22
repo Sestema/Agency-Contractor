@@ -6,7 +6,8 @@
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              mc:Ignorable="d"
-             d:DesignHeight="760" d:DesignWidth="1200">
+             d:DesignHeight="760" d:DesignWidth="1200"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InvBoolToVis"/>
@@ -80,9 +81,9 @@
         <Style x:Key="VacAiButton" TargetType="Button" BasedOn="{StaticResource VacSoftButton}">
             <Setter Property="Margin" Value="0"/>
             <Setter Property="Padding" Value="12,5"/>
-            <Setter Property="Background" Value="#1A7F77DD"/>
-            <Setter Property="BorderBrush" Value="#557F77DD"/>
-            <Setter Property="Foreground" Value="#7F77DD"/>
+            <Setter Property="Background" Value="{DynamicResource TagPurpleBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource TagPurpleBorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TagPurpleForegroundBrush}"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
         </Style>
 
@@ -116,12 +117,12 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Pill" Property="BorderBrush" Value="#7F77DD"/>
+                                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                         </Trigger>
                                         <Trigger Property="IsSelected" Value="True">
-                                            <Setter TargetName="Pill" Property="Background" Value="#7F77DD"/>
-                                            <Setter TargetName="Pill" Property="BorderBrush" Value="#7F77DD"/>
-                                            <Setter TargetName="Label" Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                            <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
                                             <Setter TargetName="Label" Property="FontWeight" Value="SemiBold"/>
                                         </Trigger>
                                     </ControlTemplate.Triggers>
@@ -153,14 +154,14 @@
         <!-- Chips: men / women / couples / anyone -->
         <DataTemplate x:Key="VacChips">
             <WrapPanel>
-                <Border Style="{StaticResource VacChip}" Background="#1A378ADD" Visibility="{Binding HasMen, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding MenChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="#378ADD"/>
+                <Border Style="{StaticResource VacChip}" Background="{DynamicResource TagBlueBackgroundBrush}" Visibility="{Binding HasMen, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding MenChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource TagBlueForegroundBrush}"/>
                 </Border>
-                <Border Style="{StaticResource VacChip}" Background="#1AD4537E" Visibility="{Binding HasWomen, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding WomenChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="#D4537E"/>
+                <Border Style="{StaticResource VacChip}" Background="{DynamicResource TagPinkBackgroundBrush}" Visibility="{Binding HasWomen, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding WomenChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource TagPinkForegroundBrush}"/>
                 </Border>
-                <Border Style="{StaticResource VacChip}" Background="#1A7F77DD" Visibility="{Binding HasCouples, Converter={StaticResource BoolToVis}}">
-                    <TextBlock Text="{Binding CouplesChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="#7F77DD"/>
+                <Border Style="{StaticResource VacChip}" Background="{DynamicResource TagPurpleBackgroundBrush}" Visibility="{Binding HasCouples, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding CouplesChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource TagPurpleForegroundBrush}"/>
                 </Border>
                 <Border Style="{StaticResource VacChip}" Background="{DynamicResource DividerBrush}" Visibility="{Binding HasAnyone, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{Binding AnyoneChip}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
@@ -172,7 +173,7 @@
         <DataTemplate x:Key="VacProgressBar">
             <Grid Height="6">
                 <Border Style="{StaticResource VacProgressTrack}"/>
-                <Border CornerRadius="3" HorizontalAlignment="Left" Background="#1D9E75">
+                <Border CornerRadius="3" HorizontalAlignment="Left" Background="{DynamicResource SuccessBrush}">
                     <Border.Width>
                         <MultiBinding Converter="{x:Static conv:RatioToWidthConverter.Instance}">
                             <Binding Path="ProgressRatio"/>
@@ -185,19 +186,19 @@
 
         <!-- Status pill -->
         <DataTemplate x:Key="VacStatusPill">
-            <Border CornerRadius="8" Padding="8,1" x:Name="Pill" Background="#1A1D9E75">
-                <TextBlock x:Name="PillText" Text="{DynamicResource VacStatusOpen}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="#1D9E75"/>
+            <Border CornerRadius="8" Padding="8,1" x:Name="Pill" Background="{DynamicResource TagGreenBackgroundBrush}">
+                <TextBlock x:Name="PillText" Text="{DynamicResource VacStatusOpen}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource TagGreenForegroundBrush}"/>
             </Border>
             <DataTemplate.Triggers>
                 <DataTrigger Binding="{Binding IsFilled}" Value="True">
                     <Setter TargetName="PillText" Property="Text" Value="{DynamicResource VacStatusFilled}"/>
-                    <Setter TargetName="Pill" Property="Background" Value="#1A378ADD"/>
-                    <Setter TargetName="PillText" Property="Foreground" Value="#378ADD"/>
+                    <Setter TargetName="Pill" Property="Background" Value="{DynamicResource TagBlueBackgroundBrush}"/>
+                    <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource TagBlueForegroundBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsPaused}" Value="True">
                     <Setter TargetName="PillText" Property="Text" Value="{DynamicResource VacStatusPaused}"/>
-                    <Setter TargetName="Pill" Property="Background" Value="#1ABA7517"/>
-                    <Setter TargetName="PillText" Property="Foreground" Value="#BA7517"/>
+                    <Setter TargetName="Pill" Property="Background" Value="{DynamicResource TagAmberBackgroundBrush}"/>
+                    <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource TagAmberForegroundBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding IsClosed}" Value="True">
                     <Setter TargetName="PillText" Property="Text" Value="{DynamicResource VacStatusClosed}"/>
@@ -386,11 +387,7 @@
                 <!-- Empty list -->
                 <Border Grid.Column="0" Grid.ColumnSpan="3" VerticalAlignment="Center" Style="{StaticResource CompactEmptyStateCard}"
                         Visibility="{Binding HasItems, Converter={StaticResource InvBoolToVis}}">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE821;" Style="{StaticResource CompactEmptyStateIconText}" FontSize="{DynamicResource FS28}" Foreground="#1D9E75"/>
-                        <TextBlock Text="{DynamicResource VacEmpty}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                        <TextBlock Text="{DynamicResource VacEmptyHint}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                    </StackPanel>
+                    <controls:EmptyState Glyph="&#xE821;" Title="{DynamicResource VacEmpty}" Description="{DynamicResource VacEmptyHint}"><Button Command="{Binding AddCommand}" Style="{StaticResource BtnPrimary}"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource VacAdd}" VerticalAlignment="Center"/></StackPanel></Button></controls:EmptyState>
                 </Border>
 
                 <!-- DETAILS -->
@@ -465,7 +462,7 @@
                                     </Button>
                                     <Button Style="{StaticResource VacSoftButton}" Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             ToolTip="{DynamicResource VacDelete}" Margin="0,0,0,6">
-                                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
+                                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                     </Button>
                                 </WrapPanel>
                             </Grid>
@@ -524,7 +521,7 @@
                             </StackPanel>
                             <StackPanel Visibility="{Binding HasNotes, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{DynamicResource VacNotes}" Style="{StaticResource VacSectionTitle}"/>
-                                <Border CornerRadius="8" Padding="10,8" Background="#14BA7517">
+                                <Border CornerRadius="8" Padding="10,8" Background="{DynamicResource TagAmberBackgroundBrush}">
                                     <TextBlock Text="{Binding Notes}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap"/>
                                 </Border>
                             </StackPanel>
@@ -557,7 +554,7 @@
                                                             <Setter Property="Background" Value="{DynamicResource DividerBrush}"/>
                                                             <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding IsAuto}" Value="True">
-                                                                    <Setter Property="Background" Value="#1A1D9E75"/>
+                                                                    <Setter Property="Background" Value="{DynamicResource TagGreenBackgroundBrush}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -731,15 +728,15 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel>
-                                    <TextBlock Text="{DynamicResource VacFieldMen}" FontSize="{DynamicResource FS11}" Foreground="#378ADD" Margin="0,0,0,3"/>
+                                    <TextBlock Text="{DynamicResource VacFieldMen}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TagBlueForegroundBrush}" Margin="0,0,0,3"/>
                                     <TextBox Style="{StaticResource VacInput}" Text="{Binding Men, UpdateSourceTrigger=PropertyChanged}" PreviewTextInput="Digits_PreviewTextInput"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="{DynamicResource VacFieldWomen}" FontSize="{DynamicResource FS11}" Foreground="#D4537E" Margin="0,0,0,3"/>
+                                    <TextBlock Text="{DynamicResource VacFieldWomen}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TagPinkForegroundBrush}" Margin="0,0,0,3"/>
                                     <TextBox Style="{StaticResource VacInput}" Text="{Binding Women, UpdateSourceTrigger=PropertyChanged}" PreviewTextInput="Digits_PreviewTextInput"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="{DynamicResource VacFieldCouples}" FontSize="{DynamicResource FS11}" Foreground="#7F77DD" Margin="0,0,0,3"/>
+                                    <TextBlock Text="{DynamicResource VacFieldCouples}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TagPurpleForegroundBrush}" Margin="0,0,0,3"/>
                                     <TextBox Style="{StaticResource VacInput}" Text="{Binding Couples, UpdateSourceTrigger=PropertyChanged}" PreviewTextInput="Digits_PreviewTextInput"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="6">
@@ -861,7 +858,7 @@
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="{Binding ErrorText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Text="{Binding ErrorText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Content="{DynamicResource BtnCancel}" Margin="0,0,8,0" Padding="16,8"
                                 Command="{Binding DataContext.CancelEditorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                         <Button Grid.Column="2" Style="{StaticResource FilledActionButton}"
@@ -893,7 +890,7 @@
                         <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone2, UpdateSourceTrigger=PropertyChanged}"/>
                         <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
                                 Command="{Binding RemovePhoneCommand}" CommandParameter="2" ToolTip="{DynamicResource VacContactRemovePhone}">
-                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="#E24B4A"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource ErrorTextBrush}"/>
                         </Button>
                     </Grid>
                     <Grid Visibility="{Binding IsPhone3Shown, Converter={StaticResource BoolToVis}}">
@@ -904,7 +901,7 @@
                         <TextBox Style="{StaticResource VacInput}" Text="{Binding ContactPhone3, UpdateSourceTrigger=PropertyChanged}"/>
                         <Button Grid.Column="1" Style="{StaticResource VacSoftButton}" Margin="8,0,0,10" Padding="10,6" VerticalAlignment="Top"
                                 Command="{Binding RemovePhoneCommand}" CommandParameter="3" ToolTip="{DynamicResource VacContactRemovePhone}">
-                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="#E24B4A"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="13" Foreground="{DynamicResource ErrorTextBrush}"/>
                         </Button>
                     </Grid>
                     <Button Style="{StaticResource VacSoftButton}" HorizontalAlignment="Left" Margin="0,-2,0,12" Padding="12,5"

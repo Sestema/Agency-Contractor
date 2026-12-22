@@ -44,7 +44,7 @@
                        Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor"/>
                 <TextBlock x:Name="StatusText"
                            FontSize="{DynamicResource FS12}"
-                           Foreground="{DynamicResource WarningBrush}"
+                           Foreground="{DynamicResource WarningTextBrush}"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
                            Margin="0,8,0,0"/>

@@ -62,7 +62,7 @@ public sealed class MemberRootFolderViewModel : ViewModelBase
     private void BrowseFolder()
     {
         var dialog = new OpenFolderDialog();
-        if (!string.IsNullOrWhiteSpace(RootFolderPath) && System.IO.Directory.Exists(RootFolderPath))
+        if (!string.IsNullOrWhiteSpace(RootFolderPath) && Directory.Exists(RootFolderPath))
             dialog.InitialDirectory = RootFolderPath;
 
         if (dialog.ShowDialog() == true)
@@ -79,7 +79,7 @@ public sealed class MemberRootFolderViewModel : ViewModelBase
             return;
         }
 
-        if (!System.IO.Directory.Exists(path))
+        if (!Directory.Exists(path))
         {
             ErrorMessage = Res("MemberRootFolderRequired");
             return;

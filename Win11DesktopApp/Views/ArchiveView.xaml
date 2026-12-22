@@ -8,7 +8,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -346,9 +347,10 @@
                                                                            ToolTip="{Binding FullName}"/>
                                                             </StackPanel>
                                                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="8,0,0,0">
-                                                                <Border CornerRadius="999" Padding="8,3"
-                                                                        BorderThickness="1"
-                                                                        BorderBrush="{DynamicResource CardBorderBrush}"
+                                                                <Border VerticalAlignment="Center"
+                                                                        Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=22}"
+                                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=11}"
+                                                                        Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='10,0,10,0'}"
                                                                         Background="{DynamicResource InfoChipBackgroundBrush}">
                                                                     <StackPanel Orientation="Horizontal">
                                                                         <TextBlock Text="&#xE7B8;" FontFamily="{DynamicResource IconFont}"
@@ -356,8 +358,8 @@
                                                                                    Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
                                                                         <TextBlock Text="{DynamicResource ArchiveTitle}"
                                                                                    Style="{StaticResource EmployeeTileClearText}"
-                                                                                   FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=9}" FontWeight="Medium"
-                                                                                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                                                   FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=10}" FontWeight="Medium"
+                                                                                   Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
                                                                     </StackPanel>
                                                                 </Border>
                                                                 <Grid Margin="4,0,0,0" Tag="EmployeeCardMoreMenu">
@@ -618,13 +620,13 @@
                                                         Background="{DynamicResource EmployeeTileDocsPanelBrush}"
                                                         BorderBrush="{DynamicResource EmployeeTileDocsPanelBorderBrush}"
                                                         BorderThickness="1"
-                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=20}">
+                                                        CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=12}">
                                                         <Border.Style>
                                                         <Style TargetType="Border">
-                                                            <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,8,5,4;5,6,5,6'}"/>
+                                                            <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='3,3,3,3;3,3,3,3'}"/>
                                                                 <Style.Triggers>
                                                                 <DataTrigger Binding="{Binding EmployeeType}" Value="work_permit">
-                                                                    <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='5,6,5,6'}"/>
+                                                                    <Setter Property="Padding" Value="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='3,3,3,3'}"/>
                                                                 </DataTrigger>
                                                                 </Style.Triggers>
                                                             </Style>
@@ -648,16 +650,18 @@
                                                         <ColumnDefinition Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=8}"/>
                                                         <ColumnDefinition Width="*"/>
                                                     </Grid.ColumnDefinitions>
+                                                    <!-- Thin dividers between the documents of the one-bar row -->
+                                                    <Border Grid.Column="1" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"><Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding EmployeeType}" Value="passport_only"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
+                                                    <Border Grid.Column="3" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"><Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding EmployeeType}" Value="passport_only"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style></Border>
                                                     <!-- Passport -->
                                                     <Border Grid.Row="0" Grid.Column="0" ToolTip="{Binding PassportExpiry}"
                                                             Tag="passport"
-                                                            Cursor="Hand"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
-                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
@@ -678,10 +682,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -707,13 +711,12 @@
                                                     <!-- Visa -->
                                                     <Border Grid.Row="0" Grid.Column="2" ToolTip="{Binding VisaExpiry}"
                                                             Tag="visa"
-                                                            Cursor="Hand"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
-                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
@@ -734,10 +737,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -763,13 +766,12 @@
                                                     <!-- Insurance -->
                                                     <Border Grid.Row="0" Grid.Column="4" ToolTip="{Binding InsuranceExpiry}"
                                                             Tag="insurance"
-                                                            Cursor="Hand"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='7,2'}"
-                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=40}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=15}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
@@ -790,10 +792,10 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=32}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}" BorderThickness="0">
+                                                                    Background="Transparent" BorderThickness="0">
                                                                 <Grid>
                                                                     <Border CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}">
-                                                                        <Border.Background><DynamicResource ResourceKey="EmployeeDocIconSheenBrush"/></Border.Background>
+                                                                        
                                                     </Border>
                                                                     <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                              Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
@@ -837,14 +839,18 @@
                                                         <ColumnDefinition Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=4}"/>
                                                         <ColumnDefinition Width="{DynamicResource EmployeeDocRowPermitWidth}"/>
                                                     </Grid.ColumnDefinitions>
+                                                    <!-- Thin dividers between the documents of the one-bar row -->
+                                                    <Border Grid.Column="1" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
+                                                    <Border Grid.Column="3" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
+                                                    <Border Grid.Column="5" Width="1" Margin="0,7" HorizontalAlignment="Center" IsHitTestVisible="False" Background="{DynamicResource EmployeeTileDocsPanelBorderBrush}"/>
 
-                                                    <Border Grid.Column="0" ToolTip="{Binding PassportExpiry}" Tag="passport" Cursor="Hand"
+                                                    <Border Grid.Column="0" ToolTip="{Binding PassportExpiry}" Tag="passport"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
@@ -856,7 +862,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding PassportSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -876,13 +882,13 @@
                                                         </Grid>
                                                     </Border>
 
-                                                    <Border Grid.Column="2" ToolTip="{Binding VisaExpiry}" Tag="visa" Cursor="Hand"
+                                                    <Border Grid.Column="2" ToolTip="{Binding VisaExpiry}" Tag="visa"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
@@ -894,7 +900,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding VisaSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -914,13 +920,13 @@
                                                         </Grid>
                                                     </Border>
 
-                                                    <Border Grid.Column="4" ToolTip="{Binding InsuranceExpiry}" Tag="insurance" Cursor="Hand"
+                                                    <Border Grid.Column="4" ToolTip="{Binding InsuranceExpiry}" Tag="insurance"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
@@ -932,7 +938,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding InsuranceSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -952,13 +958,13 @@
                                                         </Grid>
                                                     </Border>
 
-                                                    <Border Grid.Column="6" ToolTip="{Binding WorkPermitExpiry}" Tag="permit" Cursor="Hand"
+                                                    <Border Grid.Column="6" ToolTip="{Binding WorkPermitExpiry}" Tag="permit"
                                                             
                                                             Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowThickness}, ConverterParameter='5,2;4,2'}"
                                                             MinHeight="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=38}"
-                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocPillCornerRadius}, ConverterParameter=14}"
-                                                            BorderThickness="{DynamicResource EmployeeDocPillBorderThickness}"
-                                                            Background="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Background}"
+                                                            CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=9}"
+                                                            BorderThickness="0"
+                                                            Background="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Segment}"
                                                             BorderBrush="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=CardBorder}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
@@ -970,7 +976,7 @@
                                                                     Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource DocRowDouble}, ConverterParameter='32;18'}"
                                                                     CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=10}"
-                                                                    Background="{Binding WorkPermitSeverity, Converter={StaticResource DocSeverityBrush}, ConverterParameter=Tile}">
+                                                                    Background="Transparent">
                                                                 <Viewbox Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=18}"
                                                                          HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -1632,7 +1638,7 @@
                                                         </TextBlock>
                                                     </StackPanel>
                                                     <StackPanel Orientation="Horizontal" Margin="0,0,18,4">
-                                                        <TextBlock Text="&#xE787;" Style="{StaticResource ArchiveMetaIcon}" Foreground="{DynamicResource ErrorBrush}"/>
+                                                        <TextBlock Text="&#xE787;" Style="{StaticResource ArchiveMetaIcon}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                         <TextBlock Style="{StaticResource ArchiveMetaText}">
                                                             <Run Text="{DynamicResource ArchiveEnded}"/>
                                                             <Run Text="{Binding EndDate, Mode=OneWay}"/>
@@ -1652,7 +1658,7 @@
                                                         CornerRadius="8" Padding="8,3" HorizontalAlignment="Left"
                                                         Visibility="{Binding HasPhoto, Converter={StaticResource InverseBoolToVis}}">
                                                     <TextBlock Text="{DynamicResource DetNoPhoto}" FontSize="{DynamicResource FS11}"
-                                                               FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"/>
+                                                               FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}"/>
                                                 </Border>
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Orientation="Vertical" VerticalAlignment="Center">
@@ -1747,14 +1753,7 @@
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE7B8;" Style="{StaticResource CompactEmptyStateIconText}" FontSize="{DynamicResource FS28}"/>
-                        <TextBlock Text="{DynamicResource ArchiveEmpty}" Style="{StaticResource CompactEmptyStateTitleText}" Margin="0,0,0,8"/>
-                        <TextBlock Text="{DynamicResource ArchiveEmptyDesc}"
-                                   Style="{StaticResource CompactEmptyStateDescriptionText}"
-                                   TextAlignment="Center"
-                                   MaxWidth="360"/>
-                    </StackPanel>
+                    <controls:EmptyState Glyph="&#xE7B8;" Title="{DynamicResource ArchiveEmpty}" Description="{DynamicResource ArchiveEmptyDesc}"/>
                 </Border>
 
                 <Border Padding="28,24"
@@ -1769,15 +1768,7 @@
                             </Style.Triggers>
                         </Style>
                     </Border.Style>
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="&#xE721;" Style="{StaticResource CompactEmptyStateIconText}" FontSize="{DynamicResource FS28}"/>
-                        <TextBlock Text="{DynamicResource GlobalSearchNoResults}" Style="{StaticResource CompactEmptyStateTitleText}" Margin="0,0,0,8"/>
-                        <TextBlock Text="{DynamicResource ArchiveNoMatchesDesc}"
-                                   Style="{StaticResource CompactEmptyStateDescriptionText}"
-                                   TextAlignment="Center"
-                                   MaxWidth="360"/>
-                        <Button Command="{Binding ClearFilterCommand}"
-                                Margin="0,18,0,0"
+                    <controls:EmptyState Glyph="&#xE721;" Title="{DynamicResource GlobalSearchNoResults}" Description="{DynamicResource ArchiveNoMatchesDesc}"><Button Command="{Binding ClearFilterCommand}"
                                 Padding="14,8"
                                 HorizontalAlignment="Center"
                                 Style="{StaticResource FilledActionButton}">
@@ -1785,43 +1776,12 @@
                                        FontSize="{DynamicResource FS12}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource OnAccentBrush}"/>
-                        </Button>
-                    </StackPanel>
+                        </Button></controls:EmptyState>
                 </Border>
 
                 <Grid Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
                     <Border Background="{DynamicResource CardBackgroundBrush}" Opacity="0.4" CornerRadius="12"/>
-                    <Border HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Style="{StaticResource ModernCard}"
-                            Padding="22,18"
-                            CornerRadius="12"
-                            Background="{DynamicResource CardBackgroundBrush}"
-                            BorderBrush="{DynamicResource CardBorderBrush}"
-                            BorderThickness="1">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.15"/>
-                        </Border.Effect>
-                        <StackPanel>
-                            <ProgressBar IsIndeterminate="True"
-                                         Width="180"
-                                         Height="6"
-                                         Margin="0,0,0,14"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock Text="&#xE7B8;"
-                                           FontFamily="{DynamicResource IconFont}"
-                                           FontSize="{DynamicResource FS16}"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           Margin="0,0,8,0"
-                                           VerticalAlignment="Center"/>
-                                <TextBlock Text="{DynamicResource DashLoading}"
-                                           FontSize="{DynamicResource FS13}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource ForegroundBrush}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <controls:LoadingState Text="{DynamicResource DashLoading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Grid>
             </Grid>
         </Grid>
@@ -1917,7 +1877,7 @@
                     </ComboBox>
 
                     <!-- Status message -->
-                    <TextBlock Text="{Binding RestoreStatus}" Foreground="{DynamicResource ErrorBrush}" FontSize="{DynamicResource FS12}" 
+                    <TextBlock Text="{Binding RestoreStatus}" Foreground="{DynamicResource ErrorTextBrush}" FontSize="{DynamicResource FS12}" 
                                Margin="0,0,0,10" TextWrapping="Wrap"/>
 
                     <!-- Buttons -->

@@ -63,6 +63,8 @@ namespace Win11DesktopApp.Services
         public string GenerateDocx(string templatePath, string outputPath, Dictionary<string, string> tagValues)
         {
             EnsureTemplateExists(templatePath);
+            if (ServerWorkspace.IsServerPath(outputPath)) // the libraries write only real files
+                return ServerWorkspace.MakeFile(outputPath, file => GenerateDocx(templatePath, file, tagValues));
             EnsureOutputDirectory(outputPath);
 
             SafeFileService.CopyFile(templatePath, outputPath);
@@ -333,6 +335,8 @@ namespace Win11DesktopApp.Services
         public string GenerateDocxFromRtf(string rtfTemplatePath, string outputPath, Dictionary<string, string> tagValues)
         {
             EnsureTemplateExists(rtfTemplatePath);
+            if (ServerWorkspace.IsServerPath(outputPath)) // the libraries write only real files
+                return ServerWorkspace.MakeFile(outputPath, file => GenerateDocxFromRtf(rtfTemplatePath, file, tagValues));
 
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             var ansiEncoding = Encoding.GetEncoding(1252);
@@ -568,6 +572,8 @@ namespace Win11DesktopApp.Services
         public string GenerateXlsx(string templatePath, string outputPath, Dictionary<string, string> tagValues)
         {
             EnsureTemplateExists(templatePath);
+            if (ServerWorkspace.IsServerPath(outputPath)) // the libraries write only real files
+                return ServerWorkspace.MakeFile(outputPath, file => GenerateXlsx(templatePath, file, tagValues));
             EnsureOutputDirectory(outputPath);
 
             SafeFileService.CopyFile(templatePath, outputPath);
@@ -614,6 +620,8 @@ namespace Win11DesktopApp.Services
         public string GeneratePdf(string templatePath, string outputPath, Dictionary<string, string> tagValues)
         {
             EnsureTemplateExists(templatePath);
+            if (ServerWorkspace.IsServerPath(outputPath)) // the libraries write only real files
+                return ServerWorkspace.MakeFile(outputPath, file => GeneratePdf(templatePath, file, tagValues));
             EnsureOutputDirectory(outputPath);
 
             var tagMapPath = Path.ChangeExtension(templatePath, ".tags.json");
@@ -655,7 +663,7 @@ namespace Win11DesktopApp.Services
                 return outputPath;
 
             // Open source PDF
-            using var sourceDoc = PdfReader.Open(templatePath, PdfDocumentOpenMode.Import);
+            using var sourceDoc = PdfReader.Open(ServerWorkspace.LocalPath(templatePath), PdfDocumentOpenMode.Import);
             using var outputDoc = new PdfDocument();
 
             // Copy all pages
@@ -689,7 +697,7 @@ namespace Win11DesktopApp.Services
             if (fillResult.Success)
                 return outputPath;
 
-            using var outputDoc = PdfReader.Open(templatePath, PdfDocumentOpenMode.Modify);
+            using var outputDoc = PdfReader.Open(ServerWorkspace.LocalPath(templatePath), PdfDocumentOpenMode.Modify);
             var detectedFields = PdfFormFieldReflectionHelper.EnumerateFields(outputDoc);
             if (detectedFields.Count == 0)
             {
@@ -901,7 +909,7 @@ namespace Win11DesktopApp.Services
 
             try
             {
-                using var doc = WordprocessingDocument.Open(path, false);
+                using var doc = WordprocessingDocument.Open(ServerWorkspace.LocalPath(path), false);
                 var body = doc.MainDocumentPart?.Document?.Body;
                 return body != null && inspect(body);
             }
@@ -934,11 +942,7 @@ namespace Win11DesktopApp.Services
 
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = path,
-                    UseShellExecute = true
-                });
+                ServerExplorer.OpenFile(path);
                 return true;
             }
             catch (Exception ex)

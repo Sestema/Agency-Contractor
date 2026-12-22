@@ -1465,12 +1465,7 @@ namespace Win11DesktopApp.ViewModels
                    && month == _selectedMonth;
         }
 
-        private bool IsPostgresRuntimeStorage =>
-            DatabaseStorageModes.PostgresRuntimeStorageEnabled
-            && string.Equals(_appSettingsService.Settings.DatabaseStorageMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresConnectionString)
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresMigrationCompletedAtUtc)
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresEnabledAtUtc);
+        private bool IsPostgresRuntimeStorage => AppDataStorageFactory.IsPostgresEnabled(_appSettingsService.Settings);
 
         private (List<SalaryEntry> entries, bool needResave, Dictionary<string, HashSet<string>> activeFoldersByFirm, BuildEntriesTimingMetrics timing)
             BuildEntriesBackground(List<CustomSalaryField> fieldList, int year, int month, DateTime monthEnd,
@@ -1521,7 +1516,7 @@ namespace Win11DesktopApp.ViewModels
             var resolveSw = Stopwatch.StartNew();
             var folder = _financeService.ResolveEmployeeFolder(employeeFolder);
             resolveMs = resolveSw.ElapsedMilliseconds;
-            if (!string.IsNullOrEmpty(folder) && System.IO.Directory.Exists(folder))
+            if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
             {
                 var data = _employeeService.LoadEmployeeData(folder);
                 if (data != null && !string.IsNullOrEmpty(data.UniqueId))
@@ -1536,7 +1531,7 @@ namespace Win11DesktopApp.ViewModels
         private string? TryResolveEmployeeId(string employeeFolder, string fullName)
         {
             var folder = _financeService.ResolveEmployeeFolder(employeeFolder);
-            if (!string.IsNullOrEmpty(folder) && System.IO.Directory.Exists(folder))
+            if (!string.IsNullOrEmpty(folder) && Directory.Exists(folder))
             {
                 var data = _employeeService.LoadEmployeeData(folder);
                 if (data != null && !string.IsNullOrEmpty(data.UniqueId))
@@ -1939,7 +1934,7 @@ namespace Win11DesktopApp.ViewModels
         private decimal GetDefaultRate(string employeeFolder)
         {
             var jsonPath = System.IO.Path.Combine(employeeFolder, "employee.json");
-            if (System.IO.File.Exists(jsonPath))
+            if (File.Exists(jsonPath))
             {
                 try
                 {

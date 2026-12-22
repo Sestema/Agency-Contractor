@@ -33,10 +33,18 @@ namespace Win11DesktopApp.Services
             _appSettingsService = appSettingsService;
         }
 
+        /// <summary>For a folder that is not the one the program works with now.</summary>
+        internal FolderService(AppSettingsService appSettingsService, string rootPath) : this(appSettingsService)
+        {
+            _otherRoot = rootPath;
+        }
+
+        private readonly string? _otherRoot;
+
         /// <summary>
         /// Root folder path from settings.
         /// </summary>
-        public string RootPath => _appSettingsService.Settings.RootFolderPath;
+        public string RootPath => _otherRoot ?? _appSettingsService.Settings.RootFolderPath;
 
         public static string GetWorkspacePassportPath(string rootFolderPath) =>
             Path.Combine(rootFolderPath.Trim(), WorkspacePassportFileName);

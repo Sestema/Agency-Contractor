@@ -187,9 +187,11 @@ namespace Win11DesktopApp.Services
             return DatabaseStorageModes.Sqlite;
         }
 
-        private static bool IsPostgresEnabled(AppSettingsService.AppSettings settings)
+        /// <summary>The agency server has only PostgreSQL; otherwise the choice in Settings decides.</summary>
+        internal static bool IsPostgresEnabled(AppSettingsService.AppSettings settings)
         {
-            return DatabaseStorageModes.PostgresRuntimeStorageEnabled
+            return ServerWorkspace.IsActive
+                || DatabaseStorageModes.PostgresRuntimeStorageEnabled
                 && string.Equals(NormalizeMode(settings.DatabaseStorageMode), DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrWhiteSpace(settings.PostgresConnectionString)
                 && !string.IsNullOrWhiteSpace(settings.PostgresMigrationCompletedAtUtc)

@@ -398,10 +398,10 @@ namespace Win11DesktopApp.Views
 
             var operationColors = new Dictionary<FieldOperation, string>
             {
-                { FieldOperation.Add, "SuccessBrush" },
-                { FieldOperation.Subtract, "ErrorBrush" },
+                { FieldOperation.Add, "SuccessTextBrush" },
+                { FieldOperation.Subtract, "ErrorTextBrush" },
                 { FieldOperation.Multiply, "AccentDarkBrush" },
-                { FieldOperation.Divide, "WarningBrush" }
+                { FieldOperation.Divide, "WarningTextBrush" }
             };
 
             foreach (var field in fields)
@@ -996,7 +996,7 @@ namespace Win11DesktopApp.Views
                 foreach (var debt in debtItems)
                 {
                     var errorLight = Application.Current.TryFindResource("ErrorLightBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xFF, 0xEB, 0xEE));
-                    var errorBrush = Application.Current.TryFindResource("ErrorBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
+                    var errorBrush = Application.Current.TryFindResource("ErrorTextBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xC6, 0x28, 0x28));
 
                     var debtBorder = new Border
                     {
@@ -1056,7 +1056,7 @@ namespace Win11DesktopApp.Views
                     row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                     var secondaryFg = Application.Current.TryFindResource("SecondaryForegroundBrush") as Brush ?? Brushes.Gray;
-                    var warningFg = Application.Current.TryFindResource("WarningBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xE6, 0x51, 0x00));
+                    var warningFg = Application.Current.TryFindResource("WarningTextBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xE6, 0x51, 0x00));
 
                     var dateTb = new TextBlock
                     {
@@ -1095,7 +1095,7 @@ namespace Win11DesktopApp.Views
 
                     if (canEditAdvances)
                     {
-                        var errorFg = Application.Current.TryFindResource("ErrorBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xCC, 0x44, 0x44));
+                        var errorFg = Application.Current.TryFindResource("ErrorTextBrush") as Brush ?? new SolidColorBrush(Color.FromRgb(0xCC, 0x44, 0x44));
                         var deleteBtn = new Button
                         {
                             Content = new TextBlock

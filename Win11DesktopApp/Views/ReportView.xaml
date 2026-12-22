@@ -7,7 +7,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="800" d:DesignWidth="1000">
+             d:DesignHeight="800" d:DesignWidth="1000"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
 
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
@@ -379,11 +380,11 @@
             <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="expired">
-                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                     <Setter Property="FontWeight" Value="Bold"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="warning">
-                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                     <Setter Property="FontWeight" Value="Bold"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding PassportExpiryStatus}" Value="ok">
@@ -1487,26 +1488,7 @@
 
         <Grid Grid.Row="0" Grid.RowSpan="2" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}">
             <Border Background="{DynamicResource OverlayBrush}"/>
-            <Border HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Padding="22,18"
-                    CornerRadius="12"
-                    Background="{DynamicResource ContentBackgroundBrush}"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1">
-                <StackPanel Orientation="Horizontal">
-                    <ProgressBar Width="84" Height="6" IsIndeterminate="True"
-                                 Foreground="{DynamicResource AccentBrush}"
-                                 Margin="0,0,12,0"
-                                 VerticalAlignment="Center"/>
-                    <TextBlock Text="{Binding StatusMessage}" FontSize="{DynamicResource FS13}"
-                               FontWeight="SemiBold"
-                               Foreground="{DynamicResource ForegroundBrush}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap"
-                               MaxWidth="320"/>
-                </StackPanel>
-            </Border>
+            <controls:LoadingState Text="{Binding StatusMessage}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
 
         <!-- ===== EMPLOYEE DETAILS OVERLAY ===== -->

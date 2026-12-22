@@ -214,7 +214,7 @@ WHERE client_id = @clientId;";
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             using var connection = OpenConnection();

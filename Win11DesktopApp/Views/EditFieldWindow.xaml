@@ -52,10 +52,10 @@
                               FontSize="{DynamicResource FS13}"
                               Style="{StaticResource ThemedComboBox}"
                               SelectedIndex="1">
-                        <ComboBoxItem Content="+ Dodávat" Tag="Add"/>
-                        <ComboBoxItem Content="− Odečítat" Tag="Subtract"/>
-                        <ComboBoxItem Content="× Násobit" Tag="Multiply"/>
-                        <ComboBoxItem Content="÷ Dělit" Tag="Divide"/>
+                        <ComboBoxItem Content="{DynamicResource FieldOpAdd}" Tag="Add"/>
+                        <ComboBoxItem Content="{DynamicResource FieldOpSubtract}" Tag="Subtract"/>
+                        <ComboBoxItem Content="{DynamicResource FieldOpMultiply}" Tag="Multiply"/>
+                        <ComboBoxItem Content="{DynamicResource FieldOpDivide}" Tag="Divide"/>
                     </ComboBox>
                 </Grid>
 

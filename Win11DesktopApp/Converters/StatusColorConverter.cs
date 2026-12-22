@@ -75,19 +75,29 @@ namespace Win11DesktopApp.Converters
     }
 
     /// <summary>
-    /// Unified status converter. Parameter: "Foreground" (default) or "Background".
+    /// Unified status converter. Parameter: "Foreground" (default), "Background" or "Border" (a softer foreground).
     /// </summary>
     public class StatusColorConverter : IValueConverter
     {
-        private static readonly Dictionary<string, (Color fg, Color bg)> StatusColors = new()
+        // Theme colour family of each status (Tag<family>BackgroundBrush / ForegroundBrush),
+        // with fallbacks for when the theme is not loaded.
+        private static readonly Dictionary<string, (string tag, Color fg, Color bg)> StatusColors = new()
         {
-            { StatusHelper.OnLeave, (Color.FromRgb(0xF9, 0xA8, 0x25), Color.FromRgb(0xFF, 0xF8, 0xE1)) },
-            { StatusHelper.Dismissed, (Color.FromRgb(0x75, 0x75, 0x75), Color.FromRgb(0xF5, 0xF5, 0xF5)) },
-            { StatusHelper.AwaitingDocs, (Color.FromRgb(0xEF, 0x6C, 0x00), Color.FromRgb(0xFF, 0xF3, 0xE0)) },
+            { StatusHelper.OnLeave, ("Yellow", Color.FromRgb(0x8A, 0x61, 0x00), Color.FromRgb(0xFF, 0xF8, 0xDB)) },
+            { StatusHelper.Dismissed, ("Neutral", Color.FromRgb(0x5F, 0x66, 0x73), Color.FromRgb(0xF1, 0xF3, 0xF5)) },
+            { StatusHelper.AwaitingDocs, ("Orange", Color.FromRgb(0xB4, 0x53, 0x09), Color.FromRgb(0xFF, 0xF0, 0xE0)) },
         };
 
         public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
         {
+            if (parameter?.ToString() == "Border")
+            {
+                var border = ((Brush)Convert(value, targetType, "Foreground", culture)).Clone();
+                border.Opacity = 0.4;
+                border.Freeze();
+                return border;
+            }
+
             var status = StatusHelper.Normalize(value?.ToString());
             bool isBg = parameter?.ToString() == "Background";
 
@@ -99,7 +109,7 @@ namespace Win11DesktopApp.Converters
             }
 
             if (StatusColors.TryGetValue(status, out var c))
-                return new SolidColorBrush(isBg ? c.bg : c.fg);
+                return FindThemeBrush(isBg ? $"Tag{c.tag}BackgroundBrush" : $"Tag{c.tag}ForegroundBrush", isBg ? c.bg : c.fg);
             return new SolidColorBrush(isBg ? Color.FromRgb(0xF0, 0xF0, 0xF0) : Color.FromRgb(0x66, 0x66, 0x66));
         }
 

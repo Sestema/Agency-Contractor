@@ -162,7 +162,7 @@ namespace Win11DesktopApp.Views
                 var folder = System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "AgencyContractor", "WebView2", "AddressMap");
-                System.IO.Directory.CreateDirectory(folder);
+                Directory.CreateDirectory(folder);
                 var env = await CoreWebView2Environment.CreateAsync(null, folder);
                 await MapView.EnsureCoreWebView2Async(env);
                 MapView.CoreWebView2.Settings.AreDevToolsEnabled = false;
@@ -181,8 +181,8 @@ namespace Win11DesktopApp.Views
                 var pageFolder = System.IO.Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                     "AgencyContractor", "AddressMap");
-                System.IO.Directory.CreateDirectory(pageFolder);
-                System.IO.File.WriteAllText(System.IO.Path.Combine(pageFolder, "address-map.html"), MapHtml);
+                Directory.CreateDirectory(pageFolder);
+                File.WriteAllText(System.IO.Path.Combine(pageFolder, "address-map.html"), MapHtml);
                 MapView.CoreWebView2.SetVirtualHostNameToFolderMapping(
                     "app-map.local",
                     pageFolder,

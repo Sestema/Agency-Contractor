@@ -85,7 +85,7 @@ namespace Win11DesktopApp.Services
                     action();
                     return;
                 }
-                catch (IOException) when (i < maxRetries)
+                catch (IOException ex) when (i < maxRetries && ex is not ServerRefusedException)
                 {
                     System.Threading.Thread.Sleep(initialDelayMs * (int)Math.Pow(2, i));
                 }
@@ -108,7 +108,7 @@ namespace Win11DesktopApp.Services
                 {
                     return func();
                 }
-                catch (IOException) when (i < maxRetries)
+                catch (IOException ex) when (i < maxRetries && ex is not ServerRefusedException)
                 {
                     System.Threading.Thread.Sleep(initialDelayMs * (int)Math.Pow(2, i));
                 }
@@ -139,7 +139,7 @@ namespace Win11DesktopApp.Services
                     await action();
                     return;
                 }
-                catch (IOException) when (i < maxRetries)
+                catch (IOException ex) when (i < maxRetries && ex is not ServerRefusedException)
                 {
                     await Task.Delay(GetDelayMs(initialDelayMs, i), cancellationToken);
                 }
@@ -168,7 +168,7 @@ namespace Win11DesktopApp.Services
                 {
                     return await func();
                 }
-                catch (IOException) when (i < maxRetries)
+                catch (IOException ex) when (i < maxRetries && ex is not ServerRefusedException)
                 {
                     await Task.Delay(GetDelayMs(initialDelayMs, i), cancellationToken);
                 }

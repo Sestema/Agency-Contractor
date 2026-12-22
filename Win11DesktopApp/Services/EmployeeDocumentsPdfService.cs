@@ -70,7 +70,7 @@ namespace Win11DesktopApp.Services
 
         private static void AppendPdf(PdfDocument output, string filePath)
         {
-            using var input = PdfReader.Open(filePath, PdfDocumentOpenMode.Import);
+            using var input = PdfReader.Open(ServerWorkspace.LocalPath(filePath), PdfDocumentOpenMode.Import);
             if (input.PageCount == 0)
                 throw new InvalidDataException("PDF has no pages.");
 

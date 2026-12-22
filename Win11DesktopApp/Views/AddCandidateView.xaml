@@ -165,7 +165,7 @@
                     </Button>
 
                     <!-- File name -->
-                    <TextBlock Text="{Binding PassportFileName}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessBrush}"
+                    <TextBlock Text="{Binding PassportFileName}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SuccessTextBrush}"
                                HorizontalAlignment="Center" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
 
                     <!-- Preview -->

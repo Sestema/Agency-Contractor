@@ -105,13 +105,13 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding DocsOkEmployees}" FontSize="{DynamicResource FS18}" FontWeight="Bold"
-                                               Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center"/>
                                     <TextBlock Text="{DynamicResource DashDocsTabOk}" FontSize="{DynamicResource FS11}"
                                                Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" HorizontalAlignment="Center">
                                     <TextBlock Text="{Binding DocsNotOkEmployees}" FontSize="{DynamicResource FS18}" FontWeight="Bold"
-                                               Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center"/>
+                                               Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center"/>
                                     <TextBlock Text="{DynamicResource DashDocsWithProblems}" FontSize="{DynamicResource FS11}"
                                                Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Center"/>
                                 </StackPanel>
@@ -193,7 +193,7 @@
                                                     <Border x:Name="Avatar" Width="34" Height="34" CornerRadius="17" Margin="0,0,12,0"
                                                             Background="{DynamicResource SuccessLightBrush}">
                                                         <TextBlock x:Name="AvatarText" Text="{Binding Initials}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource SuccessBrush}"
+                                                                   Foreground="{DynamicResource SuccessTextBrush}"
                                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                                     </Border>
                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
@@ -235,11 +235,11 @@
                                             <DataTemplate.Triggers>
                                                 <DataTrigger Binding="{Binding Status}" Value="expired">
                                                     <Setter TargetName="Avatar" Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
-                                                    <Setter TargetName="AvatarText" Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                    <Setter TargetName="AvatarText" Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                 </DataTrigger>
                                                 <DataTrigger Binding="{Binding Status}" Value="soon">
                                                     <Setter TargetName="Avatar" Property="Background" Value="{DynamicResource WarningLightBrush}"/>
-                                                    <Setter TargetName="AvatarText" Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                                                    <Setter TargetName="AvatarText" Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                                                 </DataTrigger>
                                                 <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
                                                     <Setter TargetName="Row" Property="Background" Value="{DynamicResource CardHoverBrush}"/>

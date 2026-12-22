@@ -1,0 +1,296 @@
+<Window x:Class="Win11DesktopApp.Views.DataTransferWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Title="{Binding Title}"
+        Width="860" Height="760" MinWidth="680" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE895;">
+    <Grid Margin="24,20,24,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding RouteText}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,14"/>
+
+        <Border Grid.Row="1" Margin="0,0,0,14" CornerRadius="8" Padding="14,10" BorderThickness="1"
+                Background="{DynamicResource WarningChipBackgroundBrush}" BorderBrush="{DynamicResource WarningChipBorderBrush}"
+                Visibility="{Binding Warning, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+            <TextBlock Text="{Binding Warning}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource WarningChipForegroundBrush}"/>
+        </Border>
+
+        <StackPanel Grid.Row="2" VerticalAlignment="Center" MaxWidth="460" Visibility="{Binding IsWorking, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{Binding ProgressText}" FontSize="{DynamicResource FS13}" TextAlignment="Center" TextWrapping="Wrap"
+                       AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,12"/>
+            <ProgressBar Height="6" Width="460" Maximum="100" Value="{Binding ProgressValue, Mode=OneWay}" IsIndeterminate="{Binding IsProgressUnknown}"/>
+        </StackPanel>
+
+        <DockPanel Grid.Row="2">
+            <DockPanel.Style>
+                <Style TargetType="DockPanel">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsWorking}" Value="True">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </DockPanel.Style>
+
+            <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,14"
+                       Visibility="{Binding Message, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsFailed}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Border DockPanel.Dock="Top" CornerRadius="10" BorderThickness="1" Padding="16,12" Margin="0,0,0,14"
+                    Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}"
+                    Visibility="{Binding IsReady, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.Resources>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+                                <Setter Property="TextAlignment" Value="Right"/>
+                                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                            </Style>
+                        </Grid.Resources>
+                        <TextBlock Grid.Column="1" Text="{DynamicResource TransferNew}"/>
+                        <TextBlock Grid.Column="2" Text="{DynamicResource TransferChanged}"/>
+                        <TextBlock Grid.Column="3" Text="{DynamicResource TransferDeleted}"/>
+                        <TextBlock Grid.Column="4" Text="{DynamicResource TransferStays}" ToolTip="{DynamicResource TransferStaysHint}"/>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Counts}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,4">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="2*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="1.4*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding New}" FontSize="{DynamicResource FS13}" TextAlignment="Right" Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Changed}" FontSize="{DynamicResource FS13}" TextAlignment="Right" Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Deleted}" FontSize="{DynamicResource FS13}" TextAlignment="Right" Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding Stays}" FontSize="{DynamicResource FS13}" TextAlignment="Right" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <DockPanel Margin="0,0,0,14" Visibility="{Binding HasConflicts, Converter={StaticResource BoolToVis}}">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding ConflictText}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Command="{Binding TakeAllCommand}" CommandParameter="folder" Content="{DynamicResource TransferAllFolder}" Padding="12,6" Style="{StaticResource HeaderGhostButton}"/>
+                        <Button Command="{Binding TakeAllCommand}" CommandParameter="server" Content="{DynamicResource TransferAllServer}" Padding="12,6" Margin="8,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+                        <Button Command="{Binding TakeAllCommand}" CommandParameter="newer" Content="{DynamicResource TransferAllNewer}" Padding="12,6" Margin="8,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Conflicts}" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"
+                             Background="{DynamicResource CardBackgroundBrush}" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+                        <ListBox.Style>
+                            <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                                <Setter Property="MaxHeight" Value="220"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasLeftovers}" Value="True">
+                                        <Setter Property="MaxHeight" Value="128"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.Style>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Padding="12,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorderBrush}">
+                                                <ContentPresenter/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="170"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" FontSize="{DynamicResource FS13}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundBrush}"/>
+                                        <TextBlock Text="{Binding Kind}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                    </StackPanel>
+                                    <RadioButton Grid.Column="1" IsChecked="{Binding IsFolder}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
+                                        <StackPanel Margin="6,0,0,0">
+                                            <TextBlock Text="{DynamicResource TransferFromFolder}" FontSize="{DynamicResource FS12}"/>
+                                            <TextBlock Text="{Binding FolderText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                    <RadioButton Grid.Column="2" IsChecked="{Binding IsServer}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
+                                        <StackPanel Margin="6,0,0,0">
+                                            <TextBlock Text="{DynamicResource TransferFromServer}" FontSize="{DynamicResource FS12}"/>
+                                            <TextBlock Text="{Binding ServerText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </RadioButton>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <DockPanel Grid.Row="1" Margin="0,0,0,14" Visibility="{Binding HasLeftovers, Converter={StaticResource BoolToVis}}">
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding LeftoverText}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                               Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Command="{Binding KeepAllCommand}" CommandParameter="keep" Content="{DynamicResource TransferKeepAll}" Padding="12,6" Style="{StaticResource HeaderGhostButton}"/>
+                        <Button Command="{Binding KeepAllCommand}" CommandParameter="remove" Content="{DynamicResource TransferRemoveAll}" Padding="12,6" Margin="8,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+                    </StackPanel>
+                    <ListBox ItemsSource="{Binding Leftovers}" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"
+                             Background="{DynamicResource CardBackgroundBrush}" HorizontalContentAlignment="Stretch"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True">
+                        <ListBox.Style>
+                            <Style TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">
+                                <Setter Property="MaxHeight" Value="260"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasConflicts}" Value="True">
+                                        <Setter Property="MaxHeight" Value="118"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </ListBox.Style>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Focusable" Value="False"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border Padding="12,8" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorderBrush}">
+                                                <ContentPresenter/>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="110"/>
+                                        <ColumnDefinition Width="110"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Margin="0,0,12,0">
+                                        <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" FontSize="{DynamicResource FS13}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundBrush}"/>
+                                        <TextBlock Text="{Binding MovedText}" ToolTip="{Binding MovedText}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                   Visibility="{Binding MovedText, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+                                        <TextBlock Text="{Binding Details}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                    </StackPanel>
+                                    <RadioButton Grid.Column="1" IsChecked="{Binding IsKept}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Text="{DynamicResource TransferKeep}" FontSize="{DynamicResource FS12}" Margin="6,0,0,0"/>
+                                    </RadioButton>
+                                    <RadioButton Grid.Column="2" IsChecked="{Binding IsRemoved}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
+                                        <TextBlock Text="{DynamicResource TransferRemove}" FontSize="{DynamicResource FS12}" Margin="6,0,0,0"/>
+                                    </RadioButton>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+
+                <ListBox Grid.Row="2" ItemsSource="{Binding Lines}" BorderThickness="1" BorderBrush="{DynamicResource CardBorderBrush}"
+                         Background="{DynamicResource CardBackgroundBrush}" HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                         Visibility="{Binding HasLines, Converter={StaticResource BoolToVis}}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Focusable" Value="False"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Padding="12,6"><ContentPresenter/></Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="150"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="190"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{Binding What}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Label}" ToolTip="{Binding Label}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundBrush}"/>
+                                <TextBlock Grid.Column="2" Text="{Binding Kind}" ToolTip="{Binding Kind}" FontSize="{DynamicResource FS12}" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </DockPanel>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="{DynamicResource WindowClose}" IsCancel="True" Padding="16,8" Click="Close_Click">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource HeaderGhostButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsMoving}" Value="True">
+                                <Setter Property="IsEnabled" Value="False"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+                <Button.Visibility>
+                    <Binding Path="NeedsRestart" Converter="{StaticResource InverseBoolToVis}"/>
+                </Button.Visibility>
+            </Button>
+            <Button Command="{Binding CompareCommand}" Content="{DynamicResource TransferCompareAgain}" Padding="16,8" Margin="10,0,0,0"
+                    Style="{StaticResource HeaderGhostButton}" Visibility="{Binding IsFailed, Converter={StaticResource BoolToVis}}"/>
+            <Button Command="{Binding MoveCommand}" Content="{DynamicResource TransferStart}" Padding="20,8" Margin="10,0,0,0"
+                    Style="{StaticResource FilledActionButton}" Visibility="{Binding IsReady, Converter={StaticResource BoolToVis}}"/>
+            <Button Content="{DynamicResource TransferRestart}" Padding="20,8" Margin="10,0,0,0" Click="Restart_Click"
+                    Style="{StaticResource FilledActionButton}" Visibility="{Binding NeedsRestart, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </Grid>
+</Window>

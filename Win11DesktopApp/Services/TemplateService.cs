@@ -1002,23 +1002,16 @@ namespace Win11DesktopApp.Services
 
         private static void CopyDirectory(string sourceDirectory, string destinationDirectory)
         {
-            var sourceInfo = new DirectoryInfo(sourceDirectory);
-            if (!sourceInfo.Exists)
+            if (!Directory.Exists(sourceDirectory))
                 throw new DirectoryNotFoundException($"Source directory not found: {sourceDirectory}");
 
             Directory.CreateDirectory(destinationDirectory);
 
-            foreach (var file in sourceInfo.GetFiles())
-            {
-                var targetFile = Path.Combine(destinationDirectory, file.Name);
-                file.CopyTo(targetFile, false);
-            }
+            foreach (var file in Directory.GetFiles(sourceDirectory))
+                File.Copy(file, Path.Combine(destinationDirectory, Path.GetFileName(file)), false);
 
-            foreach (var directory in sourceInfo.GetDirectories())
-            {
-                var targetSubdirectory = Path.Combine(destinationDirectory, directory.Name);
-                CopyDirectory(directory.FullName, targetSubdirectory);
-            }
+            foreach (var directory in Directory.GetDirectories(sourceDirectory))
+                CopyDirectory(directory, Path.Combine(destinationDirectory, Path.GetFileName(directory)));
         }
 
         public void SaveTagPositions(string firmName, TemplateEntry template, List<TagPosition> positions)

@@ -819,7 +819,7 @@ namespace Win11DesktopApp.ViewModels
                 if (o is EmployeeModels.EmployeeSummary emp && !string.IsNullOrEmpty(emp.EmployeeFolder))
                 {
                     if (!CanAccessEmployee(emp)) return;
-                    try { Process.Start(new ProcessStartInfo { FileName = emp.EmployeeFolder, UseShellExecute = true }); }
+                    try { ServerExplorer.OpenFolder(emp.EmployeeFolder); }
                     catch (Exception ex) { LoggingService.LogWarning("EmployeesViewModel.OpenFolder", ex.Message); }
                 }
             }, o => o is EmployeeModels.EmployeeSummary);
@@ -1536,11 +1536,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 }
 
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = document.FilePath,
-                    UseShellExecute = true
-                });
+                ServerExplorer.OpenFile(document.FilePath);
             }
             catch (Exception ex)
             {
@@ -1952,7 +1948,7 @@ namespace Win11DesktopApp.ViewModels
                 _activityLogService.Log("ExportExcel", "Export", _company?.Name ?? "", "",
                     $"Експортовано список працівників {firmLabel} → Excel",
                     details: $"Фірма: {firmLabel}; Працівників: {result.ExportedCount}; Файл: {Path.GetFileName(filePath)}");
-                Process.Start(new ProcessStartInfo { FileName = filePath, UseShellExecute = true });
+                Process.Start(new ProcessStartInfo { FileName = ServerWorkspace.LocalPath(filePath), UseShellExecute = true });
             }
             catch (Exception ex)
             {

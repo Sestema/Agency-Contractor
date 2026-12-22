@@ -90,7 +90,7 @@ namespace Win11DesktopApp.ViewModels
         public string SelectedFirm
         {
             get => _selectedFirm;
-            set { if (SetProperty(ref _selectedFirm, value)) ApplyFilter(); }
+            set { if (SetProperty(ref _selectedFirm, value ?? "")) ApplyFilter(); }
         }
 
         private DateTime? _dateFrom;
@@ -349,9 +349,13 @@ namespace Win11DesktopApp.ViewModels
                     });
                 }
 
+                // Clearing the list drops the selection in the ComboBox, so put it back afterwards.
+                var selectedFirm = SelectedFirm;
                 FirmNames.Clear();
                 FirmNames.Add("");
                 foreach (var f in snapshot.Firms) FirmNames.Add(f);
+                _selectedFirm = FirmNames.Contains(selectedFirm) ? selectedFirm : "";
+                OnPropertyChanged(nameof(SelectedFirm));
 
                 ApplyFilter();
                 CommandManager.InvalidateRequerySuggested();

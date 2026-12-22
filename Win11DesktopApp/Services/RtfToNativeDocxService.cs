@@ -69,7 +69,7 @@ namespace Win11DesktopApp.Services
 
             try
             {
-                using var doc = WordprocessingDocument.Open(docxPath, false);
+                using var doc = WordprocessingDocument.Open(ServerWorkspace.LocalPath(docxPath), false);
                 var main = doc.MainDocumentPart;
                 var body = main?.Document?.Body;
                 var altChunk = body?.Elements<AltChunk>().FirstOrDefault();

@@ -844,7 +844,7 @@ namespace Win11DesktopApp.ViewModels
             // Read real PDF page dimensions in points via PdfSharp
             try
             {
-                using var pdfDoc = PdfReader.Open(_pdfFilePath, PdfDocumentOpenMode.Import);
+                using var pdfDoc = PdfReader.Open(ServerWorkspace.LocalPath(_pdfFilePath), PdfDocumentOpenMode.Import);
                 if (pdfDoc.PageCount > 0)
                 {
                     var firstPage = pdfDoc.Pages[0];
@@ -860,7 +860,7 @@ namespace Win11DesktopApp.ViewModels
             }
 
             // Render page images with Docnet at higher quality (2.0x scale)
-            using var docReader = DocLib.Instance.GetDocReader(_pdfFilePath, new PageDimensions(2));
+            using var docReader = DocLib.Instance.GetDocReader(ServerWorkspace.LocalPath(_pdfFilePath), new PageDimensions(2));
             PageCount = docReader.GetPageCount();
 
             for (int i = 0; i < PageCount; i++)
@@ -926,7 +926,7 @@ namespace Win11DesktopApp.ViewModels
                     if (formFields.Count > 0)
                         return formFields;
 
-                    using var pdfDoc = PdfReader.Open(_pdfFilePath, PdfDocumentOpenMode.Modify);
+                    using var pdfDoc = PdfReader.Open(ServerWorkspace.LocalPath(_pdfFilePath), PdfDocumentOpenMode.Modify);
                     return PdfFormFieldReflectionHelper.EnumerateFields(pdfDoc)
                             .Select(field => new PdfFormFieldBinding
                             {

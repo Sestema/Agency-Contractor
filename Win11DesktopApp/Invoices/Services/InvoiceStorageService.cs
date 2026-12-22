@@ -682,7 +682,8 @@ public sealed class InvoiceStorageService
 
     private static void EnsureJsonFile<T>(string path, T value)
     {
-        if (!File.Exists(path))
+        // Without the file every reader uses the same default value.
+        if (!ServerWorkspace.IsViewOnly && !File.Exists(path))
             SafeFileService.WriteJsonAtomic(path, value, JsonOptions);
     }
 

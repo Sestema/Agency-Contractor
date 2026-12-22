@@ -7,7 +7,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -49,7 +50,7 @@
         </Style>
 
         <Style x:Key="SeverityText" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
             <Setter Property="FontSize" Value="{DynamicResource FS11}"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="TextOptions.TextFormattingMode" Value="Display"/>
@@ -57,7 +58,7 @@
             <Setter Property="TextOptions.TextHintingMode" Value="Fixed"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Severity}" Value="Warning">
-                    <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
                 </DataTrigger>
                 <DataTrigger Binding="{Binding Severity}" Value="Ok">
                     <Setter Property="Foreground" Value="{DynamicResource AccentBrush}"/>
@@ -201,7 +202,7 @@
                         </Style>
                     </ToggleButton.Style>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding ExpiredCount}" Style="{StaticResource PillCount}" Foreground="{DynamicResource ErrorBrush}"/>
+                        <TextBlock Text="{Binding ExpiredCount}" Style="{StaticResource PillCount}" Foreground="{DynamicResource ErrorTextBrush}"/>
                         <TextBlock Text="{DynamicResource ProbStatExpired}" Style="{StaticResource PillLabel}"/>
                     </StackPanel>
                 </ToggleButton>
@@ -219,7 +220,7 @@
                         </Style>
                     </ToggleButton.Style>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{Binding WarningCount}" Style="{StaticResource PillCount}" Foreground="{DynamicResource WarningBrush}"/>
+                        <TextBlock Text="{Binding WarningCount}" Style="{StaticResource PillCount}" Foreground="{DynamicResource WarningTextBrush}"/>
                         <TextBlock Text="{DynamicResource ProbStatWarning}" Style="{StaticResource PillLabel}"/>
                     </StackPanel>
                 </ToggleButton>
@@ -667,38 +668,22 @@
             <Border Style="{StaticResource CompactEmptyStateCard}"
                     Padding="28,24"
                     Visibility="{Binding IsAllClear, Converter={StaticResource BoolToVis}}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE73E;" Style="{StaticResource CompactEmptyStateIconText}"
-                               FontSize="{DynamicResource FS28}" Foreground="{DynamicResource SuccessBrush}"/>
-                    <TextBlock Text="{DynamicResource ProbAllOk}" Style="{StaticResource CompactEmptyStateTitleText}"
-                               Foreground="{DynamicResource SuccessBrush}"/>
-                    <TextBlock Text="{DynamicResource ProbAllOkDesc}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                </StackPanel>
+                <controls:EmptyState Glyph="&#xE73E;" Title="{DynamicResource ProbAllOk}" Description="{DynamicResource ProbAllOkDesc}" GlyphBrush="{DynamicResource SuccessBrush}"/>
             </Border>
 
             <!-- Empty state: ignored view with nothing ignored -->
             <Border Style="{StaticResource CompactEmptyStateCard}"
                     Padding="28,24"
                     Visibility="{Binding IsIgnoredEmpty, Converter={StaticResource BoolToVis}}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE7E7;" Style="{StaticResource CompactEmptyStateIconText}"
-                               FontSize="{DynamicResource FS28}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                    <TextBlock Text="{DynamicResource ProbNoIgnored}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                    <TextBlock Text="{DynamicResource ProbNoIgnoredDesc}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                </StackPanel>
+                <controls:EmptyState Glyph="&#xE7E7;" Title="{DynamicResource ProbNoIgnored}" Description="{DynamicResource ProbNoIgnoredDesc}"/>
             </Border>
 
             <!-- Empty state: problems exist but filter/search hides them all -->
             <Border Style="{StaticResource CompactEmptyStateCard}"
                     Padding="28,24"
                     Visibility="{Binding IsFilteredEmpty, Converter={StaticResource BoolToVis}}">
-                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                    <TextBlock Text="&#xE721;" Style="{StaticResource CompactEmptyStateIconText}"
-                               FontSize="{DynamicResource FS28}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                    <TextBlock Text="{DynamicResource ProbNoMatches}" Style="{StaticResource CompactEmptyStateTitleText}"/>
-                    <TextBlock Text="{DynamicResource ProbNoMatchesDesc}" Style="{StaticResource CompactEmptyStateDescriptionText}"/>
-                    <Button Command="{Binding ClearFiltersCommand}" Cursor="Hand"
-                            HorizontalAlignment="Center" Margin="0,12,0,0"
+                <controls:EmptyState Glyph="&#xE721;" Title="{DynamicResource ProbNoMatches}" Description="{DynamicResource ProbNoMatchesDesc}"><Button Command="{Binding ClearFiltersCommand}" Cursor="Hand"
+                            HorizontalAlignment="Center"
                             Style="{StaticResource FilledActionButton}" Padding="14,7">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
@@ -706,8 +691,7 @@
                             <TextBlock Text="{DynamicResource ProbClearFilters}" FontSize="{DynamicResource FS12}"
                                        FontWeight="Medium" Foreground="{DynamicResource OnAccentBrush}" VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Button>
-                </StackPanel>
+                    </Button></controls:EmptyState>
             </Border>
         </Grid>
         <!-- Employee Details Overlay -->

@@ -50,6 +50,9 @@ namespace Win11DesktopApp.Services
         private static readonly SemaphoreSlim _saveLock = new(1, 1);
         private DatabaseRoot? _lastLoadedDatabase;
 
+        /// <summary>The server refused to save, because somebody else has changed the same firm. The list must be loaded anew.</summary>
+        public event Action? FirmsChangedByOthers;
+
         private static readonly JsonSerializerOptions PendingChangeJsonOptions = new()
         {
             WriteIndented = true
@@ -132,6 +135,12 @@ namespace Win11DesktopApp.Services
 
             if (TryLoadCoreDatabase(out var coreDatabase))
             {
+                if (ServerWorkspace.IsActive)
+                {
+                    RememberLoadedDatabase(coreDatabase);
+                    return coreDatabase;
+                }
+
                 ApplyPendingCoreChanges();
                 if (TryLoadCoreDatabase(out var refreshedDatabase))
                     coreDatabase = refreshedDatabase;
@@ -145,6 +154,9 @@ namespace Win11DesktopApp.Services
             return empty;
         }
 
+        /// <summary>The list of firms is empty because it could not be read, not because there are none.</summary>
+        public bool IsLoadFailed { get; private set; }
+
         private bool TryLoadCoreDatabase(out DatabaseRoot database)
         {
             database = new DatabaseRoot();
@@ -152,6 +164,7 @@ namespace Win11DesktopApp.Services
             try
             {
                 var db = _coreDatabaseStorage.LoadDatabase();
+                IsLoadFailed = false;
                 if (db == null)
                     return false;
 
@@ -161,6 +174,7 @@ namespace Win11DesktopApp.Services
             }
             catch (Exception ex)
             {
+                IsLoadFailed = true;
                 LoggingService.LogWarning("PersistenceService.LoadCoreDatabase", ex.Message);
                 Debug.WriteLine($"PersistenceService.LoadCoreDatabase failed: {ex.Message}");
                 return false;
@@ -219,7 +233,8 @@ namespace Win11DesktopApp.Services
             var db = LoadDatabase();
             if (db.Settings != null)
             {
-                if (!string.IsNullOrEmpty(db.Settings.SelectedCompanyId))
+                // On the server everybody has their own selected firm.
+                if (!string.IsNullOrEmpty(db.Settings.SelectedCompanyId) && !ServerWorkspace.IsActive)
                     _appSettingsService.Settings.SelectedCompanyId = db.Settings.SelectedCompanyId;
             }
             return db.Companies ?? new List<EmployerCompany>();
@@ -288,6 +303,12 @@ namespace Win11DesktopApp.Services
         private void SaveDatabaseRootCore(DatabaseRoot database)
         {
             var change = BuildPendingCoreChange(database);
+            if (ServerWorkspace.IsActive)
+            {
+                SaveOnServer(database, change);
+                return;
+            }
+
             var pendingPath = WritePendingCoreChange(change);
             ApplyPendingCoreChanges();
 
@@ -299,6 +320,39 @@ namespace Win11DesktopApp.Services
             }
 
             RememberLoadedDatabase(database);
+        }
+
+        private void SaveOnServer(DatabaseRoot database, PendingCoreDatabaseChange change)
+        {
+            if (change.UpsertCompanies.Count == 0 && change.DeletedCompanyIds.Count == 0)
+                return;
+
+            var before = (_lastLoadedDatabase?.Companies ?? []).ToDictionary(company => company.Id);
+            change.ReplaceAll = false; // others' firms always stay
+            change.Settings = null!;   // the selected firm and the language are everybody's own
+            try
+            {
+                _coreDatabaseStorage.UpdateDatabase(current => ApplyUnlessChanged(current, change, before));
+            }
+            catch (ServerChangedException)
+            {
+                FirmsChangedByOthers?.Invoke();
+                throw;
+            }
+            RememberLoadedDatabase(database);
+        }
+
+        /// <param name="before">The firms as this program loaded them.</param>
+        internal static void ApplyUnlessChanged(DatabaseRoot current, PendingCoreDatabaseChange change, IReadOnlyDictionary<Guid, EmployerCompany> before)
+        {
+            var now = (current.Companies ?? []).ToDictionary(company => company.Id);
+            foreach (var id in change.UpsertCompanies.Select(company => company.Id).Concat(change.DeletedCompanyIds))
+            {
+                var (known, present) = (before.GetValueOrDefault(id), now.GetValueOrDefault(id));
+                if (present == null ? known != null && !change.DeletedCompanyIds.Contains(id) : known == null || !AreCompaniesEquivalent(known, present))
+                    throw new ServerChangedException();
+            }
+            ApplyPendingCoreChange(current, change);
         }
 
         private PendingCoreDatabaseChange BuildPendingCoreChange(DatabaseRoot database)

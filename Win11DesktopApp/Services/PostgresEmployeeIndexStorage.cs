@@ -33,7 +33,7 @@ is_archived, archived_from_firm, photo_path, has_photo, has_passport, has_visa, 
 
         public void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

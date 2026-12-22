@@ -86,6 +86,8 @@ namespace Win11DesktopApp.Services
                 throw new ArgumentNullException(nameof(request));
 
             var databaseName = NormalizeDatabaseName(request.Database);
+            if (ServerWorkspace.IsActive)
+                return new PostgresMigrationResult { ErrorMessage = ServerWorkspace.Text("ServerErrorNoRight") };
             try
             {
                 progress?.Report("Перевіряю PostgreSQL і створюю базу, якщо її ще немає...");

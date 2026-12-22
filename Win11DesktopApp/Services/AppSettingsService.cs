@@ -295,7 +295,19 @@ namespace Win11DesktopApp.Services
             public string PostgresEnabledAtUtc { get; set; } = string.Empty;
             public string LastSqliteBackupFromPostgresAtUtc { get; set; } = string.Empty;
             public TelegramBotSettings Telegram { get; set; } = new TelegramBotSettings();
+
+            /// <summary>Work with the agency server instead of a folder. Applied at the next start.</summary>
+            public bool UseServer { get; set; } = false;
+            public string ServerAddress { get; set; } = string.Empty;
+            public string ServerLogin { get; set; } = string.Empty;
+            /// <summary>Kept only when the user asks for it. Only this Windows user on this PC can decrypt it.</summary>
+            public string EncryptedServerPassword { get; set; } = string.Empty;
+            /// <summary>The folder that was open before the server; the program returns to it.</summary>
+            public string FolderBeforeServer { get; set; } = string.Empty;
         }
+
+        /// <summary>True when this run works with the server. The folder path is empty until the sign-in, then it is the path of the server.</summary>
+        public bool IsServerMode { get; private set; }
 
         public AppSettings Settings { get; private set; } = new AppSettings();
         public bool WasRecoveredFromBackupOnLoad { get; private set; }
@@ -353,15 +365,17 @@ namespace Win11DesktopApp.Services
             {
                 persistAfterLoad = LoadSettingsCore();
                 EnsureWorkspaceUiStore();
-                _liveUiWorkspacePath = Settings.RootFolderPath;
+                _liveUiWorkspacePath = CurrentUiPath;
                 if (string.IsNullOrWhiteSpace(Settings.PendingWorkspacePath))
                     CaptureActiveUiIntoStore();
                 if (ApplyPendingWorkspace())
                     persistAfterLoad = true;
+                if (ApplyDataSource())
+                    persistAfterLoad = true;
                 if (SeedWorkspaceListFromCurrentRoot())
                     persistAfterLoad = true;
                 RestoreActiveUiFromStore();
-                _liveUiWorkspacePath = Settings.RootFolderPath;
+                _liveUiWorkspacePath = CurrentUiPath;
             }
             finally
             {
@@ -423,6 +437,7 @@ namespace Win11DesktopApp.Services
 
             if (Directory.Exists(pending))
             {
+                Settings.UseServer = false; // a chosen folder disconnects the server
                 Settings.RootFolderPath = pending;
                 Settings.PendingWorkspacePath = string.Empty;
                 TouchWorkspaceLastOpened(pending);
@@ -436,6 +451,48 @@ namespace Win11DesktopApp.Services
             Settings.PendingWorkspacePath = string.Empty;
             return true;
         }
+
+        private bool ApplyDataSource()
+        {
+            IsServerMode = Settings.UseServer;
+            var root = Settings.RootFolderPath;
+            var hasFolder = !string.IsNullOrWhiteSpace(root) && !ServerWorkspace.IsServerPath(root);
+            if (IsServerMode)
+            {
+                if (hasFolder)
+                    Settings.FolderBeforeServer = root;
+                Settings.RootFolderPath = string.Empty;
+                return !string.IsNullOrWhiteSpace(root);
+            }
+
+            if (!hasFolder)
+                Settings.RootFolderPath = Settings.FolderBeforeServer;
+            var changed = !string.IsNullOrWhiteSpace(Settings.FolderBeforeServer) || (!hasFolder && !string.IsNullOrWhiteSpace(root));
+            Settings.FolderBeforeServer = string.Empty;
+            return changed;
+        }
+
+        /// <summary>After the sign-in: the whole program works with the server through this path.</summary>
+        internal void UseServerRoot(string serverRoot) => Settings.RootFolderPath = serverRoot;
+
+        /// <summary>
+        /// This run works with the folder, without a restart, because nothing was opened yet. The next start asks
+        /// again; the settings disconnect the server for good.
+        /// </summary>
+        internal void LeaveServerAtStartup()
+        {
+            CaptureActiveUiIntoStore();
+            Settings.UseServer = false;
+            ApplyDataSource();
+            Settings.UseServer = true;
+            RestoreActiveUiFromStore();
+            _liveUiWorkspacePath = CurrentUiPath;
+            SaveSettings();
+        }
+
+        // The view settings of the server are kept under one key, whatever the server is called.
+        private string CurrentUiPath =>
+            IsServerMode || ServerWorkspace.IsServerPath(Settings.RootFolderPath) ? ServerWorkspace.BasePath : Settings.RootFolderPath;
 
         private bool SeedWorkspaceListFromCurrentRoot()
         {
@@ -545,8 +602,9 @@ namespace Win11DesktopApp.Services
 
         private void RestoreActiveUiFromStore()
         {
-            var keys = GetWorkspaceUiKeys(Settings.RootFolderPath);
-            var stored = FindStoredWorkspaceUi(keys);
+            // The first time on the server everything looks as it did with the folder.
+            var stored = FindStoredWorkspaceUi(GetWorkspaceUiKeys(CurrentUiPath))
+                ?? (IsServerMode ? FindStoredWorkspaceUi(GetWorkspaceUiKeys(Settings.FolderBeforeServer)) : null);
 
             var keepColumns = SalaryColumnWidthLayout.ResolveStore(
                 Settings.SalaryColumnWidthByKey,

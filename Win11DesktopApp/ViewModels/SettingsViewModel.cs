@@ -434,6 +434,13 @@ namespace Win11DesktopApp.ViewModels
         public bool IsProgramSettingsSection =>
             string.Equals(CurrentSettingsSection, "Program", StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>Folder on this PC or the agency server.</summary>
+        public DataSourceViewModel DataSource { get; }
+
+        /// <summary>Database, web panel and bot belong to the folder of this PC; the agency server has its own.</summary>
+        public bool IsFolderServersSection => IsServerSettingsSection && !DataSource.IsServerActive;
+        public bool IsFolderSettingsSection => IsOwnerProgramSettingsSection && !DataSource.IsServerActive;
+
         public bool IsServerSettingsSection =>
             string.Equals(CurrentSettingsSection, "Servers", StringComparison.OrdinalIgnoreCase);
 
@@ -1843,7 +1850,7 @@ namespace Win11DesktopApp.ViewModels
                 };
 
                 if (!string.IsNullOrWhiteSpace(PostgresDataDirectoryPath)
-                    && System.IO.Directory.Exists(PostgresDataDirectoryPath))
+                    && Directory.Exists(PostgresDataDirectoryPath))
                 {
                     dialog.InitialDirectory = PostgresDataDirectoryPath;
                 }
@@ -2151,6 +2158,7 @@ namespace Win11DesktopApp.ViewModels
 
             UseSqliteStorageModeCommand = new RelayCommand(_ => UseSqliteStorageMode());
             EnablePostgresStorageModeCommand = new RelayCommand(_ => EnablePostgresStorageMode(), _ => CanEnablePostgresStorageMode);
+            DataSource = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService, _connectedClientsService);
             RestartApplicationCommand = new RelayCommand(_ => RestartApplication(), _ => HasDatabaseModeRestartPending);
             SwitchWorkspaceCommand = new RelayCommand(param =>
             {
@@ -2215,6 +2223,8 @@ namespace Win11DesktopApp.ViewModels
             {
                 OnPropertyChanged(nameof(IsProgramSettingsSection));
                 OnPropertyChanged(nameof(IsServerSettingsSection));
+                OnPropertyChanged(nameof(IsFolderServersSection));
+                OnPropertyChanged(nameof(IsFolderSettingsSection));
                 OnPropertyChanged(nameof(IsUsersSettingsSection));
                 OnPropertyChanged(nameof(IsUsersAdminSettingsSection));
                 OnPropertyChanged(nameof(IsMemberProgramAccountSection));
@@ -4511,7 +4521,7 @@ namespace Win11DesktopApp.ViewModels
         private static void RestartApplicationForLogin()
         {
             var executablePath = Environment.ProcessPath;
-            if (!string.IsNullOrWhiteSpace(executablePath) && System.IO.File.Exists(executablePath))
+            if (!string.IsNullOrWhiteSpace(executablePath) && File.Exists(executablePath))
             {
                 System.Diagnostics.Process.Start(Program.CreateRestartStartInfo(executablePath));
             }

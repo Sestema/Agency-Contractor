@@ -1,3 +1,4 @@
+using System.IO;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -125,6 +126,7 @@ namespace Win11DesktopApp
             var ctx = new StartupContext(this, LogStartupPhase, BackgroundTaskToken);
             IStartupStep[] steps =
             {
+                new ServerSignInStep(),
                 new InitializeServicesStep(),
                 new LanguageThemeStep(),
                 new SplashStep(),
@@ -304,7 +306,7 @@ namespace Win11DesktopApp
         internal static void RestoreBusinessUserSession()
         {
             var userId = AppSettingsService.Settings.CurrentBusinessUserId;
-            if (string.IsNullOrWhiteSpace(userId))
+            if (IsServerMode || string.IsNullOrWhiteSpace(userId)) // on the server its own login decides
             {
                 CurrentProfileService.SetCurrentBusinessUser(null);
                 return;
@@ -323,7 +325,7 @@ namespace Win11DesktopApp
 
         internal async Task<MultiUserStartupResult> RunMultiUserStartupGateAsync(StartupFlowState state, Action<string> logStartupPhase)
         {
-            if (!AppSettingsService.Settings.ExperimentalMultiUser)
+            if (IsServerMode || !AppSettingsService.Settings.ExperimentalMultiUser)
             {
                 logStartupPhase("unified_login_skipped");
                 return MultiUserStartupResult.Skipped;
@@ -460,7 +462,8 @@ namespace Win11DesktopApp
         {
             if (!string.IsNullOrWhiteSpace(state.StartupClientId))
             {
-                AdminMirrorSyncService.Start(state.StartupClientId);
+                if (!IsServerMode)
+                    AdminMirrorSyncService.Start(state.StartupClientId);
                 var profileCheckTask = ProfileAuthService.CheckProfileAsync(state.StartupClientId);
                 ProfileCheckResult profileCheck;
                 if (await Task.WhenAny(profileCheckTask, Task.Delay(2000)) == profileCheckTask)
@@ -552,7 +555,8 @@ namespace Win11DesktopApp
                 return true;
             }
 
-            AdminMirrorSyncService.Start();
+            if (!IsServerMode)
+                AdminMirrorSyncService.Start();
             LoggingService.LogWarning("App.ProfileGate",
                 "Client ID unavailable during startup. Continuing without profile gate.");
             logStartupPhase("profile_gate_skipped");
@@ -649,13 +653,64 @@ namespace Win11DesktopApp
             logStartupPhase("main_window_shown");
         }
 
+        internal static bool IsServerMode => AppSettingsService.IsServerMode;
+
+        internal static void BuildServices() => _serviceProvider = BuildServiceProvider();
+
+        /// <summary>
+        /// Must run before the other services are made: they read the folder path and choose the database when created.
+        /// </summary>
+        internal async Task<bool> SignInToServerAsync()
+        {
+            ApplySavedLanguageAndTheme();
+            var viewModel = new ServerSignInViewModel(AppSettingsService);
+            var window = new Views.ServerSignInWindow(viewModel);
+            MainWindow = window;
+            var accepted = window.ShowDialog() == true;
+            MainWindow = null;
+
+            if (!accepted)
+            {
+                Shutdown();
+                return false;
+            }
+
+            if (viewModel.Session is not { } session)
+            {
+                AppSettingsService.LeaveServerAtStartup();
+                return true;
+            }
+
+            ServerWorkspace.Open(session);
+            AppSettingsService.UseServerRoot(session.Root);
+            await AppSettingsService.SaveSettingsImmediate();
+            session.ProblemFound += messageKey => Dispatcher.BeginInvoke(() => ShowServerProblem(session, messageKey));
+            return true;
+        }
+
+        private void ShowServerProblem(ServerSession session, string messageKey)
+        {
+            var dataSource = new DataSourceViewModel(AppSettingsService, GetRequiredService<WorkspaceSwitchService>());
+            var window = new Views.ServerSignInWindow(new ServerSignInViewModel(AppSettingsService, session, messageKey, dataSource.UseFolderCommand));
+            if (MainWindow is { IsVisible: true } owner)
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+
+            // Without the server there is nothing to work with. An open form stays as it is and can be saved later.
+            if (window.ShowDialog() != true)
+                Shutdown();
+        }
+
         internal static async Task FinalizeStartupAsync(StartupIntegrityService startupIntegrityService, StartupFlowState state)
         {
             if (state.StartupAccess.PendingCommands.Count > 0)
                 await CommandService.ExecutePendingCommandsAsync(state.StartupAccess.PendingCommands, state.StartupClientId);
 
             RunBackgroundTask("App.HeartbeatLoop", StartHeartbeatLoopAsync, BackgroundTaskToken);
-            _ = WorkspaceSessionService.ReportSessionAsync(state.StartupClientId);
+            if (!IsServerMode)
+                _ = WorkspaceSessionService.ReportSessionAsync(state.StartupClientId);
             if (!string.IsNullOrEmpty(AppSettingsService.PendingUpdateFrom))
             {
                 var previousVersion = AppSettingsService.PendingUpdateFrom;
@@ -674,12 +729,17 @@ namespace Win11DesktopApp
                     Res("PolicyTrialExpired", "Пробний період завершився. Програма працює лише в режимі перегляду до активації в AdminPanel."));
             }
 
+            RunBackgroundTask("App.UpdateNotificationCheck", AppUpdateNotificationService.CheckForAvailableUpdateAsync, BackgroundTaskToken);
+
+            // The rest repairs, cleans or shares the folder of this PC. The server looks after its files itself.
+            if (IsServerMode)
+                return;
+
             RunBackgroundTask("StartupIntegrityService.BackgroundCheck", () =>
             {
                 startupIntegrityService.RunBackgroundCheck(CompanyService.Companies);
                 EmployeeService.RunSessionEmployeeIndexIntegrityCheck(CompanyService.Companies);
             }, BackgroundTaskToken);
-            RunBackgroundTask("App.UpdateNotificationCheck", AppUpdateNotificationService.CheckForAvailableUpdateAsync, BackgroundTaskToken);
             RunBackgroundTask("RecentlyDeletedService.PurgeExpired", () => RecentlyDeletedService.PurgeExpired(), BackgroundTaskToken);
             RunBackgroundTask("DailySqliteBackupService", async token =>
             {
@@ -706,10 +766,13 @@ namespace Win11DesktopApp
 
         internal static StartupIntegrityService InitializeCoreServices()
         {
-            _serviceProvider = BuildServiceProvider();
-
             // Resolve the minimum set first so logging is configured before other services can emit startup diagnostics.
-            if (!string.IsNullOrEmpty(FolderService.RootPath))
+            if (IsServerMode)
+            {
+                LoggingService.Initialize(Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AgencyContractor", "logs"));
+            }
+            else if (!string.IsNullOrEmpty(FolderService.RootPath))
             {
                 LoggingService.Initialize(FolderService.RootPath);
                 FolderService.EnsureWorkspacePassport();
@@ -719,9 +782,10 @@ namespace Win11DesktopApp
 
             InitializeStartupServices();
 
-            var startupIntegrityService = _serviceProvider.GetRequiredService<StartupIntegrityService>();
+            var startupIntegrityService = GetRequiredService<StartupIntegrityService>();
             startupIntegrityService.IncludeSettingsStartupState(AppSettingsService);
-            startupIntegrityService.RunQuickCheck();
+            if (!IsServerMode)
+                startupIntegrityService.RunQuickCheck();
 
             if (!string.IsNullOrEmpty(AppSettingsService.Settings.GeminiModel))
             {
@@ -750,7 +814,8 @@ namespace Win11DesktopApp
             AdminMirrorSyncService.InitializeEmployeeService(EmployeeService);
             EmployeeService.InitializeFinanceService(FinanceService);
             CommandService.Initialize(AccessStatusService);
-            SyncEventService.Start();
+            if (!ServerWorkspace.IsViewOnly)
+                SyncEventService.Start();
             SyncEventService.SyncEventReceived += OnStartupSyncEventReceived;
         }
 
@@ -887,7 +952,8 @@ namespace Win11DesktopApp
                         if (heartbeat.PendingCommands.Count > 0)
                             await CommandService.ExecutePendingCommandsAsync(heartbeat.PendingCommands, heartbeat.ClientId).ConfigureAwait(false);
 
-                        _ = WorkspaceSessionService.ReportSessionAsync(heartbeat.ClientId);
+                        if (!IsServerMode) // it would also give the server a passport of its own
+                            _ = WorkspaceSessionService.ReportSessionAsync(heartbeat.ClientId);
                     }
                     catch (Exception ex)
                     {
@@ -949,6 +1015,9 @@ namespace Win11DesktopApp
 
                 try { _serviceProvider?.Dispose(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServiceProvider", ex.Message); }
+
+                try { ServerWorkspace.Close(); }
+                catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServerWorkspace", ex.Message); }
             }
             finally
             {

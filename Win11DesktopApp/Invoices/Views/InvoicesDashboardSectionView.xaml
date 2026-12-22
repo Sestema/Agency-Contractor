@@ -22,10 +22,10 @@
         </Style>
 
         <Style x:Key="DashboardQuickButtonBase" TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#1FFFFFFF"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="14,10"/>
             <Setter Property="Margin" Value="0,0,10,0"/>
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -45,7 +45,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#33FFFFFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.92"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
@@ -60,11 +61,13 @@
         </Style>
 
         <Style x:Key="DashboardQuickPrimaryButton" TargetType="Button" BasedOn="{StaticResource DashboardQuickButtonBase}">
-            <Setter Property="Background" Value="#FF0F7AE5"/>
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource OnAccentBrush}"/>
         </Style>
 
         <Style x:Key="DashboardQuickSecondaryButton" TargetType="Button" BasedOn="{StaticResource DashboardQuickButtonBase}">
-            <Setter Property="Background" Value="#1FFFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/>
         </Style>
 
         <Style x:Key="DashboardNavCardButton" TargetType="Button">
@@ -96,14 +99,8 @@
                     Padding="16"
                     Margin="0,0,0,12"
                     BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#FF1FA082" Offset="0"/>
-                        <GradientStop Color="#FF26A69A" Offset="0.45"/>
-                        <GradientStop Color="#FF58C0B1" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
+                    BorderThickness="1"
+                Background="{DynamicResource CardBackgroundBrush}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -114,10 +111,10 @@
                         <TextBlock Text="{DynamicResource InvoicesWelcomeTitle}"
                                    FontSize="{DynamicResource FS18}"
                                    FontWeight="SemiBold"
-                                   Foreground="White"/>
+                                   Foreground="{DynamicResource ForegroundBrush}"/>
                         <TextBlock Text="{DynamicResource InvoicesWelcomeSubtitle}"
                                    FontSize="{DynamicResource FS12}"
-                                   Foreground="#EFFFFFFF"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}"
                                    Margin="0,4,0,0"
                                    TextWrapping="Wrap"
                                    MaxWidth="560"/>
@@ -137,22 +134,22 @@
 
                     <Border Grid.Column="1"
                             Margin="16,0,0,0"
-                            Background="#14FFFFFF"
+                            Background="{DynamicResource SurfaceBrush}"
                             CornerRadius="12"
                             Padding="14">
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="{DynamicResource InvoicesSectionHome}"
                                        FontSize="{DynamicResource FS13}"
                                        FontWeight="SemiBold"
-                                       Foreground="White"/>
+                                       Foreground="{DynamicResource ForegroundBrush}"/>
                             <TextBlock Text="{DynamicResource InvoicesTitle}"
                                        FontSize="{DynamicResource FS24}"
                                        FontWeight="Bold"
-                                       Foreground="White"
+                                       Foreground="{DynamicResource ForegroundBrush}"
                                        Margin="0,4,0,0"/>
                             <TextBlock Text="{DynamicResource InvoicesDashboardHomeHint}"
                                        FontSize="{DynamicResource FS11}"
-                                       Foreground="#EFFFFFFF"
+                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
                                        TextWrapping="Wrap"
                                        Margin="0,4,0,0"/>
                         </StackPanel>

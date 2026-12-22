@@ -68,6 +68,14 @@ namespace Win11DesktopApp.Services
 
             options ??= new PostgresConnectionStringOptions();
 
+            // The own settings stay as they are, for the day the program returns to the folder.
+            if (ServerWorkspace.Current is { } server)
+                return server.DatabaseConnectionString(
+                    options.ConnectionTimeoutSeconds ?? DefaultConnectionTimeoutSeconds,
+                    options.CommandTimeoutSeconds ?? DefaultCommandTimeoutSeconds,
+                    options.Pooling ?? true,
+                    options.KeepAliveSeconds);
+
             string? password = options.Password;
             if (password == null && options.IncludePassword && options.UseEncryptedPasswordFromSettings)
                 password = LocalSecretProtection.Unprotect(settings.EncryptedPostgresPassword);

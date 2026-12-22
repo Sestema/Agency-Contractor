@@ -479,6 +479,9 @@ WHERE machine_key = @machine_key;";
 
         private void EnsurePostgresInitializedUnlocked()
         {
+            if (ServerWorkspace.IsActive)
+                return; // the server makes the table and brings the old figures in itself
+
             try
             {
                 using var connection = OpenPostgresConnection();

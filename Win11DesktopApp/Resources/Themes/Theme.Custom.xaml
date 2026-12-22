@@ -19,10 +19,13 @@
     <SolidColorBrush x:Key="AccentLightBrush" Color="#FFE0B8"/>
     <SolidColorBrush x:Key="OnAccentBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="SuccessBrush" Color="#6B8F3C"/>
+    <SolidColorBrush x:Key="SuccessTextBrush" Color="#5B7933"/>
     <SolidColorBrush x:Key="SuccessLightBrush" Color="#F0F5E8"/>
     <SolidColorBrush x:Key="WarningBrush" Color="#D97706"/>
+    <SolidColorBrush x:Key="WarningTextBrush" Color="#A75C05"/>
     <SolidColorBrush x:Key="WarningLightBrush" Color="#FFF5EB"/>
     <SolidColorBrush x:Key="ErrorBrush" Color="#C0503A"/>
+    <SolidColorBrush x:Key="ErrorTextBrush" Color="#BA4E38"/>
     <SolidColorBrush x:Key="ErrorLightBrush" Color="#FFF0ED"/>
     <SolidColorBrush x:Key="InfoBrush" Color="#4A8F7F"/>
     <SolidColorBrush x:Key="InfoLightBrush" Color="#EFF7F5"/>
@@ -199,4 +202,35 @@
     <DropShadowEffect x:Key="CardShadow" BlurRadius="16" ShadowDepth="2" Direction="270" Color="#5C4530" Opacity="0.18"/>
     <DropShadowEffect x:Key="CardShadowHover" BlurRadius="26" ShadowDepth="6" Direction="270" Color="#5C4530" Opacity="0.18"/>
     <DropShadowEffect x:Key="DialogShadow" BlurRadius="42" ShadowDepth="12" Direction="270" Color="#5C4530" Opacity="0.26"/>
+
+    <!-- Category tags (activity log, vacancies, plan badge): soft background + readable text -->
+    <SolidColorBrush x:Key="TagNeutralBackgroundBrush" Color="#F1F3F5"/>
+    <SolidColorBrush x:Key="TagNeutralForegroundBrush" Color="#5F6673"/>
+    <SolidColorBrush x:Key="TagGreenBackgroundBrush" Color="#E3F5E8"/>
+    <SolidColorBrush x:Key="TagGreenForegroundBrush" Color="#1E7A34"/>
+    <SolidColorBrush x:Key="TagBlueBackgroundBrush" Color="#E6F1FC"/>
+    <SolidColorBrush x:Key="TagBlueForegroundBrush" Color="#1A5FA8"/>
+    <SolidColorBrush x:Key="TagOrangeBackgroundBrush" Color="#FFF0E0"/>
+    <SolidColorBrush x:Key="TagOrangeForegroundBrush" Color="#B45309"/>
+    <SolidColorBrush x:Key="TagRedBackgroundBrush" Color="#FDECEC"/>
+    <SolidColorBrush x:Key="TagRedForegroundBrush" Color="#B42318"/>
+    <SolidColorBrush x:Key="TagPurpleBackgroundBrush" Color="#F1EAFC"/>
+    <SolidColorBrush x:Key="TagPurpleForegroundBrush" Color="#6D3FC0"/>
+    <SolidColorBrush x:Key="TagCyanBackgroundBrush" Color="#DFF6F8"/>
+    <SolidColorBrush x:Key="TagCyanForegroundBrush" Color="#0B7285"/>
+    <SolidColorBrush x:Key="TagBrownBackgroundBrush" Color="#F1EAE6"/>
+    <SolidColorBrush x:Key="TagBrownForegroundBrush" Color="#6B4A3A"/>
+    <SolidColorBrush x:Key="TagYellowBackgroundBrush" Color="#FFF8DB"/>
+    <SolidColorBrush x:Key="TagYellowForegroundBrush" Color="#8A6100"/>
+    <SolidColorBrush x:Key="TagSlateBackgroundBrush" Color="#E9EEF2"/>
+    <SolidColorBrush x:Key="TagSlateForegroundBrush" Color="#475B68"/>
+    <SolidColorBrush x:Key="TagAmberBackgroundBrush" Color="#FFF3DC"/>
+    <SolidColorBrush x:Key="TagAmberForegroundBrush" Color="#9A5B00"/>
+    <SolidColorBrush x:Key="TagPinkBackgroundBrush" Color="#FCE9F0"/>
+    <SolidColorBrush x:Key="TagPinkForegroundBrush" Color="#A8325E"/>
+    <SolidColorBrush x:Key="TagPurpleBorderBrush" Color="#D9C8F5"/>
+    <!-- Table row tints. Hover/selected follow the accent (ThemeService.ApplyAccent overrides them too) -->
+    <SolidColorBrush x:Key="RowHoverBrush" Color="#14B36A2C"/>
+    <SolidColorBrush x:Key="RowSelectedBrush" Color="#2AB36A2C"/>
+    <SolidColorBrush x:Key="RowErrorBrush" Color="#12C0503A"/>
 </ResourceDictionary>

@@ -7,7 +7,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d"
-             d:DesignHeight="700" d:DesignWidth="1000">
+             d:DesignHeight="700" d:DesignWidth="1000"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -229,20 +230,7 @@
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
                         MaxWidth="420">
-                    <StackPanel HorizontalAlignment="Center">
-                        <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS32}"
-                                   HorizontalAlignment="Center" Foreground="{DynamicResource TertiaryForegroundBrush}" Margin="0,0,0,10"/>
-                        <TextBlock Text="{DynamicResource RecentlyDeletedEmpty}"
-                                   FontSize="{DynamicResource FS18}"
-                                   FontWeight="SemiBold"
-                                   HorizontalAlignment="Center"
-                                   Foreground="{DynamicResource ForegroundBrush}"/>
-                        <TextBlock Text="{DynamicResource RecentlyDeletedEmptyDesc}"
-                                   Margin="0,8,0,0"
-                                   TextAlignment="Center"
-                                   TextWrapping="Wrap"
-                                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                    </StackPanel>
+                    <controls:EmptyState Glyph="&#xE74D;" Title="{DynamicResource RecentlyDeletedEmpty}" Description="{DynamicResource RecentlyDeletedEmptyDesc}"/>
                 </Border>
             </Grid>
 
@@ -274,7 +262,7 @@
                                  Padding="10,8"/>
 
                         <TextBlock Text="{Binding ArchiveStatus}"
-                                   Foreground="{DynamicResource ErrorBrush}"
+                                   Foreground="{DynamicResource ErrorTextBrush}"
                                    FontSize="{DynamicResource FS12}"
                                    Margin="0,0,0,10"
                                    TextWrapping="Wrap"/>

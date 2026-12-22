@@ -144,17 +144,17 @@
                         Style="{StaticResource WindowCaptionButton}"
                         Click="OnMinimizeClick"
                         Content="&#xE921;"
-                        ToolTip="Minimize"/>
+                        ToolTip="{DynamicResource WindowMinimize}"/>
                 <Button x:Name="BtnMaximize"
                         Style="{StaticResource WindowCaptionButton}"
                         Click="OnMaximizeRestoreClick"
                         Content="&#xE922;"
-                        ToolTip="Maximize"/>
+                        ToolTip="{DynamicResource WindowMaximize}"/>
                 <Button x:Name="BtnClose"
                         Style="{StaticResource WindowCloseButton}"
                         Click="OnCloseClick"
                         Content="&#xE8BB;"
-                        ToolTip="Close"/>
+                        ToolTip="{DynamicResource WindowClose}"/>
             </StackPanel>
         </Grid>
 

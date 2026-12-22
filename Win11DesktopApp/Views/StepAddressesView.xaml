@@ -356,7 +356,7 @@
 
                                 <TextBlock Text="{DynamicResource WizSalaryMonth}" Style="{StaticResource AddrFieldLabel}"/>
                                 <TextBlock Text="{Binding SelectedPosition.MonthlySalaryBrutto, StringFormat={}{0:N0} CZK}" FontSize="{DynamicResource FS15}" FontWeight="Bold"
-                                           Foreground="{DynamicResource SuccessBrush}"/>
+                                           Foreground="{DynamicResource SuccessTextBrush}"/>
                             </StackPanel>
                         </Border>
                     </Grid>

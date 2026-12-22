@@ -166,7 +166,7 @@ FROM app.salary_history;";
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

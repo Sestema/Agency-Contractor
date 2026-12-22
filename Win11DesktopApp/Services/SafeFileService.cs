@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 
@@ -29,10 +30,18 @@ namespace Win11DesktopApp.Services
 
         public static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
 
+        // From which version of a server file an open card was read. Lists read the same file again and again, so
+        // the last reading says nothing about how old the card on the screen is.
+        private static readonly ConditionalWeakTable<object, ServerEntry> ReadFrom = new();
+
         public static T? ReadJson<T>(string path, JsonSerializerOptions? options = null, Encoding? encoding = null)
         {
             var json = ReadAllText(path, encoding);
-            return JsonSerializer.Deserialize<T>(json, options);
+            var seen = ServerWorkspace.IsServerPath(path) ? ServerWorkspace.Files.SeenVersion(path) : null;
+            var value = JsonSerializer.Deserialize<T>(json, options);
+            if (seen != null && value is not null and not ValueType)
+                ReadFrom.AddOrUpdate(value, seen);
+            return value;
         }
 
         public static T? ReadJsonShared<T>(string path, JsonSerializerOptions? options = null, Encoding? encoding = null)
@@ -79,6 +88,19 @@ namespace Win11DesktopApp.Services
         public static void WriteJsonAtomic<T>(string path, T value, JsonSerializerOptions? options = null, Encoding? encoding = null)
         {
             var json = JsonSerializer.Serialize(value, options ?? IndentedJsonOptions);
+            if (ServerWorkspace.IsServerPath(path))
+            {
+                var bytes = encoding == null ? Encoding.UTF8.GetBytes(json) : WorkspaceFile.Encode(json, encoding);
+                ServerEntry? known = null;
+                if (value is not null and not ValueType)
+                    ReadFrom.TryGetValue(value, out known);
+                if (known != null && !ServerWorkspace.Files.IsAt(known, path))
+                    known = null; // the folder was moved or renamed meanwhile
+                var saved = RetryHelper.Execute(() => ServerWorkspace.Files.Write(path, bytes, known));
+                if (value is not null and not ValueType)
+                    ReadFrom.AddOrUpdate(value, saved);
+                return;
+            }
             WriteTextAtomic(path, json, encoding);
         }
 
@@ -128,6 +150,12 @@ namespace Win11DesktopApp.Services
 
         private static void WriteAtomic(string path, Action<string> writeTempFile)
         {
+            if (ServerWorkspace.IsServerPath(path)) // the server itself replaces the file in one step
+            {
+                RetryHelper.Execute(() => writeTempFile(path));
+                return;
+            }
+
             var directory = Path.GetDirectoryName(path);
             if (!string.IsNullOrEmpty(directory))
                 Directory.CreateDirectory(directory);

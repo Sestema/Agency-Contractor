@@ -633,11 +633,7 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                Process.Start(new ProcessStartInfo
-                {
-                    FileName = path,
-                    UseShellExecute = true
-                });
+                ServerExplorer.OpenFile(path);
             }
             catch (Exception ex)
             {

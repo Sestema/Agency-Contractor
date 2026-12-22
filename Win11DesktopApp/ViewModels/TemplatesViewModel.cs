@@ -409,11 +409,7 @@ namespace Win11DesktopApp.ViewModels
                 if (string.IsNullOrEmpty(_pendingTemplateFilePath) || !File.Exists(_pendingTemplateFilePath)) return;
                 try
                 {
-                    Process.Start(new ProcessStartInfo
-                    {
-                        FileName = _pendingTemplateFilePath,
-                        UseShellExecute = true
-                    });
+                    ServerExplorer.OpenFile(_pendingTemplateFilePath);
                 }
                 catch (System.Exception ex)
                 {

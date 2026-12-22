@@ -134,7 +134,7 @@ namespace Win11DesktopApp.Services.Scanning
             var pages = new List<ScanPage>();
             try
             {
-                using var docReader = DocLib.Instance.GetDocReader(pdfPath, new PageDimensions(2));
+                using var docReader = DocLib.Instance.GetDocReader(ServerWorkspace.LocalPath(pdfPath), new PageDimensions(2));
                 var pageCount = docReader.GetPageCount();
                 for (var i = 0; i < pageCount; i++)
                 {

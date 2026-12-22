@@ -7,6 +7,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using Win11DesktopApp.Services;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -76,6 +77,20 @@ namespace Win11DesktopApp.Converters
             if (uniquePaths.Count == 0)
                 return;
 
+            if (ServerWorkspace.IsActive)
+            {
+                // Waiting for the network must not stop the screen; frozen pictures may come from any thread.
+                await Parallel.ForEachAsync(
+                    uniquePaths,
+                    new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = cancellationToken },
+                    (path, _) =>
+                    {
+                        TryLoadIntoCache(path, decodeWidth);
+                        return ValueTask.CompletedTask;
+                    });
+                return;
+            }
+
             var dispatcher = Application.Current?.Dispatcher;
             if (dispatcher == null)
                 return;
@@ -116,10 +131,16 @@ namespace Win11DesktopApp.Converters
                     {
                         var bitmap = new BitmapImage();
                         bitmap.BeginInit();
-                        bitmap.UriSource = new Uri(Path.GetFullPath(path), UriKind.Absolute);
+                        if (ServerWorkspace.IsServerPath(path))
+                            bitmap.StreamSource = new MemoryStream(ServerWorkspace.Files.Thumbnail(path, decodeWidth));
+                        else
+                        {
+                            bitmap.UriSource = new Uri(Path.GetFullPath(path), UriKind.Absolute);
+                            // Only for an address: WPF refuses this option for a picture from memory.
+                            bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
+                        }
                         bitmap.DecodePixelWidth = decodeWidth;
                         bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                        bitmap.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                         bitmap.EndInit();
                         bitmap.Freeze();
 

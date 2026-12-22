@@ -516,7 +516,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 if (o is ArchivedEmployeeSummary emp && !string.IsNullOrEmpty(emp.EmployeeFolder))
                 {
-                    try { Process.Start(new ProcessStartInfo { FileName = emp.EmployeeFolder, UseShellExecute = true }); }
+                    try { ServerExplorer.OpenFolder(emp.EmployeeFolder); }
                     catch (Exception ex) { LoggingService.LogWarning("ArchiveViewModel.OpenFolder", ex.Message); }
                 }
             });

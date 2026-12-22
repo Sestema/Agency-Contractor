@@ -228,7 +228,7 @@
                                                         <Border x:Name="CurrentChip" CornerRadius="8" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center"
                                                                 Background="{DynamicResource SuccessLightBrush}" Visibility="Collapsed">
                                                             <TextBlock Text="{DynamicResource HistCleanupCurrent}" FontSize="{DynamicResource FS11}"
-                                                                       Foreground="{DynamicResource SuccessBrush}"/>
+                                                                       Foreground="{DynamicResource SuccessTextBrush}"/>
                                                         </Border>
                                                         <Border CornerRadius="8" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center"
                                                                 Background="{DynamicResource SurfaceBrush}"
@@ -253,7 +253,7 @@
                                                     <ItemsControl ItemsSource="{Binding MoneyFound}">
                                                         <ItemsControl.ItemTemplate>
                                                             <DataTemplate>
-                                                                <TextBlock Text="{Binding}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}"/>
+                                                                <TextBlock Text="{Binding}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningTextBrush}"/>
                                                             </DataTemplate>
                                                         </ItemsControl.ItemTemplate>
                                                     </ItemsControl>
@@ -309,7 +309,7 @@
                                                         <Border CornerRadius="8" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center"
                                                                 Background="{DynamicResource WarningLightBrush}">
                                                             <TextBlock Text="{DynamicResource HistCleanupOrphanChip}" FontSize="{DynamicResource FS11}"
-                                                                       Foreground="{DynamicResource WarningBrush}"/>
+                                                                       Foreground="{DynamicResource WarningTextBrush}"/>
                                                         </Border>
                                                         <Border CornerRadius="8" Padding="8,1" Margin="8,0,0,0" VerticalAlignment="Center"
                                                                 Background="{DynamicResource SurfaceBrush}">
@@ -359,7 +359,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource ErrorLightBrush}" Margin="0,0,10,0">
                             <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="16"
-                                       Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="{Binding ConfirmTitle}" FontSize="{DynamicResource FS15}" FontWeight="Bold"
                                    Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="360"/>
@@ -371,7 +371,7 @@
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" Margin="0,2">
                                     <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource SuccessBrush}" Margin="0,2,8,0"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}" Margin="0,2,8,0"/>
                                     <TextBlock Text="{Binding}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource ForegroundBrush}"/>
                                 </StackPanel>
                             </DataTemplate>

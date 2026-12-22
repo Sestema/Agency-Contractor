@@ -7,7 +7,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
         <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
@@ -278,9 +279,7 @@
                                 Width="{DynamicResource UiSearchW}" MaxHeight="400" Padding="4">
                             <Grid>
                                 <!-- No results -->
-                                <TextBlock Text="{DynamicResource GlobalSearchNoResults}" FontSize="{DynamicResource FS13}"
-                                           Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Center" Margin="0,16"
-                                           Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVis}}"/>
+                                <controls:EmptyState Glyph="&#xE721;" Title="{DynamicResource GlobalSearchNoResults}" IsCompact="True" HorizontalAlignment="Center" Margin="0,16" Visibility="{Binding HasNoSearchResults, Converter={StaticResource BoolToVis}}"/>
                                 <!-- Results list -->
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="380">
                                     <ItemsControl ItemsSource="{Binding SearchResults}">
@@ -440,7 +439,7 @@
                                                                                        ToolTip="{Binding FolderPath}"
                                                                                        Margin="0,2,0,0"/>
                                                                             <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                                                       Foreground="{DynamicResource WarningBrush}" Margin="0,4,0,0"
+                                                                                       Foreground="{DynamicResource WarningTextBrush}" Margin="0,4,0,0"
                                                                                        Visibility="{Binding HasWarningStatus, Converter={StaticResource BoolToVis}}"/>
                                                                         </StackPanel>
                                                                         <Border Grid.Column="2" Width="22" Height="22" CornerRadius="11"
@@ -577,7 +576,7 @@
                                             </Button.Template>
                                             <TextBlock Text="{DynamicResource NotificationsClear}"
                                                        FontSize="{DynamicResource FS11}"
-                                                       Foreground="{DynamicResource ErrorBrush}"/>
+                                                       Foreground="{DynamicResource ErrorTextBrush}"/>
                                         </Button>
                                     </Grid>
 
@@ -589,13 +588,7 @@
                                                Foreground="{DynamicResource SecondaryForegroundBrush}"/>
 
                                     <Grid Grid.Row="2">
-                                        <TextBlock Text="{DynamicResource NotificationsEmpty}"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"
-                                                   Margin="0,22"
-                                                   FontSize="{DynamicResource FS13}"
-                                                   Foreground="{DynamicResource TertiaryForegroundBrush}"
-                                                   Visibility="{Binding HasNotifications, Converter={StaticResource InverseBoolToVis}}"/>
+                                        <controls:EmptyState Glyph="&#xEA8F;" Title="{DynamicResource NotificationsEmpty}" IsCompact="True" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,22" Visibility="{Binding HasNotifications, Converter={StaticResource InverseBoolToVis}}"/>
 
                                         <ScrollViewer MaxHeight="315"
                                                       VerticalScrollBarVisibility="Auto"
@@ -624,7 +617,7 @@
                                                                     <TextBlock Text="{Binding Icon}"
                                                                                FontFamily="{DynamicResource IconFont}"
                                                                                FontSize="14"
-                                                                               Foreground="{DynamicResource SuccessBrush}"
+                                                                               Foreground="{DynamicResource SuccessTextBrush}"
                                                                                HorizontalAlignment="Center"
                                                                                VerticalAlignment="Center"/>
                                                                 </Border>
@@ -920,6 +913,24 @@
                         </Grid>
                     </Border>
                     </Viewbox>
+
+                    <!-- Only on a server without firms -->
+                    <Border Visibility="{Binding ShowServerStart, Converter={StaticResource BoolToVis}}"
+                            MaxWidth="960" Margin="0,10,0,0" Padding="24,20" CornerRadius="12" BorderThickness="1"
+                            Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="{DynamicResource ServerStartTitle}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="{DynamicResource ServerStartText}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" TextAlignment="Center"
+                                       MaxWidth="620" Margin="0,6,0,16" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                            <WrapPanel HorizontalAlignment="Center">
+                                <Button Command="{Binding ImportFromFolderCommand}" Content="{DynamicResource ImportFromFolder}"
+                                        Padding="18,9" Margin="5,0" Style="{StaticResource BtnPrimary}"/>
+                                <Button Command="{Binding OpenAddCompanyDialogCommand}" Content="{DynamicResource ServerStartAddFirm}"
+                                        Padding="18,9" Margin="5,0" Style="{StaticResource BtnSecondary}"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
 
                     <!-- Cards Grid (drag to reorder) -->
                     <ItemsControl x:Name="CardsGrid" ItemsSource="{Binding MenuCards}"

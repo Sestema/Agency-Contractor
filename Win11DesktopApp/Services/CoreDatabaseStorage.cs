@@ -11,6 +11,9 @@ namespace Win11DesktopApp.Services
         bool Exists { get; }
         DatabaseRoot? LoadDatabase();
         void SaveDatabase(DatabaseRoot database);
+
+        /// <summary>Loads, changes and saves in one step, so two people saving together cannot lose each other's firms.</summary>
+        void UpdateDatabase(Action<DatabaseRoot> change) => throw new NotSupportedException();
     }
 
     public sealed class SqliteCoreDatabaseStorage : ICoreDatabaseStorage
@@ -94,15 +97,38 @@ namespace Win11DesktopApp.Services
             return JsonSerializer.Deserialize<DatabaseRoot>(json);
         }
 
+        public void UpdateDatabase(Action<DatabaseRoot> change)
+        {
+            EnsureInitialized();
+
+            using var connection = OpenConnection();
+            using var transaction = connection.BeginTransaction();
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "SELECT payload_json FROM core.app_database WHERE id = 1 FOR UPDATE;";
+            var database = command.ExecuteScalar() is string json && !string.IsNullOrWhiteSpace(json)
+                ? JsonSerializer.Deserialize<DatabaseRoot>(json) ?? new DatabaseRoot()
+                : new DatabaseRoot();
+            change(database);
+            Save(connection, transaction, database);
+            transaction.Commit();
+        }
+
         public void SaveDatabase(DatabaseRoot database)
         {
             EnsureInitialized();
 
+            using var connection = OpenConnection();
+            using var transaction = connection.BeginTransaction();
+            Save(connection, transaction, database);
+            transaction.Commit();
+        }
+
+        private static void Save(NpgsqlConnection connection, NpgsqlTransaction transaction, DatabaseRoot database)
+        {
             var json = JsonSerializer.Serialize(database, JsonOptions);
             var now = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
 
-            using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
             command.CommandText = @"
@@ -116,12 +142,11 @@ ON CONFLICT(id) DO UPDATE SET
             command.Parameters.AddWithValue("payload_json", json);
             command.Parameters.AddWithValue("updated_at", now);
             command.ExecuteNonQuery();
-            transaction.Commit();
         }
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

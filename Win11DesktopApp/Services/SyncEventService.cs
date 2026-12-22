@@ -282,14 +282,29 @@ public sealed class SyncEventService
 
     private bool UsePostgresTransport => _storageFactory?.IsPostgresRuntimeActiveAtStartup == true;
 
+    private static void RefreshServerFiles()
+    {
+        try
+        {
+            ServerWorkspace.Current?.Files.RefreshAsync().GetAwaiter().GetResult();
+        }
+        catch (Exception ex) when (ex is AgencyServerException or IOException)
+        {
+            LoggingService.LogWarning("SyncEventService.RefreshServerFiles", ex.Message);
+        }
+    }
+
     private async Task PostgresListenLoopAsync(CancellationToken token)
     {
         var consecutiveFailures = 0;
         while (!token.IsCancellationRequested)
         {
             await using var connection = OpenPostgresConnection();
-            void Handler(object? _, NpgsqlNotificationEventArgs args) =>
+            void Handler(object? _, NpgsqlNotificationEventArgs args)
+            {
+                RefreshServerFiles(); // the change is in the files as well, and every screen reads both
                 HandlePostgresNotification(args.Payload);
+            }
 
             try
             {

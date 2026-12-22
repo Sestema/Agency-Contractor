@@ -13,19 +13,13 @@
                 MaxWidth="760"
                 HorizontalAlignment="Center"
                 VerticalAlignment="Center"
-                Padding="26">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#FFF8FBFA" Offset="0"/>
-                    <GradientStop Color="#FFF1F8F6" Offset="0.65"/>
-                    <GradientStop Color="#FFEDF5F2" Offset="1"/>
-                </LinearGradientBrush>
-            </Border.Background>
+                Padding="26"
+            Background="{DynamicResource CardBackgroundBrush}">
             <StackPanel>
                 <Border Width="64"
                         Height="64"
                         CornerRadius="12"
-                        Background="#1426A69A"
+                        Background="{DynamicResource AccentLightBrush}"
                         HorizontalAlignment="Center">
                     <TextBlock Text="&#xE946;"
                                FontFamily="{DynamicResource IconFont}"

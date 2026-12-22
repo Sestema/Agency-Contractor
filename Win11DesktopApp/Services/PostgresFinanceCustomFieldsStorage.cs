@@ -88,7 +88,7 @@ ORDER BY firm_name, order_index, id;";
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

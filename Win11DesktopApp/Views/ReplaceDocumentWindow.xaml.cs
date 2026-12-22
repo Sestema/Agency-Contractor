@@ -131,7 +131,7 @@ namespace Win11DesktopApp.Views
                     {
                         Text = Res("ReplDocInsuranceNumberChanged"),
                         FontSize = 11,
-                        Foreground = (Brush)FindResource("ErrorBrush"),
+                        Foreground = (Brush)FindResource("ErrorTextBrush"),
                         Margin = new Thickness(0, 0, 0, 10),
                         Visibility = Visibility.Collapsed,
                         TextWrapping = TextWrapping.Wrap
@@ -392,7 +392,7 @@ namespace Win11DesktopApp.Views
                 var bi = new BitmapImage();
                 bi.BeginInit();
                 bi.CacheOption = BitmapCacheOption.OnLoad;
-                bi.UriSource = new Uri(path);
+                bi.UriSource = new Uri(ServerWorkspace.LocalPath(path));
                 bi.EndInit();
                 bi.Freeze();
                 PreviewImage.Source = bi;

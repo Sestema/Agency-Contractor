@@ -140,6 +140,7 @@ namespace Win11DesktopApp.Services
             _vacancyService = vacancyService;
             if (_syncEventService != null)
                 _syncEventService.SyncEventReceived += OnSyncEventReceived;
+            _persistenceService.FirmsChangedByOthers += () => Application.Current?.Dispatcher.InvokeAsync(ApplyCompanySyncReload); // after the save has ended
 
             LoadCompanies();
             MigrateLegacyHiddenCompanies();
@@ -235,9 +236,15 @@ namespace Win11DesktopApp.Services
             _appSettingsService.SaveSettings();
         }
 
+        public bool IsLoadFailed => _persistenceService.IsLoadFailed;
+
         private void LoadCompanies()
         {
-            var loaded = _persistenceService.LoadCompanies();
+            AddLoaded(_persistenceService.LoadCompanies());
+        }
+
+        private void AddLoaded(List<EmployerCompany> loaded)
+        {
             foreach (var company in loaded)
             {
                 _companies.Add(company);
@@ -573,8 +580,12 @@ namespace Win11DesktopApp.Services
         {
             try
             {
+                var loaded = _persistenceService.LoadCompanies();
+                if (loaded.Count == 0 && ServerWorkspace.IsActive)
+                    return; // the server did not answer; an empty list would look as if all firms were gone
+
                 _companies.Clear();
-                LoadCompanies();
+                AddLoaded(loaded);
                 MigrateLegacyHiddenCompanies();
                 ApplySavedSelection();
                 SelectedCompanyChanged?.Invoke(_selectedCompany);

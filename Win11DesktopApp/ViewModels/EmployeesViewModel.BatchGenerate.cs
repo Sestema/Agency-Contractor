@@ -260,7 +260,7 @@ namespace Win11DesktopApp.ViewModels
         {
             try
             {
-                Process.Start(new ProcessStartInfo { FileName = folder, UseShellExecute = true });
+                ServerExplorer.OpenFolder(folder);
             }
             catch (Exception ex)
             {

@@ -90,7 +90,7 @@ WHERE operation_id = @operationId
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)
@@ -143,7 +143,7 @@ INSERT INTO app.archive_log (
             command.Parameters.AddWithValue("operationId", entry.OperationId ?? string.Empty);
             command.Parameters.AddWithValue("employeeName", entry.EmployeeName ?? string.Empty);
             command.Parameters.AddWithValue("firmName", entry.FirmName ?? string.Empty);
-            command.Parameters.AddWithValue("employeeFolder", entry.EmployeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(entry.EmployeeFolder));
             command.Parameters.AddWithValue("action", entry.Action ?? string.Empty);
             command.Parameters.AddWithValue("date", entry.Date ?? string.Empty);
             command.Parameters.AddWithValue("timestamp", entry.Timestamp ?? string.Empty);
@@ -160,7 +160,7 @@ INSERT INTO app.archive_log (
                 OperationId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
                 EmployeeName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
                 FirmName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
-                EmployeeFolder = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                EmployeeFolder = reader.IsDBNull(3) ? string.Empty : ServerWorkspace.FromStored(reader.GetString(3)),
                 Action = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                 Date = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
                 Timestamp = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),

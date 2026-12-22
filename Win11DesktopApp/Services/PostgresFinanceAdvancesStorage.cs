@@ -281,7 +281,7 @@ ORDER BY date DESC, id DESC;";
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)

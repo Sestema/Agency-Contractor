@@ -6,7 +6,8 @@
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d"
-             d:DesignHeight="750" d:DesignWidth="1000">
+             d:DesignHeight="750" d:DesignWidth="1000"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
@@ -66,7 +67,7 @@
                         Height="34"
                         Margin="0,0,6,0"
                         ToolTip="{DynamicResource ActLogClearAll}">
-                    <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorBrush}"/>
+                    <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorTextBrush}"/>
                 </Button>
                 <Button Command="{Binding ClearFilterCommand}"
                         Style="{StaticResource ToolbarIconButton}"
@@ -79,16 +80,8 @@
         </Grid>
 
         <!-- Filters Row 1: Search + Date + Firm -->
-        <Grid Grid.Row="1" Margin="24,0,24,4">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="12"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-
-            <Border Grid.Column="0"
+        <WrapPanel Grid.Row="1" Margin="24,0,12,0">
+            <Border Margin="0,0,12,4"
                     Style="{StaticResource ToolbarSearchContainer}"
                     Width="250"
                     HorizontalAlignment="Left"
@@ -111,7 +104,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource ToolbarSurfaceBorder}" Padding="8,6">
+            <Border Margin="0,0,12,4" Style="{StaticResource ToolbarSurfaceBorder}" Padding="8,6">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -149,7 +142,7 @@
                 </Grid>
             </Border>
 
-            <Border Grid.Column="4" Style="{StaticResource ToolbarSurfaceBorder}" Padding="8,6">
+            <Border Margin="0,0,12,4" Style="{StaticResource ToolbarSurfaceBorder}" Padding="8,6">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -157,7 +150,7 @@
                     </Grid.ColumnDefinitions>
 
                     <TextBlock Grid.Column="0"
-                               Text="{DynamicResource LabelCompany}"
+                               Text="{DynamicResource ActLogColFirm}"
                                FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource MutedForegroundBrush}"
                                VerticalAlignment="Center"
@@ -169,10 +162,22 @@
                               Style="{StaticResource ThemedComboBox}"
                               ItemsSource="{Binding FirmNames}"
                               SelectedItem="{Binding SelectedFirm}"
-                              IsEditable="False"/>
+                              IsEditable="False">
+                        <!-- The empty item means "no firm filter" -->
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock x:Name="FirmText" Text="{Binding}" TextTrimming="CharacterEllipsis"/>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding}" Value="">
+                                        <Setter TargetName="FirmText" Property="Text" Value="{DynamicResource ActLogAllFirms}"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
                 </Grid>
             </Border>
-        </Grid>
+        </WrapPanel>
 
         <!-- Filters Row 2: Category chips -->
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled"
@@ -219,7 +224,7 @@
                                     </Border>
                                     <ControlTemplate.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="Bd" Property="Background" Value="#E3F2FD"/>
+                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                         </Trigger>
                                         <DataTrigger Value="True">
                                             <DataTrigger.Binding>
@@ -248,11 +253,9 @@
                 Effect="{DynamicResource CardShadow}">
             <Grid>
                 <!-- Empty state -->
-                <TextBlock Text="{DynamicResource ActLogEmpty}"
-                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                           FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
+                <controls:EmptyState Glyph="&#xE81C;" Title="{DynamicResource ActLogEmpty}" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <controls:EmptyState.Style>
+                        <Style TargetType="controls:EmptyState" BasedOn="{StaticResource {x:Type controls:EmptyState}}">
                             <Setter Property="Visibility" Value="Visible"/>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding HasEntries}" Value="True">
@@ -260,8 +263,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </controls:EmptyState.Style>
+                </controls:EmptyState>
 
                 <ListView ItemsSource="{Binding GroupedEntries}"
                           Background="Transparent" BorderThickness="0"
@@ -326,37 +329,37 @@
                                             Margin="0,0,12,0" VerticalAlignment="Top">
                                         <Border.Style>
                                             <Style TargetType="Border">
-                                                <Setter Property="Background" Value="#F5F5F5"/>
+                                                <Setter Property="Background" Value="{DynamicResource TagNeutralBackgroundBrush}"/>
                                                 <Style.Triggers>
                                                     <DataTrigger Binding="{Binding Category}" Value="Employee">
-                                                        <Setter Property="Background" Value="#E8F5E9"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagGreenBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Salary">
-                                                        <Setter Property="Background" Value="#E3F2FD"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagBlueBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Advance">
-                                                        <Setter Property="Background" Value="#FFF3E0"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagOrangeBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Archive">
-                                                        <Setter Property="Background" Value="#FFEBEE"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagRedBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Document">
-                                                        <Setter Property="Background" Value="#F3E5F5"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagPurpleBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Export">
-                                                        <Setter Property="Background" Value="#E0F7FA"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagCyanBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Company">
-                                                        <Setter Property="Background" Value="#EFEBE9"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagBrownBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Template">
-                                                        <Setter Property="Background" Value="#FFFDE7"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagYellowBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Settings">
-                                                        <Setter Property="Background" Value="#ECEFF1"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagSlateBackgroundBrush}"/>
                                                     </DataTrigger>
                                                     <DataTrigger Binding="{Binding Category}" Value="Candidate">
-                                                        <Setter Property="Background" Value="#FFF3E0"/>
+                                                        <Setter Property="Background" Value="{DynamicResource TagAmberBackgroundBrush}"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
                                             </Style>
@@ -366,47 +369,47 @@
                                             <TextBlock.Style>
                                                 <Style TargetType="TextBlock">
                                                     <Setter Property="Text" Value="&#xE7C3;"/>
-                                                    <Setter Property="Foreground" Value="#757575"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource TagNeutralForegroundBrush}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding Category}" Value="Employee">
                                                             <Setter Property="Text" Value="&#xE77B;"/>
-                                                            <Setter Property="Foreground" Value="#43A047"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagGreenForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Salary">
                                                             <Setter Property="Text" Value="&#xE8CB;"/>
-                                                            <Setter Property="Foreground" Value="#1976D2"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagBlueForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Advance">
                                                             <Setter Property="Text" Value="&#xE8C7;"/>
-                                                            <Setter Property="Foreground" Value="#E65100"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagOrangeForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Archive">
                                                             <Setter Property="Text" Value="&#xE7B8;"/>
-                                                            <Setter Property="Foreground" Value="#C62828"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagRedForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Document">
                                                             <Setter Property="Text" Value="&#xE8A5;"/>
-                                                            <Setter Property="Foreground" Value="#7B1FA2"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagPurpleForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Export">
                                                             <Setter Property="Text" Value="&#xE8A1;"/>
-                                                            <Setter Property="Foreground" Value="#00838F"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagCyanForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Company">
                                                             <Setter Property="Text" Value="&#xE731;"/>
-                                                            <Setter Property="Foreground" Value="#4E342E"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagBrownForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Template">
                                                             <Setter Property="Text" Value="&#xE8A5;"/>
-                                                            <Setter Property="Foreground" Value="#F57F17"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagYellowForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Settings">
                                                             <Setter Property="Text" Value="&#xE713;"/>
-                                                            <Setter Property="Foreground" Value="#546E7A"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagSlateForegroundBrush}"/>
                                                         </DataTrigger>
                                                         <DataTrigger Binding="{Binding Category}" Value="Candidate">
                                                             <Setter Property="Text" Value="&#xE77B;"/>
-                                                            <Setter Property="Foreground" Value="#FF9800"/>
+                                                            <Setter Property="Foreground" Value="{DynamicResource TagAmberForegroundBrush}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -466,11 +469,11 @@
                                                 </Style>
                                             </StackPanel.Style>
                                             <TextBlock Text="{Binding OldValue}" FontSize="{DynamicResource FS11}"
-                                                       Foreground="{DynamicResource ErrorBrush}" TextDecorations="Strikethrough"/>
+                                                       Foreground="{DynamicResource ErrorTextBrush}" TextDecorations="Strikethrough"/>
                                             <TextBlock Text=" → " FontSize="{DynamicResource FS11}"
                                                        Foreground="{DynamicResource ForegroundBrush}" Opacity="0.4"/>
                                             <TextBlock Text="{Binding NewValue}" FontSize="{DynamicResource FS11}"
-                                                       Foreground="{DynamicResource SuccessBrush}" FontWeight="SemiBold"/>
+                                                       Foreground="{DynamicResource SuccessTextBrush}" FontWeight="SemiBold"/>
                                         </StackPanel>
                                     </StackPanel>
 

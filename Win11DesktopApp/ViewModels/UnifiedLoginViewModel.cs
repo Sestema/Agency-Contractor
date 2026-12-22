@@ -115,7 +115,7 @@ public sealed class UnifiedLoginViewModel : ViewModelBase
         };
 
         if (!string.IsNullOrWhiteSpace(_appSettingsService.Settings.RootFolderPath)
-            && System.IO.Directory.Exists(_appSettingsService.Settings.RootFolderPath))
+            && Directory.Exists(_appSettingsService.Settings.RootFolderPath))
         {
             dialog.InitialDirectory = _appSettingsService.Settings.RootFolderPath;
         }

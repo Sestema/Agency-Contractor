@@ -312,7 +312,7 @@
                                 </Border>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding PassportPreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding PassportPreviewPath}" Style="{StaticResource DocFile}"/>
@@ -353,7 +353,7 @@
                                 <TextBlock Text="{Binding PrimaryDocument2Label}" Style="{StaticResource DocName}"/>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding PassportPage2PreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding PassportPage2PreviewPath}" Style="{StaticResource DocFile}"/>
@@ -395,7 +395,7 @@
                                 <TextBlock Text="{DynamicResource ChkVisa}" Style="{StaticResource DocName}"/>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding VisaPreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding VisaPreviewPath}" Style="{StaticResource DocFile}"/>
@@ -429,7 +429,7 @@
                                 <TextBlock Text="{DynamicResource ChkVisaPage2}" Style="{StaticResource DocName}"/>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding VisaPage2PreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding VisaPage2PreviewPath}" Style="{StaticResource DocFile}"/>
@@ -462,7 +462,7 @@
                                 <TextBlock Text="{DynamicResource ChkInsurance}" Style="{StaticResource DocName}"/>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding InsurancePreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock Text="{Binding InsurancePreviewPath}" Style="{StaticResource DocFile}"/>
@@ -495,7 +495,7 @@
                                 <TextBlock Text="{DynamicResource ChkWorkPermit}" Style="{StaticResource DocName}"/>
                                 <Border Style="{StaticResource DocLoadedPill}" Tag="{Binding WorkPermitPreviewPath}">
                                     <TextBlock Text="{DynamicResource DocUploaded}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource SuccessBrush}"/>
+                                               Foreground="{DynamicResource SuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBlock>

@@ -624,7 +624,7 @@ CRITICAL RULES:
         private static string ExtractXlsxText(string path)
         {
             var sb = new StringBuilder();
-            using var workbook = new ClosedXML.Excel.XLWorkbook(path);
+            using var workbook = new ClosedXML.Excel.XLWorkbook(ServerWorkspace.LocalPath(path));
             foreach (var ws in workbook.Worksheets)
             {
                 sb.AppendLine($"[Sheet: {ws.Name}]");
@@ -646,7 +646,7 @@ CRITICAL RULES:
         private static string ExtractDocxText(string path)
         {
             var sb = new StringBuilder();
-            using var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(path, false);
+            using var doc = DocumentFormat.OpenXml.Packaging.WordprocessingDocument.Open(ServerWorkspace.LocalPath(path), false);
             var body = doc?.MainDocumentPart?.Document?.Body;
             if (body == null) return "[Empty document]";
 

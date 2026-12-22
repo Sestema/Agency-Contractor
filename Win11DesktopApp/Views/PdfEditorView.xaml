@@ -205,15 +205,15 @@
                         </Border.Background>
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="10" 
-                                       Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
-                            <TextBlock Text="{DynamicResource PdfEditing}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}"
+                                       Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                            <TextBlock Text="{DynamicResource PdfEditing}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningTextBrush}"
                                        VerticalAlignment="Center" Margin="0,0,3,0"/>
-                            <TextBlock Text="{Binding EditingTagLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningBrush}"
+                            <TextBlock Text="{Binding EditingTagLabel}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource WarningTextBrush}"
                                        FontWeight="SemiBold" FontFamily="Consolas" VerticalAlignment="Center"/>
                             <Button Command="{Binding DeselectCommand}" Content="&#xE711;"
                                     FontFamily="{DynamicResource IconFont}" FontSize="9"
                                     Width="18" Height="18" Background="Transparent" BorderThickness="0"
-                                    Foreground="{DynamicResource WarningBrush}" Cursor="Hand" Margin="6,0,0,0"
+                                    Foreground="{DynamicResource WarningTextBrush}" Cursor="Hand" Margin="6,0,0,0"
                                     ToolTip="{DynamicResource PdfDeselect}"/>
                         </StackPanel>
                     </Border>
@@ -594,7 +594,7 @@
                                                                 CommandParameter="{Binding}"
                                                                 Width="20" Height="20"
                                                                 Background="Transparent" BorderThickness="0"
-                                                                Foreground="{DynamicResource ErrorBrush}" Cursor="Hand"
+                                                                Foreground="{DynamicResource ErrorTextBrush}" Cursor="Hand"
                                                                 VerticalAlignment="Center"
                                                                 ToolTip="{DynamicResource BtnDelete}"/>
                                                     </Grid>

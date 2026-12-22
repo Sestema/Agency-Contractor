@@ -213,7 +213,7 @@
                                                     <TextBlock Text="&#xE707;"
                                                                FontFamily="{DynamicResource IconFont}"
                                                                FontSize="{DynamicResource FS13}"
-                                                               Foreground="{DynamicResource SuccessBrush}"
+                                                               Foreground="{DynamicResource SuccessTextBrush}"
                                                                HorizontalAlignment="Center"
                                                                VerticalAlignment="Center"/>
                                                 </Border>
@@ -269,7 +269,7 @@
                                                                 Background="{DynamicResource ErrorLightBrush}"
                                                                 BorderBrush="{DynamicResource ErrorLightBrush}"
                                                                 ToolTip="{DynamicResource CompanyTooltipDeleteAddr}">
-                                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
+                                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                         </Button>
                                                     </Grid>
                                                 </Border>
@@ -352,7 +352,7 @@
                                                                 Background="{DynamicResource ErrorLightBrush}"
                                                                 BorderBrush="{DynamicResource ErrorLightBrush}"
                                                                 ToolTip="{DynamicResource CompanyTooltipDeletePos}">
-                                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
+                                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                         </Button>
                                                     </Grid>
                                                 </Border>
@@ -428,7 +428,7 @@
                                                 <TextBlock Text="&#xE8D4;"
                                                            FontFamily="{DynamicResource IconFont}"
                                                            FontSize="{DynamicResource FS13}"
-                                                           Foreground="{DynamicResource WarningBrush}"
+                                                           Foreground="{DynamicResource WarningTextBrush}"
                                                            HorizontalAlignment="Center"
                                                            VerticalAlignment="Center"/>
                                             </Border>
@@ -493,7 +493,7 @@
                                                 </Grid>
                                             </Border>
                                             <TextBlock Text="{DynamicResource StampNeedsAgency}" TextWrapping="Wrap" Margin="0,8,0,0"
-                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningBrush}"
+                                                       FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningTextBrush}"
                                                        Visibility="{Binding HasAgency, Converter={StaticResource InverseBoolToVis}}"/>
                                             <Grid Margin="0,10,0,0" Visibility="{Binding HasImage, Converter={StaticResource BoolToVis}}">
                                                 <Grid.ColumnDefinitions>
@@ -612,7 +612,7 @@
                                                                     Background="{DynamicResource ErrorLightBrush}"
                                                                     BorderBrush="{DynamicResource ErrorLightBrush}"
                                                                     ToolTip="{DynamicResource CompanyTooltipDeleteDocument}">
-                                                                <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorBrush}"/>
+                                                                <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorTextBrush}"/>
                                                             </Button>
                                                         </Grid>
                                                     </Border>
@@ -651,7 +651,7 @@
                                 Background="{DynamicResource ErrorLightBrush}"
                                 BorderBrush="{DynamicResource ErrorLightBrush}"
                                 ToolTip="{DynamicResource CompanyTooltipDeleteCompany}">
-                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorBrush}"/>
+                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Foreground="{DynamicResource ErrorTextBrush}"/>
                         </Button>
 
                         <!-- Cancel -->

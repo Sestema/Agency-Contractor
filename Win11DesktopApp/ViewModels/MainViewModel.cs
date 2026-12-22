@@ -201,8 +201,16 @@ namespace Win11DesktopApp.ViewModels
         public int VisibleCompaniesCount
         {
             get => _visibleCompaniesCount;
-            set => SetProperty(ref _visibleCompaniesCount, value);
+            set
+            {
+                SetProperty(ref _visibleCompaniesCount, value);
+                OnPropertyChanged(nameof(ShowServerStart));
+            }
         }
+
+        /// <summary>A new server: the first firm is made here, or everything is brought from a folder.</summary>
+        public bool ShowServerStart => ServerWorkspace.Current is { CanWrite: true } && !_companyService.IsLoadFailed && _companyService.Companies.Count == 0;
+        public ICommand ImportFromFolderCommand { get; }
 
         private int _selectedCompanyEmployeesCount;
         public int SelectedCompanyEmployeesCount
@@ -720,6 +728,7 @@ namespace Win11DesktopApp.ViewModels
 
             _ = LoadWeatherAsync();
 
+            ImportFromFolderCommand = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService).ImportCommand;
             OpenAddCompanyDialogCommand = new RelayCommand(o =>
             {
                 if (!PolicyService.EnsureWriteAllowed(Res("CompanyDialogTitleAdd") ?? "Додати фірму"))

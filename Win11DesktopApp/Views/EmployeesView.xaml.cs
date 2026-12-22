@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Win11DesktopApp.Helpers;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
@@ -114,9 +115,69 @@ namespace Win11DesktopApp.Views
             _tableWidthsReady = false;
         }
 
+        // Star columns also change width when the window is resized. Only a width the user
+        // set with the column gripper may be saved (a double click auto-sizes the column
+        // just after a short drag, hence the grace period).
+        private bool _isDraggingTableColumn;
+        private DateTime _lastTableColumnDragUtc = DateTime.MinValue;
+
+        private bool IsUserResizingTableColumn =>
+            _isDraggingTableColumn || DateTime.UtcNow - _lastTableColumnDragUtc < TimeSpan.FromSeconds(1);
+
+        private void OnTableColumnDragStarted(object sender, DragStartedEventArgs e)
+        {
+            if (IsTableColumnGripper(e.OriginalSource))
+                _isDraggingTableColumn = true;
+        }
+
+        private void OnTableColumnDragCompleted(object sender, DragCompletedEventArgs e)
+        {
+            if (!_isDraggingTableColumn)
+                return;
+
+            _isDraggingTableColumn = false;
+            _lastTableColumnDragUtc = DateTime.UtcNow;
+        }
+
+        private static bool IsTableColumnGripper(object source) =>
+            source is Thumb { TemplatedParent: DataGridColumnHeader };
+
+        // Proportions of the table columns, by SortMemberPath. The numbers come from the XAML
+        // star widths, then from the widths the user has set.
+        private readonly Dictionary<string, double> _tableColumnWeights = new(StringComparer.OrdinalIgnoreCase);
+
+        private IEnumerable<DataGridColumn> AdaptiveTableColumns =>
+            EmployeeTableGrid.Columns.Where(column => column.CanUserResize && !string.IsNullOrWhiteSpace(column.SortMemberPath));
+
+        private void EmployeeTableGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            if (e.WidthChanged)
+                ApplyEmployeeTableWidths();
+        }
+
+        private void ApplyEmployeeTableWidths()
+        {
+            var columns = AdaptiveTableColumns.ToList();
+            foreach (var column in columns)
+                _tableColumnWeights.TryAdd(column.SortMemberPath, column.Width.IsStar ? column.Width.Value : column.ActualWidth);
+
+            var wasSuppressed = _suppressTableWidthSave;
+            _suppressTableWidthSave = true;
+            try
+            {
+                AdaptiveColumns.Fit(EmployeeTableGrid, columns, column => _tableColumnWeights[column.SortMemberPath]);
+            }
+            finally
+            {
+                _suppressTableWidthSave = wasSuppressed;
+            }
+        }
+
         private void AttachEmployeeTableWidthListeners()
         {
             DetachEmployeeTableWidthListeners();
+            EmployeeTableGrid.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(OnTableColumnDragStarted), handledEventsToo: true);
+            EmployeeTableGrid.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnTableColumnDragCompleted), handledEventsToo: true);
             var descriptor = DependencyPropertyDescriptor.FromProperty(DataGridColumn.WidthProperty, typeof(DataGridColumn));
             if (descriptor == null)
                 return;
@@ -131,6 +192,9 @@ namespace Win11DesktopApp.Views
 
         private void DetachEmployeeTableWidthListeners()
         {
+            EmployeeTableGrid.RemoveHandler(Thumb.DragStartedEvent, new DragStartedEventHandler(OnTableColumnDragStarted));
+            EmployeeTableGrid.RemoveHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler(OnTableColumnDragCompleted));
+            _isDraggingTableColumn = false;
             if (_tableWidthSubscriptions.Count == 0)
                 return;
 
@@ -145,7 +209,7 @@ namespace Win11DesktopApp.Views
 
         private void OnEmployeeTableWidthChanged(object? sender, EventArgs e)
         {
-            if (_suppressTableWidthSave || !_tableWidthsReady)
+            if (_suppressTableWidthSave || !_tableWidthsReady || !IsUserResizingTableColumn)
                 return;
 
             if (sender is DataGridColumn column && !string.IsNullOrWhiteSpace(column.SortMemberPath))
@@ -168,37 +232,38 @@ namespace Win11DesktopApp.Views
         {
             if (_suppressTableWidthSave || !_tableWidthsReady || _userChangedTableColumns.Count == 0)
                 return;
+
+            // Saved widths are used as proportions, so the whole set is stored together.
+            foreach (var column in AdaptiveTableColumns)
+            {
+                if (column.ActualWidth >= 36 && !double.IsNaN(column.ActualWidth))
+                    _tableColumnWeights[column.SortMemberPath] = Math.Round(column.ActualWidth, 1);
+            }
+            ApplyEmployeeTableWidths();
+
             if (DataContext is not EmployeesViewModel vm)
                 return;
 
             var stored = new Dictionary<string, double>(vm.EmployeeTableColumnWidths, StringComparer.OrdinalIgnoreCase);
-            foreach (var column in EmployeeTableGrid.Columns)
-            {
-                var key = column.SortMemberPath;
-                if (string.IsNullOrWhiteSpace(key) || !_userChangedTableColumns.Contains(key))
-                    continue;
-                if (column.ActualWidth < 36 || double.IsNaN(column.ActualWidth))
-                    continue;
-                stored[key] = Math.Round(column.ActualWidth, 1);
-            }
+            foreach (var (key, width) in _tableColumnWeights)
+                stored[key] = width;
 
             vm.SaveEmployeeTableColumnWidths(stored);
         }
 
         private void RestoreEmployeeTableWidths()
         {
-            if (DataContext is not EmployeesViewModel vm || vm.EmployeeTableColumnWidths.Count == 0)
-                return;
-
-            foreach (var column in EmployeeTableGrid.Columns)
+            if (DataContext is EmployeesViewModel vm)
             {
-                var key = column.SortMemberPath;
-                if (string.IsNullOrWhiteSpace(key) || !vm.EmployeeTableColumnWidths.TryGetValue(key, out var width))
-                    continue;
-                if (width < 36 || width > 800)
-                    continue;
-                column.Width = new DataGridLength(width);
+                foreach (var column in AdaptiveTableColumns)
+                {
+                    if (vm.EmployeeTableColumnWidths.TryGetValue(column.SortMemberPath, out var width)
+                        && width >= 36 && width <= 2000)
+                        _tableColumnWeights[column.SortMemberPath] = width;
+                }
             }
+
+            ApplyEmployeeTableWidths();
         }
 
         private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)

@@ -238,7 +238,7 @@
                             Style="{StaticResource EditorToolBtn}" Margin="0"
                             Background="{DynamicResource ErrorLightBrush}"
                             BorderBrush="{DynamicResource ErrorBrush}"
-                            Foreground="{DynamicResource ErrorBrush}">
+                            Foreground="{DynamicResource ErrorTextBrush}">
                         <StackPanel Orientation="Horizontal">
                             <Path Data="{StaticResource GeomReset}" Width="13" Height="13" Stretch="Uniform"
                                   Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"

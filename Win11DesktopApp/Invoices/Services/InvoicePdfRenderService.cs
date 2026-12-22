@@ -40,7 +40,7 @@ public sealed class InvoicePdfRenderService
             if (document.Type is InvoiceDocumentType.CashReceiptIncome or InvoiceDocumentType.CashReceiptExpense)
             {
                 DrawCashReceiptPdf(gfx, page.Width.Point, page.Height.Point, document);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
@@ -52,42 +52,42 @@ public sealed class InvoicePdfRenderService
             if (style == InvoiceStyle.Style1)
             {
                 DrawStyle1Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
             if (style == InvoiceStyle.Style2)
             {
                 DrawStyle2Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
             if (style == InvoiceStyle.Style3)
             {
                 DrawStyle3Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
             if (style == InvoiceStyle.Style4)
             {
                 DrawStyle4Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
             if (style == InvoiceStyle.Style5)
             {
                 DrawStyle5Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
             if (style == InvoiceStyle.Style6)
             {
                 DrawStyle6Pdf(ctx, page.Width.Point, page.Height.Point);
-                pdf.Save(outputPath);
+                Save(pdf, outputPath);
                 return outputPath;
             }
 
@@ -104,7 +104,7 @@ public sealed class InvoicePdfRenderService
             DrawTotals(ctx);
             DrawFooter(ctx);
 
-            pdf.Save(outputPath);
+            Save(pdf, outputPath);
             return outputPath;
         }
         finally
@@ -2004,6 +2004,13 @@ public sealed class InvoicePdfRenderService
 
         ctx.QrBottom = rect.Bottom;
     }
+
+    private static void Save(PdfDocument pdf, string outputPath) =>
+        ServerWorkspace.MakeFile(outputPath, file =>
+        {
+            pdf.Save(file);
+            return file;
+        });
 
     private static void WriteBitmapCompatibleQr(byte[] pngBytes, string targetPath)
     {

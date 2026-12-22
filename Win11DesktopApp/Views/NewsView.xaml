@@ -5,7 +5,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
              mc:Ignorable="d"
-             d:DesignHeight="600" d:DesignWidth="900">
+             d:DesignHeight="600" d:DesignWidth="900"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <Grid Background="{DynamicResource PageBackgroundBrush}" Margin="24,14,24,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -116,12 +117,9 @@
                     CornerRadius="12"
                     Padding="8">
                 <Grid>
-                    <TextBlock Text="{DynamicResource NewsEmpty}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource MutedForegroundBrush}">
-                        <TextBlock.Style>
-                            <Style TargetType="TextBlock">
+                    <controls:EmptyState Glyph="&#xE7C3;" Title="{DynamicResource NewsEmpty}" IsCompact="True" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <controls:EmptyState.Style>
+                            <Style TargetType="controls:EmptyState" BasedOn="{StaticResource {x:Type controls:EmptyState}}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding Articles.Count}" Value="0">
@@ -129,8 +127,8 @@
                                     </DataTrigger>
                                 </Style.Triggers>
                             </Style>
-                        </TextBlock.Style>
-                    </TextBlock>
+                        </controls:EmptyState.Style>
+                    </controls:EmptyState>
 
                     <ListBox ItemsSource="{Binding Articles}"
                              SelectedItem="{Binding SelectedArticle}"
@@ -195,7 +193,7 @@
                                                 </Border.Style>
                                                 <TextBlock Text="{DynamicResource NewsImportant}"
                                                            FontSize="{DynamicResource FS11}"
-                                                           Foreground="{DynamicResource WarningBrush}"/>
+                                                           Foreground="{DynamicResource WarningTextBrush}"/>
                                             </Border>
                                         </StackPanel>
                                     </StackPanel>

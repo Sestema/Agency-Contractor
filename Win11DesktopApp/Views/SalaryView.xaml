@@ -8,7 +8,8 @@
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d" 
              d:DesignHeight="700" d:DesignWidth="1100"
-             Focusable="True">
+             Focusable="True"
+             xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
     <UserControl.InputBindings>
         <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}"/>
         <KeyBinding Gesture="Escape" Command="{Binding CloseAdvanceDialogCommand}"/>
@@ -294,9 +295,9 @@
                                     <Border x:Name="Bd" CornerRadius="12" Padding="11,6" Background="{DynamicResource SuccessLightBrush}">
                                         <StackPanel Orientation="Horizontal">
                                             <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
-                                                       Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                                       Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                             <TextBlock Text="{DynamicResource FinBtnCreateMonth}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
+                                                       Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center"/>
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -318,10 +319,10 @@
                             Visibility="{Binding ShowSalaryViewOnlyBadge, Converter={StaticResource BoolToVis}}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE7B3;" FontFamily="{DynamicResource IconFont}" FontSize="12"
-                                       Foreground="{DynamicResource WarningBrush}"
+                                       Foreground="{DynamicResource WarningTextBrush}"
                                        VerticalAlignment="Center" Margin="0,0,6,0"/>
                             <TextBlock Text="{DynamicResource FinSalaryViewOnlyBadge}" FontSize="{DynamicResource FS11}"
-                                       FontWeight="SemiBold" Foreground="{DynamicResource WarningBrush}"
+                                       FontWeight="SemiBold" Foreground="{DynamicResource WarningTextBrush}"
                                        VerticalAlignment="Center"/>
                         </StackPanel>
                     </Border>
@@ -522,7 +523,7 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FinStatIconSquare}" Background="{DynamicResource WarningLightBrush}">
                                 <TextBlock Text="&#xE8EF;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
-                                           Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{DynamicResource FinStatGross}" FontSize="{DynamicResource FS11}"
@@ -540,7 +541,7 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FinStatIconSquare}" Background="{DynamicResource SuccessLightBrush}">
                                 <TextBlock Text="&#xE8C7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
-                                           Foreground="{DynamicResource SuccessBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource SuccessTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{DynamicResource FinStatNet}" FontSize="{DynamicResource FS11}"
@@ -551,7 +552,7 @@
                                             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsNetNegative}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -567,7 +568,7 @@
                             </Grid.ColumnDefinitions>
                             <Border Style="{StaticResource FinStatIconSquare}" Background="{DynamicResource ErrorLightBrush}">
                                 <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
-                                           Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                           Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="{DynamicResource FinStatPaid}" FontSize="{DynamicResource FS11}"
@@ -575,10 +576,10 @@
                                 <TextBlock Text="{Binding PaidDisplay}" FontSize="{DynamicResource FS18}" FontWeight="Bold">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding AllPaid}" Value="True">
-                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -809,7 +810,7 @@
                                     </DataTrigger>
                                     <!-- Hover -->
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#142196F3"/>
+                                        <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                     </Trigger>
                                     <!-- Paid -->
                                     <DataTrigger Binding="{Binding IsPaid}" Value="True">
@@ -818,7 +819,7 @@
                                     </DataTrigger>
                                     <!-- Finished (no longer active at firm) -->
                                     <DataTrigger Binding="{Binding IsFinished}" Value="True">
-                                        <Setter Property="Background" Value="#10D32F2F"/>
+                                        <Setter Property="Background" Value="{DynamicResource RowErrorBrush}"/>
                                         <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
                                     </DataTrigger>
                                     <!-- Selected must remain visually strongest -->
@@ -826,7 +827,7 @@
                                         <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
                                         <!-- Same 3px left stripe as the other states, so the row never shifts sideways -->
                                         <Setter Property="BorderThickness" Value="3,0,0,0"/>
-                                        <Setter Property="Background" Value="#262196F3"/>
+                                        <Setter Property="Background" Value="{DynamicResource RowSelectedBrush}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
@@ -867,13 +868,13 @@
                                                         <Setter Property="Background" Value="Transparent"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
-                                                                <Setter Property="Background" Value="#122196F3"/>
+                                                                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=DataGridRow}}" Value="True">
-                                                                <Setter Property="Background" Value="#1C2196F3"/>
+                                                                <Setter Property="Background" Value="{DynamicResource RowHoverBrush}"/>
                                                             </DataTrigger>
                                                             <DataTrigger Binding="{Binding IsFinished}" Value="True">
-                                                                <Setter Property="Background" Value="#12D32F2F"/>
+                                                                <Setter Property="Background" Value="{DynamicResource RowErrorBrush}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -894,7 +895,7 @@
                                                                     <Setter Property="Foreground" Value="{DynamicResource AccentDarkBrush}"/>
                                                                 </DataTrigger>
                                                                 <DataTrigger Binding="{Binding IsFinished}" Value="True">
-                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
                                                                 </DataTrigger>
                                                             </Style.Triggers>
                                                         </Style>
@@ -1194,53 +1195,7 @@
                         Background="{DynamicResource OverlayBrush}"
                         Opacity="0.42"
                         IsHitTestVisible="False">
-                    <Border HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            Padding="22,18"
-                            CornerRadius="12"
-                            Background="{DynamicResource CardBackgroundBrush}"
-                            BorderBrush="{DynamicResource CardBorderBrush}"
-                            BorderThickness="1">
-                        <Border.Effect>
-                            <DropShadowEffect BlurRadius="20" ShadowDepth="3" Opacity="0.15"/>
-                        </Border.Effect>
-                        <StackPanel>
-                            <ProgressBar IsIndeterminate="True"
-                                         Width="180"
-                                         Height="6"
-                                         Margin="0,0,0,14"/>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <TextBlock x:Name="OverlaySpinnerIcon"
-                                           Text="&#xE9F5;" FontFamily="{DynamicResource IconFont}"
-                                           FontSize="{DynamicResource FS16}"
-                                           Foreground="{DynamicResource AccentBrush}"
-                                           Margin="0,0,8,0"
-                                           VerticalAlignment="Center"
-                                           RenderTransformOrigin="0.5,0.5">
-                                    <TextBlock.RenderTransform>
-                                        <RotateTransform x:Name="OverlaySpinnerRotate"/>
-                                    </TextBlock.RenderTransform>
-                                    <TextBlock.Triggers>
-                                        <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                            <BeginStoryboard>
-                                                <Storyboard>
-                                                    <DoubleAnimation Storyboard.TargetName="OverlaySpinnerRotate"
-                                                                     Storyboard.TargetProperty="Angle"
-                                                                     From="0" To="360" Duration="0:0:1.0"
-                                                                     RepeatBehavior="Forever"/>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </EventTrigger>
-                                    </TextBlock.Triggers>
-                                </TextBlock>
-                                <TextBlock Text="{DynamicResource DashLoading}"
-                                           FontSize="{DynamicResource FS13}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource ForegroundBrush}"
-                                           VerticalAlignment="Center"/>
-                            </StackPanel>
-                        </StackPanel>
-                    </Border>
+                    <controls:LoadingState Text="{DynamicResource DashLoading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 </Grid>
 
@@ -1665,7 +1620,7 @@
                                                     <TextBlock Text="{Binding FirmName}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Margin="8,5,0,5"
                                                                Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FirmName}"/>
                                                     <TextBlock Grid.Column="1" Text="{Binding TotalText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource WarningBrush}" Margin="6,5,8,5"
+                                                               Foreground="{DynamicResource WarningTextBrush}" Margin="6,5,8,5"
                                                                Visibility="{Binding ShowTotal, Converter={StaticResource BoolToVis}}"/>
                                                 </Grid>
                                                 <ItemsControl ItemsSource="{Binding Rows}" Margin="4,3,4,3">
@@ -1690,7 +1645,7 @@
                                                                                    Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"
                                                                                    ToolTip="{Binding Name}"/>
                                                                         <TextBlock Grid.Column="1" Text="{Binding AmountText}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                                                   Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" Margin="6,0,4,0"/>
+                                                                                   Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="6,0,4,0"/>
                                                                         <Button Grid.Column="2" Style="{StaticResource ExpenseIconButton}" ToolTip="{DynamicResource FinExpenseEdit}"
                                                                                 Command="{Binding DataContext.BeginEditExpenseCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                                 CommandParameter="{Binding}">
@@ -1727,7 +1682,7 @@
                                                                         <Button Grid.Column="2" Style="{StaticResource ExpenseIconButton}" Margin="2,0,0,0" ToolTip="{DynamicResource FinExpenseSave}"
                                                                                 Command="{Binding DataContext.SaveExpenseEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                                                 CommandParameter="{Binding}">
-                                                                            <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource SuccessBrush}"/>
+                                                                            <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="11" Foreground="{DynamicResource SuccessTextBrush}"/>
                                                                         </Button>
                                                                         <Button Grid.Column="3" Style="{StaticResource ExpenseIconButton}" ToolTip="{DynamicResource BtnCancel}"
                                                                                 Command="{Binding DataContext.CancelExpenseEditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -1751,9 +1706,7 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </ScrollViewer>
-                            <TextBlock Grid.Row="2" Text="{DynamicResource FinExpenseEmpty}" FontSize="{DynamicResource FS11}"
-                                       Foreground="{DynamicResource TertiaryForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="{Binding HasNoExpenses, Converter={StaticResource BoolToVis}}"/>
+                            <controls:EmptyState Glyph="&#xE8C7;" Title="{DynamicResource FinExpenseEmpty}" IsCompact="True" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="{Binding HasNoExpenses, Converter={StaticResource BoolToVis}}"/>
 
                         </Grid>
 
@@ -1787,7 +1740,7 @@
                                         <TextBlock Text="{DynamicResource FinPanelSalaries}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding TotalNetText}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource SuccessBrush}"/>
+                                                   Foreground="{DynamicResource SuccessTextBrush}"/>
                                     </Grid>
                                     <Grid Margin="0,2">
                                         <Grid.ColumnDefinitions>
@@ -1797,7 +1750,7 @@
                                         <TextBlock Text="{DynamicResource FinPanelPlusExpenses}" FontSize="{DynamicResource FS11}"
                                                    Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
                                         <TextBlock Grid.Column="1" Text="{Binding TotalExpensesText}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource WarningBrush}"/>
+                                                   Foreground="{DynamicResource WarningTextBrush}"/>
                                     </Grid>
                                     <Border Height="1.5" Background="{DynamicResource ForegroundBrush}" Opacity="0.7" Margin="0,5,0,5"/>
                                     <Grid>
@@ -1872,8 +1825,8 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{DynamicResource FinStatPaid}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}">
+                                               Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource SuccessTextBrush}">
                                         <Run Text="{Binding StatPaid, StringFormat={}{0:N0}, Mode=OneWay}"/><Run Text="{Binding CurrencySuffix, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
@@ -1888,8 +1841,8 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{DynamicResource FinStatRemaining}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource ErrorBrush}">
+                                               Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource ErrorTextBrush}">
                                         <Run Text="{Binding StatRemaining, StringFormat={}{0:N0}, Mode=OneWay}"/><Run Text="{Binding CurrencySuffix, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
@@ -1904,8 +1857,8 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock Text="{DynamicResource FinStatAdvances}" FontSize="{DynamicResource FS11}"
-                                               Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center"/>
-                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource WarningBrush}">
+                                               Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock Grid.Column="1" FontSize="{DynamicResource FS12}" FontWeight="Bold" Foreground="{DynamicResource WarningTextBrush}">
                                         <Run Text="{Binding StatAdvances, StringFormat={}{0:N0}, Mode=OneWay}"/><Run Text="{Binding CurrencySuffix, Mode=OneWay}"/>
                                     </TextBlock>
                                 </Grid>
@@ -1964,9 +1917,9 @@
                     <!-- Net Pay -->
                     <Border Grid.Column="2" Background="{DynamicResource SuccessLightBrush}" CornerRadius="6" Padding="12,5" Margin="8,0">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="{DynamicResource FinStatNet}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SuccessBrush}"
+                            <TextBlock Text="{DynamicResource FinStatNet}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SuccessTextBrush}"
                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBlock FontSize="{DynamicResource FS13}" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center">
+                            <TextBlock FontSize="{DynamicResource FS13}" FontWeight="Bold" Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center">
                                 <Run Text="{Binding TotalNet, StringFormat={}{0:N2}, Mode=OneWay}"/><Run Text="{Binding CurrencySuffix, Mode=OneWay}"/>
                             </TextBlock>
                         </StackPanel>
@@ -2111,7 +2064,7 @@
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
                         <Border Background="{DynamicResource WarningLightBrush}" CornerRadius="8" Width="32" Height="32" Margin="0,0,10,0">
                             <TextBlock Text="&#xE9D2;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
-                                       Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                       Foreground="{DynamicResource WarningTextBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <TextBlock Text="{DynamicResource FinAdvanceTitle}" FontSize="{DynamicResource FS18}" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>

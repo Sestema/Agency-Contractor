@@ -97,7 +97,7 @@ WHERE id = @id
 
         private void EnsureInitialized()
         {
-            if (_isInitialized)
+            if (_isInitialized || ServerWorkspace.IsActive)
                 return;
 
             lock (_initLock)
@@ -148,7 +148,7 @@ INSERT INTO app.employee_history (
 )
 RETURNING id;";
             command.Parameters.AddWithValue("employeeId", employeeId);
-            command.Parameters.AddWithValue("employeeFolder", employeeFolder ?? string.Empty);
+            command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(employeeFolder));
             command.Parameters.AddWithValue("firmName", (object?)firmName ?? DBNull.Value);
             command.Parameters.AddWithValue("timestamp", entry.Timestamp.ToString("O", CultureInfo.InvariantCulture));
             command.Parameters.AddWithValue("eventType", entry.EventType ?? string.Empty);

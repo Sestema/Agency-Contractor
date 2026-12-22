@@ -7,7 +7,7 @@
         MinWidth="680"
         MinHeight="520"
         WindowStartupLocation="CenterOwner"
-        Background="{DynamicResource AppBackgroundBrush}"
+        Background="{DynamicResource WindowBackgroundBrush}"
         xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
         Style="{DynamicResource AppWindow}"
         h:WindowAssist.Glyph="&#xE839;">

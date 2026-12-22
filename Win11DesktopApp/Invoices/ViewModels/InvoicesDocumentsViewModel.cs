@@ -102,7 +102,6 @@ public sealed class InvoicesDocumentsViewModel : ViewModelBase
         PreviewDocumentCommand = new RelayCommand(PreviewDocument, static parameter => parameter is InvoiceDocumentSummary);
         DuplicateDocumentCommand = new RelayCommand(DuplicateDocument, static parameter => parameter is InvoiceDocumentSummary);
         MoveToTrashCommand = new RelayCommand(MoveToTrash, static parameter => parameter is InvoiceDocumentSummary);
-        DeleteForeverCommand = new RelayCommand(DeleteForever, static parameter => parameter is InvoiceDocumentSummary);
 
         LoadDocuments();
     }
@@ -114,7 +113,6 @@ public sealed class InvoicesDocumentsViewModel : ViewModelBase
     public ICommand PreviewDocumentCommand { get; }
     public ICommand DuplicateDocumentCommand { get; }
     public ICommand MoveToTrashCommand { get; }
-    public ICommand DeleteForeverCommand { get; }
 
     public ObservableCollection<InvoiceDocumentListTabOption> DocumentTabs { get; }
     public ObservableCollection<InvoiceStatusFilterOption> StatusFilters { get; }
@@ -460,31 +458,6 @@ public sealed class InvoicesDocumentsViewModel : ViewModelBase
         else
         {
             ToastService.Instance.Warning(Res("InvoicesMoveToTrashFailed"));
-        }
-    }
-
-    private void DeleteForever(object? parameter)
-    {
-        if (parameter is not InvoiceDocumentSummary summary)
-            return;
-
-        if (!PolicyService.EnsureWriteAllowed("Видалити документ Фактур назавжди"))
-            return;
-
-        var title = Res("InvoicesTitle");
-        var message = string.Format(Res("InvoicesDeleteForeverConfirm"), summary.Number);
-        if (AppMessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
-            return;
-
-        if (_storageService.DeleteDocumentForever(summary.Id))
-        {
-            ToastService.Instance.Success(string.Format(Res("InvoicesDeleteForeverSuccess"), summary.Number));
-            LoadDocuments();
-            _onDocumentsChanged?.Invoke();
-        }
-        else
-        {
-            ToastService.Instance.Warning(Res("InvoicesDeleteForeverFailed"));
         }
     }
 }

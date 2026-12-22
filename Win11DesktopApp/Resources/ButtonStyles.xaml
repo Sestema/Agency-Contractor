@@ -88,7 +88,7 @@
 
     <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource BtnBase}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ErrorChipBorderBrush}"/>
     </Style>
 
@@ -192,7 +192,7 @@
     </Style>
 
     <!--
-        BtnChip - a filter (what to show). Round pill; the chosen one
+        BtnChip - a filter (what to show). Rounded corners; the chosen one
         (h:ButtonAssist.IsActive="True") is filled with the light accent colour.
     -->
     <Style x:Key="BtnChip" TargetType="Button" BasedOn="{StaticResource BtnBase}">
@@ -203,7 +203,7 @@
         <Setter Property="MinHeight" Value="28"/>
         <Setter Property="Height" Value="28"/>
         <Setter Property="Padding" Value="12,0"/>
-        <Setter Property="h:ButtonAssist.CornerRadius" Value="999"/>
+        <Setter Property="h:ButtonAssist.CornerRadius" Value="8"/>
         <Style.Triggers>
             <Trigger Property="h:ButtonAssist.IsActive" Value="True">
                 <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>

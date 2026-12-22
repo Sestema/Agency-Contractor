@@ -123,6 +123,29 @@ namespace Win11DesktopApp.Converters
                 _ => "Success"
             };
 
+            // "Segment": the tile card's one-bar document row. A document in order stays
+            // transparent; a warning or error gets a soft tint of its own colour.
+            // SegmentHover / SegmentPressed are the same tint, stronger.
+            if (kind is "Segment" or "SegmentHover" or "SegmentPressed")
+            {
+                double opacity = (kind, tier == "Success") switch
+                {
+                    ("SegmentHover", true) => 0.12,
+                    ("SegmentHover", false) => 0.26,
+                    ("SegmentPressed", true) => 0.24,
+                    ("SegmentPressed", false) => 0.36,
+                    (_, true) => 0,
+                    _ => 0.14
+                };
+                if (opacity == 0)
+                    return Brushes.Transparent;
+
+                var color = (Application.Current?.TryFindResource($"EmployeeDoc{tier}ForegroundBrush") as SolidColorBrush)?.Color ?? Colors.Transparent;
+                var tint = new SolidColorBrush(color) { Opacity = opacity };
+                tint.Freeze();
+                return tint;
+            }
+
             var resourceKey = (tier, kind) switch
             {
                 ("Error", "Background") => "EmployeeDocErrorBackgroundBrush",
