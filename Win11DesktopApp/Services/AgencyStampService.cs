@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+#if !AGENCY_SERVER // the server makes documents with this file too
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+#endif
 using DocumentFormat.OpenXml.Packaging;
 using A = DocumentFormat.OpenXml.Drawing;
 using Wp = DocumentFormat.OpenXml.Drawing.Wordprocessing;
@@ -29,10 +31,12 @@ namespace Win11DesktopApp.Services
 
         private readonly Func<string> _rootPath;
 
+#if !AGENCY_SERVER
         public AgencyStampService(FolderService folderService)
             : this(() => folderService.RootPath)
         {
         }
+#endif
 
         public AgencyStampService(Func<string> rootPath)
         {
@@ -155,6 +159,7 @@ namespace Win11DesktopApp.Services
             return (Read(png, 16), Read(png, 20));
         }
 
+#if !AGENCY_SERVER
         /// <summary>
         /// Makes the paper transparent and keeps the ink. The paper colour is read from the edges of
         /// the photo; <paramref name="strength"/> 0…1 says how much light grey is still taken as paper.
@@ -237,6 +242,7 @@ namespace Win11DesktopApp.Services
             encoder.Save(output);
             return output.ToArray();
         }
+#endif
 
         /// <summary>Median colour of a thin frame along the edges: that is the paper.</summary>
         private static (double B, double G, double R) PaperColour(byte[] pixels, int width, int height)

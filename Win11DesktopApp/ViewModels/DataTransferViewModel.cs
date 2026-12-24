@@ -12,11 +12,15 @@ namespace Win11DesktopApp.ViewModels
     /// <summary>The window that brings data from the folder to the server or back: compare, answer, move.</summary>
     public sealed class DataTransferViewModel : ViewModelBase
     {
-        private readonly DataTransferService _service;
+        private readonly Func<string, DataTransferService> _makeService;
+        private readonly Action<string> _remember;
+        private DataTransferService? _service;
+        private string _routeText = string.Empty;
         private readonly Func<IReadOnlyList<string>> _otherPeople;
         private readonly CancellationTokenSource _stop = new();
         private TransferPlan? _plan;
         private DataTransferStep _step = DataTransferStep.Working;
+        private bool _isChosen;
         private string _progressText = string.Empty;
         private double _progressValue;
         private bool _isProgressUnknown = true;
@@ -24,23 +28,28 @@ namespace Win11DesktopApp.ViewModels
         private string _warning = string.Empty;
         private bool _isMoving;
 
-        public DataTransferViewModel(DataTransferService service, bool toServer, string folderName, string serverAddress, Func<IReadOnlyList<string>>? otherPeople = null)
+        /// <param name="remember">Gets the folder after a transfer.</param>
+        public DataTransferViewModel(TransferFolderChoice choice, Func<string, DataTransferService> makeService, Action<string> remember, Func<IReadOnlyList<string>>? otherPeople = null)
         {
-            _service = service;
+            Choice = choice;
+            _makeService = makeService;
+            _remember = remember;
             _otherPeople = otherPeople ?? (() => []);
-            ToServer = toServer;
-            Title = Res(toServer ? "TransferToServer" : "TransferToFolder");
-            RouteText = toServer ? $"{folderName}  →  {serverAddress}" : $"{serverAddress}  →  {folderName}";
-            CompareCommand = new AsyncRelayCommand(_ => CompareAsync(), _ => !IsWorking);
+            ToServer = choice.ToServer;
+            Title = Res(ToServer ? "TransferToServer" : "TransferToFolder");
+            CompareCommand = new AsyncRelayCommand(_ => _isChosen ? CompareAsync() : StartAsync(), _ => !IsWorking && (!IsChoosing || Choice.CanCompare));
+            BackCommand = new RelayCommand(_ => Back(), _ => CanGoBack);
             MoveCommand = new AsyncRelayCommand(_ => MoveAsync(), _ => CanMove);
             KeepAllCommand = new RelayCommand(keep => { foreach (var leftover in Leftovers) leftover.Choice = keep as string == "keep"; }, _ => Step == DataTransferStep.Ready);
             TakeAllCommand = new RelayCommand(which => TakeAll(which as string), _ => Step == DataTransferStep.Ready);
         }
 
         public string Title { get; }
-        public string RouteText { get; }
+        public TransferFolderChoice Choice { get; }
+        public string RouteText { get => _routeText; private set => SetProperty(ref _routeText, value); }
         public bool ToServer { get; }
         public ICommand CompareCommand { get; }
+        public ICommand BackCommand { get; }
         public ICommand MoveCommand { get; }
         public ICommand TakeAllCommand { get; }
         public ICommand KeepAllCommand { get; }
@@ -52,13 +61,16 @@ namespace Win11DesktopApp.ViewModels
             {
                 if (!SetProperty(ref _step, value))
                     return;
-                foreach (var name in new[] { nameof(IsWorking), nameof(IsReady), nameof(IsDone), nameof(IsFailed), nameof(NeedsRestart), nameof(CanMove) })
+                foreach (var name in new[] { nameof(IsWorking), nameof(IsChoosing), nameof(IsResult), nameof(CanGoBack), nameof(IsReady), nameof(IsDone), nameof(IsFailed), nameof(NeedsRestart), nameof(CanMove) })
                     OnPropertyChanged(name);
                 CommandManager.InvalidateRequerySuggested();
             }
         }
 
         public bool IsWorking => Step == DataTransferStep.Working;
+        public bool IsChoosing => Step == DataTransferStep.Choosing;
+        public bool IsResult => !IsWorking && !IsChoosing;
+        public bool CanGoBack => Step is DataTransferStep.Ready or DataTransferStep.Failed && _isChosen && !_serverChanged;
         public bool IsReady => Step == DataTransferStep.Ready;
         public bool IsDone => Step == DataTransferStep.Done;
         public bool IsFailed => Step == DataTransferStep.Failed;
@@ -85,14 +97,38 @@ namespace Win11DesktopApp.ViewModels
         public string LeftoverText => string.Format(Res("TransferLeftoversFmt"), Leftovers.Count(item => item.Choice != null), Leftovers.Count);
         public bool HasLines => Lines.Count > 0;
         public string ConflictText => string.Format(Res("TransferConflictsFmt"), Conflicts.Count(item => item.Choice != null), Conflicts.Count);
-        public bool CanMove => IsReady && _plan is { IsDecided: true } plan && plan.Items.Any(item => item.IsApplied || item.Change is TransferChange.Conflict or TransferChange.Leftover);
+        public bool CanMove => IsReady && _plan is { IsDecided: true } plan && (plan.Items.Any(item => item.IsApplied || item.Change is TransferChange.Conflict or TransferChange.Leftover) || plan.Moves.Any(move => move.IsAsked));
 
         public void Cancel() => _stop.Cancel();
+
+        /// <summary>Checks the linked folder; without one the user chooses it.</summary>
+        public Task StartAsync() => RunAsync(async progress =>
+        {
+            progress.Report(new("TransferStepFolders", 0, 0));
+            await Choice.LoadAsync(_stop.Token);
+            _isChosen = true;
+            Step = DataTransferStep.Choosing;
+        });
+
+        private void Back()
+        {
+            Message = Warning = RouteText = string.Empty;
+            Step = DataTransferStep.Choosing;
+        }
 
         public async Task CompareAsync()
         {
             await RunAsync(async progress =>
             {
+                progress.Report(new("TransferStepFolders", 0, 0));
+                if (!await Choice.IsStillGoodAsync(_stop.Token))
+                {
+                    Step = DataTransferStep.Choosing;
+                    return;
+                }
+                var folder = Choice.Folder;
+                RouteText = ToServer ? $"{folder}  →  {Choice.ServerName}" : $"{Choice.ServerName}  →  {folder}";
+                _service = _makeService(folder);
                 var others = await Task.Run(OtherPeople);
                 Show(await _service.CompareAsync(progress, _stop.Token));
                 Warning = others.Count > 0 ? string.Format(Res("TransferOthersFmt"), string.Join(", ", others)) : string.Empty;
@@ -121,7 +157,8 @@ namespace Win11DesktopApp.ViewModels
             _serverChanged |= ToServer || plan.Items.Any(item => item.IsRemovedFromSource);
             await RunAsync(async progress =>
             {
-                var result = await _service.ApplyAsync(plan, progress, _stop.Token);
+                var result = await _service!.ApplyAsync(plan, progress, _stop.Token);
+                _remember(Choice.Folder);
                 Counts = [];
                 Conflicts = [];
                 Leftovers = [];
@@ -188,9 +225,16 @@ namespace Win11DesktopApp.ViewModels
                 Row("TransferFiles", files: true),
                 Row("TransferRecords", files: false),
             ];
-            Conflicts = [.. plan.Conflicts.Select(item => new TransferConflict(item, ToServer, ConflictAnswered))];
+            var together = plan.Moves.SelectMany(move => move.Items).ToHashSet();
+            Conflicts = [.. plan.Moves.Where(move => move.IsAsked).Select(move => new TransferConflict(move, ToServer, ConflictAnswered)),
+                .. plan.Conflicts.Where(item => !together.Contains(item)).Select(item => new TransferConflict(item, ToServer, ConflictAnswered))];
             Leftovers = [.. plan.LeftoverGroups.Select(group => new LeftoverChoice(group, ToServer, ConflictAnswered))];
-            Lines = [.. plan.Items.Where(item => item.Kind != TransferKind.Folder && item.Change is not (TransferChange.Conflict or TransferChange.Leftover))
+            Lines = [.. plan.Moves.Where(move => !move.IsAsked).OrderBy(move => !move.IsMovedInSource).Select(move => new TransferLine(
+                    Res(move.IsMovedInSource ? "TransferMovedPerson" : ToServer ? "TransferStaysServer" : "TransferStaysFolder"),
+                    move.IsMovedInSource ? $"{move.Name}: {TransferConflict.PlaceOf(move.TargetFolder)} → {TransferConflict.PlaceOf(move.SourceFolder)}"
+                        : $"{move.Name}: {TransferConflict.PlaceOf(move.TargetFolder)}",
+                    Res("TransferKindPerson"))),
+                .. plan.Items.Where(item => !together.Contains(item) && item.Kind != TransferKind.Folder && item.Change is not (TransferChange.Conflict or TransferChange.Leftover))
                 .OrderBy(item => item.Change switch { TransferChange.Deleted => 0, TransferChange.Changed => 1, TransferChange.New => 2, _ => 3 })
                 .GroupBy(item => MonthOf(item) is { } month ? (item.Change, Month: ((int, int)?)month, Key: string.Empty) : (item.Change, Month: null, Key: item.Key))
                 .SelectMany(LinesOf)];
@@ -248,34 +292,69 @@ namespace Win11DesktopApp.ViewModels
         }
     }
 
-    public enum DataTransferStep { Working, Ready, Done, Failed }
+    public enum DataTransferStep { Working, Choosing, Ready, Done, Failed }
 
     public sealed record TransferCount(string Name, int New, int Changed, int Deleted, int Stays);
     public sealed record TransferLine(string What, string Label, string Kind);
 
-    /// <summary>Changed on both sides. <see cref="Choice"/>: true for the folder, false for the server.</summary>
-    public sealed class TransferConflict(TransferItem item, bool toServer, Action answered) : ViewModelBase
+    /// <summary>Changed on both sides: one thing, or a whole person. <see cref="Choice"/>: true for the folder, false for the server.</summary>
+    public sealed class TransferConflict : ViewModelBase
     {
-        private TransferSide? Folder => toServer ? item.Source : item.Target;
-        private TransferSide? Server => toServer ? item.Target : item.Source;
+        private readonly bool _toServer;
+        private readonly Action _answered;
+        private readonly Func<bool?> _get;
+        private readonly Action<bool?> _set;
+        private readonly DateTime? _folderTime;
+        private readonly DateTime? _serverTime;
 
-        public string Label => item.Label;
-        public string Kind => DataTransferViewModel.KindText(item);
-        public string FolderText => TextOf(Folder);
-        public string ServerText => TextOf(Server);
-        public bool? IsFolderNewer => Folder?.ChangedUtc is { } here && Server?.ChangedUtc is { } there && here != there ? here > there : null;
+        public TransferConflict(TransferItem item, bool toServer, Action answered)
+            : this(toServer, answered, () => item.TakeSource, value => item.TakeSource = value, item.Source?.ChangedUtc, item.Target?.ChangedUtc)
+        {
+            Label = item.Label;
+            Kind = DataTransferViewModel.KindText(item);
+            FolderText = TextOf(toServer ? item.Source : item.Target);
+            ServerText = TextOf(toServer ? item.Target : item.Source);
+        }
+
+        public TransferConflict(TransferMove move, bool toServer, Action answered)
+            : this(toServer, answered, () => move.TakeSource, value => move.TakeSource = value, move.SourceChangedUtc, move.TargetChangedUtc)
+        {
+            Label = move.Name;
+            Kind = Res("TransferPersonInTwoPlaces");
+            FolderText = Text(toServer ? move.SourceFolder : move.TargetFolder, _folderTime);
+            ServerText = Text(toServer ? move.TargetFolder : move.SourceFolder, _serverTime);
+
+            static string Text(string folder, DateTime? time) => PlaceOf(folder) + (time is { } utc ? $" · {utc.ToLocalTime():dd.MM.yyyy HH:mm}" : string.Empty);
+        }
+
+        private TransferConflict(bool toServer, Action answered, Func<bool?> get, Action<bool?> set, DateTime? source, DateTime? target)
+        {
+            _toServer = toServer;
+            _answered = answered;
+            (_get, _set) = (get, set);
+            (_folderTime, _serverTime) = toServer ? (source, target) : (target, source);
+        }
+
+        /// <summary>The firm, or the archive.</summary>
+        internal static string PlaceOf(string folder) => folder.Split('/')[0];
+
+        public string Label { get; }
+        public string Kind { get; }
+        public string FolderText { get; }
+        public string ServerText { get; }
+        public bool? IsFolderNewer => _folderTime is { } here && _serverTime is { } there && here != there ? here > there : null;
 
         public bool? Choice
         {
-            get => item.TakeSource is { } source ? source == toServer : null;
+            get => _get() is { } source ? source == _toServer : null;
             set
             {
                 if (value == Choice)
                     return;
-                item.TakeSource = value == null ? null : value == toServer;
+                _set(value == null ? null : value == _toServer);
                 foreach (var name in new[] { nameof(Choice), nameof(IsFolder), nameof(IsServer) })
                     OnPropertyChanged(name);
-                answered();
+                _answered();
             }
         }
 

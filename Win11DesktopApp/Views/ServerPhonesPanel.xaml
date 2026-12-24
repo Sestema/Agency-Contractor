@@ -1,0 +1,123 @@
+<UserControl x:Class="Win11DesktopApp.Views.ServerPhonesPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Panel">
+    <UserControl.Resources>
+        <Style x:Key="PhoneMenuIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="{DynamicResource IconFont}"/>
+            <Setter Property="FontSize" Value="{DynamicResource FS13}"/>
+        </Style>
+        <Style x:Key="DevicePill" TargetType="Border" BasedOn="{StaticResource StatusPill}">
+            <Setter Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Online"><Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Waiting"><Setter Property="Background" Value="{DynamicResource WarningChipBackgroundBrush}"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="DeviceState" TargetType="ContentControl">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <DockPanel>
+                            <Ellipse x:Name="Dot" Style="{StaticResource StatusPillDot}" Fill="{DynamicResource MutedForegroundBrush}"/>
+                            <TextBlock x:Name="PillText" Text="{Binding Content, RelativeSource={RelativeSource TemplatedParent}}" Style="{StaticResource StatusPillText}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Online">
+                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource SuccessTextBrush}"/>
+                                <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Waiting">
+                                <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                                <Setter TargetName="PillText" Property="Foreground" Value="{DynamicResource WarningChipForegroundBrush}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Right" Command="{Binding AddCommand}" Content="{DynamicResource PhonesAdd}" Padding="16,8" Margin="16,0,0,0"
+                    VerticalAlignment="Center" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsAvailable, Converter={StaticResource BoolToVis}}"/>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{DynamicResource PhonesTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                           Foreground="{DynamicResource ForegroundBrush}"/>
+                <TextBlock Text="{Binding Summary}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+            </StackPanel>
+        </DockPanel>
+        <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="0,10">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource BtnIcon}" Width="34" Height="34" Margin="8,0,0,0" Click="Menu_Click"
+                                    Tag="{Binding DataContext, ElementName=Panel}"
+                                    ToolTip="{DynamicResource PhonesActions}" AutomationProperties.Name="{DynamicResource PhonesActions}">
+                                <TextBlock Text="&#xE712;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                                <Button.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.Tag, RelativeSource={RelativeSource Self}}"
+                                                 Tag="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                        <MenuItem Header="{DynamicResource PhonesNewCode}" Command="{Binding CodeCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.CanHaveCode, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xED14;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesNewPassword}" Command="{Binding PasswordCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.IsActive, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE72E;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesEdit}" Command="{Binding EditCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.IsPerson, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE70F;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesHistory}" Command="{Binding HistoryCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE81C;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesTurnOff}" Command="{Binding SwitchCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.IsActive, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesTurnOn}" Command="{Binding SwitchCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.IsOff, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE7E8;" Style="{StaticResource PhoneMenuIcon}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                        <MenuItem Header="{DynamicResource PhonesDelete}" Command="{Binding DeleteCommand}" CommandParameter="{Binding Tag, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                  Visibility="{Binding Tag.IsPerson, RelativeSource={RelativeSource AncestorType=ContextMenu}, Converter={StaticResource BoolToVis}}">
+                                            <MenuItem.Icon><TextBlock Text="&#xE74D;" Style="{StaticResource PhoneMenuIcon}" Foreground="{DynamicResource DangerOutlineBrush}"/></MenuItem.Icon>
+                                        </MenuItem>
+                                    </ContextMenu>
+                                </Button.ContextMenu>
+                            </Button>
+                            <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Margin="16,0,0,0">
+                                <Border Style="{StaticResource DevicePill}" Tag="{Binding State}" Visibility="{Binding HasPhone, Converter={StaticResource BoolToVis}}">
+                                    <ContentControl Style="{StaticResource DeviceState}" Content="{Binding StateText}" Tag="{Binding State}"/>
+                                </Border>
+                                <Border Style="{StaticResource DevicePill}" Tag="{Binding PcState}" Visibility="{Binding HasPc, Converter={StaticResource BoolToVis}}">
+                                    <ContentControl Style="{StaticResource DeviceState}" Content="{Binding PcText}" Tag="{Binding PcState}"/>
+                                </Border>
+                            </StackPanel>
+                            <Border Width="34" Height="34" CornerRadius="17" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentLightBrush}">
+                                <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource AccentDarkBrush}"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource ForegroundBrush}"/>
+                                <TextBlock Text="{Binding Details}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Text="{Binding Status}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,8,0,0" AutomationProperties.LiveSetting="Polite"
+                   Foreground="{DynamicResource ErrorTextBrush}"
+                   Visibility="{Binding Status, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+    </StackPanel>
+</UserControl>

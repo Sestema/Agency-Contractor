@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -94,9 +95,12 @@ namespace Win11DesktopApp.Services
             return null;
         }
 
+        private const string CzechLetters = "ÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ", PlainLetters = "ACDEEINORSTUUYZ";
+
         private static string NormalizeKey(string value)
         {
-            var normalized = value.Trim().ToUpperInvariant().Normalize(NormalizationForm.FormD);
+            // The server runs without the tables that take the hooks off, so the Czech letters are replaced here.
+            var normalized = string.Concat(value.Trim().ToUpperInvariant().Select(ch => CzechLetters.IndexOf(ch) is >= 0 and var at ? PlainLetters[at] : ch)).Normalize(NormalizationForm.FormD);
             var builder = new StringBuilder(normalized.Length);
             foreach (var ch in normalized)
             {

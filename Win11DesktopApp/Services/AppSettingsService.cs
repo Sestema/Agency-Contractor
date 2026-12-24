@@ -290,20 +290,27 @@ namespace Win11DesktopApp.Services
             public string PostgresDatabase { get; set; } = "agency_db";
             public string PostgresUsername { get; set; } = "postgres";
             public string EncryptedPostgresPassword { get; set; } = string.Empty;
-            public string PostgresDataDirectoryPath { get; set; } = string.Empty;
             public string PostgresMigrationCompletedAtUtc { get; set; } = string.Empty;
             public string PostgresEnabledAtUtc { get; set; } = string.Empty;
-            public string LastSqliteBackupFromPostgresAtUtc { get; set; } = string.Empty;
             public TelegramBotSettings Telegram { get; set; } = new TelegramBotSettings();
 
             /// <summary>Work with the agency server instead of a folder. Applied at the next start.</summary>
             public bool UseServer { get; set; } = false;
+            /// <summary>The address in the home network, or the only one.</summary>
             public string ServerAddress { get; set; } = string.Empty;
+            /// <summary>The same server over the internet.</summary>
+            public string ServerOutsideAddress { get; set; } = string.Empty;
+            public ServerWay ServerWay { get; set; } = ServerWay.Auto;
             public string ServerLogin { get; set; } = string.Empty;
             /// <summary>Kept only when the user asks for it. Only this Windows user on this PC can decrypt it.</summary>
             public string EncryptedServerPassword { get; set; } = string.Empty;
+            /// <summary>The folder of the server this PC works with. The name finds it when it was cleared and has a new number.</summary>
+            public string ServerFolderId { get; set; } = string.Empty;
+            public string ServerFolderName { get; set; } = string.Empty;
             /// <summary>The folder that was open before the server; the program returns to it.</summary>
             public string FolderBeforeServer { get; set; } = string.Empty;
+            /// <summary>The folder of this PC the user has linked with a folder of the server, by the number of the latter.</summary>
+            public Dictionary<string, string> LinkedFolders { get; set; } = new();
         }
 
         /// <summary>True when this run works with the server. The folder path is empty until the sign-in, then it is the path of the server.</summary>
@@ -371,6 +378,8 @@ namespace Win11DesktopApp.Services
                 if (ApplyPendingWorkspace())
                     persistAfterLoad = true;
                 if (ApplyDataSource())
+                    persistAfterLoad = true;
+                if (ForgetOldPostgres(Settings, IsServerMode ? Settings.FolderBeforeServer : Settings.RootFolderPath))
                     persistAfterLoad = true;
                 if (SeedWorkspaceListFromCurrentRoot())
                     persistAfterLoad = true;
@@ -472,6 +481,32 @@ namespace Win11DesktopApp.Services
             return changed;
         }
 
+        /// <summary>
+        /// Removes the address and the password of the old PostgreSQL, unless this PC still works with it and its data
+        /// was not brought into the folder yet.
+        /// </summary>
+        internal static bool ForgetOldPostgres(AppSettings settings, string? folder)
+        {
+            if (AppDataStorageFactory.IsOldPostgresEnabled(settings) && !PostgresToSqliteBackupService.IsMovedToFolder(folder))
+                return false;
+
+            var none = new AppSettings();
+            var changed = settings.DatabaseStorageMode != none.DatabaseStorageMode
+                || settings.PostgresHost != none.PostgresHost
+                || settings.PostgresConnectionString.Length + settings.EncryptedPostgresPassword.Length
+                    + settings.PostgresMigrationCompletedAtUtc.Length + settings.PostgresEnabledAtUtc.Length > 0;
+            settings.DatabaseStorageMode = none.DatabaseStorageMode;
+            settings.PostgresConnectionString = none.PostgresConnectionString;
+            settings.PostgresHost = none.PostgresHost;
+            settings.PostgresPort = none.PostgresPort;
+            settings.PostgresDatabase = none.PostgresDatabase;
+            settings.PostgresUsername = none.PostgresUsername;
+            settings.EncryptedPostgresPassword = none.EncryptedPostgresPassword;
+            settings.PostgresMigrationCompletedAtUtc = none.PostgresMigrationCompletedAtUtc;
+            settings.PostgresEnabledAtUtc = none.PostgresEnabledAtUtc;
+            return changed;
+        }
+
         /// <summary>After the sign-in: the whole program works with the server through this path.</summary>
         internal void UseServerRoot(string serverRoot) => Settings.RootFolderPath = serverRoot;
 
@@ -490,9 +525,11 @@ namespace Win11DesktopApp.Services
             SaveSettings();
         }
 
-        // The view settings of the server are kept under one key, whatever the server is called.
+        // The view settings of a server folder are kept under its number, whatever it is called.
         private string CurrentUiPath =>
-            IsServerMode || ServerWorkspace.IsServerPath(Settings.RootFolderPath) ? ServerWorkspace.BasePath : Settings.RootFolderPath;
+            IsServerMode || ServerWorkspace.IsServerPath(Settings.RootFolderPath)
+                ? ServerWorkspace.PathOfFolder(Settings.ServerFolderId ?? string.Empty)
+                : Settings.RootFolderPath;
 
         private bool SeedWorkspaceListFromCurrentRoot()
         {
@@ -604,7 +641,8 @@ namespace Win11DesktopApp.Services
         {
             // The first time on the server everything looks as it did with the folder.
             var stored = FindStoredWorkspaceUi(GetWorkspaceUiKeys(CurrentUiPath))
-                ?? (IsServerMode ? FindStoredWorkspaceUi(GetWorkspaceUiKeys(Settings.FolderBeforeServer)) : null);
+                ?? (IsServerMode ? FindStoredWorkspaceUi(GetWorkspaceUiKeys(ServerWorkspace.BasePath)) // when the server had only one folder
+                    ?? FindStoredWorkspaceUi(GetWorkspaceUiKeys(Settings.FolderBeforeServer)) : null);
 
             var keepColumns = SalaryColumnWidthLayout.ResolveStore(
                 Settings.SalaryColumnWidthByKey,
@@ -811,7 +849,6 @@ namespace Win11DesktopApp.Services
                 ? "postgres"
                 : Settings.PostgresUsername.Trim();
             Settings.EncryptedPostgresPassword ??= string.Empty;
-            Settings.PostgresDataDirectoryPath = Settings.PostgresDataDirectoryPath?.Trim() ?? string.Empty;
 
             Settings.WindowLeft = SafeDouble(Settings.WindowLeft);
             Settings.WindowTop = SafeDouble(Settings.WindowTop);

@@ -1925,6 +1925,13 @@ namespace Win11DesktopApp.ViewModels
                 LoggingService.LogWarning(
                     "Salary.CreateNextMonth",
                     $"Failed to persist new month {_selectedYear:D4}-{_selectedMonth:D2}. UI kept in memory until a successful save.");
+                if (IsPostgresRuntimeStorage && _financeService.LastSalaryConflictMessage is { Length: > 0 } alreadyThere)
+                {
+                    // Another PC has already made this month: show that one instead of the new empty table.
+                    await LoadReportAsync();
+                    await RefreshAvailableSalaryMonthsAsync(force: true);
+                    StatusMessage = alreadyThere;
+                }
                 return;
             }
 
@@ -3022,6 +3029,7 @@ namespace Win11DesktopApp.ViewModels
 
             // Walk forward month by month and propagate
             var date = new DateTime(fromYear, fromMonth, 1).AddMonths(1);
+            var tries = 0;
             for (int i = 0; i < 24; i++) // max 24 months forward
             {
                 token.ThrowIfCancellationRequested();
@@ -3056,9 +3064,15 @@ namespace Win11DesktopApp.ViewModels
 
                 token.ThrowIfCancellationRequested();
                 var saveSucceeded = !anyUpdated
-                    || (PolicyService.IsCompanyDataScopeRestricted
+                    // With a shared database only the rows with a new note: the rest may be changed on another PC meanwhile.
+                    || (PolicyService.IsCompanyDataScopeRestricted || IsPostgresRuntimeStorage
                         ? _financeService.UpsertSalaryEntries(date.Year, date.Month, updatedEntries)
                         : _financeService.SaveAllFirmPayments(date.Year, date.Month, futureEntries, futureExpenses));
+                if (!saveSucceeded && IsPostgresRuntimeStorage && !string.IsNullOrWhiteSpace(_financeService.LastSalaryConflictMessage) && ++tries < 5)
+                {
+                    i--; // somebody has just saved one of these rows: read the month again
+                    continue;
+                }
                 if (!saveSucceeded)
                 {
                     LoggingService.LogWarning(

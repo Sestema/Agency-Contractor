@@ -302,9 +302,12 @@ namespace Win11DesktopApp.Services
             }
 
             AdvancesService.RemoveAdvancesForEmployee(employeeId, originalFolder, deletedFolder);
-            RequireLocalDb().RemoveAccommodationsForEmployee(originalFolder);
-            if (!string.IsNullOrEmpty(deletedFolder))
-                RequireLocalDb().RemoveAccommodationsForEmployee(deletedFolder);
+            if (!ServerWorkspace.IsActive) // the server has no database of this PC
+            {
+                RequireLocalDb().RemoveAccommodationsForEmployee(originalFolder);
+                if (!string.IsNullOrEmpty(deletedFolder))
+                    RequireLocalDb().RemoveAccommodationsForEmployee(deletedFolder);
+            }
             ReportsService.RemoveEmployeeEntries(employeeId, originalFolder, deletedFolder);
 
             // Modern month DBs / Postgres salary_entries (legacy JSON cleaned below).
@@ -372,6 +375,7 @@ namespace Win11DesktopApp.Services
                 LoggingService.LogError("FinanceService.RemapEmployeeFolderReferences.SalaryHistory", ex);
             }
 
+            if (!ServerWorkspace.IsActive) // the server has no database of this PC
             try
             {
                 var localDb = RequireLocalDb();

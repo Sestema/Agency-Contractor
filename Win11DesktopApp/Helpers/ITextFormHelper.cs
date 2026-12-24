@@ -690,6 +690,10 @@ namespace Win11DesktopApp.Helpers
                 emSize = 10;
 
             var familyName = string.IsNullOrWhiteSpace(fontFamily) ? "Arial" : fontFamily;
+#if AGENCY_SERVER // no fonts of Windows there: the numbers of Arial
+            if (familyName.Equals("Arial", StringComparison.OrdinalIgnoreCase))
+                return (emSize * 0.905273, emSize * 1.149902);
+#else
             try
             {
                 var typeface = new System.Windows.Media.Typeface(
@@ -709,6 +713,7 @@ namespace Win11DesktopApp.Helpers
             catch
             {
             }
+#endif
 
             return (emSize * 0.9, emSize * 1.15);
         }
@@ -720,6 +725,10 @@ namespace Win11DesktopApp.Helpers
             if (_overlayFont != null)
                 return _overlayFont;
 
+#if AGENCY_SERVER // the letters are as wide as the ones of Arial
+            _overlayFont = BaseFont.CreateFont("LiberationSans-Regular.ttf", BaseFont.CP1250, BaseFont.EMBEDDED, BaseFont.CACHED, AgencyContractor.Server.ProgramFont.Sans, null);
+            return _overlayFont;
+#else
             var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Fonts), "arial.ttf");
             if (File.Exists(path))
             {
@@ -736,6 +745,7 @@ namespace Win11DesktopApp.Helpers
 
             _overlayFont = BaseFont.CreateFont(BaseFont.HELVETICA, BaseFont.WINANSI, BaseFont.NOT_EMBEDDED);
             return _overlayFont;
+#endif
         }
 
         private static string ResolveOverlayValue(PdfTagPlacement placement, Dictionary<string, string> tagValues)

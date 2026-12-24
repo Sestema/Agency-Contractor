@@ -118,7 +118,7 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
-        public async Task EmployeesViewModel_ShouldLoadEmployees()
+        public void EmployeesViewModel_ShouldLoadEmployees() => RunOnWindowThread(async () =>
         {
             var firmName = "TestFirm";
             var employeesFolder = Path.Combine(_testRootPath, firmName, "Employees");
@@ -158,7 +158,7 @@ namespace Win11DesktopApp.Tests
 
             await WaitForAsync(() => !vm.IsLoading && vm.Employees.Count >= 1, timeoutMs: 10000);
             Assert.True(vm.Employees.Count >= 1);
-        }
+        });
 
         [Fact]
         public void GetEmployeesForFirm_SearchFieldsSurviveCleanLoad()
@@ -390,6 +390,95 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(
                 Path.GetFullPath(employee.PhotoPath),
                 Path.GetFullPath(detailsViewModel.PhotoFilePath));
+        }
+
+        [Fact]
+        public void ReplacedInsurance_IsNamedByTheNewCompany_AndTheOldOneByTheOld()
+        {
+            var (details, folder) = OpenDetails("Ivan", "Test", data => { data.InsuranceCompanyShort = "VZP"; data.InsuranceExpiry = "31.03.2026"; data.Files.Insurance = "Ivan Test - VZP.pdf"; });
+            File.WriteAllText(Path.Combine(folder, "Ivan Test - VZP.pdf"), "old");
+            var source = Path.Combine(_testRootPath, "new.pdf");
+            File.WriteAllText(source, "new");
+
+            Assert.True(details.SaveReplacedDocumentFile("insurance", source, newInsuranceCompany: "OZP"));
+            Assert.Equal("Ivan Test - OZP.pdf", details.Data.Files.Insurance);
+            Assert.Equal("new", File.ReadAllText(Path.Combine(folder, "Ivan Test - OZP.pdf")));
+            Assert.Equal("old", File.ReadAllText(Path.Combine(folder, "CustomDocs", "Ivan Test - VZP_31.03.2026.pdf")));
+            Assert.False(File.Exists(Path.Combine(folder, "Ivan Test - VZP.pdf")));
+
+            // Not said, empty, and with a sign that a file name cannot have.
+            Assert.True(details.SaveReplacedDocumentFile("insurance", source));
+            Assert.Equal("Ivan Test - VZP.pdf", details.Data.Files.Insurance);
+            Assert.True(details.SaveReplacedDocumentFile("insurance", source, newInsuranceCompany: " "));
+            Assert.Equal("Ivan Test - Insurance.pdf", details.Data.Files.Insurance);
+            Assert.True(details.SaveReplacedDocumentFile("insurance", source, newInsuranceCompany: "A/B"));
+            Assert.Equal("Ivan Test - A_B.pdf", details.Data.Files.Insurance);
+        }
+
+        [Theory]
+        [InlineData("Ivan Test - Photo.jpg")]
+        [InlineData("")] // the card does not know the photo that is shown
+        public void ReplacedPhoto_KeepsTheOldOneInCustomDocs(string known)
+        {
+            var (details, folder) = OpenDetails("Ivan", "Test", data => data.Files.Photo = known);
+            var main = Path.Combine(folder, "Ivan Test - Photo.jpg");
+            File.WriteAllText(main, "old");
+            var source = Path.Combine(_testRootPath, "new.png");
+            WritePng(source, 30, 20);
+
+            details.SaveReplacedPhoto(source);
+            var today = DateTime.Today.ToString("dd.MM.yyyy");
+            Assert.Equal("Ivan Test - Photo.jpg", details.Data.Files.Photo);
+            Assert.Equal((30, 20), SizeOf(main));
+            Assert.Equal("old", File.ReadAllText(Path.Combine(folder, "CustomDocs", $"Ivan Test - Photo_{today}.jpg")));
+
+            // The photo of now chosen once more, and a file that is no picture: nothing is lost.
+            details.SaveReplacedPhoto(main);
+            Assert.Equal((30, 20), SizeOf(main));
+            Assert.Equal((30, 20), SizeOf(Path.Combine(folder, "CustomDocs", $"Ivan Test - Photo_{today}_1.jpg")));
+            File.WriteAllText(source, "no picture");
+            Assert.ThrowsAny<Exception>(() => details.SaveReplacedPhoto(source));
+            Assert.Equal((30, 20), SizeOf(main));
+            Assert.Equal(2, Directory.GetFiles(Path.Combine(folder, "CustomDocs")).Length);
+        }
+
+        private (EmployeeDetailsViewModel Details, string Folder) OpenDetails(string firstName, string lastName, Action<EmployeeData> change)
+        {
+            var folder = CreateEmployee("TestFirm", firstName, lastName, "2026-03-01", uniqueId: "emp-replace-1");
+            var details = new EmployeeDetailsViewModel(
+                "TestFirm",
+                folder,
+                _employeeService,
+                employeeId: "emp-replace-1",
+                geminiApiService: _geminiApiService,
+                financeService: _financeService,
+                appSettingsService: _appSettingsService,
+                activityLogService: _activityLogService,
+                companyService: _companyService,
+                documentLocalizationService: _documentLocalizationService,
+                templateService: _templateService,
+                documentGenerationService: _documentGenerationService,
+                tagCatalogService: _tagCatalogService,
+                aiWindowFactory: _aiWindowFactory,
+                appStatisticsService: _appStatisticsService);
+            change(details.Data);
+            return (details, folder);
+        }
+
+        private static void WritePng(string path, int width, int height)
+        {
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(System.Windows.Media.Imaging.BitmapSource.Create(
+                width, height, 96, 96, System.Windows.Media.PixelFormats.Bgr24, null, new byte[width * 3 * height], width * 3)));
+            using var stream = File.Create(path);
+            encoder.Save(stream);
+        }
+
+        private static (int, int) SizeOf(string path)
+        {
+            using var stream = File.OpenRead(path);
+            var frame = System.Windows.Media.Imaging.BitmapDecoder.Create(stream, System.Windows.Media.Imaging.BitmapCreateOptions.None, System.Windows.Media.Imaging.BitmapCacheOption.OnLoad).Frames[0];
+            return (frame.PixelWidth, frame.PixelHeight);
         }
 
         [Fact]
@@ -686,20 +775,34 @@ namespace Win11DesktopApp.Tests
                 if (DateTime.UtcNow >= deadline)
                     throw new TimeoutException("Timed out waiting for background employee load.");
 
-                PumpDispatcherOnce();
                 await Task.Delay(25);
             }
         }
 
-        private static void PumpDispatcherOnce()
+        /// <summary>
+        /// Like in the program: one thread with a dispatcher that all of the work comes back to. Without it a test goes on
+        /// in any free thread after each await, and the dispatcher that the list waits for may never run.
+        /// </summary>
+        private static void RunOnWindowThread(Func<Task> test)
         {
-            var dispatcher = Dispatcher.CurrentDispatcher;
-            if (dispatcher.HasShutdownStarted || dispatcher.HasShutdownFinished)
-                return;
-
-            var frame = new DispatcherFrame();
-            dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false));
-            Dispatcher.PushFrame(frame);
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                var dispatcher = Dispatcher.CurrentDispatcher;
+                SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
+                dispatcher.BeginInvoke(async () =>
+                {
+                    try { await test(); }
+                    catch (Exception ex) { error = ex; }
+                    finally { dispatcher.BeginInvokeShutdown(DispatcherPriority.Normal); }
+                });
+                Dispatcher.Run();
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            if (error != null)
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(error).Throw();
         }
 
         [Fact]

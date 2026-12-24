@@ -1126,6 +1126,8 @@ namespace Win11DesktopApp.ViewModels
 
                 if (result.Success)
                 {
+                    if (ServerWorkspace.Person == null) // for a person the server has written it
+                    {
                     await _employeeService.AddHistoryEntry(result.RestoredFolder, EmployeeToRestore.UniqueId, new EmployeeModels.EmployeeHistoryEntry
                     {
                         EventType = "Restored",
@@ -1140,6 +1142,7 @@ namespace Win11DesktopApp.ViewModels
                         EmployeeToRestore.FirmName, SelectedCompany.Name,
                         employeeFolder: result.RestoredFolder,
                         relatedOperationId: result.OperationId);
+                    }
 
                     _notificationService.Success(
                         Res("ArchiveRestoreTitle"),

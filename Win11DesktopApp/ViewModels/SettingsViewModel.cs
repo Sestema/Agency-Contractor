@@ -64,19 +64,6 @@ namespace Win11DesktopApp.ViewModels
         }
     }
 
-    public sealed class ConnectedClientViewItem
-    {
-        public string MachineName { get; init; } = string.Empty;
-        public string WindowsUser { get; init; } = string.Empty;
-        public string UserDisplayName { get; init; } = string.Empty;
-        public string IpAddress { get; init; } = string.Empty;
-        public string AppVersion { get; init; } = string.Empty;
-        public string RootFolderPath { get; init; } = string.Empty;
-        public string LastSeenDisplay { get; init; } = string.Empty;
-        public string StartedDisplay { get; init; } = string.Empty;
-        public string StatusDisplay { get; init; } = string.Empty;
-        public bool IsOnline { get; init; }
-    }
 
     public sealed class WorkspaceTeamSessionViewItem
     {
@@ -192,13 +179,6 @@ namespace Win11DesktopApp.ViewModels
         private readonly TelegramPairingService _telegramPairingService;
         private readonly WebPanelHostService _webPanelHostService;
         private readonly SyncEventService _syncEventService;
-        private readonly PostgresConnectionTestService _postgresConnectionTestService;
-        private readonly PostgresMigrationService _postgresMigrationService;
-        private readonly PostgresToSqliteBackupService _postgresToSqliteBackupService;
-        private readonly PostgresResetService _postgresResetService;
-        private readonly PostgresNetworkAccessService _postgresNetworkAccessService;
-        private readonly AppDataStorageFactory _appDataStorageFactory;
-        private readonly ConnectedClientsService _connectedClientsService;
         private readonly BusinessUserAuthService _businessUserAuthService;
         private readonly BusinessUserDirectoryService _businessUserDirectoryService;
         private readonly BusinessUserSessionService _businessUserSessionService;
@@ -234,15 +214,6 @@ namespace Win11DesktopApp.ViewModels
         public ICommand CopyWebPanelLanUrlCommand { get; }
         public ICommand OpenWebPanelUrlCommand { get; }
         public ICommand RefreshSyncStatusCommand { get; }
-        public ICommand TestPostgresConnectionCommand { get; }
-        public ICommand RunPostgresMigrationCommand { get; }
-        public ICommand AttachExistingPostgresDatabaseCommand { get; }
-        public ICommand ReplacePostgresFromSqliteCommand { get; }
-        public ICommand UseSqliteStorageModeCommand { get; }
-        public ICommand EnablePostgresStorageModeCommand { get; }
-        public ICommand RestartApplicationCommand { get; }
-        public ICommand CopySecondPcDatabaseAccessCommand { get; }
-        public ICommand RefreshConnectedClientsCommand { get; }
         public ICommand ChangeSettingsSectionCommand { get; }
         public ICommand OpenHistoryCleanupCommand { get; private set; } = null!;
         private readonly EmployeeHistoryCleanupService? _employeeHistoryCleanupService;
@@ -258,12 +229,6 @@ namespace Win11DesktopApp.ViewModels
             };
             window.ShowDialog();
         }
-        public ICommand CreateSqliteBackupFromPostgresCommand { get; }
-        public ICommand ResetPostgresDatabaseCommand { get; }
-        public ICommand ConfigurePostgresTailscaleAccessCommand { get; }
-        public ICommand ConfigurePostgresLanAccessCommand { get; }
-        public ICommand SelectPostgresDataDirectoryCommand { get; }
-        public ICommand OpenNasPostgresGuideCommand { get; }
         public ICommand OpenBusinessUserEditorCommand { get; }
         public ICommand EditBusinessUserCommand { get; }
         public ICommand CloseBusinessUserEditorCommand { get; }
@@ -288,7 +253,6 @@ namespace Win11DesktopApp.ViewModels
 
         public ObservableCollection<WorkspaceItem> Workspaces { get; } = new();
         public ObservableCollection<CompanyVisibilityItem> CompanyVisibilityItems { get; } = new();
-        public ObservableCollection<ConnectedClientViewItem> ConnectedClients { get; } = new();
         public ObservableCollection<WorkspaceTeamSessionViewItem> WorkspaceTeamSessions { get; } = new();
         public ObservableCollection<UserRolePreviewItem> UserRolePreviewItems { get; } = new();
         public ObservableCollection<UserPermissionOption> BusinessUserRoleOptions { get; } = new();
@@ -363,25 +327,6 @@ namespace Win11DesktopApp.ViewModels
         private BitmapImage? _telegramQrCodeImage;
         private string _telegramPairingCode = string.Empty;
         private string _telegramPairingExpiryText = string.Empty;
-        private string _postgresHost = "localhost";
-        private string _postgresPort = "5432";
-        private string _postgresDatabase = "agency_db";
-        private string _postgresUsername = "postgres";
-        private string _postgresPassword = string.Empty;
-        private string _postgresDataDirectoryPath = string.Empty;
-        private string _postgresTestStatus = string.Empty;
-        private bool _isPostgresTesting;
-        private string _postgresMigrationStatus = Res("SettingsPostgresMigrationNotRun");
-        private string _postgresModeStatus = string.Empty;
-        private string _secondPcDatabaseAccessStatus = string.Empty;
-        private string _connectedClientsStatus = string.Empty;
-        private string _sqliteBackupFromPostgresStatus = string.Empty;
-        private string _postgresResetStatus = string.Empty;
-        private string _postgresNetworkAccessStatus = string.Empty;
-        private bool _isPostgresMigrating;
-        private bool _isCreatingSqliteBackupFromPostgres;
-        private bool _isResettingPostgresDatabase;
-        private bool _isConfiguringPostgresNetworkAccess;
         private string _currentSettingsSection = "Program";
 
         public ObservableCollection<TelegramAuthorizedUser> TelegramAuthorizedUsers { get; } = new();
@@ -396,10 +341,14 @@ namespace Win11DesktopApp.ViewModels
             _currentProfileService.CurrentBusinessUser != null
             && _currentProfileService.CurrentProfile == null;
 
-        public bool CanShowOwnerSettingsSections => !IsMemberSettingsSession;
+        public bool CanShowOwnerSettingsSections => !IsMemberSettingsSession && ServerWorkspace.Person == null;
+
+        /// <summary>A person with an own login also has to be able to leave the server or go to another folder.</summary>
+        public bool CanShowServersSettingsTab => !IsMemberSettingsSession;
 
         public bool CanShowUsersSettingsTab =>
             CanShowOwnerSettingsSections
+            && !ServerWorkspace.IsActive // there the people are in "Servers"
             && string.Equals(AccessPlanCode, "business", StringComparison.OrdinalIgnoreCase);
 
         public bool CanShowUsersAdminPanel => CanShowUsersSettingsTab;
@@ -428,6 +377,9 @@ namespace Win11DesktopApp.ViewModels
         public bool IsUsersAdminSettingsSection =>
             IsUsersSettingsSection && CanShowUsersSettingsTab;
 
+        /// <summary>A hidden firm is hidden for everybody, so on the server only the owner does it.</summary>
+        public bool ShowFirmsVisibility => IsProgramSettingsSection && ServerWorkspace.Person == null;
+
         public bool IsOwnerProgramSettingsSection =>
             IsProgramSettingsSection && CanShowOwnerSettingsSections;
 
@@ -436,6 +388,7 @@ namespace Win11DesktopApp.ViewModels
 
         /// <summary>Folder on this PC or the agency server.</summary>
         public DataSourceViewModel DataSource { get; }
+        public PhoneAiViewModel PhoneAi { get; }
 
         /// <summary>Database, web panel and bot belong to the folder of this PC; the agency server has its own.</summary>
         public bool IsFolderServersSection => IsServerSettingsSection && !DataSource.IsServerActive;
@@ -657,355 +610,6 @@ namespace Win11DesktopApp.ViewModels
 
         public string SyncEventsFolderPath => _syncEventService.SyncEventsFolderPath;
         public string SyncStatusSummary => _syncEventService.GetStatusSummary();
-
-        public string DatabaseStorageModeDisplay =>
-            string.Equals(_appSettingsService.Settings.DatabaseStorageMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
-                ? Res("SettingsPostgresSelectedWorking")
-                : Res("SettingsSqliteCurrentOld");
-
-        public string ActiveDatabaseRuntimeDisplay =>
-            _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-                ? Res("SettingsActiveRuntimePostgres")
-                : Res("SettingsActiveRuntimeSqlite");
-
-        public string ActiveDatabaseRuntimeDetail =>
-            _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-                ? Res("SettingsActiveRuntimePostgresDetail")
-                : Res("SettingsActiveRuntimeSqliteDetail");
-
-        public string SecondPcDatabaseServerDisplay => $"{GetSecondPcPostgresHost()}:{NormalizePostgresPort()}";
-
-        public string SecondPcLocalServerDisplay => $"localhost:{NormalizePostgresPort()}";
-
-        public string SecondPcTailscaleServerDisplay
-        {
-            get
-            {
-                var tailscaleIp = _postgresNetworkAccessService.TailscaleIpAddress;
-                return string.IsNullOrWhiteSpace(tailscaleIp)
-                    ? Res("SettingsTailscaleIpMissing")
-                    : $"{tailscaleIp}:{NormalizePostgresPort()}";
-            }
-        }
-
-        public string SecondPcLanServerDisplay
-        {
-            get
-            {
-                var lanIp = _postgresNetworkAccessService.LanIpAddress;
-                return string.IsNullOrWhiteSpace(lanIp)
-                    ? Res("SettingsLanIpMissing")
-                    : $"{lanIp}:{NormalizePostgresPort()}";
-            }
-        }
-
-        public string SecondPcDatabaseNameDisplay =>
-            string.IsNullOrWhiteSpace(PostgresDatabase) ? "agency_db" : PostgresDatabase.Trim();
-
-        public string SecondPcDatabaseUserDisplay =>
-            string.IsNullOrWhiteSpace(PostgresUsername) ? "postgres" : PostgresUsername.Trim();
-
-        public string SecondPcSharedFolderDisplay
-        {
-            get
-            {
-                var rootFolder = RootFolderPath?.Trim() ?? string.Empty;
-                if (string.IsNullOrWhiteSpace(rootFolder))
-                    return Res("SettingsRootFolderMissing");
-
-                if (rootFolder.StartsWith(@"\\", StringComparison.Ordinal))
-                    return rootFolder;
-
-                return string.Format(Res("SettingsSecondPcSharedFolderHintFmt"), rootFolder, Environment.MachineName);
-            }
-        }
-
-        public string SecondPcDatabaseAccessStatus
-        {
-            get => _secondPcDatabaseAccessStatus;
-            set => SetProperty(ref _secondPcDatabaseAccessStatus, value);
-        }
-
-        public string ConnectedClientsStatus
-        {
-            get => _connectedClientsStatus;
-            set => SetProperty(ref _connectedClientsStatus, value);
-        }
-
-        public bool HasConnectedClients => ConnectedClients.Count > 0;
-
-        public string SqliteBackupFromPostgresStatus
-        {
-            get => _sqliteBackupFromPostgresStatus;
-            set => SetProperty(ref _sqliteBackupFromPostgresStatus, value);
-        }
-
-        public bool IsCreatingSqliteBackupFromPostgres
-        {
-            get => _isCreatingSqliteBackupFromPostgres;
-            set
-            {
-                if (SetProperty(ref _isCreatingSqliteBackupFromPostgres, value))
-                {
-                    OnPropertyChanged(nameof(CanCreateSqliteBackupFromPostgres));
-                    CommandManager.InvalidateRequerySuggested();
-                }
-            }
-        }
-
-        public bool CanCreateSqliteBackupFromPostgres =>
-            _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-            && !IsCreatingSqliteBackupFromPostgres
-            && !IsPostgresMigrating;
-
-        public string PostgresResetStatus
-        {
-            get => _postgresResetStatus;
-            set => SetProperty(ref _postgresResetStatus, value);
-        }
-
-        public bool IsResettingPostgresDatabase
-        {
-            get => _isResettingPostgresDatabase;
-            set
-            {
-                if (SetProperty(ref _isResettingPostgresDatabase, value))
-                {
-                    OnPropertyChanged(nameof(CanResetPostgresDatabase));
-                    CommandManager.InvalidateRequerySuggested();
-                }
-            }
-        }
-
-        public bool CanResetPostgresDatabase =>
-            !_appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-            && !IsResettingPostgresDatabase
-            && !IsPostgresTesting
-            && !IsPostgresMigrating
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresMigrationCompletedAtUtc);
-
-        public string PostgresResetHint =>
-            _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-                ? Res("SettingsPostgresResetHintActive")
-                : Res("SettingsPostgresResetHintReady");
-
-        public string PostgresTailscaleIpDisplay =>
-            string.IsNullOrWhiteSpace(_postgresNetworkAccessService.TailscaleIpAddress)
-                ? Res("SettingsTailscaleIpMissing")
-                : _postgresNetworkAccessService.TailscaleIpAddress;
-
-        public string PostgresLanIpDisplay
-        {
-            get
-            {
-                var lanIp = _postgresNetworkAccessService.LanIpAddress;
-                var lanCidr = _postgresNetworkAccessService.LanCidr;
-                if (string.IsNullOrWhiteSpace(lanIp))
-                    return Res("SettingsLanIpMissing");
-
-                return string.IsNullOrWhiteSpace(lanCidr) ? lanIp : $"{lanIp} ({lanCidr})";
-            }
-        }
-
-        public string PostgresNetworkAccessStatus
-        {
-            get => _postgresNetworkAccessStatus;
-            set => SetProperty(ref _postgresNetworkAccessStatus, value);
-        }
-
-        public bool IsConfiguringPostgresNetworkAccess
-        {
-            get => _isConfiguringPostgresNetworkAccess;
-            set
-            {
-                if (SetProperty(ref _isConfiguringPostgresNetworkAccess, value))
-                {
-                    OnPropertyChanged(nameof(CanConfigurePostgresTailscaleAccess));
-                    OnPropertyChanged(nameof(CanConfigurePostgresLanAccess));
-                    CommandManager.InvalidateRequerySuggested();
-                }
-            }
-        }
-
-        public bool CanConfigurePostgresTailscaleAccess =>
-            !IsConfiguringPostgresNetworkAccess && !IsPostgresTesting && !IsPostgresMigrating;
-
-        public bool CanConfigurePostgresLanAccess =>
-            !IsConfiguringPostgresNetworkAccess && !IsPostgresTesting && !IsPostgresMigrating;
-
-        public string CurrentDatabaseStorageMode => _appSettingsService.Settings.DatabaseStorageMode;
-
-        public bool IsSqliteStorageMode =>
-            !string.Equals(CurrentDatabaseStorageMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase);
-
-        public bool IsPostgresStorageMode =>
-            DatabaseStorageModes.PostgresRuntimeStorageEnabled
-            && string.Equals(CurrentDatabaseStorageMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase);
-
-        public bool HasDatabaseModeRestartPending =>
-            !string.Equals(
-                CurrentDatabaseStorageMode,
-                _appDataStorageFactory.ActiveRuntimeModeAtStartup,
-                StringComparison.OrdinalIgnoreCase);
-
-        public bool CanEnablePostgresStorageMode =>
-            DatabaseStorageModes.PostgresRuntimeStorageEnabled
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresMigrationCompletedAtUtc)
-            && !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresConnectionString);
-
-        public bool IsPostgresMigrationCompleted =>
-            !string.IsNullOrWhiteSpace(_appSettingsService.Settings.PostgresMigrationCompletedAtUtc);
-
-        public bool CanRunPostgresMigration =>
-            !IsPostgresMigrationCompleted
-            && !IsPostgresTesting
-            && !IsPostgresMigrating;
-
-        public bool CanAttachExistingPostgresDatabase =>
-            !_appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-            && !IsPostgresTesting
-            && !IsPostgresMigrating;
-
-        public bool CanReplacePostgresFromSqlite =>
-            IsPostgresMigrationCompleted
-            && !_appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-            && !IsPostgresTesting
-            && !IsPostgresMigrating;
-
-        public string PostgresMigrationActionText =>
-            IsPostgresMigrationCompleted
-                ? Res("SettingsMigrationCompletedAction")
-                : Res("SettingsMigrationPrepareAction");
-
-        public string ReplacePostgresFromSqliteActionText => Res("SettingsReplacePgFromSqliteAction");
-
-        public string PostgresModeStatus
-        {
-            get => string.IsNullOrWhiteSpace(_postgresModeStatus)
-                ? BuildPostgresModeStatus()
-                : _postgresModeStatus;
-            set => SetProperty(ref _postgresModeStatus, value);
-        }
-
-        public string PostgresHost
-        {
-            get => _postgresHost;
-            set
-            {
-                if (SetProperty(ref _postgresHost, value))
-                {
-                    SavePostgresLoginSettings();
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-            }
-        }
-
-        public string PostgresPort
-        {
-            get => _postgresPort;
-            set
-            {
-                if (SetProperty(ref _postgresPort, value))
-                {
-                    SavePostgresLoginSettings();
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-            }
-        }
-
-        public string PostgresDatabase
-        {
-            get => _postgresDatabase;
-            set
-            {
-                if (SetProperty(ref _postgresDatabase, value))
-                {
-                    SavePostgresLoginSettings();
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-            }
-        }
-
-        public string PostgresUsername
-        {
-            get => _postgresUsername;
-            set
-            {
-                if (SetProperty(ref _postgresUsername, value))
-                {
-                    SavePostgresLoginSettings();
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-            }
-        }
-
-        public string PostgresPassword
-        {
-            get => _postgresPassword;
-            set
-            {
-                if (SetProperty(ref _postgresPassword, value))
-                    SavePostgresLoginSettings();
-            }
-        }
-
-        public string PostgresDataDirectoryPath
-        {
-            get => _postgresDataDirectoryPath;
-            set
-            {
-                if (SetProperty(ref _postgresDataDirectoryPath, value?.Trim() ?? string.Empty))
-                {
-                    SavePostgresDataDirectoryPath();
-                    OnPropertyChanged(nameof(PostgresDataDirectoryStatus));
-                }
-            }
-        }
-
-        public string PostgresDataDirectoryStatus
-        {
-            get
-            {
-                if (string.IsNullOrWhiteSpace(PostgresDataDirectoryPath))
-                    return Res("SettingsPostgresDataDirectoryAuto");
-
-                return PostgresNetworkAccessService.IsValidPostgresDataDirectory(PostgresDataDirectoryPath)
-                    ? Res("SettingsPostgresDataDirectoryValid")
-                    : Res("SettingsPostgresDataDirectoryInvalid");
-            }
-        }
-
-        public string PostgresTestStatus
-        {
-            get => _postgresTestStatus;
-            set => SetProperty(ref _postgresTestStatus, value);
-        }
-
-        public bool IsPostgresTesting
-        {
-            get => _isPostgresTesting;
-            set
-            {
-                if (SetProperty(ref _isPostgresTesting, value))
-                    RaiseMigrationActionPropertiesChanged();
-            }
-        }
-
-        public string PostgresMigrationStatus
-        {
-            get => _postgresMigrationStatus;
-            set => SetProperty(ref _postgresMigrationStatus, value);
-        }
-
-        public bool IsPostgresMigrating
-        {
-            get => _isPostgresMigrating;
-            set
-            {
-                if (SetProperty(ref _isPostgresMigrating, value))
-                    RaiseMigrationActionPropertiesChanged();
-            }
-        }
 
         private string _webPanelActionStatus = string.Empty;
         public string WebPanelActionStatus
@@ -1457,6 +1061,7 @@ namespace Win11DesktopApp.ViewModels
                     _appSettingsService.Settings.GeminiApiKey = value;
                     _appSettingsService.SaveSettings();
                     _geminiApiKeyConfigurationService.RefreshEffectiveApiKey();
+                    _ = PhoneAi?.KeyChangedAsync();
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(HasGeminiApiKey));
                     OnPropertyChanged(nameof(GeminiApiKeyMaskedDisplay));
@@ -1525,6 +1130,7 @@ namespace Win11DesktopApp.ViewModels
                     _appSettingsService.Settings.GeminiModel = value;
                     _appSettingsService.SaveSettings();
                     _geminiApiService.SetModel(value);
+                    _ = PhoneAi?.KeyChangedAsync();
                     OnPropertyChanged();
                 }
             }
@@ -1731,12 +1337,7 @@ namespace Win11DesktopApp.ViewModels
             TelegramPairingService? telegramPairingService = null,
             WebPanelHostService? webPanelHostService = null,
             SyncEventService? syncEventService = null,
-            PostgresConnectionTestService? postgresConnectionTestService = null,
-            PostgresMigrationService? postgresMigrationService = null,
             PostgresToSqliteBackupService? postgresToSqliteBackupService = null,
-            PostgresResetService? postgresResetService = null,
-            PostgresNetworkAccessService? postgresNetworkAccessService = null,
-            AppDataStorageFactory? appDataStorageFactory = null,
             ConnectedClientsService? connectedClientsService = null,
             BusinessUserAuthService? businessUserAuthService = null,
             BusinessUserDirectoryService? businessUserDirectoryService = null,
@@ -1771,13 +1372,6 @@ namespace Win11DesktopApp.ViewModels
             _telegramPairingService = telegramPairingService ?? throw new InvalidOperationException("TelegramPairingService is not initialized.");
             _webPanelHostService = webPanelHostService ?? throw new InvalidOperationException("WebPanelHostService is not initialized.");
             _syncEventService = syncEventService ?? throw new InvalidOperationException("SyncEventService is not initialized.");
-            _postgresConnectionTestService = postgresConnectionTestService ?? throw new InvalidOperationException("PostgresConnectionTestService is not initialized.");
-            _postgresMigrationService = postgresMigrationService ?? throw new InvalidOperationException("PostgresMigrationService is not initialized.");
-            _postgresToSqliteBackupService = postgresToSqliteBackupService ?? throw new InvalidOperationException("PostgresToSqliteBackupService is not initialized.");
-            _postgresResetService = postgresResetService ?? throw new InvalidOperationException("PostgresResetService is not initialized.");
-            _postgresNetworkAccessService = postgresNetworkAccessService ?? throw new InvalidOperationException("PostgresNetworkAccessService is not initialized.");
-            _appDataStorageFactory = appDataStorageFactory ?? throw new InvalidOperationException("AppDataStorageFactory is not initialized.");
-            _connectedClientsService = connectedClientsService ?? throw new InvalidOperationException("ConnectedClientsService is not initialized.");
             _businessUserAuthService = businessUserAuthService ?? throw new InvalidOperationException("BusinessUserAuthService is not initialized.");
             _businessUserDirectoryService = businessUserDirectoryService ?? throw new InvalidOperationException("BusinessUserDirectoryService is not initialized.");
             _businessUserSessionService = businessUserSessionService ?? throw new InvalidOperationException("BusinessUserSessionService is not initialized.");
@@ -1792,7 +1386,6 @@ namespace Win11DesktopApp.ViewModels
             _currentDocLanguage = _appSettingsService.Settings.DocumentLanguage ?? "";
             _isEditingGeminiApiKey = string.IsNullOrWhiteSpace(_appSettingsService.Settings.GeminiApiKey);
             _telegramEnabled = _appSettingsService.Settings.Telegram.Enabled;
-            LoadPostgresLoginSettings();
             InitializeProfileFields();
             InitializeMemberAccountFields();
             InitializeBusinessUserEditorOptions();
@@ -1841,31 +1434,6 @@ namespace Win11DesktopApp.ViewModels
             });
 
             SelectRootFolderCommand = new RelayCommand(o => SelectOrAddWorkspaceFolder());
-
-            SelectPostgresDataDirectoryCommand = new RelayCommand(o =>
-            {
-                var dialog = new OpenFolderDialog
-                {
-                    Title = Res("SettingsPostgresDataDirectorySelectTitle")
-                };
-
-                if (!string.IsNullOrWhiteSpace(PostgresDataDirectoryPath)
-                    && Directory.Exists(PostgresDataDirectoryPath))
-                {
-                    dialog.InitialDirectory = PostgresDataDirectoryPath;
-                }
-
-                if (dialog.ShowDialog() == true)
-                {
-                    var selectedPath = ResolvePostgresDataDirectorySelection(dialog.FolderName);
-                    PostgresDataDirectoryPath = selectedPath;
-                    PostgresNetworkAccessStatus = PostgresNetworkAccessService.IsValidPostgresDataDirectory(selectedPath)
-                        ? selectedPath.Equals(dialog.FolderName, StringComparison.OrdinalIgnoreCase)
-                            ? Res("SettingsPostgresDataDirectorySaved")
-                            : string.Format(Res("SettingsPostgresDataDirectoryAutoDetectedFmt"), selectedPath)
-                        : Res("SettingsPostgresDataDirectoryInvalid");
-                }
-            });
 
             OpenTagVisibilityCommand = new RelayCommand(o =>
             {
@@ -2046,16 +1614,6 @@ namespace Win11DesktopApp.ViewModels
                 await PrepareAndCopyWebPanelLanAccessAsync();
             });
 
-            CopySecondPcDatabaseAccessCommand = new RelayCommand(_ =>
-            {
-                CopySecondPcDatabaseAccess();
-            });
-
-            RefreshConnectedClientsCommand = new RelayCommand(_ =>
-            {
-                RefreshConnectedClients();
-            });
-
             OpenHistoryCleanupCommand = new RelayCommand(_ => OpenHistoryCleanup(), _ => _employeeHistoryCleanupService != null);
             ChangeSettingsSectionCommand = new RelayCommand(param =>
             {
@@ -2066,7 +1624,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
 
                 if (section.Equals("Servers", StringComparison.OrdinalIgnoreCase)
-                    && !CanShowOwnerSettingsSections)
+                    && !CanShowServersSettingsTab)
                 {
                     return;
                 }
@@ -2088,29 +1646,6 @@ namespace Win11DesktopApp.ViewModels
             LogoutBusinessUserCommand = new RelayCommand(_ => LogoutBusinessUser(), _ => IsBusinessUserSessionActive);
             ChangeBusinessUserPasswordCommand = new RelayCommand(_ => ChangeBusinessUserPassword(), _ => CanChangeBusinessUserPassword);
             RefreshWorkspaceTeamStatusCommand = new RelayCommand(async _ => await RefreshWorkspaceTeamStatusAsync());
-
-            CreateSqliteBackupFromPostgresCommand = new RelayCommand(async _ =>
-            {
-                await CreateSqliteBackupFromPostgresAsync();
-            }, _ => CanCreateSqliteBackupFromPostgres);
-
-            ResetPostgresDatabaseCommand = new RelayCommand(async _ =>
-            {
-                await ResetPostgresDatabaseAsync();
-            }, _ => CanResetPostgresDatabase);
-
-            ConfigurePostgresTailscaleAccessCommand = new RelayCommand(async _ =>
-            {
-                await ConfigurePostgresTailscaleAccessAsync();
-            }, _ => CanConfigurePostgresTailscaleAccess);
-            ConfigurePostgresLanAccessCommand = new RelayCommand(async _ =>
-            {
-                await ConfigurePostgresLanAccessAsync();
-            }, _ => CanConfigurePostgresLanAccess);
-            OpenNasPostgresGuideCommand = new RelayCommand(_ =>
-            {
-                OpenNasPostgresGuide();
-            });
 
             OpenWebPanelUrlCommand = new RelayCommand(_ =>
             {
@@ -2136,30 +1671,9 @@ namespace Win11DesktopApp.ViewModels
                 OnPropertyChanged(nameof(SyncStatusSummary));
             });
 
-            TestPostgresConnectionCommand = new RelayCommand(async _ =>
-            {
-                await TestPostgresConnectionAsync();
-            }, _ => !IsPostgresTesting && !IsPostgresMigrating);
-
-            RunPostgresMigrationCommand = new RelayCommand(async _ =>
-            {
-                await RunPostgresMigrationAsync();
-            }, _ => CanRunPostgresMigration);
-
-            AttachExistingPostgresDatabaseCommand = new RelayCommand(async _ =>
-            {
-                await AttachExistingPostgresDatabaseAsync();
-            }, _ => CanAttachExistingPostgresDatabase);
-
-            ReplacePostgresFromSqliteCommand = new RelayCommand(async _ =>
-            {
-                await ReplacePostgresFromSqliteAsync();
-            }, _ => CanReplacePostgresFromSqlite);
-
-            UseSqliteStorageModeCommand = new RelayCommand(_ => UseSqliteStorageMode());
-            EnablePostgresStorageModeCommand = new RelayCommand(_ => EnablePostgresStorageMode(), _ => CanEnablePostgresStorageMode);
-            DataSource = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService, _connectedClientsService);
-            RestartApplicationCommand = new RelayCommand(_ => RestartApplication(), _ => HasDatabaseModeRestartPending);
+            DataSource = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService, connectedClientsService, postgresToSqliteBackupService, () => (_geminiApiService.KeyInUse, _geminiApiService.CurrentModel));
+            PhoneAi = new PhoneAiViewModel(() => ServerWorkspace.Current?.Client, () => (_geminiApiService.KeyInUse, _geminiApiService.CurrentModel));
+            _ = PhoneAi.RefreshAsync();
             SwitchWorkspaceCommand = new RelayCommand(param =>
             {
                 if (param is WorkspaceItem item)
@@ -2178,7 +1692,6 @@ namespace Win11DesktopApp.ViewModels
             ConfirmWorkspaceSwitchCommand = new AsyncRelayCommand(async _ => await ConfirmWorkspaceSwitchAsync(), _ => !IsWorkspaceRestarting);
             CancelWorkspaceSwitchCommand = new RelayCommand(_ => CancelWorkspaceSwitch(), _ => !IsWorkspaceRestarting);
 
-            RefreshConnectedClients();
         }
 
         private void AccessStatusService_PropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -2229,6 +1742,7 @@ namespace Win11DesktopApp.ViewModels
                 OnPropertyChanged(nameof(IsUsersAdminSettingsSection));
                 OnPropertyChanged(nameof(IsMemberProgramAccountSection));
                 OnPropertyChanged(nameof(IsOwnerProgramSettingsSection));
+                OnPropertyChanged(nameof(ShowFirmsVisibility));
 
                 if (IsUsersSettingsSection && CanShowWorkspaceTeamPanel)
                     _ = RefreshWorkspaceTeamStatusAsync();
@@ -2250,7 +1764,7 @@ namespace Win11DesktopApp.ViewModels
             if (normalized.Equals("Users", StringComparison.OrdinalIgnoreCase) && !CanShowUsersSettingsTab)
                 return "Program";
 
-            if (normalized.Equals("Servers", StringComparison.OrdinalIgnoreCase) && !CanShowOwnerSettingsSections)
+            if (normalized.Equals("Servers", StringComparison.OrdinalIgnoreCase) && !CanShowServersSettingsTab)
                 return "Program";
 
             return normalized;
@@ -2267,7 +1781,6 @@ namespace Win11DesktopApp.ViewModels
 
         private void RaiseLocalizedSettingsPropertiesChanged()
         {
-            LoadPostgresLoginSettings();
             InitializeBusinessUserEditorOptions();
             RefreshBusinessUserLoginOptions();
             RefreshTelegramState();
@@ -2282,217 +1795,8 @@ namespace Win11DesktopApp.ViewModels
                 option.RefreshLocalization();
             OnPropertyChanged(nameof(SelectedAccentName));
             OnPropertyChanged(nameof(WebPanelStatus));
-            OnPropertyChanged(nameof(DatabaseStorageModeDisplay));
-            OnPropertyChanged(nameof(ActiveDatabaseRuntimeDisplay));
-            OnPropertyChanged(nameof(ActiveDatabaseRuntimeDetail));
-            OnPropertyChanged(nameof(SecondPcSharedFolderDisplay));
-            OnPropertyChanged(nameof(PostgresResetHint));
-            OnPropertyChanged(nameof(PostgresTailscaleIpDisplay));
-            OnPropertyChanged(nameof(PostgresLanIpDisplay));
-            OnPropertyChanged(nameof(SecondPcLocalServerDisplay));
-            OnPropertyChanged(nameof(SecondPcTailscaleServerDisplay));
-            OnPropertyChanged(nameof(SecondPcLanServerDisplay));
-            OnPropertyChanged(nameof(PostgresDataDirectoryStatus));
-            OnPropertyChanged(nameof(PostgresMigrationActionText));
-            OnPropertyChanged(nameof(ReplacePostgresFromSqliteActionText));
-            OnPropertyChanged(nameof(CanAttachExistingPostgresDatabase));
-            OnPropertyChanged(nameof(PostgresModeStatus));
-            OnPropertyChanged(nameof(PostgresTestStatus));
-            OnPropertyChanged(nameof(PostgresMigrationStatus));
-            OnPropertyChanged(nameof(SqliteBackupFromPostgresStatus));
-            OnPropertyChanged(nameof(PostgresResetStatus));
-            OnPropertyChanged(nameof(PostgresNetworkAccessStatus));
-            OnPropertyChanged(nameof(SecondPcDatabaseAccessStatus));
-            OnPropertyChanged(nameof(ConnectedClientsStatus));
             OnPropertyChanged(nameof(TelegramBotStatus));
             OnPropertyChanged(nameof(TelegramPairingExpiryText));
-            RefreshConnectedClients();
-        }
-
-        private async System.Threading.Tasks.Task TestPostgresConnectionAsync()
-        {
-            if (!int.TryParse(PostgresPort, out var port))
-            {
-                PostgresTestStatus = Res("SettingsPostgresPortMustBeNumber");
-                return;
-            }
-
-            SavePostgresLoginSettings();
-            IsPostgresTesting = true;
-            CommandManager.InvalidateRequerySuggested();
-            PostgresTestStatus = string.Format(Res("SettingsPostgresCheckingFmt"), ActiveDatabaseRuntimeDisplay);
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(10));
-                var result = await _postgresConnectionTestService.TestAsync(
-                    new PostgresConnectionTestRequest
-                    {
-                        Host = PostgresHost,
-                        Port = port,
-                        Database = PostgresDatabase,
-                        Username = PostgresUsername,
-                        Password = PostgresPassword,
-                        TimeoutSeconds = 5
-                    },
-                    cts.Token);
-
-                PostgresTestStatus = result.Success
-                    ? string.Format(
-                        Res("SettingsPostgresConnectedFmt"),
-                        result.ServerVersion,
-                        result.Database,
-                        result.DatabaseExists ? Res("SettingsExists") : Res("SettingsNotFound"),
-                        result.CanCreateDatabase ? Res("SettingsYes") : Res("SettingsNo"),
-                        ActiveDatabaseRuntimeDisplay)
-                    : string.Format(Res("SettingsPostgresConnectFailedFmt"), result.ErrorMessage, ActiveDatabaseRuntimeDisplay);
-            }
-            finally
-            {
-                IsPostgresTesting = false;
-                CommandManager.InvalidateRequerySuggested();
-            }
-        }
-
-        private void LoadPostgresLoginSettings()
-        {
-            var settings = _appSettingsService.Settings;
-            if (string.Equals(settings.DatabaseStorageMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
-                && !DatabaseStorageModes.PostgresRuntimeStorageEnabled)
-            {
-                settings.DatabaseStorageMode = DatabaseStorageModes.Sqlite;
-                settings.PostgresEnabledAtUtc = string.Empty;
-                _appSettingsService.SaveSettings();
-                _postgresModeStatus = Res("SettingsPostgresModeRollbackNotReady");
-            }
-
-            _postgresHost = string.IsNullOrWhiteSpace(settings.PostgresHost) ? "localhost" : settings.PostgresHost;
-            _postgresPort = settings.PostgresPort <= 0 ? "5432" : settings.PostgresPort.ToString();
-            _postgresDatabase = string.IsNullOrWhiteSpace(settings.PostgresDatabase) ? "agency_db" : settings.PostgresDatabase;
-            _postgresUsername = string.IsNullOrWhiteSpace(settings.PostgresUsername) ? "postgres" : settings.PostgresUsername;
-            _postgresPassword = LocalSecretProtection.Unprotect(settings.EncryptedPostgresPassword);
-            _postgresDataDirectoryPath = settings.PostgresDataDirectoryPath ?? string.Empty;
-
-            if (!string.IsNullOrWhiteSpace(settings.PostgresMigrationCompletedAtUtc))
-                _postgresMigrationStatus = string.Format(Res("SettingsMigrationAlreadyCompletedBlockedFmt"), settings.PostgresMigrationCompletedAtUtc);
-
-            _postgresTestStatus = string.Format(Res("SettingsPostgresNotCheckedFmt"), ActiveDatabaseRuntimeDisplay);
-            _sqliteBackupFromPostgresStatus = string.IsNullOrWhiteSpace(settings.LastSqliteBackupFromPostgresAtUtc)
-                ? Res("SettingsSqliteBackupNever")
-                : string.Format(Res("SettingsSqliteBackupLastFmt"), settings.LastSqliteBackupFromPostgresAtUtc);
-            _postgresResetStatus = Res("SettingsPostgresResetNotInWindow");
-            _postgresNetworkAccessStatus = _postgresNetworkAccessService.IsRunningAsAdministrator()
-                ? Res("SettingsPostgresNetworkReady")
-                : Res("SettingsPostgresNetworkAdminRequired");
-        }
-
-        private void SavePostgresLoginSettings()
-        {
-            var settings = _appSettingsService.Settings;
-            settings.PostgresHost = string.IsNullOrWhiteSpace(PostgresHost) ? "localhost" : PostgresHost.Trim();
-            settings.PostgresDatabase = string.IsNullOrWhiteSpace(PostgresDatabase) ? "agency_db" : PostgresDatabase.Trim();
-            settings.PostgresUsername = string.IsNullOrWhiteSpace(PostgresUsername) ? "postgres" : PostgresUsername.Trim();
-            settings.PostgresPort = int.TryParse(PostgresPort, out var port)
-                ? Math.Clamp(port, 1, 65535)
-                : 5432;
-            settings.EncryptedPostgresPassword = LocalSecretProtection.Protect(PostgresPassword);
-            _appSettingsService.SaveSettings();
-        }
-
-        private void SavePostgresDataDirectoryPath()
-        {
-            _appSettingsService.Settings.PostgresDataDirectoryPath = PostgresDataDirectoryPath;
-            _appSettingsService.SaveSettings();
-        }
-
-        private static string BuildPostgresConnectionString(
-            string? host,
-            int port,
-            string? databaseName,
-            string? username,
-            string? password,
-            bool includePassword)
-        {
-            return PostgresConnectionFactory.BuildConnectionString(
-                host,
-                port,
-                databaseName,
-                username,
-                password,
-                new PostgresConnectionStringOptions
-                {
-                    ConnectionTimeoutSeconds = PostgresConnectionFactory.DefaultConnectionTimeoutSeconds,
-                    CommandTimeoutSeconds = PostgresConnectionFactory.DefaultConnectionTimeoutSeconds,
-                    Pooling = true,
-                    IncludePassword = includePassword,
-                    UseDefaultUsernameWhenEmpty = false
-                });
-        }
-
-        private static string ResolvePostgresDataDirectorySelection(string selectedPath)
-        {
-            if (PostgresNetworkAccessService.IsValidPostgresDataDirectory(selectedPath))
-                return selectedPath;
-
-            var nestedDataPath = System.IO.Path.Combine(selectedPath, "data");
-            return PostgresNetworkAccessService.IsValidPostgresDataDirectory(nestedDataPath)
-                ? nestedDataPath
-                : selectedPath;
-        }
-
-        private void UseSqliteStorageMode()
-        {
-            _appSettingsService.Settings.DatabaseStorageMode = DatabaseStorageModes.Sqlite;
-            _appSettingsService.Settings.PostgresEnabledAtUtc = string.Empty;
-            _appSettingsService.SaveSettings();
-            PostgresModeStatus = Res("SettingsSqliteModeSelectedRestart");
-            RaiseDatabaseModePropertiesChanged();
-        }
-
-        private void EnablePostgresStorageMode()
-        {
-            if (!CanEnablePostgresStorageMode)
-            {
-                PostgresModeStatus = Res("SettingsPostgresEnableNeedsMigration");
-                RaiseDatabaseModePropertiesChanged();
-                return;
-            }
-
-            SavePostgresLoginSettings();
-            _appSettingsService.Settings.DatabaseStorageMode = DatabaseStorageModes.Postgres;
-            _appSettingsService.Settings.PostgresEnabledAtUtc = DateTime.UtcNow.ToString("O");
-            _appSettingsService.SaveSettings();
-            PostgresModeStatus = Res("SettingsPostgresSelectedRestart");
-            RaiseDatabaseModePropertiesChanged();
-        }
-
-        private void RaiseDatabaseModePropertiesChanged()
-        {
-            OnPropertyChanged(nameof(DatabaseStorageModeDisplay));
-            OnPropertyChanged(nameof(ActiveDatabaseRuntimeDisplay));
-            OnPropertyChanged(nameof(ActiveDatabaseRuntimeDetail));
-            OnPropertyChanged(nameof(CurrentDatabaseStorageMode));
-            OnPropertyChanged(nameof(IsSqliteStorageMode));
-            OnPropertyChanged(nameof(IsPostgresStorageMode));
-            OnPropertyChanged(nameof(HasDatabaseModeRestartPending));
-            OnPropertyChanged(nameof(CanEnablePostgresStorageMode));
-            OnPropertyChanged(nameof(IsPostgresMigrationCompleted));
-            OnPropertyChanged(nameof(CanRunPostgresMigration));
-            OnPropertyChanged(nameof(CanAttachExistingPostgresDatabase));
-            OnPropertyChanged(nameof(CanReplacePostgresFromSqlite));
-            OnPropertyChanged(nameof(PostgresMigrationActionText));
-            OnPropertyChanged(nameof(ReplacePostgresFromSqliteActionText));
-            OnPropertyChanged(nameof(PostgresModeStatus));
-            CommandManager.InvalidateRequerySuggested();
-        }
-
-        private void RestartApplication()
-        {
-            if (!_workspaceSwitchService.TryRestartApplication(out var error))
-            {
-                PostgresModeStatus = error;
-                RaiseDatabaseModePropertiesChanged();
-            }
         }
 
         private void RefreshWorkspaces()
@@ -2645,631 +1949,9 @@ namespace Win11DesktopApp.ViewModels
             _pendingDiscardUnsavedSalary = false;
         }
 
-        private void RaiseMigrationActionPropertiesChanged()
-        {
-            OnPropertyChanged(nameof(CanRunPostgresMigration));
-            OnPropertyChanged(nameof(CanAttachExistingPostgresDatabase));
-            OnPropertyChanged(nameof(CanReplacePostgresFromSqlite));
-            OnPropertyChanged(nameof(PostgresMigrationActionText));
-            OnPropertyChanged(nameof(ReplacePostgresFromSqliteActionText));
-            OnPropertyChanged(nameof(CanCreateSqliteBackupFromPostgres));
-            OnPropertyChanged(nameof(CanResetPostgresDatabase));
-            OnPropertyChanged(nameof(PostgresResetHint));
-            OnPropertyChanged(nameof(CanConfigurePostgresTailscaleAccess));
-            OnPropertyChanged(nameof(CanConfigurePostgresLanAccess));
-            OnPropertyChanged(nameof(PostgresTailscaleIpDisplay));
-            OnPropertyChanged(nameof(PostgresLanIpDisplay));
-            CommandManager.InvalidateRequerySuggested();
-        }
-
-        private void RaiseSecondPcDatabaseAccessPropertiesChanged()
-        {
-            OnPropertyChanged(nameof(SecondPcDatabaseServerDisplay));
-            OnPropertyChanged(nameof(SecondPcLocalServerDisplay));
-            OnPropertyChanged(nameof(SecondPcTailscaleServerDisplay));
-            OnPropertyChanged(nameof(SecondPcLanServerDisplay));
-            OnPropertyChanged(nameof(SecondPcDatabaseNameDisplay));
-            OnPropertyChanged(nameof(SecondPcDatabaseUserDisplay));
-            OnPropertyChanged(nameof(SecondPcSharedFolderDisplay));
-        }
-
-        private void CopySecondPcDatabaseAccess()
-        {
-            try
-            {
-                var text = BuildSecondPcDatabaseAccessText();
-                Clipboard.SetText(text);
-                SecondPcDatabaseAccessStatus = Res("SettingsSecondPcAccessCopied");
-            }
-            catch (Exception ex)
-            {
-                SecondPcDatabaseAccessStatus = Res("SettingsSecondPcAccessCopyFailed");
-                LoggingService.LogWarning("Settings.CopySecondPcDatabaseAccess", ex.Message);
-            }
-        }
-
-        private void OpenNasPostgresGuide()
-        {
-            try
-            {
-                var window = new NasPostgresGuideWindow
-                {
-                    Owner = Application.Current?.MainWindow
-                };
-                window.ShowDialog();
-            }
-            catch (Exception ex)
-            {
-                LoggingService.LogWarning("Settings.OpenNasPostgresGuide", ex.Message);
-                AppMessageBox.Show(Res("SettingsNasPostgresGuideOpenFailed"), Res("TitleError"), MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
-        }
-
-        private void RefreshConnectedClients()
-        {
-            ConnectedClients.Clear();
-
-            if (!_connectedClientsService.IsAvailable)
-            {
-                ConnectedClientsStatus = Res("SettingsConnectedClientsOnlyPostgres");
-                OnPropertyChanged(nameof(HasConnectedClients));
-                return;
-            }
-
-            try
-            {
-                _connectedClientsService.RefreshNow();
-                var nowUtc = DateTime.UtcNow;
-                var clients = _connectedClientsService.GetClients()
-                    .Select(client =>
-                    {
-                        var isOnline = client.ClosedAtUtc == null
-                            && nowUtc - client.LastSeenAtUtc.ToUniversalTime() <= TimeSpan.FromMinutes(3);
-
-                        return new ConnectedClientViewItem
-                        {
-                            MachineName = client.MachineName,
-                            WindowsUser = client.WindowsUser,
-                            UserDisplayName = string.IsNullOrWhiteSpace(client.ProfileName)
-                                ? client.WindowsUser
-                                : client.ProfileName,
-                            IpAddress = client.IpAddress,
-                            AppVersion = client.AppVersion,
-                            RootFolderPath = client.RootFolderPath,
-                            StartedDisplay = FormatLocalDateTime(client.StartedAtUtc),
-                            LastSeenDisplay = FormatLastSeen(client.LastSeenAtUtc, nowUtc),
-                            StatusDisplay = isOnline ? Res("SettingsClientOnline") : Res("SettingsClientOffline"),
-                            IsOnline = isOnline
-                        };
-                    })
-                    .OrderByDescending(client => client.IsOnline)
-                    .ThenBy(client => client.MachineName, StringComparer.CurrentCultureIgnoreCase)
-                    .ToList();
-
-                foreach (var client in clients)
-                    ConnectedClients.Add(client);
-
-                var onlineCount = clients.Count(client => client.IsOnline);
-                ConnectedClientsStatus = clients.Count == 0
-                    ? Res("SettingsConnectedClientsEmpty")
-                    : string.Format(Res("SettingsConnectedClientsSummaryFmt"), clients.Count, onlineCount, DateTime.Now);
-            }
-            catch (Exception ex)
-            {
-                ConnectedClientsStatus = Res("SettingsConnectedClientsReadFailed");
-                LoggingService.LogWarning("Settings.RefreshConnectedClients", ex.Message);
-            }
-            finally
-            {
-                OnPropertyChanged(nameof(HasConnectedClients));
-            }
-        }
-
-        private async System.Threading.Tasks.Task CreateSqliteBackupFromPostgresAsync()
-        {
-            if (!CanCreateSqliteBackupFromPostgres)
-            {
-                SqliteBackupFromPostgresStatus = Res("SettingsSqliteBackupOnlyPostgres");
-                return;
-            }
-
-            IsCreatingSqliteBackupFromPostgres = true;
-            SqliteBackupFromPostgresStatus = Res("SettingsSqliteBackupStarting");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-                var progress = new Progress<string>(message => SqliteBackupFromPostgresStatus = message);
-                var result = await _postgresToSqliteBackupService.CreateBackupAsync(progress, cts.Token);
-                SqliteBackupFromPostgresStatus = result.ToDisplayMessage();
-
-                if (result.Success)
-                {
-                    _appSettingsService.Settings.LastSqliteBackupFromPostgresAtUtc = DateTime.UtcNow.ToString("O");
-                    _appSettingsService.SaveSettings();
-                }
-            }
-            finally
-            {
-                IsCreatingSqliteBackupFromPostgres = false;
-            }
-        }
-
-        private async System.Threading.Tasks.Task ResetPostgresDatabaseAsync()
-        {
-            if (!CanResetPostgresDatabase)
-            {
-                PostgresResetStatus = _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-                    ? Res("SettingsPostgresResetBlockedActive")
-                    : Res("SettingsPostgresResetUnavailable");
-                return;
-            }
-
-            var confirm = AppMessageBox.Show(
-                string.Format(Res("SettingsPostgresResetConfirmMessageFmt"), PostgresDatabase),
-                Res("SettingsPostgresResetConfirmTitle"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (confirm != MessageBoxResult.Yes)
-            {
-                PostgresResetStatus = Res("SettingsPostgresResetCancelled");
-                return;
-            }
-
-            IsResettingPostgresDatabase = true;
-            PostgresResetStatus = Res("SettingsPostgresResetDeleting");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30));
-                var result = await _postgresResetService.DropApplicationSchemasAsync(cts.Token);
-                PostgresResetStatus = result.ToDisplayMessage();
-
-                if (result.Success)
-                {
-                    var settings = _appSettingsService.Settings;
-                    settings.DatabaseStorageMode = DatabaseStorageModes.Sqlite;
-                    settings.PostgresConnectionString = string.Empty;
-                    settings.PostgresMigrationCompletedAtUtc = string.Empty;
-                    settings.PostgresEnabledAtUtc = string.Empty;
-                    settings.LastSqliteBackupFromPostgresAtUtc = string.Empty;
-                    _appSettingsService.SaveSettings();
-
-                    PostgresMigrationStatus = Res("SettingsPostgresMigrationCleared");
-                    RaiseDatabaseModePropertiesChanged();
-                }
-            }
-            finally
-            {
-                IsResettingPostgresDatabase = false;
-            }
-        }
-
-        private async System.Threading.Tasks.Task ConfigurePostgresTailscaleAccessAsync()
-        {
-            if (!_postgresNetworkAccessService.IsRunningAsAdministrator())
-            {
-                ConfirmAndRestartAsAdministrator();
-                return;
-            }
-
-            IsConfiguringPostgresNetworkAccess = true;
-            PostgresNetworkAccessStatus = Res("SettingsPostgresNetworkConfiguring");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-                var result = await _postgresNetworkAccessService.ConfigureTailscaleAccessAsync(cts.Token);
-                PostgresNetworkAccessStatus = result.Message;
-
-                if (result.Success && !string.IsNullOrWhiteSpace(result.TailscaleIp))
-                {
-                    PostgresHost = result.TailscaleIp;
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-
-                OnPropertyChanged(nameof(PostgresTailscaleIpDisplay));
-            }
-            finally
-            {
-                IsConfiguringPostgresNetworkAccess = false;
-            }
-        }
-
-        private async System.Threading.Tasks.Task ConfigurePostgresLanAccessAsync()
-        {
-            if (!_postgresNetworkAccessService.IsRunningAsAdministrator())
-            {
-                ConfirmAndRestartAsAdministrator();
-                return;
-            }
-
-            IsConfiguringPostgresNetworkAccess = true;
-            PostgresNetworkAccessStatus = Res("SettingsPostgresLanConfiguring");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(45));
-                var result = await _postgresNetworkAccessService.ConfigureLanAccessAsync(cts.Token);
-                PostgresNetworkAccessStatus = result.Message;
-
-                if (result.Success && !string.IsNullOrWhiteSpace(result.LanIp))
-                {
-                    PostgresHost = result.LanIp;
-                    RaiseSecondPcDatabaseAccessPropertiesChanged();
-                }
-
-                OnPropertyChanged(nameof(PostgresLanIpDisplay));
-            }
-            finally
-            {
-                IsConfiguringPostgresNetworkAccess = false;
-            }
-        }
-
-        private bool ConfirmAndRestartAsAdministrator()
-        {
-            var confirm = AppMessageBox.Show(
-                Res("SettingsPostgresAdminRestartConfirmMessage"),
-                Res("SettingsPostgresAdminRestartConfirmTitle"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Information);
-
-            if (confirm != MessageBoxResult.Yes)
-            {
-                PostgresNetworkAccessStatus = Res("SettingsPostgresAdminRestartCancelled");
-                return false;
-            }
-
-            RestartAsAdministrator();
-            return true;
-        }
-
-        private void RestartAsAdministrator()
-        {
-            try
-            {
-                var exePath = Environment.ProcessPath;
-                if (string.IsNullOrWhiteSpace(exePath))
-                {
-                    PostgresNetworkAccessStatus = Res("SettingsRestartPathMissing");
-                    return;
-                }
-
-                PostgresNetworkAccessStatus = Res("SettingsPostgresNetworkRestartingAsAdmin");
-                LoggingService.LogInfo("Settings.RestartAsAdministrator", "Restarting as administrator for PostgreSQL network configuration.");
-                System.Diagnostics.Process.Start(Program.CreateRestartStartInfo(exePath, runAsAdministrator: true));
-
-                Application.Current?.Shutdown();
-            }
-            catch (Exception ex)
-            {
-                LoggingService.LogWarning("Settings.RestartAsAdministrator", ex.Message);
-                PostgresNetworkAccessStatus = string.Format(Res("SettingsRestartFailedFmt"), ex.Message);
-            }
-        }
-
         private static string FormatLocalDateTime(DateTime utcDateTime)
         {
             return utcDateTime.ToUniversalTime().ToLocalTime().ToString("dd.MM.yyyy HH:mm");
-        }
-
-        private static string FormatLastSeen(DateTime lastSeenUtc, DateTime nowUtc)
-        {
-            var elapsed = nowUtc - lastSeenUtc.ToUniversalTime();
-            if (elapsed < TimeSpan.Zero)
-                elapsed = TimeSpan.Zero;
-
-            if (elapsed.TotalSeconds < 60)
-                return string.Format(Res("SettingsSecondsAgoFmt"), Math.Max(1, (int)elapsed.TotalSeconds));
-
-            if (elapsed.TotalMinutes < 60)
-                return string.Format(Res("SettingsMinutesAgoFmt"), (int)elapsed.TotalMinutes);
-
-            return FormatLocalDateTime(lastSeenUtc);
-        }
-
-        private string BuildSecondPcDatabaseAccessText()
-        {
-            var server = GetSecondPcPostgresHost();
-            var tailscaleServer = SecondPcTailscaleServerDisplay;
-            var lanServer = SecondPcLanServerDisplay;
-            var port = NormalizePostgresPort();
-            var database = SecondPcDatabaseNameDisplay;
-            var username = SecondPcDatabaseUserDisplay;
-            var password = string.IsNullOrEmpty(PostgresPassword) ? Res("SettingsPostgresPasswordPlaceholder") : PostgresPassword;
-            var rootFolder = RootFolderPath?.Trim() ?? string.Empty;
-            var sharedFolder = string.IsNullOrWhiteSpace(rootFolder)
-                ? Res("SettingsRootFolderPlaceholder")
-                : rootFolder.StartsWith(@"\\", StringComparison.Ordinal)
-                    ? rootFolder
-                    : string.Format(Res("SettingsSharedFolderNeedsSharingFmt"), rootFolder, Environment.MachineName);
-
-            return string.Join(Environment.NewLine,
-                Res("SettingsSecondPcCopyTitle"),
-                "",
-                $"{Res("SettingsSecondPcLocalServerLabel")}: localhost:{port}",
-                $"{Res("SettingsSecondPcTailscaleServerLabel")}: {tailscaleServer}",
-                $"{Res("SettingsSecondPcLanServerLabel")}: {lanServer}",
-                $"{Res("SettingsSecondPcServerLabel")}: {server}",
-                $"Port: {port}",
-                $"Database: {database}",
-                $"User: {username}",
-                $"Password: {password}",
-                "",
-                string.Format(Res("SettingsSecondPcFilesFolderFmt"), sharedFolder),
-                "",
-                Res("SettingsSecondPcMainPcNetworkHint"),
-                Res("SettingsSecondPcNetworkHint"));
-        }
-
-        private string GetSecondPcPostgresHost()
-        {
-            var host = PostgresHost?.Trim();
-            if (string.IsNullOrWhiteSpace(host)
-                || string.Equals(host, "localhost", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(host, "127.0.0.1", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(host, "::1", StringComparison.OrdinalIgnoreCase))
-            {
-                return GetLocalNetworkIpAddress();
-            }
-
-            return host;
-        }
-
-        private int NormalizePostgresPort()
-        {
-            return int.TryParse(PostgresPort, out var port)
-                ? Math.Clamp(port, 1, 65535)
-                : 5432;
-        }
-
-        private string BuildPostgresModeStatus()
-        {
-            if (!DatabaseStorageModes.PostgresRuntimeStorageEnabled)
-            {
-                return Res("SettingsPostgresRuntimeDisabledMode");
-            }
-
-            if (IsPostgresStorageMode)
-                return Res("SettingsPostgresModeSelectedHint");
-
-            return CanEnablePostgresStorageMode
-                ? Res("SettingsMigrationReadyModeHint")
-                : Res("SettingsSqliteModeMigrationNeeded");
-        }
-
-        private async System.Threading.Tasks.Task RunPostgresMigrationAsync()
-        {
-            if (IsPostgresMigrationCompleted)
-            {
-                PostgresMigrationStatus = string.Format(Res("SettingsMigrationAlreadyCompletedSafeFmt"), _appSettingsService.Settings.PostgresMigrationCompletedAtUtc);
-                RaiseDatabaseModePropertiesChanged();
-                return;
-            }
-
-            if (!int.TryParse(PostgresPort, out var port))
-            {
-                PostgresMigrationStatus = Res("SettingsPostgresPortMustBeNumber");
-                return;
-            }
-
-            if (string.Equals(PostgresDatabase?.Trim(), "postgres", StringComparison.OrdinalIgnoreCase))
-            {
-                PostgresMigrationStatus = Res("SettingsPostgresReservedDbMigration");
-                return;
-            }
-
-            SavePostgresLoginSettings();
-            IsPostgresMigrating = true;
-            CommandManager.InvalidateRequerySuggested();
-            PostgresMigrationStatus = Res("SettingsMigrationStarting");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-                var progress = new Progress<string>(message => PostgresMigrationStatus = message);
-                var result = await _postgresMigrationService.MigrateAsync(
-                    new PostgresMigrationRequest
-                    {
-                        Host = PostgresHost,
-                        Port = port,
-                        Database = PostgresDatabase ?? "agency_db",
-                        Username = PostgresUsername,
-                        Password = PostgresPassword,
-                        TimeoutSeconds = 10
-                    },
-                    progress,
-                    cts.Token);
-
-                PostgresMigrationStatus = string.Format(Res("SettingsMigrationResultBlockedFmt"), result.ToDisplayMessage(), ActiveDatabaseRuntimeDisplay);
-                RaiseDatabaseModePropertiesChanged();
-            }
-            finally
-            {
-                IsPostgresMigrating = false;
-                CommandManager.InvalidateRequerySuggested();
-            }
-        }
-
-        private async System.Threading.Tasks.Task AttachExistingPostgresDatabaseAsync()
-        {
-            if (!int.TryParse(PostgresPort, out var port))
-            {
-                PostgresMigrationStatus = Res("SettingsPostgresPortMustBeNumber");
-                return;
-            }
-
-            var databaseName = string.IsNullOrWhiteSpace(PostgresDatabase)
-                ? "agency_db"
-                : PostgresDatabase.Trim();
-
-            SavePostgresLoginSettings();
-            IsPostgresTesting = true;
-            CommandManager.InvalidateRequerySuggested();
-            PostgresMigrationStatus = Res("SettingsAttachExistingPgChecking");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
-                await using var connection = new NpgsqlConnection(BuildPostgresConnectionString(
-                    PostgresHost,
-                    port,
-                    databaseName,
-                    PostgresUsername,
-                    PostgresPassword,
-                    includePassword: true));
-                await connection.OpenAsync(cts.Token);
-
-                var missingObjects = await GetMissingPostgresApplicationObjectsAsync(connection, cts.Token);
-                if (missingObjects.Count > 0)
-                {
-                    PostgresMigrationStatus = string.Format(
-                        Res("SettingsAttachExistingPgMissingSchemaFmt"),
-                        string.Join(", ", missingObjects));
-                    RaiseDatabaseModePropertiesChanged();
-                    return;
-                }
-
-                var now = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
-                var settings = _appSettingsService.Settings;
-                settings.PostgresConnectionString = BuildPostgresConnectionString(
-                    PostgresHost,
-                    port,
-                    databaseName,
-                    PostgresUsername,
-                    null,
-                    includePassword: false);
-                settings.PostgresHost = string.IsNullOrWhiteSpace(PostgresHost) ? "localhost" : PostgresHost.Trim();
-                settings.PostgresPort = Math.Clamp(port, 1, 65535);
-                settings.PostgresDatabase = databaseName;
-                settings.PostgresUsername = PostgresUsername?.Trim() ?? string.Empty;
-                settings.EncryptedPostgresPassword = LocalSecretProtection.Protect(PostgresPassword);
-                settings.PostgresMigrationCompletedAtUtc = now;
-                settings.DatabaseStorageMode = DatabaseStorageModes.Postgres;
-                settings.PostgresEnabledAtUtc = now;
-                _appSettingsService.SaveSettings();
-
-                PostgresMigrationStatus = string.Format(Res("SettingsAttachExistingPgSuccessFmt"), databaseName);
-                PostgresModeStatus = Res("SettingsPostgresSelectedRestart");
-                RaiseDatabaseModePropertiesChanged();
-            }
-            catch (OperationCanceledException)
-            {
-                PostgresMigrationStatus = Res("SettingsAttachExistingPgTimeout");
-            }
-            catch (Exception ex)
-            {
-                LoggingService.LogWarning("Settings.AttachExistingPostgresDatabase", ex.Message);
-                PostgresMigrationStatus = string.Format(
-                    Res("SettingsAttachExistingPgFailedFmt"),
-                    PostgresErrorMessageService.ToUserMessage(ex));
-            }
-            finally
-            {
-                IsPostgresTesting = false;
-                CommandManager.InvalidateRequerySuggested();
-            }
-        }
-
-        private static async System.Threading.Tasks.Task<List<string>> GetMissingPostgresApplicationObjectsAsync(
-            NpgsqlConnection connection,
-            CancellationToken cancellationToken)
-        {
-            var requiredObjects = new[]
-            {
-                "core.schema_version",
-                "core.app_database",
-                "app.schema_version",
-                "app.migration_journal",
-                "app.employee_index",
-                "salary.salary_entries"
-            };
-
-            var missingObjects = new List<string>();
-            await using var command = connection.CreateCommand();
-            command.CommandText = "SELECT to_regclass(@object_name)::text;";
-            var parameter = command.Parameters.Add("object_name", NpgsqlTypes.NpgsqlDbType.Text);
-
-            foreach (var objectName in requiredObjects)
-            {
-                parameter.Value = objectName;
-                var value = await command.ExecuteScalarAsync(cancellationToken).ConfigureAwait(false);
-                if (value == null || value == DBNull.Value || string.IsNullOrWhiteSpace(value.ToString()))
-                    missingObjects.Add(objectName);
-            }
-
-            return missingObjects;
-        }
-
-        private async System.Threading.Tasks.Task ReplacePostgresFromSqliteAsync()
-        {
-            if (!CanReplacePostgresFromSqlite)
-            {
-                PostgresMigrationStatus = _appDataStorageFactory.IsPostgresRuntimeActiveAtStartup
-                    ? Res("SettingsReplaceBlockedActive")
-                    : Res("SettingsReplaceUnavailable");
-                RaiseDatabaseModePropertiesChanged();
-                return;
-            }
-
-            var confirm = AppMessageBox.Show(
-                string.Format(Res("SettingsReplaceConfirmMessageFmt"), PostgresDatabase),
-                Res("SettingsReplaceConfirmTitle"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Warning);
-
-            if (confirm != MessageBoxResult.Yes)
-            {
-                PostgresMigrationStatus = Res("SettingsReplaceCancelled");
-                return;
-            }
-
-            if (!int.TryParse(PostgresPort, out var port))
-            {
-                PostgresMigrationStatus = Res("SettingsPostgresPortMustBeNumber");
-                return;
-            }
-
-            if (string.Equals(PostgresDatabase?.Trim(), "postgres", StringComparison.OrdinalIgnoreCase))
-            {
-                PostgresMigrationStatus = Res("SettingsPostgresReservedDbReplace");
-                return;
-            }
-
-            SavePostgresLoginSettings();
-            IsPostgresMigrating = true;
-            CommandManager.InvalidateRequerySuggested();
-            PostgresMigrationStatus = Res("SettingsReplaceStarting");
-
-            try
-            {
-                using var cts = new CancellationTokenSource(TimeSpan.FromMinutes(10));
-                var progress = new Progress<string>(message => PostgresMigrationStatus = Res("SettingsReplaceProgressPrefix") + message);
-                var result = await _postgresMigrationService.MigrateAsync(
-                    new PostgresMigrationRequest
-                    {
-                        Host = PostgresHost,
-                        Port = port,
-                        Database = PostgresDatabase ?? "agency_db",
-                        Username = PostgresUsername,
-                        Password = PostgresPassword,
-                        TimeoutSeconds = 10
-                    },
-                    progress,
-                    cts.Token);
-
-                PostgresMigrationStatus = result.Success
-                    ? result.ToDisplayMessage() + " " + Res("SettingsReplaceSuccessSuffix")
-                    : result.ToDisplayMessage();
-                RaiseDatabaseModePropertiesChanged();
-            }
-            finally
-            {
-                IsPostgresMigrating = false;
-                CommandManager.InvalidateRequerySuggested();
-            }
         }
 
         private static string NormalizeAccessPlan(string? plan)
@@ -3818,11 +2500,13 @@ namespace Win11DesktopApp.ViewModels
             OnPropertyChanged(nameof(IsBusinessUserSessionActive));
             OnPropertyChanged(nameof(IsMemberSettingsSession));
             OnPropertyChanged(nameof(CanShowOwnerSettingsSections));
+            OnPropertyChanged(nameof(CanShowServersSettingsTab));
             OnPropertyChanged(nameof(CanShowUsersSettingsTab));
             OnPropertyChanged(nameof(CanShowUsersAdminPanel));
             OnPropertyChanged(nameof(CanShowMemberAccountPanel));
             OnPropertyChanged(nameof(IsMemberProgramAccountSection));
             OnPropertyChanged(nameof(IsOwnerProgramSettingsSection));
+            OnPropertyChanged(nameof(ShowFirmsVisibility));
             OnPropertyChanged(nameof(IsUsersAdminSettingsSection));
             OnPropertyChanged(nameof(CurrentBusinessUserDisplayName));
             OnPropertyChanged(nameof(CurrentBusinessUserPermissionSummary));

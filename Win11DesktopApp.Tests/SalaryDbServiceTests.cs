@@ -339,7 +339,8 @@ INSERT INTO salary_entries (
         [Fact]
         public void ParseDecimal_WhenValueIsInvalid_ShouldLogWarning_AndReturnZero()
         {
-            LoggingService.Initialize(_testRootPath);
+            // Not in the folder of this test: it is deleted, and then every line written by the other tests waits and tries again.
+            LoggingService.Initialize(Path.Combine(Path.GetTempPath(), "AgencyContractorTestLogs"));
             var parseMethod = typeof(SalaryDbService).GetMethod("ParseDecimal", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(parseMethod);
 
@@ -753,6 +754,9 @@ INSERT INTO salary_entries (
 
         public void Dispose()
         {
+            // The log is one for all tests. Left in a deleted folder, it makes every later record wait and try again.
+            if (LoggingService.GetLogPath().StartsWith(_testRootPath, StringComparison.OrdinalIgnoreCase))
+                typeof(LoggingService).GetField("_logPath", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, null);
             try { Directory.Delete(_testRootPath, true); } catch { }
         }
     }

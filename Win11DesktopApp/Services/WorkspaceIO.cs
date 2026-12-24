@@ -18,6 +18,9 @@ namespace Win11DesktopApp.Services
     /// <summary>Somebody else saved the file after this program had read it. Nothing was overwritten.</summary>
     public sealed class ServerChangedException(Exception? inner = null) : ServerRefusedException("ServerErrorChanged", inner);
 
+    /// <summary>The owner has not opened this to the person who is signed in.</summary>
+    public sealed class ServerNoRightException(Exception? inner = null) : ServerRefusedException("ServerErrorNoRight", inner);
+
     /// <summary>Stands in for <see cref="IO.File"/> in the whole program, see GlobalUsings.cs.</summary>
     public static class WorkspaceFile
     {

@@ -313,7 +313,7 @@ public sealed class SyncEventService
 
                 await using (var command = connection.CreateCommand())
                 {
-                    command.CommandText = "LISTEN agency_sync_events;";
+                    command.CommandText = ListenText();
                     await command.ExecuteNonQueryAsync(token).ConfigureAwait(false);
                 }
 
@@ -369,6 +369,19 @@ public sealed class SyncEventService
         return TimeSpan.FromSeconds(Math.Min(60, seconds));
     }
 
+    /// <summary>
+    /// On the server each login has its own channel, so a person hears only of the open firms. The owner also listens to the old one,
+    /// where the programs before 0.2.29 speak.
+    /// </summary>
+    private static string ListenText()
+    {
+        var channel = ServerWorkspace.Current?.NewsChannel ?? string.Empty;
+        const string old = "LISTEN agency_sync_events;";
+        return channel.Length == 0 ? old
+            : !channel.All(c => char.IsAsciiLetterOrDigit(c) || c == '_') ? throw new InvalidOperationException("A wrong channel.")
+            : $"LISTEN {channel};" + (ServerWorkspace.Person == null ? " " + old : "");
+    }
+
     private void PublishPostgres(SyncEventRecord record)
     {
         try
@@ -379,7 +392,8 @@ public sealed class SyncEventService
                 using var connection = OpenPostgresConnection();
                 connection.Open();
                 using var command = connection.CreateCommand();
-                command.CommandText = "SELECT pg_notify('agency_sync_events', @payload);";
+                command.CommandText = ServerWorkspace.Current is { NewsChannel.Length: > 0 }
+                    ? "SELECT server.tell(@payload);" : "SELECT pg_notify('agency_sync_events', @payload);";
                 command.Parameters.AddWithValue("payload", payload);
                 command.ExecuteNonQuery();
             });

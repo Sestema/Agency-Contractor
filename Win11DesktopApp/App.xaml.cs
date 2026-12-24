@@ -73,6 +73,7 @@ namespace Win11DesktopApp
         private static WebPanelHostService WebPanelHostService => GetRequiredService<WebPanelHostService>();
         private static SyncEventService SyncEventService => GetRequiredService<SyncEventService>();
         private static ConnectedClientsService ConnectedClientsService => GetRequiredService<ConnectedClientsService>();
+        private static ServerNewsService ServerNewsService => GetRequiredService<ServerNewsService>();
         private static DailySqliteBackupService DailySqliteBackupService => GetRequiredService<DailySqliteBackupService>();
 
         protected override async void OnStartup(StartupEventArgs e)
@@ -683,6 +684,13 @@ namespace Win11DesktopApp
 
             ServerWorkspace.Open(session);
             AppSettingsService.UseServerRoot(session.Root);
+            AppSettingsService.Settings.ServerFolderId = session.FolderId;
+            AppSettingsService.Settings.ServerFolderName = session.HasFolders ? session.FolderName : string.Empty;
+            if (session.MissingFolder is { } missing)
+                AppMessageBox.Show(string.Format(Res("ServerFolderMissingFmt", "{0} → {1}"), missing, session.FolderName), "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (session.WrongClock != null)
+                AppMessageBox.Show(string.Format(Res("ServerWrongClockFmt", "{0} → {1}"), DateTime.Now.ToString("dd.MM.yyyy HH:mm"), ServerWorkspace.Today.ToString("dd.MM.yyyy")),
+                    "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Warning);
             await AppSettingsService.SaveSettingsImmediate();
             session.ProblemFound += messageKey => Dispatcher.BeginInvoke(() => ShowServerProblem(session, messageKey));
             return true;
@@ -733,7 +741,14 @@ namespace Win11DesktopApp
 
             // The rest repairs, cleans or shares the folder of this PC. The server looks after its files itself.
             if (IsServerMode)
+            {
+                if (!ServerWorkspace.IsViewOnly)
+                {
+                    ConnectedClientsService.Start();
+                    ServerNewsService.Start();
+                }
                 return;
+            }
 
             RunBackgroundTask("StartupIntegrityService.BackgroundCheck", () =>
             {
@@ -994,6 +1009,9 @@ namespace Win11DesktopApp
 
                 try { SyncEventService.Stop(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.SyncEventService", ex.Message); }
+
+                try { ServerNewsService.Stop(); }
+                catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServerNewsService", ex.Message); }
 
                 try { ConnectedClientsService.Stop(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ConnectedClientsService", ex.Message); }

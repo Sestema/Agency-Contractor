@@ -1,3 +1,4 @@
+using System;
 using Microsoft.Extensions.DependencyInjection;
 using Win11DesktopApp.Services;
 
@@ -16,7 +17,7 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<AppSettingsService>(),
                 sp.GetRequiredService<PersistenceService>(),
                 sp.GetRequiredService<FolderService>(),
-                sp.GetRequiredService<EmployeeIndexDbService>(),
+                Index(sp),
                 sp.GetRequiredService<SyncEventService>(),
                 sp.GetRequiredService<FirmFinanceRenameService>(),
                 sp.GetRequiredService<VacancyService>()));
@@ -32,7 +33,7 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<TagCatalogService>(),
                 sp.GetRequiredService<FolderService>(),
                 sp.GetRequiredService<LocalDbService>(),
-                sp.GetRequiredService<EmployeeIndexDbService>(),
+                Index(sp),
                 sp.GetRequiredService<CurrentProfileService>(),
                 sp.GetRequiredService<AdminMirrorSyncService>(),
                 companyService: sp.GetRequiredService<CompanyService>(),
@@ -44,7 +45,7 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<FinanceService>(),
                 sp.GetRequiredService<ActivityLogService>(),
                 sp.GetRequiredService<LocalDbService>(),
-                sp.GetRequiredService<EmployeeIndexDbService>(),
+                Index(sp),
                 sp.GetRequiredService<AppDataStorageFactory>(),
                 sp.GetRequiredService<CompanyService>()));
             services.AddSingleton(sp => new FinanceService(
@@ -52,7 +53,7 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<SalaryDbService>(),
                 sp.GetRequiredService<LocalDbService>(),
                 sp.GetRequiredService<CompanyService>(),
-                sp.GetRequiredService<EmployeeIndexDbService>(),
+                Index(sp),
                 sp.GetRequiredService<SharedOperationLockService>(),
                 suppressStartupNotifications: true,
                 storageFactory: sp.GetRequiredService<AppDataStorageFactory>(),
@@ -78,5 +79,8 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<AppDataStorageFactory>()));
             return services;
         }
+
+        /// <summary>The list of all employees in the database is closed to a person with an own login: there the program reads the cards.</summary>
+        private static EmployeeIndexDbService? Index(IServiceProvider sp) => ServerWorkspace.Person == null ? sp.GetRequiredService<EmployeeIndexDbService>() : null;
     }
 }

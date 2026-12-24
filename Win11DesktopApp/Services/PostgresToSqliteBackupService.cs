@@ -58,6 +58,24 @@ namespace Win11DesktopApp.Services
             _storageFactory = storageFactory ?? throw new ArgumentNullException(nameof(storageFactory));
         }
 
+        private const string MovedMarker = "moved-from-postgres.txt";
+
+        /// <summary>
+        /// The last transfer: from now on the folder holds the only current data. The mark in the folder also switches
+        /// the other PCs, so they cannot write the old PostgreSQL over it.
+        /// </summary>
+        public async Task<PostgresToSqliteBackupResult> MoveToFolderAsync(string folder)
+        {
+            var result = await CreateBackupAsync().ConfigureAwait(false);
+            if (result.Success)
+                File.WriteAllText(Path.Combine(folder, "SQLite", MovedMarker), DateTime.UtcNow.ToString("O"));
+            return result;
+        }
+
+        internal static bool IsMovedToFolder(string? folder) =>
+            !string.IsNullOrWhiteSpace(folder) && !ServerWorkspace.IsServerPath(folder)
+            && System.IO.File.Exists(Path.Combine(folder, "SQLite", MovedMarker));
+
         public async Task<PostgresToSqliteBackupResult> CreateBackupAsync(
             IProgress<string>? progress = null,
             CancellationToken cancellationToken = default)

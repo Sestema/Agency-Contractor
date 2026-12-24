@@ -7,16 +7,6 @@ namespace Win11DesktopApp.DependencyInjection
     {
         public static IServiceCollection AddPostgres(this IServiceCollection services)
         {
-            services.AddSingleton<PostgresConnectionTestService>();
-            services.AddSingleton(sp => new PostgresMigrationService(
-                sp.GetRequiredService<AppSettingsService>(),
-                sp.GetRequiredService<CoreDbService>(),
-                sp.GetRequiredService<LocalDbService>(),
-                sp.GetRequiredService<SalaryDbService>(),
-                sp.GetRequiredService<EmployeeIndexDbService>(),
-                sp.GetRequiredService<AppStatisticsService>()));
-            services.AddSingleton<PostgresResetService>();
-            services.AddSingleton<PostgresNetworkAccessService>();
             services.AddSingleton(sp => new PostgresToSqliteBackupService(
                 sp.GetRequiredService<AppSettingsService>(),
                 sp.GetRequiredService<CoreDbService>(),

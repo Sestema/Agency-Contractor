@@ -600,7 +600,7 @@ namespace Win11DesktopApp.ViewModels
 
         private bool CanUndoArchive(object? parameter)
         {
-            return IsUndoEligible(parameter as ActivityLogEntry, _undoableArchiveOperationIds, DateTime.Now);
+            return ServerWorkspace.Person == null && IsUndoEligible(parameter as ActivityLogEntry, _undoableArchiveOperationIds, DateTime.Now);
         }
 
         internal static bool IsUndoEligible(ActivityLogEntry? entry, ISet<string> undoableArchiveOperationIds, DateTime now)

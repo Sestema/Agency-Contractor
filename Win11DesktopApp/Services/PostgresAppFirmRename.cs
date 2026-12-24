@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using Npgsql;
 
@@ -33,7 +34,8 @@ namespace Win11DesktopApp.Services
             using var connection = PostgresConnectionFactory.OpenConnection(settingsService);
             using var transaction = connection.BeginTransaction();
 
-            EnsureAppSchema(connection, transaction);
+            if (!ServerWorkspace.IsActive) // the server makes its tables itself and lets the program change only the rows
+                EnsureAppSchema(connection, transaction);
 
             var updated = 0;
             updated += RenameTextColumn(connection, transaction, "app.custom_salary_fields", "firm_name", oldName, newName);
@@ -87,22 +89,15 @@ namespace Win11DesktopApp.Services
         {
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
-            command.CommandText = @"
+            const string condition = "lower(company_id) = lower(@oldName) OR lower(COALESCE(company_name, '')) = lower(@oldName)";
+            command.CommandText = $@"
 UPDATE app.salary_reports
 SET company_id = @newName,
     company_name = @newName
-WHERE lower(company_id) = lower(@oldName)
-   OR lower(COALESCE(company_name, '')) = lower(@oldName);";
+WHERE ({condition})";
             command.Parameters.AddWithValue("oldName", oldName);
             command.Parameters.AddWithValue("newName", newName);
-            try
-            {
-                return command.ExecuteNonQuery();
-            }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
-            {
-                return 0;
-            }
+            return Update(command, "app.salary_reports", condition);
         }
 
         private static int RenameTextColumn(
@@ -115,20 +110,14 @@ WHERE lower(company_id) = lower(@oldName)
         {
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
+            var condition = $"lower({column}) = lower(@oldValue)";
             command.CommandText = $@"
 UPDATE {table}
 SET {column} = @newValue
-WHERE lower({column}) = lower(@oldValue);";
+WHERE ({condition})";
             command.Parameters.AddWithValue("oldValue", oldValue);
             command.Parameters.AddWithValue("newValue", newValue);
-            try
-            {
-                return command.ExecuteNonQuery();
-            }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
-            {
-                return 0;
-            }
+            return Update(command, table, condition);
         }
 
         private static int RenamePathColumn(
@@ -147,6 +136,18 @@ WHERE lower({column}) = lower(@oldValue);";
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
             // Same boundary-safe prefix remap as LocalDbService / salary rename (no LIKE).
+            var condition = $@"lower(replace(COALESCE({column}, ''), '/', '\')) = lower(@oldAbsolute)
+   OR (
+        length(replace(COALESCE({column}, ''), '/', '\')) > length(@oldAbsolute)
+        AND lower(substr(replace(COALESCE({column}, ''), '/', '\'), 1, length(@oldAbsolute))) = lower(@oldAbsolute)
+        AND substr(replace(COALESCE({column}, ''), '/', '\'), length(@oldAbsolute) + 1, 1) = '\'
+      )
+   OR lower(replace(COALESCE({column}, ''), '/', '\')) = lower(@oldRelative)
+   OR (
+        length(replace(COALESCE({column}, ''), '/', '\')) > length(@oldRelative)
+        AND lower(substr(replace(COALESCE({column}, ''), '/', '\'), 1, length(@oldRelative))) = lower(@oldRelative)
+        AND substr(replace(COALESCE({column}, ''), '/', '\'), length(@oldRelative) + 1, 1) = '\'
+      )";
             command.CommandText = $@"
 UPDATE {table}
 SET {column} = CASE
@@ -166,31 +167,61 @@ SET {column} = CASE
     THEN @newRelative || substr(replace(COALESCE({column}, ''), '/', '\'), length(@oldRelative) + 1)
     ELSE {column}
 END
-WHERE lower(replace(COALESCE({column}, ''), '/', '\')) = lower(@oldAbsolute)
-   OR (
-        length(replace(COALESCE({column}, ''), '/', '\')) > length(@oldAbsolute)
-        AND lower(substr(replace(COALESCE({column}, ''), '/', '\'), 1, length(@oldAbsolute))) = lower(@oldAbsolute)
-        AND substr(replace(COALESCE({column}, ''), '/', '\'), length(@oldAbsolute) + 1, 1) = '\'
-      )
-   OR lower(replace(COALESCE({column}, ''), '/', '\')) = lower(@oldRelative)
-   OR (
-        length(replace(COALESCE({column}, ''), '/', '\')) > length(@oldRelative)
-        AND lower(substr(replace(COALESCE({column}, ''), '/', '\'), 1, length(@oldRelative))) = lower(@oldRelative)
-        AND substr(replace(COALESCE({column}, ''), '/', '\'), length(@oldRelative) + 1, 1) = '\'
-      );";
+WHERE ({condition})";
             command.Parameters.AddWithValue("oldAbsolute", oldAbsolute ?? string.Empty);
             command.Parameters.AddWithValue("newAbsolute", newAbsolute ?? string.Empty);
             command.Parameters.AddWithValue("oldRelative", oldRelative ?? string.Empty);
             command.Parameters.AddWithValue("newRelative", newRelative ?? string.Empty);
+            return Update(command, table, condition);
+        }
+
+        /// <summary>
+        /// Changes the rows. A row that is already there under the new name stays as it is, like in the folder mode,
+        /// and does not stop the others. After an error PostgreSQL goes on only from a savepoint.
+        /// </summary>
+        private static int Update(NpgsqlCommand command, string table, string condition)
+        {
+            var transaction = command.Transaction!;
+            transaction.Save("rename");
             try
             {
                 return command.ExecuteNonQuery();
             }
-            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable
-                                              || ex.SqlState == PostgresErrorCodes.UndefinedColumn)
+            catch (PostgresException ex) when (ex.SqlState is PostgresErrorCodes.UndefinedTable or PostgresErrorCodes.UndefinedColumn)
             {
+                transaction.Rollback("rename");
                 return 0;
             }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                transaction.Rollback("rename");
+            }
+
+            var update = command.CommandText;
+            command.CommandText = $"SELECT ctid::text FROM {table} WHERE ({condition})";
+            var rows = new List<string>();
+            using (var reader = command.ExecuteReader())
+                while (reader.Read())
+                    rows.Add(reader.GetString(0));
+
+            command.CommandText = update + " AND ctid = @row::tid";
+            var place = command.Parameters.Add("row", NpgsqlTypes.NpgsqlDbType.Text);
+            var updated = 0;
+            foreach (var row in rows)
+            {
+                place.Value = row;
+                transaction.Save("rename");
+                try
+                {
+                    updated += command.ExecuteNonQuery();
+                }
+                catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+                {
+                    transaction.Rollback("rename");
+                }
+            }
+            LoggingService.LogWarning("PostgresAppFirmRename", $"{table}: {rows.Count - updated} row(s) are already there under the new name.");
+            return updated;
         }
 
         private static string NormalizeFolder(string folder)

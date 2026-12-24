@@ -3019,6 +3019,12 @@ namespace Win11DesktopApp.Services
 
         public async Task<RestoreEmployeeResult> RestoreFromArchive(string archiveEmployeeFolder, string newFirmName, string newStartDate, string newContractSignDate, string positionTag, string positionNumber, string workAddressTag)
         {
+            if (ServerWorkspace.Current is { Person: not null } session)
+            {
+                var place = await MoveOnServerAsync(session, archiveEmployeeFolder, (client, card) =>
+                    client.RestoreAsync(card.UniqueId, newFirmName, positionTag, positionNumber, workAddressTag, newStartDate, newContractSignDate));
+                return new RestoreEmployeeResult { RestoredFolder = place };
+            }
             try
             {
                 // Read the archive copy before it is moved, so a wrong transfer can be put back later.
@@ -3087,7 +3093,7 @@ namespace Win11DesktopApp.Services
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(operationId))
+                if (string.IsNullOrWhiteSpace(operationId) || ServerWorkspace.Person != null) // a person takes people back in the archive itself
                     return new UndoArchiveResult();
 
                 ArchiveLogEntry? target;
@@ -3185,6 +3191,8 @@ namespace Win11DesktopApp.Services
 
         private void WriteTransferSnapshot(TransferSnapshot snapshot)
         {
+            if (ServerWorkspace.IsActive) // a transfer is undone only in the folder mode, and the server has no "backups" folder
+                return;
             try
             {
                 if (string.IsNullOrWhiteSpace(snapshot.ArchivedJson) || string.IsNullOrWhiteSpace(snapshot.OriginalFirm))
@@ -3523,8 +3531,33 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>
+        /// A person with an own login does not see everything in the folder, so the server moves it and writes the history. Empty when it did not work.
+        /// </summary>
+        private async Task<string> MoveOnServerAsync(ServerSession session, string folder, Func<AgencyServerClient, EmployeeData, Task<string>> move)
+        {
+            try
+            {
+                if (LoadEmployeeData(folder) is not { } card)
+                    return string.Empty;
+                var place = await move(session.Client, card);
+                await session.Files.RefreshAsync();
+                InvalidateEmployeeListCache();
+                return Path.Combine(session.Root, place.Replace('/', '\\'));
+            }
+            catch (AgencyServerException ex)
+            {
+                LoggingService.LogWarning("EmployeeService.MoveOnServer", ex.MessageKey);
+                NotifyOperationFailure(Res(ex.MessageKey));
+                return string.Empty;
+            }
+        }
+
         public async Task<ArchiveEmployeeResult> ArchiveEmployee(string employeeFolder, string firmName, string endDate)
         {
+            if (ServerWorkspace.Current is { Person: not null } session)
+                return new ArchiveEmployeeResult { ArchiveFolder = await MoveOnServerAsync(session, employeeFolder, (client, card) => client.ArchiveAsync(card.UniqueId, firmName, card.StartDate, endDate)) };
+
             string jsonPath = string.Empty;
             string? originalJson = null;
             string destFolder = string.Empty;
@@ -3707,6 +3740,11 @@ namespace Win11DesktopApp.Services
 
         public async Task<ArchiveEmployeeResult> ArchiveEmployeeFromPathAsync(string sourceEmployeeFolder, string firmName, string endDate)
         {
+            if (ServerWorkspace.Person != null)
+            {
+                NotifyOperationFailure(Res("ServerPersonOwnerOnly")); // first back to the firm, then into the archive
+                return new ArchiveEmployeeResult();
+            }
             string jsonPath = string.Empty;
             string? originalJson = null;
             string destFolder = string.Empty;

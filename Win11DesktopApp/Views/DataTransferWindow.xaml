@@ -16,7 +16,8 @@
         </Grid.RowDefinitions>
 
         <TextBlock Text="{Binding RouteText}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
-                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,14"/>
+                   Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,14" ToolTip="{Binding RouteText}"
+                   Visibility="{Binding RouteText, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
 
         <Border Grid.Row="1" Margin="0,0,0,14" CornerRadius="8" Padding="14,10" BorderThickness="1"
                 Background="{DynamicResource WarningChipBackgroundBrush}" BorderBrush="{DynamicResource WarningChipBorderBrush}"
@@ -31,16 +32,99 @@
             <ProgressBar Height="6" Width="460" Maximum="100" Value="{Binding ProgressValue, Mode=OneWay}" IsIndeterminate="{Binding IsProgressUnknown}"/>
         </StackPanel>
 
-        <DockPanel Grid.Row="2">
-            <DockPanel.Style>
-                <Style TargetType="DockPanel">
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding IsWorking}" Value="True">
-                            <Setter Property="Visibility" Value="Collapsed"/>
-                        </DataTrigger>
-                    </Style.Triggers>
+        <Grid Grid.Row="2" DataContext="{Binding Choice}"
+              Visibility="{Binding DataContext.IsChoosing, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}">
+            <Grid.Resources>
+                <Style x:Key="SideTitle" TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Margin" Value="0,0,0,6"/>
+                    <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
                 </Style>
-            </DockPanel.Style>
+                <DataTemplate x:Key="ServerSide">
+                    <StackPanel>
+                        <TextBlock Text="{Binding ServerHeader}" Style="{StaticResource SideTitle}"/>
+                        <Border CornerRadius="10" BorderThickness="1" Padding="16,12"
+                                Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+                            <DockPanel>
+                                <TextBlock Text="&#xE968;" FontFamily="{DynamicResource IconFont}" FontSize="20" Margin="0,0,14,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ServerName}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <TextBlock Text="{Binding ServerDetails}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </StackPanel>
+                </DataTemplate>
+            </Grid.Resources>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ServerSide}" Focusable="False" Margin="0,0,0,16"
+                            Visibility="{Binding ToFolder, Converter={StaticResource BoolToVis}}"/>
+
+            <TextBlock Grid.Row="1" Text="{Binding FolderHeader}" Style="{StaticResource SideTitle}"/>
+            <Border Grid.Row="2" CornerRadius="10" BorderThickness="1" Padding="16,12"
+                    Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+                <DockPanel>
+                    <TextBlock Text="&#xE8B7;" FontFamily="{DynamicResource IconFont}" FontSize="20" Margin="0,0,14,0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                    <Button DockPanel.Dock="Right" Command="{Binding PickCommand}" Content="{Binding PickText}" Padding="16,8" Margin="16,0,0,0"
+                            VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding FolderName}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="{Binding Folder}" ToolTip="{Binding Folder}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}" Visibility="{Binding HasFolder, Converter={StaticResource BoolToVis}}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ContentControl Grid.Row="4" Content="{Binding}" ContentTemplate="{StaticResource ServerSide}" Focusable="False" Margin="0,16,0,0"
+                            Visibility="{Binding ToServer, Converter={StaticResource BoolToVis}}"/>
+
+            <StackPanel Grid.Row="5" Margin="0,16,0,0" AutomationProperties.LiveSetting="Polite">
+                <TextBlock Text="{DynamicResource TransferChooseHint}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}" Visibility="{Binding HasFolder, Converter={StaticResource InverseBoolToVis}}"/>
+                <DockPanel Margin="0,4" Visibility="{Binding IsGood, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,2,10,0" Foreground="{DynamicResource SuccessTextBrush}"/>
+                    <TextBlock Text="{Binding Explanation}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}"/>
+                </DockPanel>
+                <DockPanel Margin="0,4" Visibility="{Binding IsDoubtful, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,2,10,0" Foreground="{DynamicResource WarningChipForegroundBrush}"/>
+                    <TextBlock Text="{Binding Explanation}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}"/>
+                </DockPanel>
+                <DockPanel Margin="0,4" Visibility="{Binding IsRefused, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,2,10,0" Foreground="{DynamicResource ErrorTextBrush}"/>
+                    <TextBlock Text="{Binding Explanation}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}"/>
+                </DockPanel>
+                <DockPanel Margin="0,4" Visibility="{Binding PendingText, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                    <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,2,10,0" Foreground="{DynamicResource SuccessTextBrush}"/>
+                    <TextBlock Text="{Binding PendingText}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}"/>
+                </DockPanel>
+                <DockPanel Margin="0,4" Visibility="{Binding LastText, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                    <TextBlock Text="&#xE823;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,2,10,0" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                    <TextBlock Text="{Binding LastText}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" Foreground="{DynamicResource ForegroundBrush}"/>
+                </DockPanel>
+                <StackPanel Margin="0,8,0,0" Visibility="{Binding MustTypeName, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding TypeNameText}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,0,0,6"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                    <TextBox Text="{Binding TypedName, UpdateSourceTrigger=PropertyChanged}" Width="420" HorizontalAlignment="Left"
+                             AutomationProperties.Name="{Binding TypeNameText}"/>
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+
+        <DockPanel Grid.Row="2" Visibility="{Binding IsResult, Converter={StaticResource BoolToVis}}">
 
             <TextBlock DockPanel.Dock="Top" Text="{Binding Message}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap" LineHeight="21" Margin="0,0,0,14"
                        Visibility="{Binding Message, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
@@ -151,8 +235,8 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="170"/>
-                                        <ColumnDefinition Width="170"/>
+                                        <ColumnDefinition Width="210"/>
+                                        <ColumnDefinition Width="210"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Margin="0,0,12,0">
                                         <TextBlock Text="{Binding Label}" ToolTip="{Binding Label}" FontSize="{DynamicResource FS13}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource ForegroundBrush}"/>
@@ -161,13 +245,13 @@
                                     <RadioButton Grid.Column="1" IsChecked="{Binding IsFolder}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
                                         <StackPanel Margin="6,0,0,0">
                                             <TextBlock Text="{DynamicResource TransferFromFolder}" FontSize="{DynamicResource FS12}"/>
-                                            <TextBlock Text="{Binding FolderText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <TextBlock Text="{Binding FolderText}" ToolTip="{Binding FolderText}" TextTrimming="CharacterEllipsis" MaxWidth="172" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                         </StackPanel>
                                     </RadioButton>
                                     <RadioButton Grid.Column="2" IsChecked="{Binding IsServer}" VerticalContentAlignment="Center" Foreground="{DynamicResource ForegroundBrush}">
                                         <StackPanel Margin="6,0,0,0">
                                             <TextBlock Text="{DynamicResource TransferFromServer}" FontSize="{DynamicResource FS12}"/>
-                                            <TextBlock Text="{Binding ServerText}" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <TextBlock Text="{Binding ServerText}" ToolTip="{Binding ServerText}" TextTrimming="CharacterEllipsis" MaxWidth="172" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                                         </StackPanel>
                                     </RadioButton>
                                 </Grid>
@@ -285,6 +369,10 @@
                     <Binding Path="NeedsRestart" Converter="{StaticResource InverseBoolToVis}"/>
                 </Button.Visibility>
             </Button>
+            <Button Command="{Binding BackCommand}" Content="{DynamicResource TransferBack}" Padding="16,8" Margin="10,0,0,0"
+                    Style="{StaticResource HeaderGhostButton}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVis}}"/>
+            <Button Command="{Binding CompareCommand}" Content="{DynamicResource TransferCompare}" Padding="20,8" Margin="10,0,0,0" IsDefault="True"
+                    Style="{StaticResource FilledActionButton}" Visibility="{Binding IsChoosing, Converter={StaticResource BoolToVis}}"/>
             <Button Command="{Binding CompareCommand}" Content="{DynamicResource TransferCompareAgain}" Padding="16,8" Margin="10,0,0,0"
                     Style="{StaticResource HeaderGhostButton}" Visibility="{Binding IsFailed, Converter={StaticResource BoolToVis}}"/>
             <Button Command="{Binding MoveCommand}" Content="{DynamicResource TransferStart}" Padding="20,8" Margin="10,0,0,0"

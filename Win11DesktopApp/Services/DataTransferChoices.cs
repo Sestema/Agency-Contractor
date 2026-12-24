@@ -58,7 +58,9 @@ namespace Win11DesktopApp.Services
                 }
                 groups.Add(new TransferLeftover { Path = path, IsFolder = isFolder, InSource = inSource, Items = items, MovedTo = movedTo, OnlyHere = onlyHere });
             }
-            foreach (var group in groups.Where(group => group.MovedTo != null && group.OnlyHere == 0))
+            // Out of the archive nobody is brought without a question.
+            foreach (var group in groups.Where(group => group.MovedTo != null && group.OnlyHere == 0
+                && (!TransferMove.IsArchive(group.Path) || TransferMove.IsArchive(group.MovedTo))))
                 group.Keep = false; // everything is in the new folder
             return [.. groups.OrderBy(group => group.Path, StringComparer.CurrentCultureIgnoreCase)];
 
@@ -71,6 +73,104 @@ namespace Win11DesktopApp.Services
                     : (missing.FirstOrDefault(folder => here.ContainsKey($"f:{folder}/employee.json")) ?? missing[0], true);
             }
         }
+    }
+
+    /// <param name="Folder">Inside the workspace.</param>
+    internal sealed record TransferPerson(string Id, string Name, string Folder);
+
+    /// <summary>
+    /// A person who is in one folder on one side and in another folder on the other: archived, brought back or moved to
+    /// another firm since the last transfer. All their files go together, so nobody is ever in two places.
+    /// </summary>
+    public sealed class TransferMove
+    {
+        public required string Name { get; init; }
+        /// <summary>The folder of the person in the source of the transfer.</summary>
+        public required string SourceFolder { get; init; }
+        public required string TargetFolder { get; init; }
+        public required IReadOnlyList<TransferItem> Items { get; init; }
+        /// <summary>Both sides did something with this person, so the user has to choose one of them.</summary>
+        public required bool IsAsked { get; init; }
+        /// <summary>Without a question: the move was made in the source. Otherwise in the target, where it stays.</summary>
+        public required bool IsMovedInSource { get; init; }
+        public DateTime? SourceChangedUtc { get; init; }
+        public DateTime? TargetChangedUtc { get; init; }
+
+        /// <summary>The answer: the person as the source has them, or as the target does.</summary>
+        public bool? TakeSource
+        {
+            get => Items[0].TakeSource;
+            set
+            {
+                foreach (var item in Items)
+                    item.TakeSource = value;
+            }
+        }
+
+        internal static bool IsArchive(string folder) =>
+            Helpers.FolderNames.AllArchiveFolderNames.Contains(folder.Split('/')[0], StringComparer.OrdinalIgnoreCase);
+
+        internal static List<TransferMove> Find(TransferPlan plan, IEnumerable<TransferPerson> source, IEnumerable<TransferPerson> target, Func<TransferRow, string> folderIn)
+        {
+            var moves = new List<TransferMove>();
+            var there = target.Where(person => person.Id.Length > 0).GroupBy(person => person.Id, StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(group => group.Key, group => group.First(), StringComparer.OrdinalIgnoreCase);
+            var used = new HashSet<TransferItem>();
+            // Moving a person also writes the new folder into their salaries: such a row has to go with the person.
+            var rows = plan.Items.Where(item => item.Kind == TransferKind.Record && DiffersOnlyInFolder(item))
+                .ToLookup(item => (folderIn((TransferRow)item.Source!.Data!), folderIn((TransferRow)item.Target!.Data!)), Folders);
+            foreach (var here in source.Where(person => person.Id.Length > 0))
+            {
+                if (!there.TryGetValue(here.Id, out var other) || here.Folder.Length == 0 || other.Folder.Length == 0 || here.Folder.Equals(other.Folder, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var (newCard, oldCard) = ($"f:{here.Folder}/employee.json", $"f:{other.Folder}/employee.json");
+                if (!plan.Source.ContainsKey(newCard) || plan.Target.ContainsKey(newCard) || !plan.Target.ContainsKey(oldCard) || plan.Source.ContainsKey(oldCard))
+                    continue; // not simply in another place
+
+                var items = plan.Items.Where(item => IsIn(item, here.Folder) || IsIn(item, other.Folder)).Concat(rows[(here.Folder, other.Folder)]).ToList();
+                if (items.Any(item => item.Change == TransferChange.Leftover || used.Contains(item)))
+                    continue; // about leftovers the user is asked in another way
+                used.UnionWith(items);
+                var arrives = items.Any(item => item.Key.Equals(newCard, StringComparison.OrdinalIgnoreCase) && item.IsApplied);
+                // Also one new document in the old folder is enough: it would stay there alone.
+                var isMixed = items.Where(item => item.Kind == TransferKind.File).Select(item => item.IsApplied).Distinct().Count() > 1;
+                moves.Add(new TransferMove
+                {
+                    Name = here.Name.Length > 0 ? here.Name : here.Folder.Split('/')[^1],
+                    SourceFolder = here.Folder,
+                    TargetFolder = other.Folder,
+                    Items = items,
+                    IsAsked = isMixed || items.Any(item => item.Change == TransferChange.Conflict),
+                    IsMovedInSource = arrives,
+                    SourceChangedUtc = NewestIn(plan.Source, here.Folder),
+                    TargetChangedUtc = NewestIn(plan.Target, other.Folder),
+                });
+            }
+            return [.. moves.OrderBy(move => move.Name, StringComparer.CurrentCultureIgnoreCase)];
+        }
+
+        private static readonly IEqualityComparer<(string, string)> Folders = EqualityComparer<(string, string)>.Create(
+            (a, b) => a.Item1.Equals(b.Item1, StringComparison.OrdinalIgnoreCase) && a.Item2.Equals(b.Item2, StringComparison.OrdinalIgnoreCase),
+            pair => HashCode.Combine(pair.Item1.ToUpperInvariant(), pair.Item2.ToUpperInvariant()));
+
+        private static bool DiffersOnlyInFolder(TransferItem item)
+        {
+            if (item.Source?.Data is not TransferRow here || item.Target?.Data is not TransferRow there || !here.Values.ContainsKey("employee_folder")
+                || TransferTable.Records.FirstOrDefault(table => item.Key.StartsWith($"r:{table.Name}:", StringComparison.Ordinal)) is not { } table)
+                return false;
+            return HashWithoutFolder(here) == HashWithoutFolder(there);
+
+            string HashWithoutFolder(TransferRow row) =>
+                table.HashOf(new TransferRow(row.Values.Where(pair => pair.Key != "employee_folder" && pair.Key != table.ChangedColumn).ToDictionary(), row.Month));
+        }
+
+        private static bool IsIn(TransferItem item, string folder) => item.Kind is TransferKind.File or TransferKind.Folder && IsIn(item.Label, folder);
+
+        private static bool IsIn(string path, string folder) =>
+            path.StartsWith(folder, StringComparison.OrdinalIgnoreCase) && (path.Length == folder.Length || path[folder.Length] == '/');
+
+        private static DateTime? NewestIn(IReadOnlyDictionary<string, TransferSide> side, string folder) =>
+            side.Values.Where(file => file.Kind == TransferKind.File && IsIn(file.Label, folder)).Max(file => file.ChangedUtc);
     }
 
     /// <summary>

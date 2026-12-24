@@ -13,7 +13,7 @@ namespace Win11DesktopApp.Views
         {
             InitializeComponent();
             DataContext = _viewModel = viewModel;
-            Loaded += async (_, _) => await _viewModel.CompareAsync();
+            Loaded += async (_, _) => await _viewModel.StartAsync();
         }
 
         protected override void OnClosing(CancelEventArgs e)

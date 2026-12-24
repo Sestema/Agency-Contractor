@@ -72,6 +72,7 @@ namespace Win11DesktopApp.ViewModels
         public ICommand GoToSettingsCommand { get; }
         public ICommand ToggleNotificationsCommand { get; }
         public ICommand ToggleWorkspaceSwitcherCommand { get; }
+        public ICommand ToggleOnlineListCommand { get; }
         public ICommand SwitchWorkspaceCommand { get; }
         public ICommand ConfirmWorkspaceSwitchCommand { get; }
         public ICommand CancelWorkspaceSwitchCommand { get; }
@@ -313,9 +314,23 @@ namespace Win11DesktopApp.ViewModels
 
         public ObservableCollection<WorkspaceItem> Workspaces { get; } = new();
 
+        /// <summary>With the server the list holds its folders, otherwise the folders of this PC.</summary>
+        public string WorkspaceMenuTitle => Res(_appSettingsService.IsServerMode ? "ServerFoldersTitle" : "WorkspaceSwitcherTitle");
+        public string WorkspaceMenuHint => Res(_appSettingsService.IsServerMode ? "ServerFolderMenuHint" : "WorkspaceListHint");
+
         public string CurrentWorkspaceName => _workspaceSwitchService.CurrentDisplayName;
 
         public bool ShowWorkspaceSwitcher => Workspaces.Count >= 2;
+
+        /// <summary>Who else works with the server now.</summary>
+        public ServerNewsService ServerNews { get; }
+
+        private bool _isOnlineListOpen;
+        public bool IsOnlineListOpen
+        {
+            get => _isOnlineListOpen;
+            set => SetProperty(ref _isOnlineListOpen, value);
+        }
 
         private bool _isWorkspaceSwitcherOpen;
         public bool IsWorkspaceSwitcherOpen
@@ -658,8 +673,10 @@ namespace Win11DesktopApp.ViewModels
             AppNotificationService notificationService,
             WeatherService weatherService,
             WorkspaceSwitchService workspaceSwitchService,
-            VacancyService vacancyService)
+            VacancyService vacancyService,
+            ServerNewsService serverNews)
         {
+            ServerNews = serverNews ?? throw new ArgumentNullException(nameof(serverNews));
             _vacancyService = vacancyService ?? throw new ArgumentNullException(nameof(vacancyService));
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             _companyService = companyService ?? throw new ArgumentNullException(nameof(companyService));
@@ -677,6 +694,7 @@ namespace Win11DesktopApp.ViewModels
 
             GoToSettingsCommand = new RelayCommand(o => _navigationService.NavigateTo<SettingsViewModel>());
             ToggleNotificationsCommand = new RelayCommand(o => ToggleNotifications());
+            ToggleOnlineListCommand = new RelayCommand(_ => IsOnlineListOpen = !IsOnlineListOpen);
             ToggleWorkspaceSwitcherCommand = new RelayCommand(_ =>
             {
                 IsWorkspaceSwitcherOpen = !IsWorkspaceSwitcherOpen;

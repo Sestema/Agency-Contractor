@@ -11,9 +11,11 @@ using ClosedXML.Excel;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
+#if !AGENCY_SERVER // the server makes documents with this file too
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
+#endif
 using System.Windows;
 using Win11DesktopApp.Helpers;
 using Win11DesktopApp.Models;
@@ -662,6 +664,9 @@ namespace Win11DesktopApp.Services
             if (ITextFormHelper.TryWriteOverlayPlacements(templatePath, outputPath, tagMap.Placements, tagValues))
                 return outputPath;
 
+#if AGENCY_SERVER
+            throw new InvalidDataException("The PDF template could not be filled.");
+#else
             // Open source PDF
             using var sourceDoc = PdfReader.Open(ServerWorkspace.LocalPath(templatePath), PdfDocumentOpenMode.Import);
             using var outputDoc = new PdfDocument();
@@ -689,6 +694,7 @@ namespace Win11DesktopApp.Services
             outputDoc.Save(outputPath);
 
             return outputPath;
+#endif
         }
 
         private string GeneratePdfWithFormFields(string templatePath, string outputPath, PdfTagMap tagMap, Dictionary<string, string> tagValues)
@@ -697,6 +703,9 @@ namespace Win11DesktopApp.Services
             if (fillResult.Success)
                 return outputPath;
 
+#if AGENCY_SERVER
+            throw new InvalidDataException("The PDF template could not be filled.");
+#else
             using var outputDoc = PdfReader.Open(ServerWorkspace.LocalPath(templatePath), PdfDocumentOpenMode.Modify);
             var detectedFields = PdfFormFieldReflectionHelper.EnumerateFields(outputDoc);
             if (detectedFields.Count == 0)
@@ -720,6 +729,7 @@ namespace Win11DesktopApp.Services
 
             outputDoc.Save(outputPath);
             return outputPath;
+#endif
         }
 
         private static string ResolvePlacementValue(PdfTagPlacement placement, Dictionary<string, string> tagValues)

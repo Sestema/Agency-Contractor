@@ -22,7 +22,11 @@ namespace Win11DesktopApp.Services
         public bool CanReplace => true;
         public bool HasWarningStatus => !IsActive && !IsAvailable;
 
-        public string ShortFolderPath => CompactFolderPath(FolderPath);
+        /// <summary>For a folder of the server: what is in it, instead of a path.</summary>
+        public string Details { get; init; } = string.Empty;
+
+        public string ShortFolderPath => Details.Length > 0 ? Details : CompactFolderPath(FolderPath);
+        public string Hint => Details.Length > 0 ? Details : FolderPath;
 
         public static string CompactFolderPath(string path)
         {
@@ -80,6 +84,8 @@ namespace Win11DesktopApp.Services
             _folderService = folderService ?? throw new ArgumentNullException(nameof(folderService));
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
             _currentProfileService = currentProfileService ?? throw new ArgumentNullException(nameof(currentProfileService));
+            if (ServerWorkspace.Current is { } server)
+                server.FoldersChanged += () => Application.Current?.Dispatcher.BeginInvoke(RaiseWorkspacesChanged);
         }
 
         public bool AllowCreatePassport =>
@@ -92,6 +98,9 @@ namespace Win11DesktopApp.Services
         {
             get
             {
+                if (ServerWorkspace.Current is { } server)
+                    return server.FolderName;
+
                 var current = _appSettingsService.Settings.RootFolderPath;
                 var item = GetWorkspaces().FirstOrDefault(w => w.IsActive);
                 if (item != null && !string.IsNullOrWhiteSpace(item.DisplayName))
@@ -106,8 +115,12 @@ namespace Win11DesktopApp.Services
                 DatabaseStorageModes.Postgres,
                 StringComparison.OrdinalIgnoreCase);
 
+        /// <summary>With the server only its folders, otherwise only the ones of this PC. The two are never mixed.</summary>
         public IReadOnlyList<WorkspaceItem> GetWorkspaces()
         {
+            if (_appSettingsService.IsServerMode)
+                return GetServerFolders();
+
             var settings = _appSettingsService.Settings;
             settings.Workspaces ??= new List<AppSettingsService.WorkspaceSetting>();
             var current = settings.RootFolderPath;
@@ -137,6 +150,25 @@ namespace Win11DesktopApp.Services
                 })
                 .ToList();
         }
+
+        private static IReadOnlyList<WorkspaceItem> GetServerFolders() =>
+            ServerWorkspace.Current is not { } server ? [] :
+            [.. server.Folders.Select(folder => new WorkspaceItem
+            {
+                FolderPath = ServerWorkspace.PathOfFolder(folder.Id),
+                DisplayName = folder.Name,
+                WorkspaceId = folder.Id,
+                Details = FolderDetails(folder.Firms, folder.People),
+                IsActive = folder.Id == server.FolderId,
+                IsAvailable = true,
+                StatusText = folder.Id == server.FolderId ? Res("WorkspaceActiveBadge") : string.Empty
+            })];
+
+        internal static string FolderDetails(int firms, int people) =>
+            firms == 0 && people == 0 ? Res("ServerFolderEmpty") : string.Format(Res("ServerFolderDetailsFmt"), firms, people);
+
+        private static ServerFolder? ServerFolderOf(string path) =>
+            ServerWorkspace.IsServerPath(path) ? ServerWorkspace.Current?.Folders.FirstOrDefault(folder => folder.Id == Path.GetFileName(path)) : null;
 
         public bool TryPickFolder(string? initialDirectory, out string folderPath)
         {
@@ -233,6 +265,14 @@ namespace Win11DesktopApp.Services
                 return false;
             }
 
+            if (ServerFolderOf(folderPath) is { } folder)
+            {
+                if (folder.Id != ServerWorkspace.Current?.FolderId)
+                    return true;
+                blockReason = Res("WorkspaceSameFolder");
+                return false;
+            }
+
             if (string.IsNullOrWhiteSpace(folderPath) || !Directory.Exists(folderPath))
             {
                 blockReason = Res("WorkspaceUnavailableMissingFolder");
@@ -289,7 +329,15 @@ namespace Win11DesktopApp.Services
             var settings = _appSettingsService.Settings;
             settings.Workspaces ??= new List<AppSettingsService.WorkspaceSetting>();
             var normalized = AppSettingsService.NormalizeWorkspacePath(folderPath);
-            settings.PendingWorkspacePath = normalized;
+            if (ServerFolderOf(folderPath) is { } folder)
+            {
+                settings.ServerFolderId = folder.Id;
+                settings.ServerFolderName = folder.Name;
+            }
+            else
+            {
+                settings.PendingWorkspacePath = normalized;
+            }
 
             settings.SelectedCompanyId = string.Empty;
             settings.HiddenCompanyIds = new List<string>();

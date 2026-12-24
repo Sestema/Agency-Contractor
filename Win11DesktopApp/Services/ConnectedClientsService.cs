@@ -22,6 +22,8 @@ namespace Win11DesktopApp.Services
         public DateTime StartedAtUtc { get; init; }
         public DateTime LastSeenAtUtc { get; init; }
         public DateTime? ClosedAtUtc { get; init; }
+        /// <summary>The time of the database when the list was read. All times here are its own: the clock of a PC can be wrong.</summary>
+        public DateTime ReadAtUtc { get; init; }
     }
 
     public sealed class ConnectedClientsService : IDisposable
@@ -73,7 +75,7 @@ namespace Win11DesktopApp.Services
 
             try
             {
-                MarkClosed();
+                Task.Run(MarkClosed).Wait(TimeSpan.FromSeconds(3)); // the server may be gone; closing must not wait for it
             }
             catch (Exception ex)
             {
@@ -95,11 +97,10 @@ namespace Win11DesktopApp.Services
             using var command = connection.CreateCommand();
             command.CommandText = @"
 SELECT client_id, machine_name, windows_user, profile_name, ip_address, app_version, root_folder_path,
-       started_at_utc, last_seen_at_utc, closed_at_utc
+       started_at_utc, last_seen_at_utc, closed_at_utc, now()
 FROM app.connected_clients
-WHERE last_seen_at_utc >= @oldest
+WHERE last_seen_at_utc >= now() - interval '7 days'
 ORDER BY last_seen_at_utc DESC, machine_name ASC;";
-            command.Parameters.AddWithValue("oldest", DateTime.UtcNow.AddDays(-7));
 
             using var reader = command.ExecuteReader();
             var result = new List<ConnectedClientInfo>();
@@ -116,7 +117,8 @@ ORDER BY last_seen_at_utc DESC, machine_name ASC;";
                     RootFolderPath = reader.GetString(6),
                     StartedAtUtc = reader.GetDateTime(7),
                     LastSeenAtUtc = reader.GetDateTime(8),
-                    ClosedAtUtc = reader.IsDBNull(9) ? null : reader.GetDateTime(9)
+                    ClosedAtUtc = reader.IsDBNull(9) ? null : reader.GetDateTime(9),
+                    ReadAtUtc = reader.GetDateTime(10)
                 });
             }
 
@@ -172,7 +174,7 @@ INSERT INTO app.connected_clients (
     started_at_utc, last_seen_at_utc, closed_at_utc
 ) VALUES (
     @clientId, @machineName, @windowsUser, @profileName, @ipAddress, @appVersion, @rootFolderPath,
-    @startedAtUtc, @lastSeenAtUtc, NULL
+    now(), now(), NULL
 )
 ON CONFLICT (client_id) DO UPDATE SET
     machine_name = EXCLUDED.machine_name,
@@ -184,8 +186,6 @@ ON CONFLICT (client_id) DO UPDATE SET
     last_seen_at_utc = EXCLUDED.last_seen_at_utc,
     closed_at_utc = NULL;";
                 AddIdentityParameters(command);
-                command.Parameters.AddWithValue("startedAtUtc", DateTime.UtcNow);
-                command.Parameters.AddWithValue("lastSeenAtUtc", DateTime.UtcNow);
                 command.ExecuteNonQuery();
             }
             finally
@@ -204,11 +204,10 @@ ON CONFLICT (client_id) DO UPDATE SET
             using var command = connection.CreateCommand();
             command.CommandText = @"
 UPDATE app.connected_clients
-SET last_seen_at_utc = @nowUtc,
-    closed_at_utc = @nowUtc
+SET last_seen_at_utc = now(),
+    closed_at_utc = now()
 WHERE client_id = @clientId;";
             command.Parameters.AddWithValue("clientId", BuildStableClientId());
-            command.Parameters.AddWithValue("nowUtc", DateTime.UtcNow);
             command.ExecuteNonQuery();
         }
 
@@ -263,6 +262,9 @@ ON app.connected_clients(last_seen_at_utc DESC);";
         private string BuildStableClientId()
         {
             var settings = _settingsService.Settings;
+            // On one PC several people may sign in to the server: each has an own line, and sees only it.
+            if (ServerWorkspace.Current?.Person is { } person)
+                return $"server|{person.Id}|{Environment.MachineName.Trim().ToLowerInvariant()}|{Environment.UserName.Trim().ToLowerInvariant()}";
             return string.Join("|",
                 "v2",
                 Environment.MachineName.Trim().ToLowerInvariant(),

@@ -38,6 +38,9 @@ namespace Win11DesktopApp.Services
                 Month = month
             };
 
+            if (!CanKeep())
+                return report;
+
             var localDb = RequireLocalDb();
             localDb.UpsertSalaryReport(report);
             return localDb.GetSalaryReport(companyId, year, month) ?? report;
@@ -57,10 +60,16 @@ namespace Win11DesktopApp.Services
                 Month = month
             };
 
+            if (!CanKeep() || ServerWorkspace.Person is { IsLimited: true })
+                return report; // of all the firms: not for somebody who sees only some
+
             var localDb = RequireLocalDb();
             localDb.UpsertSalaryReport(report);
             return localDb.GetSalaryReport(FinanceConstants.GlobalKey, year, month) ?? report;
         }
+
+        /// <summary>Opening a month makes an empty report. Somebody who may only look does not write it.</summary>
+        private static bool CanKeep() => ServerWorkspace.Person?.Can(ServerPerson.ChangePay) != false;
 
         public void SaveReport(MonthlySalaryReport report)
         {

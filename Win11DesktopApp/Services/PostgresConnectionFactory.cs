@@ -108,48 +108,6 @@ namespace Win11DesktopApp.Services
             return new NpgsqlConnection(BuildConnectionStringFromSettings(settingsService.Settings, options));
         }
 
-        public static string BuildConnectionStringFromTestRequest(
-            PostgresConnectionTestRequest request,
-            string databaseName)
-        {
-            var timeout = request.TimeoutSeconds <= 0 ? 5 : request.TimeoutSeconds;
-            return BuildConnectionString(
-                request.Host,
-                request.Port,
-                databaseName,
-                request.Username,
-                request.Password,
-                new PostgresConnectionStringOptions
-                {
-                    ConnectionTimeoutSeconds = timeout,
-                    CommandTimeoutSeconds = timeout,
-                    Pooling = false,
-                    UseDefaultUsernameWhenEmpty = false
-                });
-        }
-
-        public static string BuildConnectionStringFromMigrationRequest(
-            PostgresMigrationRequest request,
-            string databaseName,
-            bool includePassword = true)
-        {
-            var timeout = request.TimeoutSeconds <= 0 ? DefaultConnectionTimeoutSeconds : request.TimeoutSeconds;
-            return BuildConnectionString(
-                request.Host,
-                request.Port,
-                databaseName,
-                request.Username,
-                includePassword ? request.Password : null,
-                new PostgresConnectionStringOptions
-                {
-                    ConnectionTimeoutSeconds = timeout,
-                    CommandTimeoutSeconds = timeout,
-                    Pooling = true,
-                    IncludePassword = includePassword,
-                    UseDefaultUsernameWhenEmpty = false
-                });
-        }
-
         private static string NormalizeHost(string? host)
             => string.IsNullOrWhiteSpace(host) ? "localhost" : host.Trim();
 

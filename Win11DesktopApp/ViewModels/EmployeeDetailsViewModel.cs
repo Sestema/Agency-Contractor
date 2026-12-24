@@ -2168,7 +2168,7 @@ namespace Win11DesktopApp.ViewModels
 
             ArchiveEmployeeCommand = new RelayCommand(o =>
             {
-                ArchiveEndDate = DateTime.Today.ToString("dd.MM.yyyy");
+                ArchiveEndDate = ServerWorkspace.Today.ToString("dd.MM.yyyy");
                 ArchiveStatus = string.Empty;
                 IsArchiveDialogOpen = true;
             }, _ => !IsReadOnlyMode);
@@ -2440,7 +2440,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
             ArchiveEndDate = normalizedEndDate;
-            var dateWarnings = Helpers.MoveDateCheck.ForArchive(endDate, DateParsingHelper.TryParseDate(Data.StartDate ?? string.Empty), DateTime.Today);
+            var dateWarnings = Helpers.MoveDateCheck.ForArchive(endDate, DateParsingHelper.TryParseDate(Data.StartDate ?? string.Empty), ServerWorkspace.Today);
             if (!ConfirmMoveDateWarnings(dateWarnings, normalizedEndDate, Data.StartDate ?? string.Empty))
                 return;
 
@@ -2474,7 +2474,9 @@ namespace Win11DesktopApp.ViewModels
                 var result = await _employeeService.ArchiveEmployee(_employeeFolder, _firmName, ArchiveEndDate);
                 if (result.Success)
                 {
-                    // Written only after the archive really happened, into the person's archive folder.
+                    // Written only after the archive really happened, into the person's archive folder. For a person with an own login the server has written it.
+                    if (ServerWorkspace.Person == null)
+                    {
                     await _employeeService.AddHistoryEntry(result.ArchiveFolder, Data.UniqueId, new EmployeeHistoryEntry
                     {
                         EventType = "Archived",
@@ -2489,6 +2491,7 @@ namespace Win11DesktopApp.ViewModels
                         $"Архівовано {FullName} з {_firmName}, дата закінчення: {ArchiveEndDate}",
                         _firmName, ArchiveEndDate, employeeFolder: _employeeFolder,
                         relatedOperationId: result.OperationId);
+                    }
 
                     if (result.SourceCleanupDeferred)
                         ToastService.Instance.Warning(Res("MsgArchiveCleanupDeferred"));
@@ -2908,7 +2911,7 @@ namespace Win11DesktopApp.ViewModels
                     var fileChanged = !editCurrent || window.FileChanged;
                     if (fileChanged)
                     {
-                        if (!SaveReplacedDocumentFile(type, tempFile, overwriteCurrent: editCurrent))
+                        if (!SaveReplacedDocumentFile(type, tempFile, editCurrent, window.NewValues.GetValueOrDefault(nameof(Data.InsuranceCompanyShort))))
                         {
                             StatusMessage = Res("MsgFileNotFound");
                             return;
@@ -2952,7 +2955,8 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        private bool SaveReplacedDocumentFile(string type, string? filePath, bool overwriteCurrent = false)
+        /// <param name="newInsuranceCompany">The company of the new insurance: the card still has the old one here. Null: it does not change.</param>
+        internal bool SaveReplacedDocumentFile(string type, string? filePath, bool overwriteCurrent = false, string? newInsuranceCompany = null)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             {
@@ -2966,7 +2970,7 @@ namespace Win11DesktopApp.ViewModels
                 "passport" => "Pass",
                 "visa" => "Viza",
                 "passport_page2" => "PassPage2",
-                "insurance" => string.IsNullOrWhiteSpace(Data.InsuranceCompanyShort) ? "Insurance" : Data.InsuranceCompanyShort,
+                "insurance" => InsuranceDocumentSuffix(Data.InsuranceCompanyShort),
                 "work_permit" => WorkPermitDocumentSuffix,
                 "photo" => "Photo",
                 _ => type
@@ -3012,6 +3016,8 @@ namespace Win11DesktopApp.ViewModels
             else
             {
                 ArchiveOldDocument(type, suffix);
+                if (type == "insurance" && newInsuranceCompany != null)
+                    suffix = InsuranceDocumentSuffix(newInsuranceCompany);
 
                 saved = _employeeService.SaveDocumentFromSource(
                     filePath, _employeeFolder,
@@ -3040,6 +3046,13 @@ namespace Win11DesktopApp.ViewModels
             return true;
         }
 
+        private static string InsuranceDocumentSuffix(string? company)
+        {
+            if (string.IsNullOrWhiteSpace(company))
+                return "Insurance";
+            return string.Join("_", company.Trim().Split(Path.GetInvalidFileNameChars()));
+        }
+
         private static void CleanupTempFile(string? path)
         {
             try
@@ -3053,7 +3066,8 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex) { LoggingService.LogWarning("CleanupTempFile", ex.Message); }
         }
 
-        private void ArchiveOldDocument(string type, string suffix)
+        /// <summary>Moves the current file to CustomDocs. Returns where it was and where it is now; null when nothing was moved.</summary>
+        private (string From, string To)? ArchiveOldDocument(string type, string suffix)
         {
             try
             {
@@ -3065,7 +3079,8 @@ namespace Win11DesktopApp.ViewModels
                     "passport_page2" => !string.IsNullOrWhiteSpace(Data.Files.PassportPage2) ? Data.Files.PassportPage2 : Data.Files.Visa,
                     "insurance"   => Data.Files.Insurance,
                     "work_permit" => Data.Files.WorkPermit,
-                    "photo"       => Data.Files.Photo,
+                    // The card may not know the photo that is shown.
+                    "photo"       => string.IsNullOrWhiteSpace(Data.Files.Photo) ? $"{Data.FirstName} {Data.LastName} - Photo.jpg" : Data.Files.Photo,
                     _             => null
                 };
 
@@ -3080,14 +3095,14 @@ namespace Win11DesktopApp.ViewModels
                 };
 
                 if (string.IsNullOrEmpty(currentRelativePath) && type != "work_permit")
-                    return;
+                    return null;
 
                 var oldFullPath = ResolveOldDocumentFullPath(type, currentRelativePath);
                 if (string.IsNullOrEmpty(oldFullPath) || !File.Exists(oldFullPath))
                 {
                     LoggingService.LogWarning("EmployeeDetailsViewModel.ArchiveOldDocument",
                         $"No existing {type} file to archive in '{_employeeFolder}' (json path: '{currentRelativePath ?? ""}').");
-                    return;
+                    return null;
                 }
 
                 // Build archive filename: "Ruslan Polishchuk - Pass_31.03.2026.jpg"
@@ -3123,11 +3138,13 @@ namespace Win11DesktopApp.ViewModels
                 SafeFileService.MoveFile(oldFullPath, destPath);
                 LoggingService.LogInfo("EmployeeDetailsViewModel.ArchiveOldDocument",
                     $"Archived old {type} → {Path.GetFileName(destPath)}");
+                return (oldFullPath, destPath);
             }
             catch (Exception ex)
             {
                 LoggingService.LogWarning("EmployeeDetailsViewModel.ArchiveOldDocument",
                     $"Could not archive old {type}: {ex.Message}");
+                return null;
             }
         }
 
@@ -3239,6 +3256,34 @@ namespace Win11DesktopApp.ViewModels
             });
         }
 
+        /// <summary>The old photo goes to CustomDocs, as the other documents do.</summary>
+        internal void SaveReplacedPhoto(string sourcePath)
+        {
+            // The new one is made first: the old photo stays in its place when the chosen file cannot be read, and it may itself be the chosen file.
+            var tempFolder = Directory.CreateTempSubdirectory("AgencyContractorPhoto").FullName;
+            try
+            {
+                var name = _employeeService.SaveDocumentFromSource(sourcePath, tempFolder, $"{Data.FirstName} {Data.LastName} - Photo");
+                var archived = ArchiveOldDocument("photo", "Photo");
+                try
+                {
+                    SafeFileService.CopyFile(Path.Combine(tempFolder, name), Path.Combine(_employeeFolder, name));
+                }
+                catch
+                {
+                    if (archived is { } old)
+                        SafeFileService.MoveFile(old.To, old.From);
+                    throw;
+                }
+                Data.Files.Photo = name;
+            }
+            finally
+            {
+                try { Directory.Delete(tempFolder, recursive: true); }
+                catch (Exception ex) { LoggingService.LogWarning("EmployeeDetailsViewModel.SaveReplacedPhoto", ex.Message); }
+            }
+        }
+
         private async Task ReplacePhotoSimple()
         {
             var dialog = new OpenFileDialog
@@ -3249,9 +3294,7 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                Data.Files.Photo = _employeeService.SaveDocumentFromSource(
-                    dialog.FileName, _employeeFolder,
-                    $"{Data.FirstName} {Data.LastName} - Photo");
+                SaveReplacedPhoto(dialog.FileName);
                 _employeeService.SaveEmployeeData(_employeeFolder, Data);
                 await _employeeService.AddHistoryEntry(_employeeFolder, Data.UniqueId, new EmployeeHistoryEntry
                 {

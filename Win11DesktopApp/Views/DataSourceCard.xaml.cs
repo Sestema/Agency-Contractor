@@ -9,6 +9,11 @@ namespace Win11DesktopApp.Views
         public DataSourceCard()
         {
             InitializeComponent();
+            IsVisibleChanged += async (_, _) =>
+            {
+                if (IsVisible && DataContext is DataSourceViewModel viewModel)
+                    await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync());
+            };
         }
 
         private void Password_Changed(object sender, RoutedEventArgs e)

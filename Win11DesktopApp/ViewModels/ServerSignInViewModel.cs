@@ -51,7 +51,9 @@ namespace Win11DesktopApp.ViewModels
         /// <summary>The new connection; null when the folder was chosen.</summary>
         public ServerSession? Session { get; private set; }
 
-        public string ServerAddress => _settingsService.Settings.ServerAddress;
+        public string ServerAddress => _lostSession != null
+            ? _lostSession.Client.Address.GetLeftPart(UriPartial.Authority)
+            : string.Join(" · ", ServerAddresses.Of(_settingsService.Settings));
         public string Title => Res(NeedsPassword ? "ServerSignInTitle" : "ServerLostTitle");
         public string ContinueText => Res(NeedsPassword ? IsBusy ? "ServerSigningIn" : "ServerSignIn" : "ServerRetry");
 
@@ -151,13 +153,10 @@ namespace Win11DesktopApp.ViewModels
 
         private async Task<ServerSession> OpenAsync()
         {
-            if (!AgencyServerClient.TryParseAddress(ServerAddress, out var address, out var errorKey))
-                throw new AgencyServerException(errorKey);
-
-            var client = _createClient(address!);
+            var client = _createClient(await ServerAddresses.FindAsync(ServerAddresses.Of(_settingsService.Settings), _createClient));
             try
             {
-                return await ServerSession.OpenAsync(client, Login.Trim(), Password);
+                return await ServerSession.OpenAsync(client, Login.Trim(), Password, _settingsService.Settings.ServerFolderId, _settingsService.Settings.ServerFolderName);
             }
             catch
             {
@@ -169,8 +168,10 @@ namespace Win11DesktopApp.ViewModels
         private void ShowError(string messageKey)
         {
             if (_lostSession != null)
-                NeedsPassword = messageKey is AgencyServerException.LoginNeededKey or "ServerErrorWrongPassword" or "ServerErrorTooManyTries" or "ServerErrorOwnerOnly";
+                NeedsPassword = messageKey is AgencyServerException.LoginNeededKey or "ServerErrorWrongPassword" or "ServerErrorTooManyTries" or "ServerErrorOwnerOnly" or "ServerErrorNotOnPc";
             Error = Res(_lostSession != null && messageKey == "ServerErrorNoConnection" ? "ServerLostHint" : messageKey);
+            if (_lostSession != null && !NeedsPassword && ServerAddresses.Of(_settingsService.Settings).Count > 1)
+                Error += " " + Res("ServerLostOtherNetwork"); // the other address is looked for only at the start
         }
     }
 }

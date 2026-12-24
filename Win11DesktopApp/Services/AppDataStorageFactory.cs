@@ -52,6 +52,9 @@ namespace Win11DesktopApp.Services
 
         public ICoreDatabaseStorage CreateCoreDatabaseStorage()
         {
+            if (ServerWorkspace.Current is { Person: not null } session)
+                return new ServerFirmsStorage(session);
+
             if (IsPostgresExplicitlyEnabled)
                 return new PostgresCoreDatabaseStorage(_settingsService);
 
@@ -190,8 +193,13 @@ namespace Win11DesktopApp.Services
         /// <summary>The agency server has only PostgreSQL; otherwise the choice in Settings decides.</summary>
         internal static bool IsPostgresEnabled(AppSettingsService.AppSettings settings)
         {
-            return ServerWorkspace.IsActive
-                || DatabaseStorageModes.PostgresRuntimeStorageEnabled
+            return ServerWorkspace.IsActive || IsOldPostgresEnabled(settings);
+        }
+
+        /// <summary>The way before the agency server: PostgreSQL on one of the PCs, with the files in a shared folder.</summary>
+        internal static bool IsOldPostgresEnabled(AppSettingsService.AppSettings settings)
+        {
+            return DatabaseStorageModes.PostgresRuntimeStorageEnabled
                 && string.Equals(NormalizeMode(settings.DatabaseStorageMode), DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
                 && !string.IsNullOrWhiteSpace(settings.PostgresConnectionString)
                 && !string.IsNullOrWhiteSpace(settings.PostgresMigrationCompletedAtUtc)

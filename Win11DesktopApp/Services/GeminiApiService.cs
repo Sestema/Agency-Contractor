@@ -71,8 +71,20 @@ namespace Win11DesktopApp.Services
         private string? _apiKey;
         private string _model = "gemini-2.5-flash";
 
-        public bool IsConfigured => !string.IsNullOrWhiteSpace(_apiKey);
+        private bool HasOwnKey => !string.IsNullOrWhiteSpace(_apiKey);
+        public bool IsConfigured => OwnersAi != null || HasOwnKey;
+
+        /// <summary>
+        /// A person with an own login on the server works with the key of the owner. The key stays on the server: the questions go
+        /// through it. A key that was once typed on this PC then waits. Null for the owner, for a folder, and when this person has no AI.
+        /// </summary>
+        internal static AgencyServerClient? OwnersAi =>
+            ServerWorkspace.Current is { Person: { HasAi: true } person } session && person.Can(ServerPerson.UseAi) && !PolicyService.IsAIDisabled ? session.Client : null;
+        private const string AnyPictureModel = "picture"; // the server finds the one that can draw
+
         public string CurrentModel => _model;
+        /// <summary>Only to give it to the agency server, when the user asks for that.</summary>
+        internal string? KeyInUse => _apiKey;
 
         public void SetApiKey(string? key)
         {
@@ -493,6 +505,9 @@ namespace Win11DesktopApp.Services
 
         private async Task<string> SendRawRequest(object body, CancellationToken ct, string? modelOverride = null)
         {
+            if (OwnersAi is { } server)
+                return await AskOwnersAiAsync(server, body, modelOverride == AnyPictureModel, ct).ConfigureAwait(false);
+
             var modelName = string.IsNullOrWhiteSpace(modelOverride) ? _model : modelOverride.Trim();
             var url = $"{BaseUrl}/{modelName}:generateContent?key={_apiKey}";
             var json = JsonSerializer.Serialize(body, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
@@ -527,6 +542,29 @@ namespace Win11DesktopApp.Services
             }
 
             return "[Error: Max retries exceeded]";
+        }
+
+        // The server has already tried again by itself when Gemini was busy.
+        internal static async Task<string> AskOwnersAiAsync(AgencyServerClient server, object body, bool isPicture, CancellationToken ct)
+        {
+            var json = JsonSerializer.Serialize(body, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
+            var (answer, problem) = await server.AskAiAsync(json, isPicture, ct).ConfigureAwait(false);
+            // Some windows look for these English words to say it in their own way (VacancyAiWriter.ErrorKey).
+            return problem switch
+            {
+                "" => answer,
+                "AiSlow" => TimeoutResponse,
+                "AiNetwork" => NetworkErrorResponse,
+                "AiNoImage" => GeminiImageResult.NoImageModel,
+                "AiRatio" => "[Error: imageConfig]",
+                "AiCredits" => $"[Error: {ServerWorkspace.Text("OwnerAiCredits")} (Gemini credits are depleted)]",
+                "AiQuota" => $"[Error: {ServerWorkspace.Text("OwnerAiQuota")} (Gemini quota)]",
+                "AiLimit" => $"[Error: {ServerWorkspace.Text("OwnerAiLimit")} (quota)]",
+                "AiKey" => $"[Error: {ServerWorkspace.Text("OwnerAiKey")} (API key)]",
+                "AiOff" => $"[Error: {ServerWorkspace.Text("OwnerAiOff")}]",
+                "AiTooBig" => $"[Error: {ServerWorkspace.Text("ServerErrorTooBig")}]",
+                _ => $"[Error: {ServerWorkspace.Text("OwnerAiFailed")}]",
+            };
         }
 
         private static string ExtractText(string json)
@@ -596,7 +634,7 @@ namespace Win11DesktopApp.Services
                 return new GeminiImageResult(null, ApiKeyNotSetResponse);
             try
             {
-                var model = _imageModel ??= await FindImageModelAsync(ct).ConfigureAwait(false);
+                var model = OwnersAi != null ? AnyPictureModel : _imageModel ??= await FindImageModelAsync(ct).ConfigureAwait(false);
                 if (string.IsNullOrEmpty(model))
                     return new GeminiImageResult(null, GeminiImageResult.NoImageModel);
 

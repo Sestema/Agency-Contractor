@@ -473,6 +473,370 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task TheAiForThePhones_IsGivenAndTakenBack()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            var key = "a-test-key-of-the-right-length";
+            var form = new PhoneAiViewModel(() => client, () => (key, "gemini-x"));
+
+            async Task Do(System.Windows.Input.ICommand command)
+            {
+                command.Execute(null);
+                for (var i = 0; i < 300 && form.IsBusy; i++)
+                    await Task.Delay(10);
+            }
+
+            await form.RefreshAsync(); // an older server
+            Assert.True(form.IsVisible && !form.CanGive && !form.IsOn && !form.IsError);
+
+            _server.HasAi = true;
+            await form.RefreshAsync();
+            Assert.True(form.CanGive && !form.IsOn);
+
+            await Do(form.GiveCommand);
+            Assert.True(form.IsOn && !form.IsError);
+            Assert.Equal((key, "gemini-x"), _server.Ai);
+
+            await Do(form.RemoveCommand);
+            Assert.True(!form.IsOn && !form.IsError);
+            Assert.Null(_server.Ai);
+
+            key = "bad";
+            await Do(form.GiveCommand);
+            Assert.True(form.IsError && !form.IsOn && !form.IsBusy);
+
+            key = "";
+            Assert.False(form.GiveCommand.CanExecute(null));
+            Assert.False(new PhoneAiViewModel(() => null, () => ("k", "m")).IsVisible); // with a folder
+        }
+
+        private const string AiPerson = "\"person\":{\"id\":7,\"name\":\"Test\",\"rights\":[\"people.see\",\"ai\"],\"isLimited\":false,\"access\":\"A-ai\",\"hasAi\":true},";
+
+        [Fact]
+        public async Task APerson_AsksTheAiThroughTheServer_WithoutAKey()
+        {
+            var gemini = new GeminiApiService();
+            await OpenAsync(); // the owner: as before
+            Assert.False(gemini.IsConfigured);
+            Assert.Equal(GeminiApiService.ApiKeyNotSetResponse, await gemini.ChatAsync("x"));
+            ServerWorkspace.Close();
+
+            _server.PersonJson = AiPerson.Replace(",\"hasAi\":true", ""); // the owner has given no key, or an older server
+            await OpenAsync();
+            Assert.False(gemini.IsConfigured);
+            ServerWorkspace.Close();
+            _server.PersonJson = AiPerson.Replace(",\"ai\"", ""); // no tick
+            await OpenAsync();
+            Assert.False(gemini.IsConfigured);
+            ServerWorkspace.Close();
+
+            _server.PersonJson = AiPerson;
+            await OpenAsync();
+            gemini.SetApiKey("an-old-key-of-this-pc"); // must not be used
+            Assert.True(gemini.IsConfigured);
+            static string Said(string part) => "{\"candidates\":[{\"content\":{\"parts\":[" + part + "]}}]}";
+            _server.AiAnswer = (200, Said("{\"text\":\"Ahoj\"}"));
+            Assert.Equal("Ahoj", await gemini.ChatAsync("Žluťoučký"));
+            var asked = Assert.Single(_server.AiQuestions);
+            Assert.Equal("", asked.Query);
+            Assert.Equal("Žluťoučký", (string?)JsonNode.Parse(asked.Text)!["contents"]![0]!["parts"]![0]!["text"]);
+            Assert.DoesNotContain("an-old-key", asked.Text);
+
+            var rounds = 0; // the assistant with tools
+            _server.AiAnswer = (200, Said("{\"functionCall\":{\"name\":\"look\",\"args\":{\"id\":1}}}"));
+            var told = await gemini.ChatWithToolsAsync(null, "x", [new GeminiFunctionTool { Name = "look" }], (call, _) =>
+            {
+                rounds++;
+                _server.AiAnswer = (200, Said("{\"text\":\"done\"}"));
+                return Task.FromResult<object>(new { ok = call.Name });
+            });
+            Assert.Equal(("done", 1, 1), (told.Text, told.ToolCallsUsed, rounds));
+
+            _server.AiQuestions.Clear();
+            _server.AiAnswer = (200, Said("{\"inlineData\":{\"data\":\"AQID\"}}"));
+            Assert.Equal([1, 2, 3], (await gemini.GenerateImageAsync("x")).Bytes!);
+            Assert.Equal("?picture=true", Assert.Single(_server.AiQuestions).Query);
+            _server.AiAnswer = (502, """{"problem":"AiNoImage"}""");
+            Assert.Equal(GeminiImageResult.NoImageModel, (await gemini.GenerateImageAsync("x")).Error);
+            _server.AiQuestions.Clear();
+            _server.AiAnswer = (500, """{"problem":"AiRatio"}""");
+            Assert.False((await gemini.GenerateImageAsync("x")).Ok);
+            Assert.Equal(2, _server.AiQuestions.Count); // again, without the setting an older model does not know
+            Assert.DoesNotContain("imageConfig", _server.AiQuestions[1].Text);
+
+            foreach (var (status, text, key) in new[]
+            {
+                (502, """{"problem":"AiLimit"}""", "VacAiErrorQuota"), (502, """{"problem":"AiQuota"}""", "VacAiErrorQuota"), (500, """{"problem":"AiCredits"}""", "VacAiErrorCredits"),
+                (500, """{"problem":"AiKey"}""", "VacAiErrorKey"), (502, "<html>", "VacAiErrorNetwork"), (524, "<html>", "VacAiErrorNetwork"), (403, "", "VacAiError"), (502, """{"problem":"AiFailed"}""", "VacAiError"),
+            })
+            {
+                _server.AiAnswer = (status, text);
+                var answer = await gemini.ChatAsync("x");
+                Assert.True(GeminiApiService.IsFailureResponse(answer), answer);
+                Assert.Equal(key, VacancyAiWriter.ErrorKey(answer));
+            }
+        }
+
+        [Fact]
+        public async Task TheKey_GoesToTheServer_WithTheRightToUseTheAi()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            _server.Phones = [];
+            string? key = "a-test-key-of-the-right-length";
+            var model = "gemini-x";
+            var warned = new List<string>();
+            async Task Add(string login, bool ai)
+            {
+                var list = (await client.GetPhonesAsync())!;
+                var form = new PhonePersonViewModel(client, list with { Pcs = true }, (await client.GetPhoneFirmsAsync())!, "a", null, null, "", () => (key, model), warned.Add) { Name = "Test", Login = login, OnPc = true };
+                form.Rights.SelectMany(group => group.Children).First(right => right.Id == "ai").IsChosen = ai;
+                await form.SaveAsync();
+                Assert.Equal(("", true), (form.Error, form.IsAccess));
+            }
+
+            await Add("older", true); // a server without the AI
+            Assert.True(_server.Ai == null && warned.Count == 0);
+            _server.HasAi = true;
+            await Add("without", false);
+            Assert.True(_server.Ai == null && warned.Count == 0);
+            key = "";
+            await Add("nokey", true);
+            Assert.True(_server.Ai == null);
+            Assert.Equal(["PhoneAiNoKey"], warned);
+            key = "bad";
+            await Add("badkey", true); // the person is there all the same
+            Assert.Equal(["PhoneAiNoKey", "PhoneAiNotGiven"], warned);
+
+            var settings = new PhoneAiViewModel(() => client, () => (key, model));
+            key = "a-test-key-of-the-right-length";
+            await settings.KeyChangedAsync(); // typed later: somebody waits for it
+            Assert.Equal((key, model), _server.Ai);
+            Assert.True(settings.IsOn);
+            model = "gemini-y";
+            await settings.KeyChangedAsync();
+            Assert.Equal((key, "gemini-y"), _server.Ai);
+            model = "gemini-z";
+            await Add("another", true); // the server has one already
+            Assert.Equal((key, "gemini-y"), _server.Ai);
+
+            _server.Phones = [];
+            _server.Ai = null;
+            await settings.KeyChangedAsync(); // nobody needs it: the key stays on this PC
+            Assert.Null(_server.Ai);
+            await Add("given", true);
+            Assert.Equal((key, "gemini-z"), _server.Ai);
+            Assert.Equal(2, warned.Count);
+        }
+
+        [Fact]
+        public async Task PeopleWithPhones_GetTheirOwnLoginRightsAndCode()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            var asked = new List<string>();
+            PhonePersonViewModel? shown = null;
+            var answer = true;
+            IReadOnlyList<PhoneActionLine>? history = null;
+            Action<PhonePersonViewModel> fill = _ => { };
+            var phones = new ServerPhonesViewModel(() => client, () => "192.168.1.5:8088/", person =>
+            {
+                shown = person;
+                fill(person);
+                return true;
+            }, text =>
+            {
+                asked.Add(text);
+                return answer;
+            }, (_, lines) => history = lines);
+
+            async Task Do(System.Windows.Input.ICommand command, object? line = null)
+            {
+                command.Execute(line);
+                for (var i = 0; i < 300 && phones.IsBusy; i++)
+                    await Task.Delay(10);
+                await Task.Delay(50); // the list is read again
+            }
+
+            await phones.RefreshAsync(); // an older server
+            Assert.True(phones.IsVisible && !phones.IsAvailable && !phones.IsStatusError);
+            Assert.False(phones.AddCommand.CanExecute(null));
+
+            _server.Phones = [];
+            await phones.RefreshAsync();
+            Assert.True(phones.IsAvailable && phones.Lines.Count == 0);
+
+            _server.HasPhoneFirms = false; // a server that has the people but not the firms
+            await Do(phones.AddCommand);
+            Assert.True(shown == null && phones.IsStatusError);
+            _server.HasPhoneFirms = true;
+
+            await Do(phones.AddCommand);
+            Assert.True(shown!.IsNew && shown.IsForm && shown.Everything.IsChosen == true);
+            string[] Rights() => [.. shown!.Rights.SelectMany(group => group.Children).Where(right => right.IsChosen == true).Select(right => right.Id)];
+            string Role() => Assert.Single(shown!.Roles, role => role.IsChosen).Id;
+            Assert.Equal(["people.see", "candidates.see", "candidates.add", "vacancies.see", "vacancies.add", "ai", "files.send"], Rights()); // no salaries by themselves
+            Assert.Equal("recruiter", Role());
+
+            async Task Mistake(string key)
+            {
+                await shown.SaveAsync();
+                Assert.Equal(key, shown.Error);
+                Assert.Empty(_server.Phones!);
+            }
+            PhoneTick Right(string id) => shown.Rights.SelectMany(group => group.Children).First(right => right.Id == id);
+            await Mistake("PhonesNameNeeded");
+            shown.Name = "Марія Ткаченко";
+            Assert.Matches("^[a-z]+\\.[a-z]+$", shown.Login);
+            shown.Login = "a b";
+            await Mistake("ServerLoginBad");
+            shown.Login = "maria";
+            shown.Name = "Марія Т.";
+            Assert.Equal("maria", shown.Login); // typed by hand: stays
+            shown.Everything.IsChosen = false;
+            await Mistake("PhonesFirmNeeded");
+            var stavba = shown.Everything.Children[1];
+            Assert.Equal(["One", "Two", "PhonesNoAgency"], stavba.Children.Select(agency => agency.Title));
+            stavba.Children[0].IsChosen = true; // a whole agency
+            stavba.Children[1].Children[0].IsChosen = true; // one of its two firms
+            Assert.Equal((null, null, true, null, false), (shown.Everything.IsChosen, stavba.IsChosen, stavba.Children[0].IsChosen, stavba.Children[1].IsChosen, stavba.Children[2].IsChosen));
+            foreach (var right in shown.Rights.SelectMany(group => group.Children))
+                right.IsChosen = false;
+            await Mistake("PhonesRightNeeded");
+            Right("finance.rates").IsChosen = true;
+            Assert.Equal(["finance.pay", "finance.rates"], Rights()); // the rates are inside the payouts
+            Right("ai").IsChosen = true;
+            await Mistake("PhonesAiNeeds");
+            Right("people.replace").IsChosen = true;
+            Assert.Equal(["people.see", "people.files", "people.replace", "finance.pay", "finance.rates", "ai"], Rights()); // whoever replaces a document sees it
+            Right("people.files").IsChosen = false;
+            Assert.Equal(["people.see", "finance.pay", "finance.rates", "ai"], Rights());
+            Right("people.add").IsChosen = true;
+            Assert.Equal(["people.see", "people.add", "finance.pay", "finance.rates", "ai"], Rights());
+            Assert.Equal("own", Role());
+            shown.Login = "taken";
+            await Mistake("PhonesLoginTaken");
+            shown.Login = "maria";
+            await shown.SaveAsync();
+            Assert.True(shown.IsAccess && shown.HasCode && shown.HasPassword && shown.Error.Length == 0);
+            Assert.Equal(("maria", "made-password", "192.168.1.5:8088"), (shown.LoginText, shown.Password, shown.Address));
+            Assert.NotNull(shown.Qr);
+            var made = Assert.Single(_server.Phones!);
+            Assert.Equal("""{"name":"Марія Т.","login":"maria","rights":["people.see","people.add","finance.pay","finance.rates","ai"],"lines":["line-2"],"limits":[{"line":"line-2","agencies":["One"],"firms":["f1","f2"]}],"onPhone":true,"onPc":false}""", made.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+
+            await phones.RefreshAsync();
+            var line = Assert.Single(phones.Lines);
+            Assert.Equal(("Марія Т.", "МТ", PhoneState.Waiting), (line.Title, line.Initials, line.State));
+            Assert.Equal("PhonesPartFmt · PhonesRole_own", line.Details);
+            await phones.RefreshAsync();
+            Assert.Same(line, phones.Lines[0]); // nothing new: an open menu stays
+
+            await Do(phones.CodeCommand, line);
+            Assert.True(shown.HasCode && !shown.HasPassword && !shown.IsNew);
+            answer = false;
+            await Do(phones.PasswordCommand, line);
+            await Do(phones.SwitchCommand, line);
+            await Do(phones.DeleteCommand, line);
+            Assert.Equal(["1/code"], _server.PhoneCalls); // nothing without a yes
+            Assert.Equal(["PhonesPasswordAskFmt", "PhonesOffAskFmt", "PhonesDeleteAskFmt"], asked);
+            answer = true;
+            await Do(phones.PasswordCommand, line);
+            Assert.True(shown.HasPassword && !shown.HasCode && shown.Qr == null);
+            await Do(phones.HistoryCommand, line);
+            Assert.Equal(("PhonesDid_phone-card", "Novák Jan · Stavba"), (history![0].Title, history[0].Details));
+
+            fill = person =>
+            {
+                Assert.True(!person.IsNew && person.IsForm && person.Everything.Children[0].IsChosen == false && person.Everything.Children[1].IsChosen == null);
+                Assert.Equal([true, null, false], person.Everything.Children[1].Children.Select(agency => agency.IsChosen));
+                Assert.True(person.Everything.Children[1].Children[1].IsExpanded && !person.Everything.Children[1].Children[0].IsExpanded); // where only a part is ticked
+            };
+            await Do(phones.EditCommand, line);
+            Assert.Equal(["people.see", "people.add", "finance.pay", "finance.rates", "ai"], Rights());
+            shown.Roles.First(role => role.Id == "accountant").IsChosen = true;
+            Assert.Equal(["people.see", "finance.pay", "finance.rates", "finance.costs"], Rights());
+            Right("finance.pay").IsChosen = false; // and everything that needs it
+            Assert.Equal(["people.see"], Rights());
+            shown.Roles.First(role => role.Id == "viewer").IsChosen = true;
+            shown.Everything.IsChosen = false; // a click on a dash ticks everything
+            Assert.True(shown.Everything.IsChosen == true && shown.Everything.Leaves.All(leaf => leaf.IsChosen == true));
+            var finished = false;
+            shown.Finished += () => finished = true;
+            await shown.SaveAsync();
+            Assert.True(finished);
+            await phones.RefreshAsync();
+            Assert.Equal("PhonesAllFolders · PhonesRole_viewer", phones.Lines[0].Details);
+
+            Assert.True(_server.Phones![0]["lines"] == null && _server.Phones[0]["limits"] == null);
+
+            await Do(phones.SwitchCommand, phones.Lines[0]);
+            await Do(phones.DeleteCommand, phones.Lines[0]);
+            Assert.Equal(["1/code", "1/password", "1/off", "1"], _server.PhoneCalls);
+            Assert.False(new ServerPhonesViewModel(() => null, () => "").IsVisible); // with a folder
+        }
+
+        [Fact]
+        public async Task OnePerson_ComesFromThePhoneAndThePc()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            (_server.Phones, _server.HasPcs) = ([], true);
+            async Task<PhonePersonViewModel> NewAsync() => new(client, (await client.GetPhonesAsync())!, (await client.GetPhoneFirmsAsync())!, "192.168.1.5:8088", null, null, "https://app.example.cz") { Name = "Olena" };
+            string[] Rights(PhonePersonViewModel person) => [.. person.Rights.SelectMany(group => group.Children).Where(right => right.IsChosen == true).Select(right => right.Id)];
+
+            var form = await NewAsync();
+            Assert.True(form.HasDevices && form.OnPhone && !form.OnPc); // a PC only when the owner says so
+            form.Roles.First(role => role.Id == "all").IsChosen = true;
+            Assert.True(form.Roles.First(role => role.Id == "all").IsChosen && Rights(form).Contains("finance.change") && !Rights(form).Contains("delete"));
+            form.OnPhone = false;
+            await form.SaveAsync();
+            Assert.Equal("PhonesDeviceNeeded", form.Error);
+            form.OnPc = true;
+            Assert.Equal("PhonesCreatePc", form.SaveText);
+            await form.SaveAsync();
+            Assert.True(form.IsAccess && form.HasPassword && !form.HasCode && form.ShowPcHint && form.ByHandTitle == "PhonesForPc");
+            Assert.Contains("192.168.1.5:8088", form.PcText);
+            Assert.Contains("https://app.example.cz", form.PcText);
+            Assert.Contains("made-password", form.PcText);
+            Assert.True((bool)_server.Phones![0]["onPc"]! && !(bool)_server.Phones[0]["onPhone"]!);
+
+            var both = await NewAsync();
+            both.OnPc = true;
+            both.Roles.First(role => role.Id == "accountant").IsChosen = true;
+            Assert.Contains("finance.change", Rights(both));
+            both.Rights.SelectMany(group => group.Children).First(right => right.Id == "finance.rates").IsChosen = false;
+            Assert.DoesNotContain("finance.change", Rights(both)); // nobody changes what they do not see
+            await both.SaveAsync();
+            Assert.True(both.HasCode && both.HasPassword && both.ByHandTitle == "PhonesByHandPc");
+
+            var phones = new ServerPhonesViewModel(() => client, () => "");
+            await phones.RefreshAsync();
+            Assert.Equal([(false, true), (true, true)], phones.Lines.Select(line => (line.HasPhone, line.HasPc)));
+            Assert.False(phones.Lines[0].CanHaveCode);
+            Assert.Equal("OnlinePc · PhonesNever", phones.Lines[0].PcText);
+        }
+
+        [Fact]
+        public void PhoneList_SaysWhoIsThereNow()
+        {
+            var now = new DateTime(2026, 1, 5, 12, 0, 0, DateTimeKind.Utc);
+            ServerPhonePerson Person(DateTime? seen, bool isOnline = false, bool isActive = true, DateTime? code = null) => new(1, "A", "a", false, isActive, [], null, "", seen, isOnline, 1, code);
+            (string, PhoneState) State(ServerPhonePerson person) => ServerPhonesViewModel.StateOf(person, now);
+            Assert.Equal(("PhonesOff", PhoneState.Off), State(Person(now, isOnline: true, isActive: false)));
+            Assert.Equal(("PhonesOnline", PhoneState.Online), State(Person(now, isOnline: true, code: now.AddMinutes(5))));
+            Assert.Equal(("PhonesWaitingFmt", PhoneState.Waiting), State(Person(null, code: now.AddMinutes(5))));
+            Assert.Equal(("PhonesNever", PhoneState.Quiet), State(Person(null, code: now.AddMinutes(-1))));
+            Assert.Equal(("PhonesMinutesFmt", PhoneState.Quiet), State(Person(now.AddMinutes(-59))));
+            Assert.Equal(("PhonesHoursFmt", PhoneState.Quiet), State(Person(now.AddHours(-23))));
+            Assert.StartsWith("03.01.2026", State(Person(now.AddDays(-2))).Item1);
+
+            Assert.Equal("agencycontractor://join?s=192.168.1.5%3A8088&s=nas.ts.net%3A8088&c=abc", PhonePersonViewModel.QrText("abc", "192.168.1.5:8088", "nas.ts.net:8088"));
+            Assert.Equal("agencycontractor://join?s=nas%3A1&c=abc", PhonePersonViewModel.QrText("abc", "nas:1", "NAS:1")); // the same address once
+            Assert.Equal("agencycontractor://join?s=nas%3A1&c=abc", PhonePersonViewModel.QrText("abc", "nas:1", ""));
+        }
+
+        [Fact]
         public async Task LoginAndPassword_AreChangedInTheProgram()
         {
             var settings = Settings(out _);
@@ -521,6 +885,104 @@ namespace Win11DesktopApp.Tests
             Assert.Empty(settings.Settings.EncryptedServerPassword); // nobody asked to remember it
         }
 
+        [Theory]
+        [InlineData("a", "b", ServerWay.Auto, "a b")]
+        [InlineData("a", "b", ServerWay.Home, "a")]
+        [InlineData("a", "b", ServerWay.Outside, "b")]
+        [InlineData("a", "", ServerWay.Auto, "a")]
+        [InlineData(" ", "b", ServerWay.Auto, "b")]
+        [InlineData("a", "A", ServerWay.Auto, "a")]
+        [InlineData("a", "", ServerWay.Outside, "")]
+        public void TheWay_SaysWhichAddressesAreTried(string home, string outside, ServerWay way, string expected) =>
+            Assert.Equal(expected, string.Join(" ", ServerAddresses.Of(home, outside, way)));
+
+        /// <summary>An address where nothing listens.</summary>
+        private static string Nowhere()
+        {
+            using var free = new TcpListener(IPAddress.Loopback, 0);
+            free.Start();
+            return $"http://localhost:{((IPEndPoint)free.LocalEndpoint).Port}";
+        }
+
+        [Fact]
+        public async Task SignIn_TakesTheHome_AndOverTheInternetOnlyWhenTheHomeIsSilent()
+        {
+            using var other = new FakeServer();
+            var settings = Settings(out var directory);
+            async Task<Uri?> SignIn(string home, string outside, ServerWay way)
+            {
+                (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress, settings.Settings.ServerWay) = (home, outside, way);
+                var viewModel = new ServerSignInViewModel(settings) { Login = "owner", Password = "x" };
+                await ContinueAsync(viewModel);
+                using var session = viewModel.Session;
+                return session?.Client.Address;
+            }
+            string here = _server.Address.ToString(), there = other.Address.ToString();
+
+            Assert.Equal(_server.Address, await SignIn(here, there, ServerWay.Auto));
+            Assert.Equal(other.Address, await SignIn(here, there, ServerWay.Outside));
+            Assert.Equal(_server.Address, await SignIn(Nowhere(), here, ServerWay.Auto));
+            Assert.Null(await SignIn(Nowhere(), here, ServerWay.Home));
+
+            _server.IsStranger = true; // another network, and something else has the home address
+            var before = _server.Logins;
+            Assert.Equal(other.Address, await SignIn(here, there, ServerWay.Auto));
+            Assert.Equal(before, _server.Logins); // it did not get the password
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public async Task WrongPassword_IsNotTriedAtTheOtherAddress()
+        {
+            using var other = new FakeServer();
+            var settings = Settings(out var directory);
+            (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress) = (_server.Address.ToString(), other.Address.ToString());
+            var viewModel = new ServerSignInViewModel(settings) { Login = "owner", Password = "wrong" };
+            await ContinueAsync(viewModel);
+            Assert.Equal(("ServerErrorWrongPassword", 0), (viewModel.Error, other.Logins));
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public async Task SavedAddresses_AreCheckedAndForgetThePasswordOfAnotherServer()
+        {
+            var settings = Settings(out var directory);
+            settings.Settings.ServerAddress = _server.Address.GetLeftPart(UriPartial.Authority);
+            settings.Settings.EncryptedServerPassword = "kept";
+            var viewModel = new DataSourceViewModel(settings, null!);
+            Assert.False(viewModel.SaveAddressesCommand.CanExecute(null)); // nothing has changed
+
+            viewModel.SetWayCommand.Execute("Home");
+            await viewModel.SaveAddressesAsync();
+            Assert.Equal((ServerWay.Home, "kept", "ServerWaySaved", false), (settings.Settings.ServerWay, settings.Settings.EncryptedServerPassword, viewModel.WayStatus, viewModel.IsWayStatusError));
+
+            viewModel.OutsideAddress = "http://app.example.com";
+            await viewModel.SaveAddressesAsync();
+            Assert.Equal(("ServerErrorNeedsHttps", ""), (viewModel.WayStatus, settings.Settings.ServerOutsideAddress));
+
+            viewModel.SetWayCommand.Execute("Auto");
+            viewModel.OutsideAddress = Nowhere() + "/";
+            await viewModel.SaveAddressesAsync();
+            Assert.True(viewModel.IsWayStatusError); // saved, but it does not answer
+            Assert.Equal((viewModel.OutsideAddress, string.Empty), (settings.Settings.ServerOutsideAddress, settings.Settings.EncryptedServerPassword));
+            Assert.False(viewModel.OutsideAddress.EndsWith('/'));
+            Assert.Equal((ServerWay.Auto, viewModel.OutsideAddress), new AppSettingsService(directory, suppressStartupNotifications: true).Settings is var saved ? (saved.ServerWay, saved.ServerOutsideAddress) : default);
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Theory]
+        [InlineData(502, "ServerErrorNoConnection")]
+        [InlineData(530, "ServerErrorNoConnection")]
+        [InlineData(524, "ServerErrorSlow")]
+        [InlineData(413, "ServerErrorTooBig")]
+        public async Task WhatCloudflareAnswersInsteadOfTheServer_IsUnderstood(int status, string expected)
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            _server.Gateway = status;
+            Assert.Equal(expected, (await Assert.ThrowsAsync<AgencyServerException>(() => client.LoginAsync("owner", "x"))).MessageKey);
+            Assert.False(await client.IsThereAsync());
+        }
+
         [Fact]
         public async Task RememberedPassword_LeavesOnlyTheButton()
         {
@@ -562,11 +1024,308 @@ namespace Win11DesktopApp.Tests
             return new AppSettingsService(directory, suppressStartupNotifications: true);
         }
 
+        private Task<ServerSession> OpenFolderAsync(string id, string name)
+        {
+            _server.Folders ??= new(new Dictionary<string, string> { ["f1"] = "Agency", ["f2"] = "Stavba" });
+            return ServerSession.OpenAsync(new AgencyServerClient(_server.Address), "owner", "x", id, name);
+        }
+
+        [Theory]
+        [InlineData("", "", "f1", null)] // the first time
+        [InlineData("f2", "Stavba", "f2", null)]
+        [InlineData("f2", "old name", "f2", null)] // renamed by somebody
+        [InlineData("gone", "stavba", "f2", null)] // cleared: the same name, another number
+        [InlineData("gone", "Deleted", "f1", "Deleted")] // told to the user
+        public async Task Folder_IsFoundAgain(string id, string name, string expected, string? missing)
+        {
+            using var session = await OpenFolderAsync(id, name);
+            Assert.Equal(expected, session.FolderId);
+            Assert.Equal(expected == "f1" ? "Agency" : "Stavba", session.FolderName);
+            Assert.Equal(missing, session.MissingFolder);
+            Assert.True(await session.Files.RefreshAsync() || session.HasFolders); // the number is in every request, otherwise 410
+        }
+
+        [Theory]
+        [InlineData(0, false)]
+        [InlineData(3, false)] // only another time zone
+        [InlineData(24 * 129, true)] // a PC that is still in August
+        [InlineData(-24 * 2, true)]
+        public async Task WrongDateOnThePc_IsFound(int hoursAhead, bool isWrong)
+        {
+            using var session = await ServerSession.OpenAsync(new AgencyServerClient(_server.Address) { Now = () => DateTimeOffset.UtcNow.AddHours(-hoursAhead) }, "owner", "x");
+            Assert.Equal(isWrong, session.WrongClock != null);
+            if (isWrong)
+                Assert.InRange(session.WrongClock!.Value.TotalHours, hoursAhead - 0.1, hoursAhead + 0.1);
+        }
+
+        [Fact]
+        public async Task OlderServer_StillWorks_WithItsOneFolder()
+        {
+            using var session = await ServerSession.OpenAsync(new AgencyServerClient(_server.Address), "owner", "x", "f2", "Stavba");
+            Assert.False(session.HasFolders);
+            Assert.Equal("Test server", session.FolderName);
+            Assert.Null(session.MissingFolder);
+        }
+
+        [Fact]
+        public async Task ProgramWithAGoneFolder_IsStopped_NotMovedToAnother()
+        {
+            using var session = await OpenFolderAsync("f2", "Stavba");
+            _server.Folders!.TryRemove("f2", out _);
+            var problem = await Assert.ThrowsAsync<AgencyServerException>(() => session.ReconnectAsync("owner", "x"));
+            Assert.Equal("ServerFolderGone", problem.MessageKey);
+            Assert.ThrowsAny<Exception>(() => session.Files.Write(Path.Combine(session.Root, "a.json"), [1]));
+        }
+
+        [Fact]
+        public async Task HomeMenu_ShowsOnlyServerFolders_WithTheServer_AndOnlyPcFolders_WithoutIt()
+        {
+            var directory = System.IO.Directory.CreateTempSubdirectory("server-folders-").FullName;
+            try
+            {
+                var onPc = System.IO.Directory.CreateDirectory(Path.Combine(directory, "OnPc")).FullName;
+                var settings = new AppSettingsService(directory, suppressStartupNotifications: true);
+                settings.Settings.RootFolderPath = onPc;
+                settings.Settings.Workspaces = [new() { Path = onPc }];
+                await settings.SaveSettingsImmediate();
+                Assert.Equal(["OnPc"], Switch(settings).GetWorkspaces().Select(item => item.DisplayName));
+
+                settings.Settings.UseServer = true;
+                await settings.SaveSettingsImmediate();
+                settings = new AppSettingsService(directory, suppressStartupNotifications: true);
+                Assert.Empty(Switch(settings).GetWorkspaces()); // not signed in yet
+                var session = await OpenFolderAsync("f1", "Agency");
+                ServerWorkspace.Open(session);
+                settings.UseServerRoot(session.Root);
+                settings.Settings.ServerFolderId = "f1";
+                var service = Switch(settings);
+                var items = service.GetWorkspaces().OrderBy(item => item.DisplayName).ToList();
+                Assert.Equal(["Agency", "Stavba"], items.Select(item => item.DisplayName));
+                Assert.True(items[0].IsActive);
+                Assert.Equal("Agency", service.CurrentDisplayName);
+                Assert.False(service.CanSwitchTo(items[0].FolderPath, out _));
+                Assert.True(service.CanSwitchTo(items[1].FolderPath, out _));
+
+                service.WritePendingSwitch(items[1].FolderPath);
+                await settings.SaveSettingsImmediate();
+                var next = new AppSettingsService(directory, suppressStartupNotifications: true);
+                Assert.True(next.IsServerMode); // the server is not disconnected
+                Assert.Equal(("f2", "Stavba", onPc), (next.Settings.ServerFolderId, next.Settings.ServerFolderName, next.Settings.FolderBeforeServer));
+                Assert.Equal(onPc, Assert.Single(next.Settings.Workspaces).Path); // the folders of the PC are only hidden
+            }
+            finally
+            {
+                System.IO.Directory.Delete(directory, recursive: true);
+            }
+
+            static WorkspaceSwitchService Switch(AppSettingsService settings)
+            {
+                var service = (WorkspaceSwitchService)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(WorkspaceSwitchService));
+                typeof(WorkspaceSwitchService).GetField("_appSettingsService", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.SetValue(service, settings);
+                return service;
+            }
+        }
+
+        [Fact]
+        public async Task Folders_AreMade_Renamed_Deleted_AndBroughtBack()
+        {
+            var directory = System.IO.Directory.CreateTempSubdirectory("server-folders-").FullName;
+            try
+            {
+                var settings = new AppSettingsService(directory, suppressStartupNotifications: true);
+                ServerWorkspace.Open(await OpenFolderAsync("f1", "Agency"));
+                string name = "", password = "", error = "";
+                var folders = new ServerFoldersViewModel(settings, null!, dialog =>
+                {
+                    dialog.Name = name;
+                    dialog.Password = password;
+                    if (!dialog.CanSave)
+                        return false;
+                    var done = false;
+                    dialog.Finished += () => done = true;
+                    Task.Run(dialog.SaveAsync).Wait();
+                    error = dialog.Error;
+                    return done;
+                });
+                Assert.Equal(2, folders.Folders.Count);
+                Assert.False(folders.HasTrash);
+
+                name = "Agency";
+                folders.CreateCommand.Execute(null);
+                Assert.Equal("ServerFolderTaken", error);
+                name = "Нова";
+                folders.CreateCommand.Execute(null);
+                Assert.Equal("Нова", _server.Folders!["new"]);
+
+                name = "Головна";
+                folders.RenameCommand.Execute(folders.Folders.First(line => line.Id == "f1"));
+                Assert.Equal("Головна", _server.Folders["f1"]);
+                Assert.Equal("Головна", settings.Settings.ServerFolderName); // it is the open one
+
+                var stavba = new ServerFolderLine("f2", "Stavba", "", false);
+                (name, password) = ("Stavb", _server.Password);
+                folders.DeleteCommand.Execute(stavba); // another name: the button does nothing
+                (name, password) = ("stavba", "");
+                folders.DeleteCommand.Execute(stavba);
+                Assert.True(_server.Folders.ContainsKey("f2"));
+                password = "guess";
+                folders.DeleteCommand.Execute(stavba);
+                Assert.Equal("ServerFolderWrongPassword", error);
+                (password, _server.WorksThere) = (_server.Password, "PC-2");
+                folders.DeleteCommand.Execute(stavba);
+                Assert.Equal("ServerFolderInUseFmt", error);
+                Assert.True(_server.Folders.ContainsKey("f2"));
+                _server.WorksThere = null;
+                folders.DeleteCommand.Execute(stavba);
+                Assert.False(_server.Folders.ContainsKey("f2"));
+
+                await ServerWorkspace.Current!.RefreshFoldersAsync();
+                folders = new ServerFoldersViewModel(settings, null!); // a test has no window thread, so the first one still refreshes itself
+                Assert.Equal("f2", Assert.Single(folders.Trash).Id);
+                folders.RestoreCommand.Execute(folders.Trash[0]);
+                for (var i = 0; i < 100 && !_server.Folders.ContainsKey("f2"); i++)
+                    await Task.Delay(20);
+                Assert.Equal("Stavba", _server.Folders["f2"]);
+            }
+            finally
+            {
+                System.IO.Directory.Delete(directory, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task Backups_AreShownForTheOpenFolder_AndOneIsRestoredWithThePassword()
+        {
+            ServerWorkspace.Open(await OpenFolderAsync("f1", "Agency"));
+            string password = "guess", error = "", reopened = "";
+            ServerFolderDialogViewModel? asked = null;
+            var backups = new ServerBackupsViewModel(dialog =>
+            {
+                asked = dialog;
+                Assert.False(dialog.CanSave); // not without the password
+                dialog.Password = password;
+                Assert.True(dialog.CanSave);
+                var done = false;
+                dialog.Finished += () => done = true;
+                Task.Run(dialog.SaveAsync).Wait();
+                error = dialog.Error;
+                return done;
+            }, id =>
+            {
+                reopened = id;
+                return Task.CompletedTask;
+            });
+            var isClosed = false;
+            backups.Reopening += () => isClosed = true;
+            await backups.RefreshAsync();
+            Assert.False(backups.IsAvailable); // an older server
+
+            for (var day = 1; day <= 5; day++)
+                _server.Backups.Insert(0, $"2026-01-0{day}");
+            await backups.RefreshAsync();
+            Assert.True(backups.IsAvailable);
+            Assert.Equal("f1", _server.LastFolder);
+            Assert.Equal(5, backups.Lines.Count);
+
+            await backups.MakeAsync();
+            Assert.False(backups.IsStatusError);
+            Assert.Equal("by-hand", backups.Lines[0].Backup.Id);
+
+            var line = backups.Lines.First(item => item.Backup.Id == "2026-01-02");
+            await backups.RestoreAsync(line);
+            Assert.Equal(("ServerFolderWrongPassword", ""), (error, reopened));
+            (password, _server.WorksThere) = (_server.Password, "PC-2");
+            await backups.RestoreAsync(line);
+            Assert.Equal(("ServerFolderInUseFmt", ""), (error, reopened));
+            _server.WorksThere = null;
+            _server.Backups.Remove("2026-01-02");
+            await backups.RestoreAsync(line);
+            Assert.Equal("ServerBackupNotFound", error);
+            await backups.RestoreAsync(backups.Lines.First(item => item.Backup.Id == "2026-01-03"));
+            Assert.Equal(("", "f1<2026-01-03"), (error, reopened));
+            Assert.True(isClosed);
+            Assert.True(asked!.IsDanger);
+            Assert.False(asked.NeedsName);
+        }
+
+        [Fact]
+        public void Backups_SayWhenSomethingIsWrong()
+        {
+            var now = new DateTime(2026, 5, 10, 12, 0, 0, DateTimeKind.Utc);
+            ServerBackupList List(int people, ServerBackupProblem? problem, params DateTime[] at) =>
+                new(people > 0 ? 1 : 0, people, problem, [.. at.Select(time => new ServerBackup("x", time, false, 1, 1, 1))]);
+            Assert.Equal(("ServerBackupsNone", false), ServerBackupsViewModel.StateOf(List(1, null), now));
+            Assert.Equal(("ServerBackupLastFmt", false), ServerBackupsViewModel.StateOf(List(1, null, now.AddHours(-9)), now));
+            Assert.Equal(("ServerBackupOldFmt", true), ServerBackupsViewModel.StateOf(List(1, null, now.AddDays(-3)), now));
+            Assert.Equal(("ServerBackupLastFmt", false), ServerBackupsViewModel.StateOf(List(0, null, now.AddDays(-3)), now)); // empty folder
+            Assert.Equal(("ServerBackupProblemSpaceFmt", true), ServerBackupsViewModel.StateOf(List(1, new(now, "space"), now), now));
+        }
+
+        [Fact]
+        public async Task ServerFolder_IsLinkedWithTheFolderTheUserChooses()
+        {
+            var directory = System.IO.Directory.CreateTempSubdirectory("server-links-").FullName;
+            try
+            {
+                var settings = new AppSettingsService(System.IO.Path.Combine(directory, "settings"), suppressStartupNotifications: true);
+                ServerWorkspace.Open(await OpenFolderAsync("f1", "Agency"));
+                _server.Files[".agency-workspace.json"] = Encoding.UTF8.GetBytes("{\"workspace_id\":\"one\"}");
+                _server.Files["Firma/A/employee.json"] = [1];
+                string Make(string name, string id)
+                {
+                    var folder = System.IO.Path.Combine(directory, name);
+                    System.IO.Directory.CreateDirectory(System.IO.Path.Combine(folder, "SQLite"));
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(folder, "SQLite", "core.db"), "x");
+                    System.IO.File.WriteAllText(System.IO.Path.Combine(folder, ".agency-workspace.json"), $"{{\"workspace_id\":\"{id}\"}}");
+                    return folder;
+                }
+                string mine = Make("Mine", "one"), foreign = Make("Foreign", "two"), copy = Make("Copy", "one");
+                string? picked = null;
+                var folders = new ServerFoldersViewModel(settings, null!, dialog =>
+                {
+                    (dialog.Name, dialog.Password) = ("Agency", _server.Password);
+                    Task.Run(dialog.SaveAsync).Wait();
+                    return true;
+                }, _ => picked);
+                ServerFolderLine Line(string id) => folders.Folders.First(line => line.Id == id);
+                Assert.All(folders.Folders, line => Assert.False(line.IsLinked));
+
+                await folders.LinkAsync(Line("f1")); // nothing was chosen
+                picked = foreign;
+                await folders.LinkAsync(Line("f1"));
+                Assert.Equal((false, true), (Line("f1").IsLinked, folders.IsStatusError));
+                picked = mine;
+                await folders.LinkAsync(Line("f1"));
+                Assert.Equal((mine, false), (Line("f1").Linked, folders.IsStatusError));
+
+                await folders.LinkAsync(Line("f2")); // one folder of the PC for one folder of the server
+                Assert.False(Line("f2").IsLinked);
+                Assert.True(folders.IsStatusError);
+                picked = copy;
+                await folders.LinkAsync(Line("f2"));
+                Assert.Equal(copy, Line("f2").Linked);
+                Assert.Equal("f2", _server.LastFolder); // it was asked about that folder, not the open one
+
+                await settings.SaveSettingsImmediate(); // otherwise it is written a moment later
+                var again = new AppSettingsService(System.IO.Path.Combine(directory, "settings"), suppressStartupNotifications: true);
+                Assert.Equal(mine, again.Settings.LinkedFolders["f1"]);
+                folders.UnlinkCommand.Execute(Line("f2"));
+                Assert.False(Line("f2").IsLinked);
+                Assert.True(System.IO.File.Exists(System.IO.Path.Combine(copy, "SQLite", "core.db")));
+            }
+            finally
+            {
+                System.IO.Directory.Delete(directory, recursive: true);
+            }
+        }
+
         internal sealed class FakeServer : IDisposable
         {
             public static readonly DateTime Time = new(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
             private readonly HttpListener _listener = new();
             public string Login { get; private set; } = "owner";
+            /// <summary>The folder of the last question about the workspace.</summary>
+            public string? LastFolder { get; private set; }
             public string Password { get; private set; } = "old password";
 
             public FakeServer()
@@ -585,6 +1344,11 @@ namespace Win11DesktopApp.Tests
             public ConcurrentDictionary<string, byte[]> Files { get; } = new();
             public ConcurrentQueue<string> Writes { get; } = new();
             public bool SessionEnded { get; set; }
+            /// <summary>Not our server.</summary>
+            public bool IsStranger { get; set; }
+            /// <summary>Something on the way answers instead of the server.</summary>
+            public int Gateway { get; set; }
+            public int Logins;
             public bool CanWrite { get; set; }
             /// <summary>Open in Word: it cannot be saved.</summary>
             public string? Locked { get; set; }
@@ -597,6 +1361,136 @@ namespace Win11DesktopApp.Tests
             {
                 Files[name] = bytes;
                 _times[name] = _times.GetValueOrDefault(name, Time).AddSeconds(1);
+            }
+
+            /// <summary>Number and name. Null: an older server, which has only one folder.</summary>
+            public ConcurrentDictionary<string, string>? Folders { get; set; }
+            public ConcurrentDictionary<string, string> Trash { get; } = new();
+            public string? WorksThere { get; set; }
+
+            /// <summary>The newest first. Without any the server is an older one.</summary>
+            public bool HasAi;
+            /// <summary>The person part of the workspace; empty for the owner.</summary>
+            public string PersonJson = "";
+            public (int Status, string Text) AiAnswer = (200, "{}");
+            public List<(string Query, string Text)> AiQuestions { get; } = [];
+            public (string Key, string Model)? Ai;
+            public List<string> Backups { get; } = [];
+
+            private (int, object?) Backup(string method, string path, string body)
+            {
+                if (Backups.Count == 0)
+                    return (404, null);
+                if (method == "GET")
+                    return (200, new { firms = 1, people = 2, problem = (object?)null, backups = Backups.Select(id => new { id, at = Time, byHand = id == "by-hand", firms = 1, people = 2, bytes = 5_000_000L }) });
+                if (!path.EndsWith("/restore"))
+                {
+                    Backups.Insert(0, "by-hand");
+                    return (200, new { id = "by-hand" });
+                }
+                var asked = JsonNode.Parse(body)!;
+                if ((string?)asked["password"] != Password)
+                    return (422, null);
+                if (WorksThere != null)
+                    return (409, new { people = new[] { WorksThere } });
+                return Backups.Contains((string)asked["id"]!) ? (200, new { id = $"{LastFolder}<{asked["id"]}" }) : (404, null);
+            }
+
+            private (int, object?) Folder(string method, string path, string body)
+            {
+                if (Folders is not { } folders)
+                    return (404, null);
+                if (method == "GET")
+                    return (200, new
+                    {
+                        folders = folders.Select(f => new { id = f.Key, name = f.Value, firms = 1, people = 2, isFirst = f.Key == "f1", users = WorksThere == null ? [] : new[] { WorksThere } }),
+                        trash = Trash.Select(f => new { id = f.Key, name = f.Value, firms = 1, people = 2, deletedAt = Time, untilAt = Time.AddDays(30) }),
+                    });
+                var asked = JsonNode.Parse(body)!;
+                var name = (string?)asked["name"];
+                var parts = path.Split('/');
+                if (parts.Length == 3)
+                {
+                    if (folders.Values.Contains(name))
+                        return (412, null);
+                    folders["new"] = name!;
+                    return (200, new { id = "new" });
+                }
+                var id = parts[3];
+                if (parts[4] is "clear" or "delete" && (string?)asked["password"] != Password)
+                    return (422, null);
+                if (parts[4] is "clear" or "delete" && WorksThere != null)
+                    return (409, new { people = new[] { WorksThere } });
+                switch (parts[4])
+                {
+                    case "rename":
+                        folders[id] = name!;
+                        return (200, new { id });
+                    case "clear":
+                        folders.TryRemove(id, out var old);
+                        Trash[id] = old!;
+                        folders[id + "-2"] = old!;
+                        return (200, new { id = id + "-2" });
+                    case "delete":
+                        folders.TryRemove(id, out var gone);
+                        Trash[id] = gone!;
+                        return (200, new { id });
+                    default:
+                        Trash.TryRemove(id, out var back);
+                        folders[id] = back!;
+                        return (200, new { id });
+                }
+            }
+
+            /// <summary>What the program sent for each person; null: an older server.</summary>
+            public List<JsonObject>? Phones { get; set; }
+            public List<string> PhoneCalls { get; } = [];
+            public bool HasPhoneFirms { get; set; } = true;
+            public bool HasPcs { get; set; }
+
+            private (int, object?) Phone(string method, string path, string body)
+            {
+                if (Phones is not { } people)
+                    return (404, null);
+                var until = DateTime.UtcNow.AddMinutes(10);
+                if (method == "GET" && path.Length == 0)
+                    return (200, new
+                    {
+                        people = people.Select((person, i) => new
+                        {
+                            id = i + 1, name = (string)person["name"]!, login = (string?)person["login"] ?? "maria", isShared = false, isActive = true, rights = person["rights"], lines = person["lines"], limits = person["limits"], onPhone = person["onPhone"], onPc = person["onPc"],
+                            device = "", lastSeen = (DateTime?)null, isOnline = false, phones = 0, codeUntil = until.AddSeconds(-30),
+                        }),
+                        folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs,
+                    });
+                if (path == "firms")
+                    return !HasPhoneFirms ? (404, null) : (200, new object[]
+                    {
+                        new { line = "line-1", firms = Array.Empty<object>() },
+                        new { line = "line-2", firms = new[]
+                        {
+                            new { id = "f4", name = "Zeta", agency = "", isHidden = false }, new { id = "f3", name = "Gama", agency = "Two", isHidden = true },
+                            new { id = "f2", name = "Beta", agency = "two", isHidden = false }, new { id = "f1", name = "Alfa", agency = "One", isHidden = false },
+                        } },
+                    });
+                if (path.EndsWith("/history"))
+                    return (200, new[] { new { at = until, action = "phone-card", folder = "Stavba", what = "Novák Jan", file = "" } });
+                var asked = body.Length > 0 ? JsonNode.Parse(body)!.AsObject() : null;
+                if (path.Length == 0)
+                {
+                    if ((string)asked!["login"]! == "taken")
+                        return (409, null);
+                    people.Add(asked);
+                    return (200, new { id = people.Count, login = (string)asked["login"]!, password = "made-password", code = (bool)asked["onPhone"]! ? "made-code" : null, codeUntil = until });
+                }
+                if (asked != null)
+                {
+                    people[int.Parse(path) - 1] = asked;
+                    return (204, null);
+                }
+                PhoneCalls.Add(path);
+                return path.EndsWith("/code") ? (200, new { id = 1, login = "maria", password = (string?)null, code = (string?)"other", codeUntil = (DateTime?)until })
+                    : path.EndsWith("/password") ? (200, new { id = 1, login = "maria", password = (string?)"next", code = (string?)null, codeUntil = (DateTime?)null }) : (204, null);
             }
 
             private object EntryOf(string name) => new { p = name, s = (long)Files[name].Length, t = TimeOf(name).Ticks };
@@ -664,8 +1558,13 @@ namespace Win11DesktopApp.Tests
                 {
                     var request = context.Request;
                     var path = request.Url!.AbsolutePath;
-                    if (path == "/api/login")
+                    if (Gateway != 0)
+                        Finish(context, Gateway, "<html>"u8.ToArray());
+                    else if (path == "/api/health")
+                        Finish(context, 200, IsStranger ? "<html>router</html>"u8.ToArray() : """{"status":"ok"}"""u8.ToArray());
+                    else if (path == "/api/login")
                     {
+                        Interlocked.Increment(ref Logins);
                         using var reader = new StreamReader(request.InputStream);
                         if ((await reader.ReadToEndAsync()).Contains("wrong"))
                         {
@@ -677,6 +1576,32 @@ namespace Win11DesktopApp.Tests
                     }
                     else if (SessionEnded)
                         Finish(context, 401, []);
+                    else if (path == "/api/ai/ask")
+                    {
+                        using var reader = new StreamReader(request.InputStream);
+                        AiQuestions.Add((request.Url!.Query, await reader.ReadToEndAsync()));
+                        Finish(context, AiAnswer.Status, Encoding.UTF8.GetBytes(AiAnswer.Text));
+                    }
+                    else if (path == "/api/ai" && !HasAi)
+                        Finish(context, 404, []);
+                    else if (path == "/api/ai")
+                    {
+                        using var reader = new StreamReader(request.InputStream);
+                        var asked = request.HttpMethod == "POST" ? JsonNode.Parse(await reader.ReadToEndAsync())! : null;
+                        if ((string?)asked?["key"] is "bad")
+                        {
+                            Finish(context, 400, []);
+                            return;
+                        }
+                        Ai = asked != null ? ((string)asked["key"]!, (string)asked["model"]!) : request.HttpMethod == "DELETE" ? null : Ai;
+                        Finish(context, 200, JsonSerializer.SerializeToUtf8Bytes(new { isOn = Ai != null, texts = 1, pictures = 2, textsADay = 100, picturesADay = 20, documents = 3, documentsADay = 200 }));
+                    }
+                    else if (path.StartsWith("/api/phones"))
+                    {
+                        using var reader = new StreamReader(request.InputStream);
+                        var (status, answer) = Phone(request.HttpMethod, path["/api/phones".Length..].TrimStart('/'), await reader.ReadToEndAsync());
+                        Finish(context, status, answer == null ? [] : JsonSerializer.SerializeToUtf8Bytes(answer));
+                    }
                     else if (path == "/api/account")
                     {
                         using var reader = new StreamReader(request.InputStream);
@@ -692,8 +1617,23 @@ namespace Win11DesktopApp.Tests
                     }
                     else if (path == "/api/me")
                         Finish(context, 200, """{"login":"owner","role":"owner","canSeeDocuments":true,"canDownload":true,"canUpload":true,"canSeeSalaries":true,"isOwner":true}"""u8.ToArray());
-                    else if (path == "/api/workspace")
-                        Finish(context, 200, Encoding.UTF8.GetBytes("""{"name":"Test server","id":"server-1","canWrite":false,"db":{"database":"agency_app","user":"agency_program","password":"p"}}""".Replace("false", CanWrite ? "true" : "false")));
+                    else if (path.StartsWith("/api/folders"))
+                    {
+                        using var reader = new StreamReader(request.InputStream);
+                        var (status, answer) = Folder(request.HttpMethod, path, await reader.ReadToEndAsync());
+                        Finish(context, status, answer == null ? [] : JsonSerializer.SerializeToUtf8Bytes(answer));
+                    }
+                    else if (Folders is { } known && !known.ContainsKey(request.Headers["X-Folder"] ?? ""))
+                        Finish(context, 410, []);
+                    else if (path == "/api/workspace" && (LastFolder = request.Headers["X-Folder"]) != "?")
+                        Finish(context, 200, Encoding.UTF8.GetBytes("""{"name":"Test server","id":"server-1","canWrite":false,"db":{"database":"agency_app","user":"agency_program","password":"p"}}""".Replace("false", CanWrite ? "true" : "false").Replace("\"db\":", PersonJson + "\"db\":")));
+                    else if (path.StartsWith("/api/workspace/backups"))
+                    {
+                        LastFolder = request.Headers["X-Folder"];
+                        using var reader = new StreamReader(request.InputStream);
+                        var (status, answer) = Backup(request.HttpMethod, path, await reader.ReadToEndAsync());
+                        Finish(context, status, answer == null ? [] : JsonSerializer.SerializeToUtf8Bytes(answer));
+                    }
                     else if (path == "/api/workspace/tree")
                     {
                         var version = "v" + _folders.Count + string.Join("|", Files.OrderBy(f => f.Key).Select(f => f.Key + f.Value.Length + TimeOf(f.Key).Ticks));

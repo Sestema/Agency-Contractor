@@ -472,6 +472,13 @@ namespace Win11DesktopApp.Services
             DateTime effectiveMonth)
         {
             company.NameHistory ??= new List<CompanyNamePeriod>();
+            if (string.Equals(oldName, newName, StringComparison.OrdinalIgnoreCase)) // only capital letters: the same name
+            {
+                foreach (var period in company.NameHistory.Where(period => string.Equals(period.Name, oldName, StringComparison.OrdinalIgnoreCase)))
+                    period.Name = newName;
+                return;
+            }
+
             var previousMonth = effectiveMonth.AddMonths(-1);
             var activePeriod = company.NameHistory.LastOrDefault(period =>
                 period.ToYear == 0

@@ -161,6 +161,140 @@ namespace Win11DesktopApp.Tests
             }
         }
 
+        [Fact]
+        public async Task News_AskOnlyForWhatIsNew_AndSayWhoWorksHere()
+        {
+            HttpRequestMessage? asked = null;
+            using var client = Client(request =>
+            {
+                asked = request;
+                return Answer("""{"last":7,"online":[{"key":"phone/2","name":"Olena","pc":"","isPhone":true}],"actions":[{"at":"2026-12-24T10:00:00Z","who":"Olena","action":"phone-archive","folder":"Agency","what":"Novak Jan","file":""}]}""");
+            });
+
+            var news = await client.GetNewsAsync(null, "Іван Новак", CancellationToken.None);
+            Assert.Equal("/api/news", asked!.RequestUri!.PathAndQuery);
+            Assert.Equal("Іван Новак", Uri.UnescapeDataString(string.Concat(asked.Headers.GetValues("X-Person"))));
+            Assert.Equal((7, "Olena", "Novak Jan"), (news!.Last, news.Online[0].Name, news.Actions[0].What));
+
+            await client.GetNewsAsync(7, string.Empty, CancellationToken.None);
+            Assert.Equal("/api/news?after=7", asked.RequestUri!.PathAndQuery);
+            Assert.False(asked.Headers.Contains("X-Person"));
+
+            using var old = Client(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+            Assert.Null(await old.GetNewsAsync(null, string.Empty, CancellationToken.None));
+        }
+
+        [Fact]
+        public void News_TellOnce_AndNotAgainForAPhoneThatOnlySlept()
+        {
+            var reader = new ServerNewsReader();
+            var time = new DateTime(2026, 12, 24, 10, 0, 0, DateTimeKind.Utc);
+            ServerNewsPerson olena = new("phone/2", "Olena", "", true), pc = new("pc/office", "", "OFFICE", false);
+
+            Assert.Empty(Read(0, 5, [olena], Did("phone-archive"))); // they were there before this program
+            Assert.Empty(Read(15, 5, [olena]));
+            Assert.Equal("NewsOnlineTitle", Assert.Single(Read(30, 5, [olena, pc])).Title);
+            Assert.Empty(Read(45, 5, [pc]));
+            Assert.Empty(Read(60, 5, [olena, pc])); // it only slept
+            for (var second = 75; second < 800; second += 15)
+                Assert.Empty(Read(second, 5, [pc]));
+            Assert.Single(Read(800, 5, [olena, pc]));
+            Assert.Empty(Read(10_000, 5, [olena, pc, new("phone/3", "Petr", "", true)])); // this PC slept itself
+
+            var messages = Read(10_015, 9, [], Did("phone-edit-employee"), Did("phone-new-employee"), Did("phone-new-employee", "Stavba"));
+            Assert.Equal(2, messages.Count); // the new one of the open folder comes from the database
+            Assert.All(messages, message => Assert.Equal("NewsPhoneTitle", message.Title));
+            Assert.EndsWith(": Novak Jan", messages[0].Text);
+            Assert.EndsWith(": Novak Jan (Stavba)", messages[1].Text);
+            Assert.Equal(9, reader.Last);
+
+            System.Collections.Generic.IReadOnlyList<ServerNewsMessage> Read(int second, long last, ServerNewsPerson[] online, params ServerNewsAction[] actions) =>
+                reader.Read(new ServerNews(last, [.. online], [.. actions]), "Agency", time.AddSeconds(second));
+            ServerNewsAction Did(string action, string folder = "Agency") => new(time, "Olena", action, folder, "Novak Jan", "");
+        }
+
+        [Fact]
+        public void Online_ShowsPhonesAndPcs_AndTellsOnlyWhenSomethingChanged()
+        {
+            var service = new ServerNewsService(null!, null!);
+            var changes = 0;
+            service.PropertyChanged += (_, _) => changes++;
+            Assert.False(service.HasOnline);
+
+            ServerNewsPerson[] people = [new("pc/office", "", "OFFICE", false), new("pc/home", "Petr", "HOME", false), new("phone/2", "Olena", "", true)];
+            service.SetOnline(people);
+            service.SetOnline(people);
+
+            Assert.True(service.HasOnline);
+            Assert.Equal(1, changes);
+            Assert.Equal(["OFFICE", "Petr", "Olena"], service.Online.Select(someone => someone.Title));
+            Assert.Equal([false, false, true], service.Online.Select(someone => someone.IsPhone));
+            service.SetOnline([]);
+            Assert.False(service.HasOnline);
+            Assert.Equal(2, changes);
+        }
+
+        [Fact]
+        public void Online_CountsPeople_NotTheirDevices()
+        {
+            var service = new ServerNewsService(null!, null!);
+            service.SetOnline([new("phone/2", "Olena", "", true, 2), new("pc/home/2", "Olena", "HOME", false, 2), new("phone/3", "Petr", "", true, 3), new("pc/office", "", "OFFICE", false)]);
+            Assert.Equal(["Olena", "Petr", "OFFICE"], service.Online.Select(someone => someone.Title));
+            Assert.Equal([false, true, false], service.Online.Select(someone => someone.IsPhone));
+            Assert.Equal("OnlinePhone · OnlinePcFmt", service.Online[0].Place);
+        }
+
+        [Fact]
+        public async Task LoginOnlyForThePhone_IsToldApartFromAWrongPassword()
+        {
+            using var phoneOnly = Client(_ => new HttpResponseMessage(HttpStatusCode.Forbidden));
+            Assert.Equal("ServerErrorNotOnPc", (await Assert.ThrowsAsync<AgencyServerException>(() => phoneOnly.LoginAsync("a", "b"))).MessageKey);
+        }
+
+        [Fact]
+        public async Task Workspace_SaysWhoTheProgramWorksFor()
+        {
+            using var person = Client(_ => Answer("""{"name":"A","id":"x","canWrite":true,"person":{"id":5,"name":"Olena","rights":["people.see"],"isLimited":true,"access":"AB"},"db":{"database":"d","user":"u","password":"p","channel":"agency_1"}}"""));
+            var info = await person.GetWorkspaceAsync();
+            Assert.True(info.Person is { Id: 5, Name: "Olena", IsLimited: true, Access: "AB" } && info.Person.Rights.Single() == "people.see" && info.Db.Channel == "agency_1");
+            using var older = Client(_ => Answer("""{"name":"A","canWrite":true,"db":{"database":"d","user":"u","password":"p"}}"""));
+            Assert.True(await older.GetWorkspaceAsync() is { Person: null, Db.Channel: null });
+        }
+
+        [Fact]
+        public void EveryCheckedAction_HasItsRight_OrStaysWithTheOwner()
+        {
+            string[] owner = ["Видалити фірму", "Змінити порядок фірм", "Зберегти фірму", "Додати фірму", "HistCleanupTitle", "CompanyDialogTitleAdd", "CompanyDialogTitleEdit", "FirmMoveTitle"];
+            var source = Path.Combine(Path.GetDirectoryName(ThisFile())!, "..", "Win11DesktopApp");
+            var names = new[] { "ViewModels", "Views", "Invoices" }.SelectMany(folder => Directory.EnumerateFiles(Path.Combine(source, folder), "*.cs", SearchOption.AllDirectories))
+                .SelectMany(file => System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(file), @"Ensure(?:Write|Exports)Allowed\((?:\w+ \? ""([^""]+)"" : )?(?:Res\(|L\()?""([^""]+)"""))
+                .SelectMany(match => new[] { match.Groups[1].Value, match.Groups[2].Value }).Where(name => name.Length > 0).Distinct().ToList();
+            Assert.True(names.Count > 60);
+            Assert.Equal(owner.Order(), names.Where(name => ServerPerson.NeededFor(name) == null).Order());
+        }
+
+        private static string ThisFile([System.Runtime.CompilerServices.CallerFilePath] string path = "") => path;
+
+        [Fact]
+        public void Person_MayDoOnlyWhatIsTicked()
+        {
+            var viewer = Person(ServerPerson.People, ServerPerson.Documents);
+            Assert.True(viewer.Sees("employees") && viewer.Sees("invoices") && viewer.Sees("templates") && !viewer.Sees("finances") && !viewer.Sees("candidates") && !viewer.Sees("recentlydeleted"));
+            Assert.False(viewer.MayDo("Редагувати профіль працівника"));
+            Assert.True(Person(ServerPerson.People, ServerPerson.ReplaceDocuments).MayDo("Оновити документ працівника"));
+            Assert.False(Person(ServerPerson.EditPeople, ServerPerson.Documents).MayDo("Генерація документа")); // the rate is in the contract
+            Assert.True(Person(ServerPerson.EditPeople, ServerPerson.Documents, ServerPerson.Rates).MayDo("Генерація документа"));
+            Assert.False(Person(ServerPerson.Pay).Sees("finances"));
+            Assert.True(Person(ServerPerson.Pay, ServerPerson.Rates).Sees("finances"));
+            Assert.False(Person(ServerPerson.Pay, ServerPerson.Rates).MayDo("додати аванс"));
+            Assert.True(Person(ServerPerson.ChangeTemplates).MayDo("зберегти Excel-шаблон"));
+            var all = Person([.. PhonePersonViewModel.AllRights]);
+            Assert.False(all.MayDo("Видалити фірму") || all.MayDo("something new"));
+            Assert.True(all.MayDo("Löschen", key => key == "VacDelete" ? "Löschen" : key)); // the text of the chosen language
+
+            static ServerPerson Person(params string[] rights) => new(1, "A", rights, false, "");
+        }
+
         private static HttpResponseMessage Answer(string text) =>
             new(HttpStatusCode.OK) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
 

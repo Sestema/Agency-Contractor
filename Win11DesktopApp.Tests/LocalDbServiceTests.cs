@@ -67,7 +67,8 @@ namespace Win11DesktopApp.Tests
         [Fact]
         public void ParseDecimal_WhenValueIsInvalid_ShouldLogWarning_AndReturnZero()
         {
-            LoggingService.Initialize(_testRootPath);
+            // Not in the folder of this test: it is deleted, and then every line written by the other tests waits and tries again.
+            LoggingService.Initialize(Path.Combine(Path.GetTempPath(), "AgencyContractorTestLogs"));
             var parseMethod = typeof(LocalDbService).GetMethod("ParseDecimal", BindingFlags.NonPublic | BindingFlags.Static);
             Assert.NotNull(parseMethod);
 

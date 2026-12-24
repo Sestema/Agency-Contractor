@@ -1,0 +1,69 @@
+<Window x:Class="Win11DesktopApp.Views.ServerBackupsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        Title="{Binding Title}"
+        Width="560" SizeToContent="Height" MaxHeight="640" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE81C;">
+    <DockPanel Margin="28,20,28,24">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+            <TextBlock Text="{DynamicResource ServerBackupsHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+            <TextBlock Text="{Binding Last}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsLastBad}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
+            <Button DockPanel.Dock="Right" Command="{Binding MakeCommand}" Content="{DynamicResource ServerBackupMake}"
+                    Padding="18,9" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource FilledActionButton}"/>
+            <TextBlock Text="{Binding Status}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite"
+                       Visibility="{Binding Status, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+            <Border/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="0,10">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                        Content="{DynamicResource ServerFolderRestoreBackupAction}" Padding="14,7" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                                <TextBlock Text="&#xE81C;" FontFamily="{DynamicResource IconFont}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Details}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -63,7 +63,7 @@ namespace Win11DesktopApp.Services
         }
 
         private string SqliteFolder => IO.Path.Combine(_folder, "SQLite");
-        private string MemoryFile => IO.Path.Combine(SqliteFolder, $"server-transfer-{_session.ServerId}.json.gz");
+        private string MemoryFile => DataTransferFolder.MemoryFile(_folder, _session.ServerId);
 
         /// <summary>
         /// How both sides were after the last transfer. It lies in the folder, so it is the same for every PC, and an old
@@ -94,10 +94,9 @@ namespace Win11DesktopApp.Services
                 throw new DataTransferException("ServerViewOnlyError");
             if (!IO.Directory.Exists(_folder))
                 throw new DataTransferException("TransferErrorNoFolder");
-            if (_toServer && !IO.File.Exists(IO.Path.Combine(SqliteFolder, "core.db")))
+            if (_toServer && !DataTransferFolder.HasData(_folder))
                 throw new DataTransferException("TransferErrorNoFolder");
-            var pending = IO.Path.Combine(SqliteFolder, "PendingChanges");
-            if (IO.Directory.Exists(pending) && IO.Directory.EnumerateFiles(pending, "*.json", IO.SearchOption.AllDirectories).Any())
+            if (DataTransferFolder.HasPending(_folder))
                 throw new DataTransferException("TransferErrorPending");
         }
 
@@ -147,6 +146,7 @@ namespace Win11DesktopApp.Services
                 plan.LeftoverGroups = TransferLeftover.Find(plan,
                     (inSource, folder) => CardIn(inSource == _toServer, folder)?["UniqueId"]?.ToString(),
                     (inSource, person) => FolderOf(inSource == _toServer ? _server : _local, person));
+                plan.Moves = TransferMove.Find(plan, People(_toServer ? _local : _server), People(_toServer ? _server : _local), FolderIn);
                 return plan;
             }, cancel).ConfigureAwait(false);
         }
@@ -159,7 +159,10 @@ namespace Win11DesktopApp.Services
             _server.Rows[TransferTable.Index.Name].Count == 0
             && HasNoPeople(files.Select(file => file.Path)) && !files.Any(file => file.Path.StartsWith("Faktury/Documents/", StringComparison.OrdinalIgnoreCase));
 
-        private static bool HasNoPeople(IEnumerable<string> paths) => !paths.Any(path => path.EndsWith("/employee.json", StringComparison.OrdinalIgnoreCase));
+        private static bool HasNoPeople(IEnumerable<string> paths) => !DataTransferFolder.HasPeople(paths);
+
+        private List<TransferPerson> People(Tables side) =>
+            [.. side.Rows[TransferTable.Index.Name].Select(row => new TransferPerson(row.Text("unique_id"), row.Text("full_name"), FolderIn(row)))];
 
         private string? FolderOf(Tables side, string person) =>
             side.Rows[TransferTable.Index.Name].FirstOrDefault(row => row.Text("unique_id").Equals(person, StringComparison.OrdinalIgnoreCase)) is { } found ? FolderIn(found) : null;
@@ -304,23 +307,11 @@ namespace Win11DesktopApp.Services
             var local = IO.Path.Combine(_folder, FirmPassport);
             if (!IO.File.Exists(local) || !tree.Entries.Any(entry => entry.P == FirmPassport))
                 return;
-            var (here, there) = (IdIn(await IO.File.ReadAllBytesAsync(local, cancel).ConfigureAwait(false)),
-                IdIn(await Task.Run(() => _client.GetWorkspaceFile(FirmPassport), cancel).ConfigureAwait(false)));
+            var (here, there) = (DataTransferFolder.AgencyIn(await IO.File.ReadAllBytesAsync(local, cancel).ConfigureAwait(false)),
+                DataTransferFolder.AgencyIn(await Task.Run(() => _client.GetWorkspaceFile(FirmPassport), cancel).ConfigureAwait(false)));
             if (here != null && there != null && !string.Equals(here, there, StringComparison.OrdinalIgnoreCase)
                 && !(_toServer && _isFirst && HasNoPeople(tree.Entries.Select(entry => entry.P)))) // a new server takes the passport of the folder
                 throw new DataTransferException("TransferErrorOtherAgency");
-
-            static string? IdIn(byte[] bytes)
-            {
-                try
-                {
-                    return JsonNode.Parse(new IO.MemoryStream(bytes))?["workspace_id"]?.ToString() is { Length: > 0 } id ? id : null;
-                }
-                catch (JsonException)
-                {
-                    return null;
-                }
-            }
         }
 
         // ---- Tables ----
@@ -466,12 +457,11 @@ namespace Win11DesktopApp.Services
 
             // The user may have looked at the list for an hour.
             var now = await MakePlanAsync(progress, cancel).ConfigureAwait(false);
-            var answers = plan.Conflicts.ToDictionary(item => item.Key, StringComparer.OrdinalIgnoreCase);
             if (now.Items.Count != plan.Items.Count || now.Items.Zip(plan.Items).Any(pair => pair.First.Key != pair.Second.Key
                     || pair.First.Source?.Hash != pair.Second.Source?.Hash || pair.First.Target?.Hash != pair.Second.Target?.Hash))
                 throw new DataTransferException("TransferErrorChanged");
-            foreach (var item in now.Conflicts)
-                item.TakeSource = answers[item.Key].TakeSource;
+            foreach (var (item, answered) in now.Items.Zip(plan.Items)) // also what goes along with a person
+                item.TakeSource = answered.TakeSource;
             var kept = plan.Leftovers.ToDictionary(item => item.Key, item => item.Keep, StringComparer.OrdinalIgnoreCase);
             foreach (var item in now.Leftovers)
                 item.Keep = kept.GetValueOrDefault(item.Key);
@@ -483,6 +473,8 @@ namespace Win11DesktopApp.Services
 
             // First of all: from now on both sides are the same agency, also when the transfer breaks off.
             await Task.Run(MovePassport, cancel).ConfigureAwait(false);
+            if (!_toServer) // an empty folder is known for ours from the first moment, so a broken transfer can go on
+                await Task.Run(() => new CoreDbService(_folderService).EnsureInitialized(), cancel).ConfigureAwait(false);
 
             var failed = new ConcurrentDictionary<string, (string Label, string Reason)>(StringComparer.OrdinalIgnoreCase);
             await MoveFilesAsync(now, backup, failed, progress, cancel).ConfigureAwait(false);
@@ -795,8 +787,58 @@ namespace Win11DesktopApp.Services
                         part.Select(item => (item.Source?.Data as TransferRow, current.GetValueOrDefault(item.Key)?.Data as TransferRow)));
                 }
 
-            databaseOf((TransferTable.Index, null))!.Apply(TransferTable.Index, [], IndexChanges(now, source, plan, failed));
+            var people = IndexChanges(now, source, plan, failed);
+            databaseOf((TransferTable.Index, null))!.Apply(TransferTable.Index, [], people);
+            FollowMovedPeople(databaseOf, items, now, source, people);
             databaseOf((TransferTable.Statistics, null))?.Apply(TransferTable.Statistics, [], StatisticsChanges(now, source));
+        }
+
+        /// <summary>
+        /// Salaries, advances and housing also hold the folder of the person. As when the program itself archives somebody,
+        /// they have to show the place where the person is now, whoever of the two sides was right.
+        /// </summary>
+        private void FollowMovedPeople(Func<(TransferTable Table, (int, int)? Month), TransferDatabase?> databaseOf, List<TransferItem> items, Tables now, Tables source, List<(TransferRow? Source, TransferRow? Target)> people)
+        {
+            var before = now.Rows[TransferTable.Index.Name].ToDictionary(row => row.Text("unique_id"), StringComparer.OrdinalIgnoreCase);
+            var taken = people.Where(change => change.Source != null).Select(change => change.Source!.Text("unique_id")).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var moved = new List<(string Id, string From, string To)>();
+            foreach (var row in source.Rows[TransferTable.Index.Name])
+            {
+                var id = row.Text("unique_id");
+                if (id.Length == 0 || !before.TryGetValue(id, out var old) || FolderIn(row) is not { Length: > 0 } there || FolderIn(old) is not { Length: > 0 } here || here.Equals(there, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (taken.Contains(id))
+                    moved.Add((id, here, there));
+                else if (here.Split('/')[^1].Equals(there.Split('/')[^1], StringComparison.OrdinalIgnoreCase))
+                    moved.Add((id, there, here));
+            }
+            if (moved.Count == 0)
+                return;
+
+            foreach (var table in TransferTable.Records.Where(table => table.Name is "salary_entries" or "salary_history" or "advances" or "accommodations"))
+            {
+                var months = !table.IsMonthly || _toServer ? [null]
+                    : now.Rows[table.Name].Select(row => row.Month).Concat(items.Where(item => item.Key.StartsWith($"r:{table.Name}:", StringComparison.Ordinal))
+                        .Select(item => ((item.Source ?? item.Target)!.Data as TransferRow)!.Month)).Distinct().ToList();
+                foreach (var month in months)
+                {
+                    if (databaseOf((table, month)) is not { } database)
+                        continue;
+                    var rows = database.Read(table, month);
+                    var places = rows.Select(row => (row.Month, row.Text("firm_name"), FolderIn(row).ToUpperInvariant())).ToHashSet();
+                    foreach (var row in rows)
+                    {
+                        var folder = FolderIn(row);
+                        var person = row.Text("employee_id");
+                        var (id, from, to) = moved.Find(move => person.Length > 0 ? person.Equals(move.Id, StringComparison.OrdinalIgnoreCase) : folder.Equals(move.From, StringComparison.OrdinalIgnoreCase));
+                        if (to == null || !folder.Equals(from, StringComparison.OrdinalIgnoreCase)
+                            || (table.IsMonthly && !places.Add((row.Month, row.Text("firm_name"), to.ToUpperInvariant())))) // one row for a person in a month
+                            continue;
+                        var isWhole = !_toServer && (table.HasWholePaths || IO.Path.IsPathRooted(System.Convert.ToString(row.Values["employee_folder"], CultureInfo.InvariantCulture)));
+                        database.SetFolder(table, row, isWhole ? LocalPath(to) : to.Replace('/', '\\'));
+                    }
+                }
+            }
         }
 
         /// <summary>The list of people is made from their cards, so its rows simply follow the cards.</summary>

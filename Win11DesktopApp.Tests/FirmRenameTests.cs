@@ -128,6 +128,34 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task OnlyCapitalLetters_CanBeChanged_AndNothingIsLost()
+        {
+            const string upper = "ALFA S.R.O.";
+            var folder = await AddPerson("ivan");
+            Save(Last, "ivan", folder, 10, -1500, "paid", advance: 2500);
+            Save(Now, "ivan", folder, 5, 500, "pending");
+            _finance.AddAdvance(new AdvancePayment { EmployeeFolder = folder, EmployeeName = "ivan Test", CompanyId = Old, Amount = 300, Month = $"{Now:yyyy-MM}" });
+            _finance.AddCustomField(new CustomSalaryField { Name = "Premie", FirmName = Old });
+
+            foreach (var name in new[] { upper, Old })
+            {
+                await Rename(name);
+                Assert.Contains(_folders.GetCompanyFolder(name), Directory.GetDirectories(_folders.RootPath)); // the letters are compared too
+                Assert.Empty(_firm.NameHistory); // it is still the same name
+                Assert.Equal(1500m, Debt("ivan", folder));
+                Assert.Equal(name, Assert.Single(_finance.LoadSalaryHistory(NewFolder(folder))).FirmName);
+                Assert.Equal(300m, _finance.GetTotalAdvancesForEmployee(NewFolder(folder), name, $"{Now:yyyy-MM}"));
+                Assert.Single(_finance.GetFieldsForFirm(name));
+                Assert.Single(_employees.GetEmployeesForFirm(name));
+                foreach (var month in new[] { Last, Now })
+                {
+                    Assert.Equal(name, Assert.Single(_salaries.LoadMonthPayments(month.Year, month.Month).entries).FirmName);
+                    Assert.Single(_display.BuildDisplayedEntries(month.Year, month.Month));
+                }
+            }
+        }
+
+        [Fact]
         public async Task PayingLastMonthAfterTheRename_DoesNotDoubleTheRow()
         {
             var folder = await AddPerson("olha");

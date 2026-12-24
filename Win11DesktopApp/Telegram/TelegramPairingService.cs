@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 using System.IO;
 using System.Linq;
 using System.Windows.Media.Imaging;
-using QRCoder;
 using Win11DesktopApp.Services;
 
 namespace Win11DesktopApp.Telegram
@@ -39,22 +38,7 @@ namespace Win11DesktopApp.Telegram
             return $"https://t.me/{username}?start={code}";
         }
 
-        public BitmapImage BuildQrImage(string deepLink)
-        {
-            using var generator = new QRCodeGenerator();
-            using var data = generator.CreateQrCode(deepLink, QRCodeGenerator.ECCLevel.Q);
-            var qr = new PngByteQRCode(data);
-            var bytes = qr.GetGraphic(20);
-
-            var image = new BitmapImage();
-            using var stream = new MemoryStream(bytes);
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.StreamSource = stream;
-            image.EndInit();
-            image.Freeze();
-            return image;
-        }
+        public BitmapImage BuildQrImage(string deepLink) => Helpers.QrImage.Make(deepLink);
 
         public bool TryConsume(string code, long telegramUserId, string displayName, string username)
         {

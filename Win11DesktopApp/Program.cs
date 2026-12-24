@@ -50,16 +50,13 @@ namespace Win11DesktopApp
             }
         }
 
-        public static ProcessStartInfo CreateRestartStartInfo(string exePath, bool runAsAdministrator = false)
+        public static ProcessStartInfo CreateRestartStartInfo(string exePath)
         {
-            var info = new ProcessStartInfo(exePath)
+            return new ProcessStartInfo(exePath)
             {
                 UseShellExecute = true,
                 Arguments = RestartArgument
             };
-            if (runAsAdministrator)
-                info.Verb = "runas";
-            return info;
         }
 
         private static bool HasRestartFlag(string[] args) =>

@@ -303,6 +303,12 @@ namespace Win11DesktopApp.Services
                 UseCurrentFirmNames(allEntries);
                 _monthPaymentsStorage.SaveMonthPayments(year, month, allEntries, CloneExpensesWithCurrentNames(allExpenses));
             }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("вже змінено", StringComparison.OrdinalIgnoreCase))
+            {
+                LoggingService.LogWarning("FinanceMonthPaymentsService.SaveAllFirmPayments.Conflict", ex.Message);
+                _setSalaryConflictMessage(ex.Message);
+                return false;
+            }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Multiple salary DB files found", StringComparison.Ordinal))
             {
                 LoggingService.LogWarning("FinanceMonthPaymentsService.SaveAllFirmPayments.SQLite", ex.Message);
@@ -463,6 +469,12 @@ namespace Win11DesktopApp.Services
                     .Where(expense => string.Equals(expense.FirmName, firmName, StringComparison.OrdinalIgnoreCase))
                     .ToList();
                 _monthPaymentsStorage.ReplaceFirmPaymentsForFirm(year, month, firmName, filteredEntries, filteredExpenses);
+            }
+            catch (InvalidOperationException ex) when (ex.Message.Contains("вже змінено", StringComparison.OrdinalIgnoreCase))
+            {
+                LoggingService.LogWarning("FinanceMonthPaymentsService.SaveFirmPayments.Conflict", ex.Message);
+                _setSalaryConflictMessage(ex.Message);
+                return false;
             }
             catch (InvalidOperationException ex) when (ex.Message.Contains("Multiple salary DB files found", StringComparison.Ordinal))
             {

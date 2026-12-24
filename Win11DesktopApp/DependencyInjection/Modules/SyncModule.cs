@@ -17,6 +17,7 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<AppDataStorageFactory>()));
             services.AddSingleton<AppUpdateNotificationService>();
             services.AddSingleton<SharedOperationLockService>();
+            services.AddSingleton<ServerNewsService>();
             services.AddSingleton(sp => new ConnectedClientsService(
                 sp.GetRequiredService<AppSettingsService>(),
                 sp.GetRequiredService<AppDataStorageFactory>(),

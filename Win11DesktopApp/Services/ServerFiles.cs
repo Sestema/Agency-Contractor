@@ -244,7 +244,7 @@ namespace Win11DesktopApp.Services
                 throw new ServerViewOnlyException();
             var relative = Relative(path);
             if (relative is "" or "?")
-                throw new IOException(ServerWorkspace.Text("ServerErrorNoRight"));
+                throw new ServerNoRightException();
             for (var known = relative; ; known = known[..known.LastIndexOf('/')])
             {
                 if (_snapshot.Entries.TryGetValue(known, out var entry))
@@ -393,7 +393,7 @@ namespace Win11DesktopApp.Services
             catch (AgencyServerException ex)
             {
                 _onFailure(ex);
-                throw new IOException(ServerWorkspace.Text(ex.MessageKey), ex);
+                throw ex.MessageKey == "ServerErrorNoRight" ? new ServerNoRightException(ex) : new IOException(ServerWorkspace.Text(ex.MessageKey), ex);
             }
         }
     }

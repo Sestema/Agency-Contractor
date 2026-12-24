@@ -30,8 +30,16 @@ namespace Win11DesktopApp.Services
 
         public static ServerSession? Current { get; private set; }
         public static bool IsActive => Current != null;
+        /// <summary>Null for the owner and for a folder: then nothing is closed.</summary>
+        public static ServerPerson? Person => Current?.Person;
         public static bool IsViewOnly => Current is { CanWrite: false };
         public static ServerFiles Files => (Current ?? throw new IOException(Text("ServerErrorNoConnection"))).Files;
+
+        /// <summary>Today for a date the program fills in itself. On a PC with a wrong date it is the day of the server.</summary>
+        public static DateTime Today => (DateTime.Now + (Current?.WrongClock ?? TimeSpan.Zero)).Date;
+
+        /// <summary>Stands for a folder of the server in the list where a PC folder has its path.</summary>
+        public static string PathOfFolder(string id) => IO.Path.Combine(BasePath, id);
 
         internal static string TempFolder => IO.Path.Combine(TempBase, Environment.ProcessId.ToString());
 
@@ -149,6 +157,7 @@ namespace Win11DesktopApp.Services
     public sealed class ServerSession : IDisposable
     {
         private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(10);
+        private const int FoldersEvery = 6; // the list of the folders changes rarely
 
         private readonly AgencyServerClient _client;
         private readonly TcpListener _databaseDoor = new(IPAddress.Loopback, 0);
@@ -170,6 +179,32 @@ namespace Win11DesktopApp.Services
         /// <summary>Empty when the server is older than the transfer of data.</summary>
         public string ServerId => _info.Id ?? string.Empty;
         internal AgencyServerClient Client => _client;
+        public ServerPerson? Person => _info.Person;
+        /// <summary>Empty when the server is older.</summary>
+        internal string NewsChannel => _info.Db.Channel ?? string.Empty;
+
+        /// <summary>The owner has changed what is open. The server obeys it already; here the windows learn it.</summary>
+        internal async Task RenewPersonAsync(CancellationToken cancel)
+        {
+            _info = await _client.GetWorkspaceAsync(cancel).ConfigureAwait(false);
+            await Files.RefreshAsync(cancel).ConfigureAwait(false);
+        }
+
+        /// <summary>How far the clock of this PC is behind the server; null when it is right. A few hours may be only the time zone.</summary>
+        public TimeSpan? WrongClock => _client.ClockDifference.Duration() > TimeSpan.FromHours(12) ? _client.ClockDifference : null;
+
+        /// <summary>Empty when the server is older and has only one folder.</summary>
+        public string FolderId => _client.FolderId;
+        public string FolderName => Folders.FirstOrDefault(folder => folder.Id == FolderId)?.Name ?? _info.Name;
+        public IReadOnlyList<ServerFolder> Folders { get; private set; } = [];
+        public IReadOnlyList<ServerTrashedFolder> TrashedFolders { get; private set; } = [];
+        public bool HasFolders => FolderId.Length > 0;
+
+        /// <summary>The name of the folder this PC worked with, when it is no longer on the server and another one was opened.</summary>
+        public string? MissingFolder { get; private set; }
+
+        /// <summary>Comes from any thread.</summary>
+        public event Action? FoldersChanged;
 
         /// <summary>
         /// The server stopped answering or the sign-in ended. Raised once, until <see cref="ReconnectAsync"/> works.
@@ -178,10 +213,24 @@ namespace Win11DesktopApp.Services
         public event Action<string>? ProblemFound;
 
         /// <summary>Signs in and loads the list of files. The client then belongs to the session.</summary>
-        public static async Task<ServerSession> OpenAsync(AgencyServerClient client, string login, string password)
+        /// <param name="folderId">The folder this PC worked with last time.</param>
+        /// <param name="folderName">Its name: a cleared folder has another number.</param>
+        public static async Task<ServerSession> OpenAsync(AgencyServerClient client, string login, string password, string folderId = "", string folderName = "")
         {
             await client.LoginAsync(login, password).ConfigureAwait(false);
-            var session = new ServerSession(client, await client.GetWorkspaceAsync().ConfigureAwait(false));
+            var list = await client.GetFoldersAsync().ConfigureAwait(false);
+            string? missing = null;
+            if (list != null)
+            {
+                var known = list.Folders.Find(folder => folder.Id == folderId)
+                    ?? list.Folders.Find(folder => string.Equals(folder.Name, folderName, StringComparison.OrdinalIgnoreCase));
+                var chosen = known ?? list.Folders.Find(folder => folder.IsFirst) ?? list.Folders.FirstOrDefault()
+                    ?? throw new AgencyServerException("ServerErrorNoData");
+                client.UseFolder(chosen.Id);
+                missing = known == null && folderName.Length > 0 ? folderName : null;
+            }
+            var session = new ServerSession(client, await client.GetWorkspaceAsync().ConfigureAwait(false)) { MissingFolder = missing };
+            session.Take(list);
             await session.Files.RefreshAsync().ConfigureAwait(false);
             session._databaseDoor.Start();
             _ = session.AcceptDatabaseConnectionsAsync();
@@ -229,11 +278,30 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>Asks for the list again: other PCs change it too.</summary>
+        public async Task RefreshFoldersAsync(CancellationToken cancel = default)
+        {
+            if (HasFolders)
+                Take(await _client.GetFoldersAsync(cancel).ConfigureAwait(false));
+        }
+
+        private void Take(ServerFolderList? list)
+        {
+            if (list == null)
+                return;
+            Folders = list.Folders;
+            TrashedFolders = list.Trash;
+            FoldersChanged?.Invoke();
+        }
+
+        /// <summary>This folder was cleared from here, and the program restarts now. Until then nothing asks for a new sign-in.</summary>
+        internal void Leave() => Interlocked.Exchange(ref _hasProblem, 1);
+
         private async Task WatchAsync()
         {
             try
             {
-                while (true)
+                for (var turn = 1; ; turn++)
                 {
                     await Task.Delay(RefreshInterval, _stop.Token).ConfigureAwait(false);
                     if (Volatile.Read(ref _hasProblem) != 0)
@@ -241,6 +309,8 @@ namespace Win11DesktopApp.Services
                     try
                     {
                         await Files.RefreshAsync(_stop.Token).ConfigureAwait(false);
+                        if (turn % FoldersEvery == 0)
+                            await RefreshFoldersAsync(_stop.Token).ConfigureAwait(false);
                     }
                     catch (AgencyServerException ex)
                     {
@@ -256,7 +326,7 @@ namespace Win11DesktopApp.Services
         private void ReportProblem(AgencyServerException problem)
         {
             if (_stop.IsCancellationRequested
-                || !(problem.IsLoginNeeded || problem.MessageKey is "ServerErrorNoConnection" or "ServerErrorNotOurServer")
+                || !(problem.IsLoginNeeded || problem.MessageKey is "ServerErrorNoConnection" or "ServerErrorNotOurServer" or "ServerFolderGone")
                 || Interlocked.Exchange(ref _hasProblem, 1) != 0)
                 return;
             LoggingService.LogWarning("ServerSession", problem.MessageKey);

@@ -336,11 +336,84 @@
                 
                 <!-- Right: Settings -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- Who else works with the server now: phones and other PCs -->
+                    <Grid Margin="0,0,8,0" Visibility="{Binding ServerNews.HasOnline, Converter={StaticResource BoolToVis}}">
+                        <Button x:Name="OnlineButton"
+                                Command="{Binding ToggleOnlineListCommand}"
+                                Style="{StaticResource ToolbarWorkspacePillButton}"
+                                Background="{DynamicResource SuccessLightBrush}"
+                                ToolTip="{DynamicResource OnlineTitle}">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center"
+                                         Fill="{DynamicResource SuccessBrush}"/>
+                                <TextBlock Text="{Binding ServerNews.OnlineCount}"
+                                           FontSize="{DynamicResource FS12}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SuccessTextBrush}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Popup IsOpen="{Binding IsOnlineListOpen}"
+                               PlacementTarget="{Binding ElementName=OnlineButton}"
+                               Placement="Bottom"
+                               StaysOpen="False"
+                               AllowsTransparency="True"
+                               PopupAnimation="Fade"
+                               VerticalOffset="8">
+                            <Border Background="{DynamicResource ContentBackgroundBrush}" CornerRadius="12"
+                                    BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                    Width="280" MaxHeight="420" Padding="12"
+                                    Effect="{DynamicResource DialogShadow}">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Margin="2,0,2,8"
+                                               Text="{DynamicResource OnlineTitle}"
+                                               FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ForegroundBrush}"/>
+                                    <ScrollViewer VerticalScrollBarVisibility="Auto" Style="{StaticResource ThinScroll}">
+                                        <ItemsControl ItemsSource="{Binding ServerNews.Online}" Focusable="False">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="2,5">
+                                                        <Grid DockPanel.Dock="Left" Width="34" Height="34" Margin="0,0,10,0">
+                                                            <Border CornerRadius="17" Background="{DynamicResource CardHoverBrush}">
+                                                                <TextBlock x:Name="Glyph" Text="&#xE7F4;"
+                                                                           FontFamily="{DynamicResource IconFont}" FontSize="16"
+                                                                           Foreground="{DynamicResource ForegroundBrush}"
+                                                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <Ellipse Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                                     Fill="{DynamicResource SuccessBrush}"
+                                                                     Stroke="{DynamicResource ContentBackgroundBrush}" StrokeThickness="2"/>
+                                                        </Grid>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}"
+                                                                       FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource ForegroundBrush}"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding Place}"
+                                                                       FontSize="{DynamicResource FS11}"
+                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                       TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding IsPhone}" Value="True">
+                                                            <Setter TargetName="Glyph" Property="Text" Value="&#xE8EA;"/>
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </DockPanel>
+                            </Border>
+                        </Popup>
+                    </Grid>
                     <Grid Margin="0,0,8,0" Visibility="{Binding ShowWorkspaceSwitcher, Converter={StaticResource BoolToVis}}">
                         <Button x:Name="WorkspaceSwitcherButton"
                                 Command="{Binding ToggleWorkspaceSwitcherCommand}"
                                 Style="{StaticResource ToolbarWorkspacePillButton}"
-                                ToolTip="{DynamicResource WorkspaceSwitcherTitle}">
+                                ToolTip="{Binding WorkspaceMenuTitle}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource IconFolder}"
                                       Width="14" Height="14"
@@ -385,13 +458,13 @@
                                                   HorizontalAlignment="Center"
                                                   VerticalAlignment="Center"/>
                                         </Border>
-                                        <TextBlock Text="{DynamicResource WorkspaceSwitcherTitle}"
+                                        <TextBlock Text="{Binding WorkspaceMenuTitle}"
                                                    FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                    Foreground="{DynamicResource ForegroundBrush}"
                                                    VerticalAlignment="Center"/>
                                     </StackPanel>
                                     <TextBlock Grid.Row="1"
-                                               Text="{DynamicResource WorkspaceListHint}"
+                                               Text="{Binding WorkspaceMenuHint}"
                                                Margin="2,4,2,10"
                                                FontSize="{DynamicResource FS11}"
                                                Foreground="{DynamicResource TertiaryForegroundBrush}"
@@ -436,7 +509,7 @@
                                                                             <TextBlock Text="{Binding ShortFolderPath}" FontSize="{DynamicResource FS11}"
                                                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                                        TextTrimming="CharacterEllipsis"
-                                                                                       ToolTip="{Binding FolderPath}"
+                                                                                       ToolTip="{Binding Hint}"
                                                                                        Margin="0,2,0,0"/>
                                                                             <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                                                                        Foreground="{DynamicResource WarningTextBrush}" Margin="0,4,0,0"

@@ -101,7 +101,7 @@ namespace Win11DesktopApp.Services
         {
             var text = new StringBuilder();
             foreach (var column in row.Values.Keys.Order(StringComparer.Ordinal))
-                if (!Ignored.Contains(column) && Plain(column, row.Values[column]) is { } value)
+                if (!Ignored.Contains(column) && column != "by_person" && Plain(column, row.Values[column]) is { } value)
                     text.Append(column).Append('=').Append(value).Append('\0');
             return Hash(text.ToString());
         }
@@ -277,6 +277,13 @@ namespace Win11DesktopApp.Services
                 Add($"INSERT INTO {NameOf(table)} ({string.Join(", ", values.Keys)}) VALUES ({string.Join(", ", values.Keys.Select((_, i) => "@v" + i))})",
                     [.. values.Values.Select((value, i) => ("v" + i, value))]);
             }
+            Send();
+        }
+
+        public void SetFolder(TransferTable table, TransferRow row, string folder)
+        {
+            var sql = Where(table, row, out var parameters);
+            Add($"UPDATE {NameOf(table)} SET employee_folder = @f0 WHERE {sql}", [.. parameters, ("f0", folder)]);
             Send();
         }
 

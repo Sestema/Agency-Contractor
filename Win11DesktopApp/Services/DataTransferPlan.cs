@@ -29,7 +29,10 @@ namespace Win11DesktopApp.Services
         public TransferSide? Source { get; init; }
         public TransferSide? Target { get; init; }
 
-        /// <summary>The answer of the user to a conflict; null until there is one.</summary>
+        /// <summary>
+        /// The answer of the user to a conflict; null until there is one. Also for everything of a person about whom
+        /// the user was asked: then it decides whatever <see cref="Change"/> says.
+        /// </summary>
         public bool? TakeSource { get; set; }
 
         /// <summary>The answer of the user to a leftover: true when both sides should have it, false to remove it.</summary>
@@ -37,8 +40,8 @@ namespace Win11DesktopApp.Services
 
         public TransferKind Kind => (Source ?? Target!).Kind;
         public string Label => (Source ?? Target!).Label;
-        public bool IsApplied => Change is TransferChange.New or TransferChange.Changed or TransferChange.Deleted
-            || (Change == TransferChange.Conflict && TakeSource == true)
+        public bool IsApplied => TakeSource == true
+            || (TakeSource == null && Change is (TransferChange.New or TransferChange.Changed or TransferChange.Deleted))
             || (Change == TransferChange.Leftover && Keep == (Source != null));
 
         /// <summary>The only thing a transfer ever changes in its source.</summary>
@@ -62,7 +65,10 @@ namespace Win11DesktopApp.Services
         public IEnumerable<TransferItem> Leftovers => Items.Where(item => item.Change == TransferChange.Leftover);
         /// <summary>The leftovers by folder, as the user is asked about them.</summary>
         public IReadOnlyList<TransferLeftover> LeftoverGroups { get; internal set; } = [];
-        public bool IsDecided => Conflicts.All(item => item.TakeSource != null) && Leftovers.All(item => item.Keep != null);
+        /// <summary>People who are in another folder on the other side, for instance in the archive.</summary>
+        public IReadOnlyList<TransferMove> Moves { get; internal set; } = [];
+        public bool IsDecided => Conflicts.All(item => item.TakeSource != null) && Leftovers.All(item => item.Keep != null)
+            && Moves.All(move => !move.IsAsked || move.TakeSource != null);
 
         public int Count(TransferChange change, bool files) =>
             Items.Count(item => item.Change == change && item.Kind != TransferKind.Folder && item.Kind == TransferKind.File == files);
@@ -127,7 +133,7 @@ namespace Win11DesktopApp.Services
                     next[key] = hash;
             foreach (var item in after.Items.Where(item => item.Kind == TransferKind.File && (item.Source == null || item.Target == null)))
                 next.TryAdd(item.Key, Unasked);
-            foreach (var item in done.Conflicts.Where(item => item.TakeSource == false && different.Contains(item.Key)))
+            foreach (var item in done.Items.Where(item => item.TakeSource == false && different.Contains(item.Key)))
             {
                 if (item.Source != null)
                     next[item.Key] = item.Source.Hash;

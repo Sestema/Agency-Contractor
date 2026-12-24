@@ -190,6 +190,26 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(expected, TransferPlan.Decide(source, target, known));
 
         [Fact]
+        public void RowOfAPersonOnTheServer_IsTheSameInAFolder()
+        {
+            var table = TransferTable.Records.First(one => one.Name == "employee_history");
+            TransferRow Row(params (string, object?)[] more) => new(more.Append(("employee_id", (object?)"1")).ToDictionary(item => item.Item1, item => item.Item2), null);
+
+            Assert.Equal(table.HashOf(Row()), table.HashOf(Row(("by_person", 7))));
+            Assert.NotEqual(table.HashOf(Row()), table.HashOf(Row(("action", "x"))));
+        }
+
+        [Fact]
+        public void RefusedByTheServer_IsNotTriedAgain()
+        {
+            var tries = 0;
+
+            Assert.Throws<ServerNoRightException>(() => EmployeeService.RetryWhileFileBusy(() => { tries++; throw new ServerNoRightException(); }, _ => { }, "x"));
+
+            Assert.Equal(1, tries);
+        }
+
+        [Fact]
         public async Task Everything_GoesToTheServer_AndOnlyChangesComeBack()
         {
             FillFolder();
@@ -200,7 +220,6 @@ namespace Win11DesktopApp.Tests
             Assert.Equal((2, 3), (there.Files, there.Records));
             Assert.Equal(new[] { Card, "Firma/Працівники/Test One/Pas.pdf" }, _server.Files.Keys.Order());
             Assert.Equal(Old, _server.TimeOf(Card));
-            Assert.Equal(@"Firma\Працівники\Test One", AskServer("SELECT employee_folder FROM app.employee_history"));
             Assert.Equal(@"2026|1|1|160|Firma\Працівники\Test One|postgres://salary/2026-01", AskServer("SELECT source_year, source_month, id, hours_worked, employee_folder, source_db_path FROM salary.salary_entries"));
             Assert.Equal($"Test One|{Old:O}", AskServer("SELECT full_name, source_json_utc FROM app.employee_index"));
             Assert.Equal("Firma|", AskServer("SELECT json_extract(payload_json, '$.Companies[0].Name'), json_extract(payload_json, '$.Settings.SelectedCompanyId') FROM core.app_database"));
@@ -321,14 +340,6 @@ namespace Win11DesktopApp.Tests
             Assert.Equal("2", AskServer("SELECT json_array_length(payload_json, '$.Companies') FROM core.app_database"));
             if (!hasPeople)
                 Assert.DoesNotContain(result.After.Items, item => item.Change != TransferChange.Stays);
-        }
-
-        [Fact]
-        public void OnlyAFolderOfTheProgram_CanBeImported()
-        {
-            Assert.False(Win11DesktopApp.ViewModels.DataSourceViewModel.IsAgencyFolder(_folder + "\\nothing"));
-            FillFolder();
-            Assert.True(Win11DesktopApp.ViewModels.DataSourceViewModel.IsAgencyFolder(_folder));
         }
 
         /// <summary>The server has an old copy: since then the person was moved to the archive in the folder.</summary>
@@ -474,6 +485,222 @@ namespace Win11DesktopApp.Tests
 
             var transfer = await TransferAsync(toServer: true);
             Assert.Equal("TransferErrorOtherAgency", (await Assert.ThrowsAsync<DataTransferException>(() => transfer.CompareAsync())).Message);
+        }
+
+        private const string AtFirm = "Firma/Працівники/Test One";
+        private const string InArchive = "Архів/Test One";
+
+        /// <summary>Both sides are equal, then the person is archived in the folder, as the program does it.</summary>
+        private async Task ArchiveInFolderAsync()
+        {
+            FillFolder();
+            await MoveAsync(toServer: true);
+            Directory.CreateDirectory(PathOf("Архів"));
+            Directory.Move(PathOf(AtFirm), PathOf(InArchive));
+            Save(InArchive + "/employee.json", "{\"UniqueId\":\"e1\",\"Archived\":true}");
+            InFolder("employee_index.db", "UPDATE employee_index SET employee_folder = 'Архів\\Test One', is_archived = 1");
+            InFolder(@"Vyplaty\salary_2026_01.db", $"UPDATE salary_entries SET employee_folder = '{PathOf(InArchive)}', updated_at = '2026-12-01'");
+        }
+
+        private async Task<TransferPlan> PlanAsync(bool toServer) => await (await TransferAsync(toServer)).CompareAsync();
+        private List<string> FilesOnServer(string folder) => [.. _server.Files.Keys.Where(name => name.StartsWith(folder + "/"))];
+        private string FolderInSalary => AskFolder(@"Vyplaty\salary_2026_01.db", "SELECT employee_folder FROM salary_entries");
+
+        [Fact]
+        public async Task ArchivedPerson_IsOneMove_WithoutAQuestion()
+        {
+            await ArchiveInFolderAsync();
+            var result = await MoveAsync(toServer: true, plan =>
+            {
+                var move = Assert.Single(plan.Moves);
+                Assert.Equal(("Test One", InArchive, AtFirm, false, true), (move.Name, move.SourceFolder, move.TargetFolder, move.IsAsked, move.IsMovedInSource));
+                Assert.Empty(plan.Items.Except(move.Items).Where(item => item.Kind != TransferKind.Folder));
+            });
+
+            Assert.Empty(result.Failed);
+            Assert.Empty(result.After.Items);
+            Assert.Empty(FilesOnServer(AtFirm));
+            Assert.Equal(2, FilesOnServer(InArchive).Count);
+            Assert.Equal("1", AskServer("SELECT is_archived FROM app.employee_index"));
+            Assert.Equal(InArchive.Replace('/', '\\'), AskServer("SELECT employee_folder FROM salary.salary_entries"));
+        }
+
+        [Fact]
+        public async Task ArchivedHere_ChangedThere_GoesAsAWhole_ToTheArchive()
+        {
+            await ArchiveInFolderAsync();
+            _server.Files[Card] = Encoding.UTF8.GetBytes("{\"a\":2, \"changed\":1}");
+            var result = await MoveAsync(toServer: true, plan =>
+            {
+                Assert.True(Assert.Single(plan.Moves).IsAsked);
+                Assert.False(plan.IsDecided);
+                plan.Moves[0].TakeSource = true;
+                Assert.True(plan.IsDecided);
+            });
+
+            Assert.Empty(result.After.Items);
+            Assert.Empty(FilesOnServer(AtFirm));
+            Assert.Equal(2, FilesOnServer(InArchive).Count);
+        }
+
+        [Fact]
+        public async Task ArchivedHere_ChangedThere_StaysInTheFirm_AndComesBackLater()
+        {
+            await ArchiveInFolderAsync();
+            _server.Files[Card] = Encoding.UTF8.GetBytes("{\"a\":2, \"changed\":1}");
+            await MoveAsync(toServer: true, plan => Assert.Single(plan.Moves).TakeSource = false);
+            Assert.Empty(FilesOnServer(InArchive));
+            Assert.Equal(2, FilesOnServer(AtFirm).Count);
+            Assert.DoesNotContain("Архів", AskServer("SELECT employee_folder FROM salary.salary_entries"));
+
+            // The same question does not come again, and the other way the answer is simply carried out.
+            var again = await PlanAsync(toServer: true);
+            Assert.False(Assert.Single(again.Moves).IsAsked);
+            Assert.DoesNotContain(again.Items, item => item.IsApplied);
+
+            var back = await MoveAsync(toServer: false, plan => Assert.Equal((false, true), (Assert.Single(plan.Moves).IsAsked, plan.Moves[0].IsMovedInSource)));
+            Assert.Empty(back.After.Items);
+            Assert.False(Directory.Exists(PathOf(InArchive)));
+            Assert.Equal(2, Directory.GetFiles(PathOf(AtFirm)).Length);
+            Assert.Equal(PathOf(AtFirm).Replace('/', '\\'), FolderInSalary);
+            Assert.Equal("0", AskFolder("employee_index.db", "SELECT is_archived FROM employee_index"));
+        }
+
+        [Fact]
+        public async Task ArchivedUnderAnotherName_TakesTheSalariesAlong()
+        {
+            await ArchiveInFolderAsync();
+            Directory.Move(PathOf(InArchive), PathOf(InArchive + " 2026"));
+            InFolder("employee_index.db", "UPDATE employee_index SET employee_folder = 'Архів\\Test One 2026'");
+            InFolder(@"Vyplaty\salary_2026_01.db", $"UPDATE salary_entries SET employee_folder = '{PathOf(InArchive)} 2026'");
+            _server.Files[Card] = Encoding.UTF8.GetBytes("{\"a\":2, \"changed\":1}");
+            var result = await MoveAsync(toServer: true, plan =>
+            {
+                var move = Assert.Single(plan.Moves);
+                Assert.Contains(move.Items, item => item.Key.StartsWith("r:salary_entries:"));
+                move.TakeSource = false;
+            });
+            Assert.Empty(result.Failed);
+            Assert.Equal(AtFirm.Replace('/', '\\'), AskServer("SELECT employee_folder FROM salary.salary_entries"));
+        }
+
+        [Fact]
+        public async Task NewDocumentInTheOldFolder_IsAlsoAQuestion()
+        {
+            await ArchiveInFolderAsync();
+            _server.Files[AtFirm + "/New.pdf"] = [1]; // the card is as it was
+            var move = Assert.Single((await PlanAsync(toServer: true)).Moves);
+            Assert.True(move.IsAsked);
+            Assert.Equal(1, move.Items.Count(item => item.Label.EndsWith("New.pdf")));
+        }
+
+        [Fact]
+        public async Task EmptyFolder_GetsAWholeCopy()
+        {
+            FillFolder();
+            Save(".agency-workspace.json", "{\"workspace_id\":\"one\"}");
+            await MoveAsync(toServer: true);
+            var side = await TransferServerSide.ReadAsync(_session!);
+            var copy = Path.Combine(_root, "Copy");
+            Directory.CreateDirectory(copy);
+            Assert.Equal(TransferFolderState.EmptyFolder, DataTransferFolder.Check(copy, toServer: false, side).State);
+
+            var transfer = new DataTransferService(_session!, _settings, copy, toServer: false, OpenServer);
+            var plan = await transfer.CompareAsync();
+            Assert.True(plan.IsDecided);
+            var result = await transfer.ApplyAsync(plan);
+
+            Assert.Empty(result.Failed);
+            Assert.Empty(result.After.Items);
+            Assert.True(File.Exists(Path.Combine(copy, Card.Replace('/', '\\'))));
+            Assert.Equal("e1", Ask(OpenFile(Path.Combine(copy, "SQLite", "employee_index.db")), "SELECT unique_id FROM employee_index"));
+            var now = DataTransferFolder.Check(copy, toServer: false, side);
+            Assert.Equal((TransferFolderState.SameAgency, true), (now.State, now.LastTransfer != null));
+        }
+
+        [Fact]
+        public async Task Folder_IsJudgedBeforeAnythingIsCompared()
+        {
+            FillFolder();
+            var side = new TransferServerSide("s", "one", HasPeople: true);
+            TransferFolderState State(string folder, bool toServer = false, TransferServerSide? server = null) => DataTransferFolder.Check(folder, toServer, server ?? side).State;
+
+            Assert.Equal(TransferFolderState.Unknown, State(_folder));
+            Save(".agency-workspace.json", "{\"workspace_id\":\"ONE\"}");
+            Assert.Equal(TransferFolderState.SameAgency, State(_folder));
+            Assert.Equal(TransferFolderState.Unknown, State(_folder, server: side with { AgencyId = null }));
+            Assert.Equal(TransferFolderState.OtherAgency, State(_folder, server: side with { AgencyId = "two" }));
+            Assert.Equal(TransferFolderState.EmptyServer, State(_folder, toServer: true, side with { AgencyId = "two", HasPeople = false }));
+            Save("SQLite/PendingChanges/a.json", "{}");
+            Assert.Equal(TransferFolderState.Pending, State(_folder));
+
+            Directory.CreateDirectory(PathOf("Firma/Empty"));
+            Assert.Equal(TransferFolderState.InsideAnother, State(PathOf("Firma/Empty")));
+            var other = Directory.CreateDirectory(Path.Combine(_root, "Photos")).FullName;
+            Assert.Equal(TransferFolderState.EmptyFolder, State(other));
+            Assert.Equal(TransferFolderState.NoData, State(other, toServer: true));
+            File.WriteAllText(Path.Combine(other, "a.jpg"), "x");
+            Assert.Equal(TransferFolderState.NotOurs, State(other));
+            Assert.Equal(TransferFolderState.NotOurs, State(@"C:\"));
+            Assert.Equal(TransferFolderState.Missing, State(Path.Combine(_root, "nothing")));
+            await Task.CompletedTask;
+        }
+
+        [Fact]
+        public async Task OnlyTheLinkedFolder_IsCompared_AndTheProgramProposesNone()
+        {
+            FillFolder();
+            Save(".agency-workspace.json", "{\"workspace_id\":\"one\"}");
+            var unknown = Path.Combine(_root, "Unknown");
+            Directory.CreateDirectory(Path.Combine(unknown, "SQLite"));
+            File.Copy(PathOf("SQLite/core.db"), Path.Combine(unknown, "SQLite", "core.db"));
+            var empty = Directory.CreateDirectory(Path.Combine(_root, "Empty")).FullName;
+
+            var linked = new List<string>();
+            string? picked = null;
+            var taken = "";
+            Win11DesktopApp.ViewModels.TransferFolderChoice Make(string folder, bool toServer = false) => new(toServer, "Agency", "", folder,
+                _ => Task.FromResult(new TransferServerSide("s", "one", true)), _ => picked, path => path == taken, linked.Add);
+
+            var choice = Make("");
+            await choice.LoadAsync(default);
+            Assert.Equal((false, false, ""), (choice.HasFolder, choice.CanCompare, choice.Explanation));
+            await choice.PickAsync(); // the window for choosing was closed
+            Assert.False(choice.HasFolder);
+
+            picked = _folder + "\\";
+            await choice.PickAsync();
+            Assert.Equal((_folder, true), (choice.Folder, choice.CanCompare));
+            Assert.Equal([_folder], linked);
+
+            choice = Make(_folder);
+            await choice.LoadAsync(default);
+            Assert.True(choice.CanCompare);
+
+            picked = PathOf("Firma"); // lies inside a folder of the program
+            await choice.PickAsync();
+            Assert.Equal((true, false), (choice.IsRefused, choice.CanCompare));
+            picked = taken = empty;
+            await choice.PickAsync();
+            Assert.False(choice.CanCompare);
+            Assert.Single(linked); // neither is kept
+
+            taken = "";
+            choice = Make(_folder, toServer: true);
+            await choice.LoadAsync(default);
+            await choice.PickAsync();
+            Assert.False(choice.CanCompare); // nothing to send, but the link can be used the other way
+            Assert.Equal(empty, linked[^1]);
+
+            picked = unknown;
+            choice = Make("");
+            await choice.LoadAsync(default);
+            await choice.PickAsync();
+            Assert.False(choice.CanCompare);
+            choice.TypedName = "unknown ";
+            Assert.True(choice.CanCompare);
+            File.Delete(Path.Combine(unknown, "SQLite", "core.db")); // meanwhile
+            Assert.False(await choice.IsStillGoodAsync(default));
         }
     }
 }

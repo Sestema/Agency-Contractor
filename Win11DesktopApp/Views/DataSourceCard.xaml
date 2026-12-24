@@ -1,6 +1,8 @@
 <UserControl x:Class="Win11DesktopApp.Views.DataSourceCard"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+             xmlns:views="clr-namespace:Win11DesktopApp.Views">
     <UserControl.Resources>
         <Style x:Key="SourceChoice" TargetType="Button">
             <Setter Property="Cursor" Value="Hand"/>
@@ -49,6 +51,21 @@
                                Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
             </StackPanel>
+
+            <Border Margin="0,0,0,16" Padding="16,12" CornerRadius="8" BorderThickness="1"
+                    Background="{DynamicResource WarningChipBackgroundBrush}" BorderBrush="{DynamicResource WarningChipBorderBrush}"
+                    Visibility="{Binding IsOldDatabase, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding MoveOldDatabaseCommand}" Content="{DynamicResource OldDatabaseMove}"
+                            Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource FilledActionButton}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource OldDatabaseTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource WarningChipForegroundBrush}"/>
+                        <TextBlock Text="{DynamicResource OldDatabaseHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource ForegroundBrush}"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
 
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -106,26 +123,98 @@
                 </Button>
             </Grid>
 
-            <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowServerForm, Converter={StaticResource BoolToVis}}">
+            <StackPanel Margin="0,16,0,0" Visibility="{Binding IsServerChosen, Converter={StaticResource BoolToVis}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="12"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="{DynamicResource DataSourceAddress}" Style="{StaticResource FieldLabel}"/>
-                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}"
-                                 AutomationProperties.Name="{DynamicResource DataSourceAddress}"/>
+                        <TextBlock Text="{DynamicResource ServerHomeAddress}" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                                 AutomationProperties.Name="{DynamicResource ServerHomeAddress}"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
+                        <TextBlock Text="{DynamicResource ServerOutsideAddress}" Style="{StaticResource FieldLabel}"/>
+                        <TextBox Text="{Binding OutsideAddress, UpdateSourceTrigger=PropertyChanged}" MaxLength="120"
+                                 AutomationProperties.Name="{DynamicResource ServerOutsideAddress}"/>
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="{DynamicResource ServerWayTitle}" Style="{StaticResource FieldLabel}" Margin="0,14,0,6"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding SaveAddressesCommand}" Content="{DynamicResource ServerWaySave}" Padding="16,8"
+                            Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"
+                            Visibility="{Binding IsServerActive, Converter={StaticResource BoolToVis}}"/>
+                    <Border Style="{StaticResource SegmentTrack}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <Button Command="{Binding SetWayCommand}" CommandParameter="Auto" Content="{DynamicResource ServerWayAuto}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource BtnSegment}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Way}" Value="Auto">
+                                                <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding SetWayCommand}" CommandParameter="Home" Content="{DynamicResource ServerWayHome}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource BtnSegment}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Way}" Value="Home">
+                                                <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button Command="{Binding SetWayCommand}" CommandParameter="Outside" Content="{DynamicResource ServerWayOutside}">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource BtnSegment}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Way}" Value="Outside">
+                                                <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </DockPanel>
+                <TextBlock Text="{Binding WayHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                <TextBlock Text="{Binding WayStatus}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,8,0,0"
+                           AutomationProperties.LiveSetting="Polite"
+                           Visibility="{Binding WayStatus, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsWayStatusError}" Value="True">
+                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </StackPanel>
+
+            <StackPanel Margin="0,16,0,0" Visibility="{Binding ShowServerForm, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
                         <TextBlock Text="{DynamicResource DataSourceLogin}" Style="{StaticResource FieldLabel}"/>
                         <TextBox Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="{DynamicResource DataSourceLogin}"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="4">
+                    <StackPanel Grid.Column="2">
                         <TextBlock Text="{DynamicResource DataSourcePassword}" Style="{StaticResource FieldLabel}"/>
                         <PasswordBox PasswordChanged="Password_Changed"
                                      AutomationProperties.Name="{DynamicResource DataSourcePassword}"/>
@@ -150,7 +239,7 @@
                            Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
             </DockPanel>
 
-            <DockPanel Margin="0,16,0,0" Visibility="{Binding IsServerActive, Converter={StaticResource BoolToVis}}">
+            <DockPanel Margin="0,16,0,0" Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}">
                 <Button DockPanel.Dock="Right" Command="{Binding ChangePasswordCommand}" Content="{DynamicResource ServerPasswordOpen}"
                         Padding="16,8" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
                 <StackPanel VerticalAlignment="Center">
@@ -161,6 +250,210 @@
             </DockPanel>
 
             <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
+                    Visibility="{Binding Folders.IsAvailable, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Command="{Binding Folders.CreateCommand}" Content="{DynamicResource ServerFolderCreate}" Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}"
+                                Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource ServerFoldersTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}" Text="{DynamicResource ServerFoldersHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Folders.Folders}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="0,10">
+                                    <DockPanel>
+                                        <DockPanel DockPanel.Dock="Bottom" Margin="30,8,0,0" Visibility="{Binding DataContext.IsServerOwner, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}">
+                                            <Button DockPanel.Dock="Right" Command="{Binding DataContext.Folders.UnlinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Content="{DynamicResource ServerFolderUnlink}" Padding="14,7" Margin="4,0,0,0" Style="{StaticResource HeaderGhostButton}"
+                                                    Visibility="{Binding IsLinked, Converter={StaticResource BoolToVis}}"/>
+                                            <Button DockPanel.Dock="Right" Command="{Binding DataContext.Folders.LinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Content="{DynamicResource ServerFolderChangeLink}" Padding="14,7" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"
+                                                    Visibility="{Binding IsLinked, Converter={StaticResource BoolToVis}}"/>
+                                            <Button DockPanel.Dock="Right" Command="{Binding DataContext.Folders.LinkCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Content="{DynamicResource ServerFolderPickLink}" Padding="14,7" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"
+                                                    Visibility="{Binding IsNotLinked, Converter={StaticResource BoolToVis}}"/>
+                                            <TextBlock Text="&#xE71B;" FontFamily="{DynamicResource IconFont}" FontSize="16" Margin="0,0,10,0" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource ServerFolderLinkLabel}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                                <TextBlock Text="{Binding Linked}" ToolTip="{Binding Linked}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                           Foreground="{DynamicResource ForegroundBrush}" Visibility="{Binding IsLinked, Converter={StaticResource BoolToVis}}"/>
+                                                <TextBlock Text="{DynamicResource ServerFolderNoLink}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"
+                                                           Foreground="{DynamicResource ForegroundBrush}" Visibility="{Binding IsNotLinked, Converter={StaticResource BoolToVis}}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                            <Border Style="{StaticResource StatusChipBorder}" VerticalAlignment="Center" Background="{DynamicResource SuccessLightBrush}" BorderBrush="{DynamicResource SuccessBrush}"
+                                                    Visibility="{Binding IsOpen, Converter={StaticResource BoolToVis}}">
+                                                <TextBlock Text="{DynamicResource ServerFolderIsOpen}" Style="{StaticResource StatusChipText}" Foreground="{DynamicResource SuccessTextBrush}"/>
+                                            </Border>
+                                            <Button Command="{Binding DataContext.Folders.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Content="{DynamicResource ServerFolderOpen}" Padding="14,7" Style="{StaticResource HeaderGhostButton}" Visibility="{Binding IsClosed, Converter={StaticResource BoolToVis}}"/>
+                                            <Button Command="{Binding DataContext.Folders.RenameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.IsServerOwner, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" Style="{StaticResource BtnIcon}" Width="34" Height="34" Margin="4,0,0,0"
+                                                    ToolTip="{DynamicResource ServerFolderRenameAction}" AutomationProperties.Name="{DynamicResource ServerFolderRenameAction}">
+                                                <TextBlock Text="&#xE8AC;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            </Button>
+                                            <Button Command="{Binding DataContext.Folders.ClearCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.IsServerOwner, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" Style="{StaticResource BtnIcon}" Width="34" Height="34" Margin="4,0,0,0"
+                                                    ToolTip="{DynamicResource ServerFolderClearAction}" AutomationProperties.Name="{DynamicResource ServerFolderClearAction}">
+                                                <TextBlock Text="&#xE75C;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            </Button>
+                                            <Button Command="{Binding DataContext.Folders.DeleteCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding DataContext.IsServerOwner, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}" Style="{StaticResource BtnIcon}" Width="34" Height="34" Margin="4,0,0,0"
+                                                    ToolTip="{DynamicResource ServerFolderDeleteAction}" AutomationProperties.Name="{DynamicResource ServerFolderDeleteAction}">
+                                                <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            </Button>
+                                        </StackPanel>
+                                        <TextBlock Text="&#xE8B7;" FontFamily="{DynamicResource IconFont}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Details}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Border Margin="0,6,0,0" Padding="0,14,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
+                            Visibility="{Binding Folders.Backups.IsAvailable, Converter={StaticResource BoolToVis}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Command="{Binding Folders.Backups.OpenCommand}" Content="{DynamicResource ServerBackupsOpen}"
+                                    Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Folders.Backups.Title}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding Folders.Backups.Last}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Folders.Backups.IsLastBad}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <StackPanel Margin="0,16,0,0" Visibility="{Binding Folders.HasTrash, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="{DynamicResource ServerTrashTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"/>
+                        <TextBlock Text="{DynamicResource ServerTrashHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,12"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                        <ItemsControl ItemsSource="{Binding Folders.Trash}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="0,10">
+                                        <DockPanel>
+                                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                                                <Button Command="{Binding DataContext.Folders.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                        Content="{DynamicResource ServerFolderRestore}" Padding="14,7" Style="{StaticResource HeaderGhostButton}"/>
+                                                <Button Command="{Binding DataContext.Folders.PurgeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                        Style="{StaticResource BtnIcon}" Width="34" Height="34" Margin="4,0,0,0"
+                                                        ToolTip="{DynamicResource ServerFolderPurgeAction}" AutomationProperties.Name="{DynamicResource ServerFolderPurgeAction}">
+                                                <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                                            </Button>
+                                            </StackPanel>
+                                            <TextBlock Text="&#xE74D;" FontFamily="{DynamicResource IconFont}" FontSize="18" Margin="0,0,12,0" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Details}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Folders.Status}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,12,0,0"
+                               AutomationProperties.LiveSetting="Polite"
+                               Visibility="{Binding Folders.Status, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Folders.IsStatusError}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
+                    Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}">
+                <StackPanel>
+                    <DockPanel Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Command="{Binding RefreshPcsCommand}" Content="{DynamicResource NewsRefresh}"
+                                Padding="16,8" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{DynamicResource SettingsConnectedClientsTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="{Binding PcsStatus}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding ConnectedPcs}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid Margin="0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="18"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="90"/>
+                                        <ColumnDefinition Width="140"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Ellipse Width="8" Height="8" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <Ellipse.Style>
+                                            <Style TargetType="Ellipse">
+                                                <Setter Property="Fill" Value="{DynamicResource CardBorderBrush}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsOnline}" Value="True">
+                                                        <Setter Property="Fill" Value="{DynamicResource SuccessTextBrush}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" Margin="0,0,12,0"
+                                               Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="2" Text="{Binding Person}" FontSize="{DynamicResource FS12}" Margin="0,0,12,0"
+                                               Foreground="{DynamicResource ForegroundBrush}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="3" Text="{Binding Version}" FontSize="{DynamicResource FS12}"
+                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding LastSeen}" FontSize="{DynamicResource FS12}" TextAlignment="Right"
+                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
+                    Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}">
+                <views:ServerPhonesPanel DataContext="{Binding Phones}"/>
+            </Border>
+
+            <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
                     Visibility="{Binding ShowImport, Converter={StaticResource BoolToVis}}">
                 <StackPanel>
                     <TextBlock Text="{DynamicResource TransferTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
@@ -169,13 +462,9 @@
                                Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                     <WrapPanel>
                         <Button Command="{Binding TransferCommand}" CommandParameter="server" Content="{DynamicResource TransferToServer}"
-                                Padding="16,8" Margin="0,0,10,8" Style="{StaticResource HeaderGhostButton}"
-                                Visibility="{Binding ShowTransfer, Converter={StaticResource BoolToVis}}"/>
+                                Padding="16,8" Margin="0,0,10,8" Style="{StaticResource HeaderGhostButton}"/>
                         <Button Command="{Binding TransferCommand}" CommandParameter="folder" Content="{DynamicResource TransferToFolder}"
-                                Padding="16,8" Margin="0,0,10,8" Style="{StaticResource HeaderGhostButton}"
-                                Visibility="{Binding ShowTransfer, Converter={StaticResource BoolToVis}}"/>
-                        <Button Command="{Binding ImportCommand}" Content="{DynamicResource ImportFromFolder}"
-                                Padding="16,8" Margin="0,0,0,8" Style="{StaticResource HeaderGhostButton}"/>
+                                Padding="16,8" Margin="0,0,10,8" Style="{StaticResource HeaderGhostButton}"/>
                     </WrapPanel>
                 </StackPanel>
             </Border>

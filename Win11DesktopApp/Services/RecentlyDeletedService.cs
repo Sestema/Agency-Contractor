@@ -53,7 +53,7 @@ namespace Win11DesktopApp.Services
         public void EnsureStorage()
         {
             var root = _folderService.RootPath;
-            if (string.IsNullOrWhiteSpace(root))
+            if (string.IsNullOrWhiteSpace(root) || IsForReading)
                 return;
 
             _folderService.EnsureRecentlyDeletedFolder();
@@ -63,6 +63,9 @@ namespace Win11DesktopApp.Services
             if (!File.Exists(manifestPath))
                 SafeFileService.WriteJsonAtomic(manifestPath, new List<RecentlyDeletedItem>(), JsonOptions, Encoding.UTF8);
         }
+
+        /// <summary>A person on the server without the right to delete: at most the list is visible, and it stays as it is.</summary>
+        private static bool IsForReading => ServerWorkspace.Current?.Person is { } person && !person.Can("people.see delete");
 
         public List<RecentlyDeletedItem> GetAllItems()
         {
@@ -90,7 +93,7 @@ namespace Win11DesktopApp.Services
 
             filtered = filtered.OrderByDescending(item => item.DeletedAtUtc).ToList();
 
-            if (filtered.Count != manifest.Count)
+            if (filtered.Count != manifest.Count && !IsForReading)
                 SaveManifest(filtered);
 
             return filtered;
@@ -327,6 +330,10 @@ namespace Win11DesktopApp.Services
         {
             try
             {
+                // On the server only the program of the owner empties it: a person may not see everything that has to go.
+                if (ServerWorkspace.Current?.Person != null)
+                    return 0;
+
                 var manifest = LoadManifest();
                 if (manifest.Count == 0)
                     return 0;

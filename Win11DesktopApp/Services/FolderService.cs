@@ -583,7 +583,9 @@ namespace Win11DesktopApp.Services
                 LoggingService.LogInfo(
                     "FolderService.RenameCompanyFolder",
                     $"Renamed company folder: {oldFolder} -> {newFolder}");
-                return Directory.Exists(newFolder) && !Directory.Exists(oldFolder);
+                // When only capital letters change, Windows finds the folder under the old name too.
+                return Directory.Exists(newFolder)
+                    && (string.Equals(oldFolder, newFolder, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(oldFolder));
             }
             catch (Exception ex)
             {

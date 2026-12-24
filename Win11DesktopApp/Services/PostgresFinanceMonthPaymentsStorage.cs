@@ -123,59 +123,79 @@ ORDER BY firm_name, name;";
         }
 
         public void SaveMonthPayments(int year, int month, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
-        {
-            EnsureInitialized();
-            using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
-
-            DeleteMonthRows(connection, transaction, year, month);
-
-            var rowId = 1;
-            foreach (var entry in entries ?? Array.Empty<SalaryEntry>())
-                InsertSalaryEntry(connection, transaction, year, month, rowId++, entry);
-
-            foreach (var expense in expenses ?? Array.Empty<FirmExpense>())
-                InsertSalaryExpense(connection, transaction, year, month, expense);
-
-            transaction.Commit();
-        }
+            => ReplaceRows(year, month, null, entries, expenses);
 
         public void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries)
         {
             if (entries == null || entries.Count == 0)
                 return;
 
-            EnsureInitialized();
-            using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
-
-            var rowId = GetNextRowId(connection, transaction, year, month);
-            foreach (var entry in entries)
+            WriteEntries(entries, (connection, transaction) =>
             {
-                EnsureSalaryEntryNotStale(connection, transaction, year, month, entry);
-                DeleteSalaryEntry(connection, transaction, year, month, entry);
-                InsertSalaryEntry(connection, transaction, year, month, rowId++, entry);
-            }
-
-            transaction.Commit();
+                var rowId = GetNextRowId(connection, transaction, year, month);
+                foreach (var entry in entries)
+                {
+                    EnsureSalaryEntryNotStale(connection, transaction, year, month, entry);
+                    DeleteSalaryEntry(connection, transaction, year, month, entry);
+                    InsertSalaryEntry(connection, transaction, year, month, rowId++, entry);
+                }
+            });
         }
 
         public void ReplaceFirmPaymentsForFirm(int year, int month, string firmName, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
+            => ReplaceRows(year, month, firmName ?? string.Empty, entries, expenses);
+
+        /// <summary>
+        /// Writes a whole month, or one firm of it. Refused when another PC has changed the month since it was loaded.
+        /// Expenses are saved one by one as soon as they are typed, so here only the missing ones are added.
+        /// </summary>
+        private void ReplaceRows(int year, int month, string? firmName, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
         {
-            EnsureInitialized();
-            using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
+            entries ??= Array.Empty<SalaryEntry>();
+            WriteEntries(entries, (connection, transaction) =>
+            {
+                EnsureMonthNotStale(connection, transaction, year, month, firmName, entries);
+                DeleteEntryRows(connection, transaction, year, month, firmName);
 
-            DeleteFirmRows(connection, transaction, year, month, firmName);
+                var rowId = GetNextRowId(connection, transaction, year, month);
+                foreach (var entry in entries)
+                    InsertSalaryEntry(connection, transaction, year, month, rowId++, entry);
 
-            var rowId = GetNextRowId(connection, transaction, year, month);
-            foreach (var entry in entries ?? Array.Empty<SalaryEntry>())
-                InsertSalaryEntry(connection, transaction, year, month, rowId++, entry);
+                foreach (var expense in expenses ?? Array.Empty<FirmExpense>())
+                    InsertSalaryExpense(connection, transaction, year, month, expense, keepExisting: true);
+            });
+        }
 
-            foreach (var expense in expenses ?? Array.Empty<FirmExpense>())
-                InsertSalaryExpense(connection, transaction, year, month, expense);
+        private void WriteEntries(IReadOnlyList<SalaryEntry> entries, Action<NpgsqlConnection, NpgsqlTransaction> write)
+        {
+            var before = entries.Select(entry => entry.UpdatedAt).ToList();
+            try
+            {
+                EnsureInitialized();
+                using var connection = OpenConnection();
+                using var transaction = BeginSalaryWrite(connection);
+                write(connection, transaction);
+                transaction.Commit();
+            }
+            catch
+            {
+                // Nothing was written, so the rows on the screen must not look newer than the saved ones.
+                for (var i = 0; i < before.Count; i++)
+                    entries[i].UpdatedAt = before[i];
+                throw;
+            }
+        }
 
-            transaction.Commit();
+        /// <summary>
+        /// Only one PC at a time writes salary rows; the others wait these few milliseconds. Otherwise two PCs take the
+        /// same row number, and the check for a changed row could pass on both. Reading never waits.
+        /// </summary>
+        private static NpgsqlTransaction BeginSalaryWrite(NpgsqlConnection connection)
+        {
+            var transaction = connection.BeginTransaction();
+            using var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended('salary-entries', 0));", connection, transaction);
+            command.ExecuteNonQuery();
+            return transaction;
         }
 
         public int RemoveEmployeeSalaryEntries(string? employeeId, string? originalFolder, string? deletedFolder)
@@ -188,7 +208,9 @@ ORDER BY firm_name, name;";
 
             EnsureInitialized();
             using var connection = OpenConnection();
+            using var transaction = BeginSalaryWrite(connection);
             using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = @"
 DELETE FROM salary.salary_entries
 WHERE (@employeeId <> '' AND COALESCE(employee_id, '') <> '' AND lower(employee_id) = lower(@employeeId))
@@ -197,7 +219,9 @@ WHERE (@employeeId <> '' AND COALESCE(employee_id, '') <> '' AND lower(employee_
             command.Parameters.AddWithValue("employeeId", id);
             command.Parameters.AddWithValue("originalFolder", ServerWorkspace.ToStored(original));
             command.Parameters.AddWithValue("deletedFolder", ServerWorkspace.ToStored(deleted));
-            return command.ExecuteNonQuery();
+            var count = command.ExecuteNonQuery();
+            transaction.Commit();
+            return count;
         }
 
         public int RemapEmployeeFolder(string? employeeId, string? fromFolderA, string? fromFolderB, string toFolder)
@@ -214,7 +238,9 @@ WHERE (@employeeId <> '' AND COALESCE(employee_id, '') <> '' AND lower(employee_
 
             EnsureInitialized();
             using var connection = OpenConnection();
+            using var transaction = BeginSalaryWrite(connection);
             using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = @"
 UPDATE salary.salary_entries
 SET employee_folder = @toFolder,
@@ -235,7 +261,9 @@ WHERE (
             command.Parameters.AddWithValue("fromFolderA", fromA);
             command.Parameters.AddWithValue("fromFolderB", fromB);
             command.Parameters.AddWithValue("updatedAt", DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture));
-            return command.ExecuteNonQuery();
+            var count = command.ExecuteNonQuery();
+            transaction.Commit();
+            return count;
         }
 
         public void UpsertFirmExpense(int year, int month, FirmExpense expense)
@@ -332,7 +360,9 @@ WHERE source_year = @year AND source_month = @month;";
                 if (string.Compare(monthKey, fromMonthKey, StringComparison.Ordinal) <= 0)
                     continue;
 
+                using var transaction = BeginSalaryWrite(connection);
                 using var command = connection.CreateCommand();
+                command.Transaction = transaction;
                 command.CommandText = @"
 UPDATE salary.salary_entries
 SET hourly_rate = @hourlyRate,
@@ -352,6 +382,7 @@ WHERE source_year = @sourceYear
                 command.Parameters.AddWithValue("employeeId", employeeId ?? string.Empty);
                 command.Parameters.AddWithValue("employeeFolder", ServerWorkspace.ToStored(employeeFolder));
                 command.ExecuteNonQuery();
+                transaction.Commit();
             }
         }
 
@@ -424,7 +455,7 @@ WHERE (source_year::text || '-' || lpad(source_month::text, 2, '0')) < @beforeMo
 
             EnsureInitialized();
             using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
+            using var transaction = BeginSalaryWrite(connection);
 
             using (var conflictCommand = connection.CreateCommand())
             {
@@ -436,6 +467,7 @@ JOIN salary.salary_entries new_row
   ON new_row.source_year = old_row.source_year
  AND new_row.source_month = old_row.source_month
  AND lower(new_row.firm_name) = lower(@newName)
+ AND lower(new_row.firm_name) <> lower(@oldName) -- only capital letters change: these are the same rows
  AND (
       (COALESCE(old_row.employee_id, '') <> ''
        AND lower(COALESCE(new_row.employee_id, '')) = lower(old_row.employee_id))
@@ -668,7 +700,7 @@ FROM salary.salary_entries;";
 
             EnsureInitialized();
             using var connection = OpenConnection();
-            using var transaction = connection.BeginTransaction();
+            using var transaction = BeginSalaryWrite(connection);
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
             // Exact prefix + path-separator-boundary match (not LIKE) - see the comment in
@@ -761,56 +793,18 @@ CREATE INDEX IF NOT EXISTS idx_pg_salary_expenses_firm ON salary.salary_expenses
             }
         }
 
-        private static void DeleteMonthRows(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month)
+        /// <param name="firmName">Null: all firms.</param>
+        private static void DeleteEntryRows(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, string? firmName)
         {
-            using (var deleteEntries = connection.CreateCommand())
-            {
-                deleteEntries.Transaction = transaction;
-                deleteEntries.CommandText = "DELETE FROM salary.salary_entries WHERE source_year = @year AND source_month = @month;";
-                deleteEntries.Parameters.AddWithValue("year", year);
-                deleteEntries.Parameters.AddWithValue("month", month);
-                deleteEntries.ExecuteNonQuery();
-            }
-
-            using (var deleteExpenses = connection.CreateCommand())
-            {
-                deleteExpenses.Transaction = transaction;
-                deleteExpenses.CommandText = "DELETE FROM salary.salary_expenses WHERE source_year = @year AND source_month = @month;";
-                deleteExpenses.Parameters.AddWithValue("year", year);
-                deleteExpenses.Parameters.AddWithValue("month", month);
-                deleteExpenses.ExecuteNonQuery();
-            }
-        }
-
-        private static void DeleteFirmRows(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, string firmName)
-        {
-            using (var deleteEntries = connection.CreateCommand())
-            {
-                deleteEntries.Transaction = transaction;
-                deleteEntries.CommandText = @"
-DELETE FROM salary.salary_entries
-WHERE source_year = @year
-  AND source_month = @month
-  AND lower(firm_name) = lower(@firmName);";
-                deleteEntries.Parameters.AddWithValue("year", year);
-                deleteEntries.Parameters.AddWithValue("month", month);
-                deleteEntries.Parameters.AddWithValue("firmName", firmName ?? string.Empty);
-                deleteEntries.ExecuteNonQuery();
-            }
-
-            using (var deleteExpenses = connection.CreateCommand())
-            {
-                deleteExpenses.Transaction = transaction;
-                deleteExpenses.CommandText = @"
-DELETE FROM salary.salary_expenses
-WHERE source_year = @year
-  AND source_month = @month
-  AND lower(firm_name) = lower(@firmName);";
-                deleteExpenses.Parameters.AddWithValue("year", year);
-                deleteExpenses.Parameters.AddWithValue("month", month);
-                deleteExpenses.Parameters.AddWithValue("firmName", firmName ?? string.Empty);
-                deleteExpenses.ExecuteNonQuery();
-            }
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = "DELETE FROM salary.salary_entries WHERE source_year = @year AND source_month = @month"
+                + (firmName == null ? ";" : " AND lower(firm_name) = lower(@firmName);");
+            command.Parameters.AddWithValue("year", year);
+            command.Parameters.AddWithValue("month", month);
+            if (firmName != null)
+                command.Parameters.AddWithValue("firmName", firmName);
+            command.ExecuteNonQuery();
         }
 
         private static void DeleteSalaryEntry(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, SalaryEntry entry)
@@ -916,7 +910,43 @@ LIMIT 1;";
                 $"Зарплату працівника {entry.FullName} вже змінено на іншому ПК. Оновіть рядок перед збереженням.");
         }
 
-        private static void InsertSalaryExpense(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, FirmExpense expense)
+        /// <summary>Every saved row must be among the new ones, in the version that was loaded.</summary>
+        private static void EnsureMonthNotStale(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, string? firmName, IReadOnlyList<SalaryEntry> entries)
+        {
+            var saved = new List<(string Firm, string Id, string Folder, string UpdatedAt)>();
+            using (var command = connection.CreateCommand())
+            {
+                command.Transaction = transaction;
+                command.CommandText = @"
+SELECT firm_name, COALESCE(employee_id, ''), COALESCE(employee_folder, ''), COALESCE(updated_at, '')
+FROM salary.salary_entries
+WHERE source_year = @year AND source_month = @month
+ORDER BY COALESCE(updated_at, '') DESC, id DESC;";
+                command.Parameters.AddWithValue("year", year);
+                command.Parameters.AddWithValue("month", month);
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                    saved.Add((reader.GetString(0), reader.GetString(1), reader.GetString(2), reader.GetString(3)));
+            }
+
+            var isSame = StringComparer.OrdinalIgnoreCase;
+            var byFirm = entries
+                .Select(entry => (Entry: entry, Folder: ServerWorkspace.ToStored(entry.EmployeeFolder)))
+                .ToLookup(item => item.Entry.FirmName ?? string.Empty, isSame);
+            var seen = new HashSet<SalaryEntry>(ReferenceEqualityComparer.Instance);
+            foreach (var row in saved.Where(row => firmName == null || isSame.Equals(row.Firm, firmName)))
+            {
+                var entry = byFirm[row.Firm].FirstOrDefault(item =>
+                    (row.Id.Length > 0 && isSame.Equals(row.Id, item.Entry.EmployeeId)) || isSame.Equals(row.Folder, item.Folder)).Entry;
+                // The first row of a person is the newest one; an older double does not matter.
+                if (entry != null && (!seen.Add(entry) || row.UpdatedAt.Length == 0 || row.UpdatedAt == (entry.UpdatedAt ?? string.Empty)))
+                    continue;
+                throw new InvalidOperationException(
+                    $"Зарплати за {month:D2}.{year:D4} вже змінено на іншому ПК. Відкрийте цей місяць ще раз перед збереженням.");
+            }
+        }
+
+        private static void InsertSalaryExpense(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, FirmExpense expense, bool keepExisting = false)
         {
             using var command = connection.CreateCommand();
             command.Transaction = transaction;
@@ -931,7 +961,9 @@ ON CONFLICT(source_year, source_month, id) DO UPDATE SET
     year = EXCLUDED.year,
     month = EXCLUDED.month,
     name = EXCLUDED.name,
-    amount = EXCLUDED.amount;";
+    amount = EXCLUDED.amount
+WHERE NOT @keepExisting;";
+            command.Parameters.AddWithValue("keepExisting", keepExisting);
             command.Parameters.AddWithValue("sourceYear", year);
             command.Parameters.AddWithValue("sourceMonth", month);
             command.Parameters.AddWithValue("sourceDbPath", BuildSourcePath(year, month));

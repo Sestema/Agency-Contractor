@@ -43,7 +43,7 @@ namespace Win11DesktopApp.Services
 
         public static bool IsReadOnlyMode => ServerWorkspace.IsViewOnly || CurrentPolicy.ReadOnlyMode || (Settings?.AdminReadOnlyMode ?? false);
         public static bool IsExportsDisabled => CurrentPolicy.DisableExports || (Settings?.AdminDisableExports ?? false);
-        public static bool IsAIDisabled => CurrentPolicy.DisableAI || (Settings?.AdminDisableAI ?? false);
+        public static bool IsAIDisabled => ServerWorkspace.Person?.Can(ServerPerson.UseAi) == false || CurrentPolicy.DisableAI || (Settings?.AdminDisableAI ?? false);
 
         public static async Task<RemotePolicy?> FetchPolicyAsync(string? clientId)
         {
@@ -105,6 +105,8 @@ namespace Win11DesktopApp.Services
 
         public static bool IsFeatureVisible(string featureId)
         {
+            if (ServerWorkspace.Person?.Sees(featureId) == false)
+                return false;
             var settings = Settings;
             return featureId switch
             {
@@ -117,6 +119,8 @@ namespace Win11DesktopApp.Services
 
         public static bool HasPermission(string permissionKey)
         {
+            if (ServerWorkspace.Person is { } person)
+                return permissionKey != "salary:edit" || person.Can(ServerPerson.ChangePay);
             if (!IsMultiUserPermissionEnabled)
                 return true;
 
@@ -176,7 +180,7 @@ namespace Win11DesktopApp.Services
 
         public static bool EnsureWriteAllowed(string actionName)
         {
-            if (!RequirePermission(ResolvePermissionKey(actionName, "edit"), actionName))
+            if (!IsOpenToPerson(actionName) || !RequirePermission(ResolvePermissionKey(actionName, "edit"), actionName))
                 return false;
 
             if (!IsReadOnlyMode)
@@ -193,7 +197,7 @@ namespace Win11DesktopApp.Services
 
         public static bool EnsureExportsAllowed(string actionName)
         {
-            if (!RequirePermission(ResolvePermissionKey(actionName, "export"), actionName))
+            if (!IsOpenToPerson(actionName) || !RequirePermission(ResolvePermissionKey(actionName, "export"), actionName))
                 return false;
 
             if (!IsExportsDisabled)
@@ -206,12 +210,23 @@ namespace Win11DesktopApp.Services
             return false;
         }
 
+        /// <summary>With an own login on the server only what the owner has ticked.</summary>
+        private static bool IsOpenToPerson(string actionName)
+        {
+            if (ServerWorkspace.Person is not { } person || person.MayDo(actionName, key => Res(key, key)))
+                return true;
+            ToastService.Instance.Warning(string.Format(Res("ServerPersonDeniedFmt", "Дія «{0}» для вас закрита. Дозвіл дає власник."), LocalizeAction(actionName)));
+            return false;
+        }
+
         public static bool HasActiveBusinessUser => _currentProfileService?.CurrentBusinessUser != null;
 
         public static bool IsCompanyDataScopeRestricted
         {
             get
             {
+                if (ServerWorkspace.Person is { } person)
+                    return person.IsLimited;
                 var businessUser = _currentProfileService?.CurrentBusinessUser;
                 if (businessUser == null || !businessUser.IsActive)
                     return false;
@@ -244,7 +259,7 @@ namespace Win11DesktopApp.Services
         public static bool CanAccessEmployer(string? employerCompanyId, string? employerName, string? agencyName)
         {
             var businessUser = _currentProfileService?.CurrentBusinessUser;
-            if (businessUser == null)
+            if (businessUser == null || ServerWorkspace.Person != null)
                 return true;
 
             if (!businessUser.IsActive)
@@ -276,7 +291,7 @@ namespace Win11DesktopApp.Services
         public static bool CanEditEmployer(string? employerCompanyId, string? employerName, string? agencyName)
         {
             var businessUser = _currentProfileService?.CurrentBusinessUser;
-            if (businessUser == null)
+            if (businessUser == null || ServerWorkspace.Person != null)
                 return true;
 
             if (!businessUser.IsActive)
