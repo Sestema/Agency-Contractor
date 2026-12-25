@@ -165,6 +165,9 @@ namespace Win11DesktopApp.Services
         public List<AdvancePayment> GetAdvancesForEmployeeMonth(string employeeFolder, string monthKey)
             => AdvancesService.GetAdvancesForEmployeeMonth(employeeFolder, monthKey);
 
+        public List<AdvancePayment> GetAdvancesWithAuthors(string employeeFolder, string firmName, string monthKey)
+            => AdvancesService.GetAdvancesWithAuthors(employeeFolder, firmName, monthKey);
+
         public List<AdvancePayment> GetAdvancesForEmployeeFirmMonth(string employeeFolder, string firmName, string monthKey)
             => AdvancesService.GetAdvancesForEmployeeFirmMonth(employeeFolder, firmName, monthKey);
 
@@ -1028,6 +1031,7 @@ namespace Win11DesktopApp.Services
 
         public string ResolveEmployeeFolder(string originalFolder, string? employeeId, EmployeeFolderLookup? lookup)
         {
+            originalFolder = _folderService.OwnPath(originalFolder);
             if (!string.IsNullOrEmpty(employeeId))
             {
                 var byId = ResolveByEmployeeId(employeeId, lookup);

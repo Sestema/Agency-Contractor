@@ -277,6 +277,8 @@ namespace Win11DesktopApp.Services
             public bool MultiUserHardEnforcement { get; set; } = false;
             public List<WorkspaceSetting> Workspaces { get; set; } = new();
             public string PendingWorkspacePath { get; set; } = string.Empty;
+            /// <summary>The folder whose view settings are the active ones in this file.</summary>
+            public string ActiveUiPath { get; set; } = string.Empty;
             public Dictionary<string, WorkspaceUiSettings> WorkspaceUiById { get; set; } = new(StringComparer.OrdinalIgnoreCase);
             public List<BusinessUserSetting> BusinessUsers { get; set; } = new();
             public string CurrentBusinessUserId { get; set; } = string.Empty;
@@ -373,7 +375,9 @@ namespace Win11DesktopApp.Services
                 persistAfterLoad = LoadSettingsCore();
                 EnsureWorkspaceUiStore();
                 _liveUiWorkspacePath = CurrentUiPath;
-                if (string.IsNullOrWhiteSpace(Settings.PendingWorkspacePath))
+                // After a switch between two folders of the server the active ones are still of the folder before.
+                var isOfAnother = ServerWorkspace.IsServerPath(Settings.ActiveUiPath) && !PathsEqual(Settings.ActiveUiPath, _liveUiWorkspacePath);
+                if (string.IsNullOrWhiteSpace(Settings.PendingWorkspacePath) && !isOfAnother)
                     CaptureActiveUiIntoStore();
                 if (ApplyPendingWorkspace())
                     persistAfterLoad = true;
@@ -508,7 +512,36 @@ namespace Win11DesktopApp.Services
         }
 
         /// <summary>After the sign-in: the whole program works with the server through this path.</summary>
-        internal void UseServerRoot(string serverRoot) => Settings.RootFolderPath = serverRoot;
+        internal void UseServerFolder(string serverRoot, string id, string name)
+        {
+            if (!string.Equals(Settings.ServerFolderId, id, StringComparison.OrdinalIgnoreCase)) // another one than the last time
+            {
+                CaptureActiveUiIntoStore();
+                Settings.ServerFolderId = id;
+                RestoreActiveUiFromStore();
+                _liveUiWorkspacePath = CurrentUiPath;
+            }
+            Settings.RootFolderPath = serverRoot;
+            Settings.ServerFolderName = name;
+        }
+
+        /// <summary>The same folder under a new number: everything looks as before.</summary>
+        internal void MoveToServerFolder(string newId)
+        {
+            Settings.WorkspaceUiById[ServerWorkspace.PathOfFolder(newId)] = WorkspaceUiSettings.FromActive(Settings);
+            Settings.ServerFolderId = newId;
+        }
+
+        /// <summary>The view settings of any folder of this PC; null when it was never open.</summary>
+        internal WorkspaceUiSettings? UiOf(string folder) =>
+            PathsEqual(folder, CurrentUiPath) ? WorkspaceUiSettings.FromActive(Settings) : FindStoredWorkspaceUi(GetWorkspaceUiKeys(folder));
+
+        /// <summary>For a folder that has just been made from the server and was never open.</summary>
+        internal void StartUiOf(string folder, string currency, bool exactHours)
+        {
+            if (UiOf(folder) == null)
+                Settings.WorkspaceUiById[NormalizeWorkspacePath(folder)] = new WorkspaceUiSettings { SalaryDisplayCurrency = currency, SalaryHoursCustomPrecision = exactHours };
+        }
 
         /// <summary>
         /// This run works with the folder, without a restart, because nothing was opened yet. The next start asks
@@ -692,7 +725,9 @@ namespace Win11DesktopApp.Services
 
             Settings.Workspaces ??= new List<WorkspaceSetting>();
             var match = Settings.Workspaces.FirstOrDefault(item => PathsEqual(item.Path, normalized));
-            if (!string.IsNullOrWhiteSpace(match?.WorkspaceId))
+            // A copy of a workspace has the same number: each of the two then keeps its own settings under its place.
+            if (!string.IsNullOrWhiteSpace(match?.WorkspaceId) && !Settings.Workspaces.Any(other => other != match
+                    && string.Equals(other.WorkspaceId?.Trim(), match.WorkspaceId.Trim(), StringComparison.OrdinalIgnoreCase)))
                 keys.Add(match.WorkspaceId.Trim());
             keys.Add(normalized);
             return keys.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
@@ -1044,6 +1079,7 @@ namespace Win11DesktopApp.Services
                 return;
             }
 
+            Settings.ActiveUiPath = _liveUiWorkspacePath ?? string.Empty;
             BackupCurrentSettingsFile();
             SafeFileService.WriteJsonAtomic(_settingsPath, Settings, _jsonOptions, Encoding.UTF8);
 

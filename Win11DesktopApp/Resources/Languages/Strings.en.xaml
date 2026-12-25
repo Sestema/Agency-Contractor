@@ -1953,6 +1953,8 @@
     <sys:String x:Key="FinSalaryPostgresSaveBlockedStale">PostgreSQL save was blocked because the loaded table does not match the selected month. Reload the month and save again.</sys:String>
     <sys:String x:Key="FinSalaryPostgresSaveBlockedEmpty">PostgreSQL save was blocked because the salary table is empty. This prevents accidental deletion of the shared month.</sys:String>
     <sys:String x:Key="FinUnsavedChanges">Unsaved changes</sys:String>
+    <sys:String x:Key="FinAdvanceByPhoneFmt">{0}, phone</sys:String>
+    <sys:String x:Key="FinAdvanceByPcFmt">{0}, PC</sys:String>
     <sys:String x:Key="FinAdvanceDeleteConfirm">Delete advance</sys:String>
     <sys:String x:Key="FinSalaryExported">Exported!</sys:String>
     <sys:String x:Key="FinSalaryNoData">No data to export</sys:String>
@@ -1977,6 +1979,7 @@
     <sys:String x:Key="FinHoursCustom">Custom precision</sys:String>
     <sys:String x:Key="FinHoursCustomDesc">You can enter any number of decimal places, e.g. 213.23 — no rounding applied.</sys:String>
     <sys:String x:Key="FinCurrencyConfig">Currency</sys:String>
+    <sys:String x:Key="FinSettingsNotSaved">Not saved on the server. Check the connection and choose again.</sys:String>
     <sys:String x:Key="FinCurrencyUsd">Dollar ($)</sys:String>
     <sys:String x:Key="FinCurrencyEur">Euro (€)</sys:String>
     <sys:String x:Key="FinCurrencyCzk">Czech koruna (Kč)</sys:String>
@@ -2893,6 +2896,8 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="WorkspaceListTitle">Other workspaces</sys:String>
     <sys:String x:Key="WorkspaceListHint">Each workspace is a separate root folder. Switching restarts the program.</sys:String>
     <sys:String x:Key="WorkspaceAdded">Folder added to the workspace list.</sys:String>
+    <sys:String x:Key="WorkspaceCopyAddedFmt">Added. This is a copy of the workspace “{0}”. They work separately: changes in one do not reach the other.</sys:String>
+    <sys:String x:Key="WorkspaceCopyPostgres">A copy cannot be added in PostgreSQL mode: both folders would write to one database.</sys:String>
     <sys:String x:Key="WorkspaceReplaced">Folder path updated in the list.</sys:String>
     <sys:String x:Key="WorkspaceReplaceConfirmMessageFmt">Replace the current workspace with “{0}”? The program will restart.</sys:String>
     <sys:String x:Key="SettingsUsersListTitle">Future team</sys:String>
@@ -3585,7 +3590,7 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="ServerFolderNotFound">This folder is no longer on the server.</sys:String>
     <sys:String x:Key="ServerFolderGone">This folder was cleared, deleted or restored from a copy on the server. Close the program and open it again.</sys:String>
     <sys:String x:Key="ServerBackupsTitleFmt">Copies of the folder “{0}”</sys:String>
-    <sys:String x:Key="ServerBackupsHint">The server makes a full copy every night at 3:00 and keeps the last 10.</sys:String>
+    <sys:String x:Key="ServerBackupsHint">The server makes a full copy every night at 3:00 and keeps the last 5.</sys:String>
     <sys:String x:Key="ServerBackupLastFmt">Last copy: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupOldFmt">There are no new copies. The last one: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupsNone">There are no copies yet.</sys:String>
@@ -3596,6 +3601,14 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="ServerBackupMaking">The server is making a copy. You can keep working…</sys:String>
     <sys:String x:Key="ServerBackupMade">The copy was made and checked.</sys:String>
     <sys:String x:Key="ServerBackupsOpen">Copies…</sys:String>
+    <sys:String x:Key="ServerCopyMake">Copy to a folder…</sys:String>
+    <sys:String x:Key="ServerCopyHint">A full copy on this PC, only when you need it. The program can work with it without the server.</sys:String>
+    <sys:String x:Key="ServerCopyDoneFmt" xml:space="preserve">The copy is made and checked:&#10;{0}</sys:String>
+    <sys:String x:Key="ServerCopyPartFmt" xml:space="preserve">The copy is made, but {0} files and records are missing ({1}). Better make it again.&#10;{2}</sys:String>
+    <sys:String x:Key="ServerCopyFailed">The copy was not made.</sys:String>
+    <sys:String x:Key="ServerCopyNoPlace">Choose a folder on this PC.</sys:String>
+    <sys:String x:Key="ServerCopyInsideAnother">The program's data is already here. Choose a folder somewhere else.</sys:String>
+    <sys:String x:Key="ServerCopyNoSpace">There is not enough space on this disk.</sys:String>
     <sys:String x:Key="ServerBackupMbFmt">{0:0} MB</sys:String>
     <sys:String x:Key="ServerBackupGbFmt">{0:0.0} GB</sys:String>
     <sys:String x:Key="ServerFolderRestoreBackupTitle">Restore “{0}” from a copy?</sys:String>
@@ -3745,6 +3758,14 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="PhonesNoLimits">This server does not know roles and firms yet. Update the server.</sys:String>
     <sys:String x:Key="PhonesNameNeeded">Enter a name.</sys:String>
     <sys:String x:Key="PhonesLoginTaken">This login is already taken. Enter another one.</sys:String>
+    <sys:String x:Key="PhonesPasswordMade">Make one automatically</sys:String>
+    <sys:String x:Key="PhonesPasswordOwn">Enter my own</sys:String>
+    <sys:String x:Key="PhonesPasswordRule">At least 8 characters.</sys:String>
+    <sys:String x:Key="PhonesPasswordHint">Leave empty and the server makes one. Your own: at least 8 characters.</sys:String>
+    <sys:String x:Key="PhonesPasswordShort">The password must have 8 to 200 characters.</sys:String>
+    <sys:String x:Key="PhonesPasswordSpaces">The password cannot start or end with a space.</sys:String>
+    <sys:String x:Key="PhonesPasswordLogin">The password cannot be the same as the login.</sys:String>
+    <sys:String x:Key="PhonesPasswordSimple">This password is too simple and easy to guess. Enter another one.</sys:String>
     <sys:String x:Key="PhonesQrName">QR code to sign in</sys:String>
     <sys:String x:Key="PhonesScan">In the phone app, tap “Scan the QR code”</sys:String>
     <sys:String x:Key="PhonesCodeHintFmt">Works until {0:HH:mm} and only once. Do not send it to strangers.</sys:String>
@@ -3762,6 +3783,7 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="PhonesPcHint">On that computer: Settings → Servers → Server, then this address, login and password. Away from home use the internet address.</sys:String>
     <sys:String x:Key="PhonesCopy">Copy all</sys:String>
     <sys:String x:Key="PhonesCopied">Copied</sys:String>
+    <sys:String x:Key="PhonesRight_finance.advance">Add advances from a phone</sys:String>
     <sys:String x:Key="PhonesRight_finance.change">Change payouts and expenses (PC only)</sys:String>
     <sys:String x:Key="PhonesRight_invoices.change">Change invoices (PC only)</sys:String>
     <sys:String x:Key="PhonesRight_templates.change">Change templates (PC only)</sys:String>

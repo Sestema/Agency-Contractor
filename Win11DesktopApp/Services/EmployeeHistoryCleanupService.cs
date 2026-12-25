@@ -377,7 +377,7 @@ namespace Win11DesktopApp.Services
             var restored = archive.FirstOrDefault(entry =>
                 string.Equals(entry.Action, "Restored", StringComparison.OrdinalIgnoreCase)
                 && string.Equals(entry.OperationId, restoreOperationId, StringComparison.OrdinalIgnoreCase));
-            var currentFolder = !string.IsNullOrWhiteSpace(restored?.EmployeeFolder) ? restored!.EmployeeFolder : snapshot.RestoredFolder;
+            var currentFolder = !string.IsNullOrWhiteSpace(restored?.EmployeeFolder) ? restored!.EmployeeFolder : _folderService.OwnPath(snapshot.RestoredFolder);
             if (restored == null || string.IsNullOrWhiteSpace(currentFolder) || !Directory.Exists(currentFolder))
             {
                 Stop("TransferUndoGone", "The person is no longer in this firm.");
@@ -463,7 +463,7 @@ namespace Win11DesktopApp.Services
                 .Where(entry => string.Equals(entry.Action, "Archived", StringComparison.OrdinalIgnoreCase)
                                 && !entry.IsReverted
                                 && SameFirm(entry.FirmName, snapshot.OriginalFirm)
-                                && string.Equals(entry.EmployeeFolder?.TrimEnd('\\', '/'), snapshot.ArchiveFolder.TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
+                                && string.Equals(entry.EmployeeFolder?.TrimEnd('\\', '/'), _folderService.OwnPath(snapshot.ArchiveFolder).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase)
                                 && (ParseTimestamp(entry.Timestamp) ?? DateTime.MinValue) <= restoredAt)
                 .OrderByDescending(entry => ParseTimestamp(entry.Timestamp) ?? DateTime.MinValue)
                 .FirstOrDefault();

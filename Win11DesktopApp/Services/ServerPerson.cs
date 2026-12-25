@@ -17,7 +17,9 @@ namespace Win11DesktopApp.Services
         // The same words on the server (PhonePeople).
         public const string People = "people.see", Documents = "people.files", AddPeople = "people.add", EditPeople = "people.edit", ReplaceDocuments = "people.replace", Archive = "people.archive",
             Pay = "finance.pay", Rates = "finance.rates", Costs = "finance.costs", ChangePay = "finance.change", Candidates = "candidates.see", AddCandidates = "candidates.add",
-            Vacancies = "vacancies.see", AddVacancies = "vacancies.add", UseAi = "ai", Send = "files.send", ChangeInvoices = "invoices.change", ChangeTemplates = "templates.change", Delete = "delete";
+            Vacancies = "vacancies.see", AddVacancies = "vacancies.add", UseAi = "ai", Send = "files.send", ChangeInvoices = "invoices.change", ChangeTemplates = "templates.change", Delete = "delete",
+            // Only for a phone: here the advances belong to ChangePay.
+            AddAdvances = "finance.advance";
 
         private const string ChangeCard = EditPeople + "|" + ReplaceDocuments, MakeDocument = EditPeople + " " + Documents + " " + Rates, ChangeMoney = Pay + " " + Rates + " " + ChangePay;
 

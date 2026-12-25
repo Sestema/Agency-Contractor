@@ -1955,6 +1955,8 @@
     <sys:String x:Key="FinSalaryPostgresSaveBlockedStale">Збереження PostgreSQL зупинено, бо завантажена таблиця не відповідає вибраному місяцю. Перезавантажте місяць і збережіть ще раз.</sys:String>
     <sys:String x:Key="FinSalaryPostgresSaveBlockedEmpty">Збереження PostgreSQL зупинено, бо таблиця зарплат порожня. Це захист від випадкового очищення спільного місяця.</sys:String>
     <sys:String x:Key="FinUnsavedChanges">Незбережені зміни</sys:String>
+    <sys:String x:Key="FinAdvanceByPhoneFmt">{0}, телефон</sys:String>
+    <sys:String x:Key="FinAdvanceByPcFmt">{0}, ПК</sys:String>
     <sys:String x:Key="FinAdvanceDeleteConfirm">Видалити аванс</sys:String>
     <sys:String x:Key="FinSalaryExported">Експортовано!</sys:String>
     <sys:String x:Key="FinSalaryNoData">Немає даних для експорту</sys:String>
@@ -1979,6 +1981,7 @@
     <sys:String x:Key="FinHoursCustom">Довільна точність</sys:String>
     <sys:String x:Key="FinHoursCustomDesc">Можна вводити будь-яку кількість знаків після коми, наприклад 213,23 — без округлення.</sys:String>
     <sys:String x:Key="FinCurrencyConfig">Валюта</sys:String>
+    <sys:String x:Key="FinSettingsNotSaved">Не збережено на сервері. Перевір зв’язок і вибери ще раз.</sys:String>
     <sys:String x:Key="FinCurrencyUsd">Долар ($)</sys:String>
     <sys:String x:Key="FinCurrencyEur">Євро (€)</sys:String>
     <sys:String x:Key="FinCurrencyCzk">Чеська крона (Kč)</sys:String>
@@ -2895,6 +2898,8 @@
     <sys:String x:Key="WorkspaceListTitle">Інші бази</sys:String>
     <sys:String x:Key="WorkspaceListHint">Кожна база — окрема коренева папка. Перехід перезапускає програму.</sys:String>
     <sys:String x:Key="WorkspaceAdded">Папку додано до списку вибору.</sys:String>
+    <sys:String x:Key="WorkspaceCopyAddedFmt">Додано. Це копія бази «{0}». Вони працюють окремо: зміни в одній не потрапляють в іншу.</sys:String>
+    <sys:String x:Key="WorkspaceCopyPostgres">У режимі PostgreSQL копію додати не можна: обидві папки писали б в одну базу.</sys:String>
     <sys:String x:Key="WorkspaceReplaced">Шлях у списку замінено.</sys:String>
     <sys:String x:Key="WorkspaceReplaceConfirmMessageFmt">Замінити поточну базу на «{0}»? Програма перезапуститься.</sys:String>
     <sys:String x:Key="SettingsUsersListTitle">Майбутня команда</sys:String>
@@ -3587,7 +3592,7 @@
     <sys:String x:Key="ServerFolderNotFound">Цієї папки вже немає на сервері.</sys:String>
     <sys:String x:Key="ServerFolderGone">Цю папку на сервері очистили, видалили або відновили з копії. Закрий програму й відкрий її знову.</sys:String>
     <sys:String x:Key="ServerBackupsTitleFmt">Копії папки «{0}»</sys:String>
-    <sys:String x:Key="ServerBackupsHint">Сервер сам робить повну копію щоночі о 3:00 і тримає 10 останніх.</sys:String>
+    <sys:String x:Key="ServerBackupsHint">Сервер сам робить повну копію щоночі о 3:00 і тримає 5 останніх.</sys:String>
     <sys:String x:Key="ServerBackupLastFmt">Остання копія: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupOldFmt">Нових копій немає. Остання: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupsNone">Копій ще немає.</sys:String>
@@ -3598,6 +3603,14 @@
     <sys:String x:Key="ServerBackupMaking">Сервер робить копію. Можна працювати далі…</sys:String>
     <sys:String x:Key="ServerBackupMade">Копію зроблено й перевірено.</sys:String>
     <sys:String x:Key="ServerBackupsOpen">Копії…</sys:String>
+    <sys:String x:Key="ServerCopyMake">Копія в папку…</sys:String>
+    <sys:String x:Key="ServerCopyHint">Повна копія на цей ПК, лише коли потрібна. Програма може працювати з нею і без сервера.</sys:String>
+    <sys:String x:Key="ServerCopyDoneFmt" xml:space="preserve">Копію зроблено й перевірено:&#10;{0}</sys:String>
+    <sys:String x:Key="ServerCopyPartFmt" xml:space="preserve">Копію зроблено, але без {0} з файлів і записів ({1}). Краще зроби її ще раз.&#10;{2}</sys:String>
+    <sys:String x:Key="ServerCopyFailed">Копію не зроблено.</sys:String>
+    <sys:String x:Key="ServerCopyNoPlace">Вибери папку на цьому ПК.</sys:String>
+    <sys:String x:Key="ServerCopyInsideAnother">Тут уже лежать дані програми. Вибери папку в іншому місці.</sys:String>
+    <sys:String x:Key="ServerCopyNoSpace">На цьому диску мало місця.</sys:String>
     <sys:String x:Key="ServerBackupMbFmt">{0:0} МБ</sys:String>
     <sys:String x:Key="ServerBackupGbFmt">{0:0.0} ГБ</sys:String>
     <sys:String x:Key="ServerFolderRestoreBackupTitle">Відновити «{0}» з копії?</sys:String>
@@ -3747,6 +3760,14 @@
     <sys:String x:Key="PhonesNoLimits">Цей сервер ще не вміє ролей і вибору фірм. Онови сервер.</sys:String>
     <sys:String x:Key="PhonesNameNeeded">Напиши ім'я.</sys:String>
     <sys:String x:Key="PhonesLoginTaken">Такий логін уже є. Напиши інший.</sys:String>
+    <sys:String x:Key="PhonesPasswordMade">Придумати автоматично</sys:String>
+    <sys:String x:Key="PhonesPasswordOwn">Ввести свій</sys:String>
+    <sys:String x:Key="PhonesPasswordRule">Не менше 8 символів.</sys:String>
+    <sys:String x:Key="PhonesPasswordHint">Залиш порожнім — пароль придумає сервер. Свій: не менше 8 символів.</sys:String>
+    <sys:String x:Key="PhonesPasswordShort">Пароль має бути від 8 до 200 символів.</sys:String>
+    <sys:String x:Key="PhonesPasswordSpaces">Пароль не може починатися чи закінчуватися пробілом.</sys:String>
+    <sys:String x:Key="PhonesPasswordLogin">Пароль не може бути таким самим, як логін.</sys:String>
+    <sys:String x:Key="PhonesPasswordSimple">Цей пароль занадто простий, його легко вгадати. Напиши інший.</sys:String>
     <sys:String x:Key="PhonesQrName">QR-код для входу</sys:String>
     <sys:String x:Key="PhonesScan">У програмі на телефоні натисни «Сканувати QR-код»</sys:String>
     <sys:String x:Key="PhonesCodeHintFmt">Діє до {0:HH:mm}, лише один раз. Не надсилай його стороннім.</sys:String>
@@ -3764,6 +3785,7 @@
     <sys:String x:Key="PhonesPcHint">На тому комп'ютері: Настройки → Сервери → Сервер, далі ця адреса, логін і пароль. Не вдома потрібна адреса через інтернет.</sys:String>
     <sys:String x:Key="PhonesCopy">Скопіювати все</sys:String>
     <sys:String x:Key="PhonesCopied">Скопійовано</sys:String>
+    <sys:String x:Key="PhonesRight_finance.advance">Додавати аванси з телефону</sys:String>
     <sys:String x:Key="PhonesRight_finance.change">Змінювати виплати й витрати (лише на ПК)</sys:String>
     <sys:String x:Key="PhonesRight_invoices.change">Змінювати рахунки (лише на ПК)</sys:String>
     <sys:String x:Key="PhonesRight_templates.change">Змінювати шаблони (лише на ПК)</sys:String>

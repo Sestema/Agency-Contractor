@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using Npgsql;
 using Win11DesktopApp.Models;
 
@@ -25,6 +26,15 @@ namespace Win11DesktopApp.Services
             EnsureInitialized();
             using var connection = OpenConnection();
             using var transaction = connection.BeginTransaction();
+            if (ServerWorkspace.IsActive && !string.IsNullOrWhiteSpace(advance.AddedBy))
+            {
+                // The server writes down who it was. For a person with an own login it takes the name of the login instead.
+                using var actor = connection.CreateCommand();
+                actor.Transaction = transaction;
+                actor.CommandText = "SELECT set_config('agency.actor', @actor, true);";
+                actor.Parameters.AddWithValue("actor", advance.AddedBy);
+                actor.ExecuteNonQuery();
+            }
             UpsertAdvance(connection, transaction, employeeId, employeeFolder, advance);
             transaction.Commit();
         }
@@ -277,6 +287,32 @@ ORDER BY date DESC, id DESC;";
             command.Parameters.AddWithValue("employeeId", employeeId ?? string.Empty);
             command.Parameters.AddWithValue("employeeFolder", ToPortablePath(employeeFolder));
             return ReadAdvances(command);
+        }
+
+        /// <summary>Fills in who added the advances. Only the server knows it; an older one does not.</summary>
+        internal void FillAuthors(IReadOnlyList<AdvancePayment> advances)
+        {
+            if (advances.Count == 0 || !ServerWorkspace.IsActive)
+                return;
+
+            try
+            {
+                using var connection = OpenConnection();
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT advance_id, name, source FROM app.advance_authors WHERE advance_id = ANY(@ids);";
+                command.Parameters.AddWithValue("ids", advances.Select(advance => advance.Id).ToArray());
+                using var reader = command.ExecuteReader();
+                var authors = new Dictionary<string, (string Name, bool IsFromPhone)>();
+                while (reader.Read())
+                    authors[reader.GetString(0)] = (reader.GetString(1), reader.GetString(2) == "phone");
+                foreach (var advance in advances)
+                    if (authors.TryGetValue(advance.Id, out var author))
+                        (advance.AddedBy, advance.IsFromPhone) = author;
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UndefinedTable)
+            {
+                // a server before 0.30
+            }
         }
 
         private void EnsureInitialized()

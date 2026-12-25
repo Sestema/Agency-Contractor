@@ -37,19 +37,19 @@ namespace Win11DesktopApp.ViewModels
         // The same words on the server (PhonePeople).
         public const string People = "people.see", Documents = "people.files", AddPeople = "people.add", EditPeople = "people.edit", ReplaceDocuments = "people.replace", Archive = "people.archive", Pay = "finance.pay", Rates = "finance.rates", Costs = "finance.costs",
             Candidates = "candidates.see", AddCandidates = "candidates.add", Vacancies = "vacancies.see", AddVacancies = "vacancies.add", UseAi = "ai", Send = "files.send",
-            ChangePay = ServerPerson.ChangePay, ChangeInvoices = ServerPerson.ChangeInvoices, ChangeTemplates = ServerPerson.ChangeTemplates, Delete = ServerPerson.Delete;
+            ChangePay = ServerPerson.ChangePay, ChangeInvoices = ServerPerson.ChangeInvoices, ChangeTemplates = ServerPerson.ChangeTemplates, Delete = ServerPerson.Delete, AddAdvances = ServerPerson.AddAdvances;
         /// <summary>Of these the phone has nothing.</summary>
         private static readonly string[] OnlyOnPc = [ChangePay, ChangeInvoices, ChangeTemplates, Delete];
         private static readonly (string Name, string[] Rights)[] Groups =
         [
-            ("people", [People, Documents, AddPeople, EditPeople, ReplaceDocuments, Archive]), ("finance", [Pay, Rates, Costs, ChangePay]), ("candidates", [Candidates, AddCandidates]), ("vacancies", [Vacancies, AddVacancies]), ("other", [UseAi, Send, ChangeInvoices, ChangeTemplates, Delete]),
+            ("people", [People, Documents, AddPeople, EditPeople, ReplaceDocuments, Archive]), ("finance", [Pay, Rates, Costs, AddAdvances, ChangePay]), ("candidates", [Candidates, AddCandidates]), ("vacancies", [Vacancies, AddVacancies]), ("other", [UseAi, Send, ChangeInvoices, ChangeTemplates, Delete]),
         ];
         public static readonly string[] AllRights = [.. Groups.SelectMany(group => group.Rights)];
         private const string OwnRole = "own", UsualRole = "recruiter"; // a new person sees no salaries until the owner says so
         private static readonly (string Name, string[] Rights)[] KnownRoles =
         [
-            // To delete for good is always a tick of its own.
-            ("all", [.. AllRights.Where(right => right != Delete)]), (UsualRole, [People, Candidates, AddCandidates, Vacancies, AddVacancies, UseAi, Send]), ("accountant", [People, Pay, Rates, Costs, ChangePay]), ("viewer", [People, Documents, Candidates, Vacancies]),
+            // To delete for good and to add advances from a phone are always ticks of their own.
+            ("all", [.. AllRights.Where(right => right is not (Delete or AddAdvances))]), (UsualRole, [People, Candidates, AddCandidates, Vacancies, AddVacancies, UseAi, Send]), ("accountant", [People, Pay, Rates, Costs, ChangePay]), ("viewer", [People, Documents, Candidates, Vacancies]),
         ];
 
         /// <param name="onPc">Without a PC the rights that only a PC has do not make another role.</param>
@@ -89,10 +89,11 @@ namespace Win11DesktopApp.ViewModels
             _name = person?.Name ?? string.Empty;
             _login = person?.Login ?? string.Empty;
             HasDevices = list.Pcs;
+            CanWritePassword = list.Passwords && IsNew;
             _onPhone = person?.OnPhone ?? true;
             _onPc = person?.OnPc ?? false;
             Rights = [.. Groups.Select(group => new PhoneTick(group.Name, Res("PhonesGroup_" + group.Name), Changed, firstIsNeeded: group.Name != "other",
-                children: [.. group.Rights.Where(right => HasDevices || !OnlyOnPc.Contains(right)).Select(right => new PhoneTick(right, Res("PhonesRight_" + right), Changed, person?.Rights.Contains(right) == true,
+                children: [.. group.Rights.Where(right => (HasDevices || !OnlyOnPc.Contains(right)) && (list.Advances || right != AddAdvances)).Select(right => new PhoneTick(right, Res("PhonesRight_" + right), Changed, person?.Rights.Contains(right) == true,
                     needs: right == ReplaceDocuments ? Documents : right == ChangePay ? Rates : null))]))];
             Roles = [.. KnownRoles.Append((OwnRole, null!)).Select(role => new PhoneRole(role.Item1, role.Item2, Res("PhonesRole_" + role.Item1), Choose))];
             if (person == null)
@@ -182,6 +183,12 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
+        /// <summary>For a new person, when the server takes it. A known one gets a new password from the list.</summary>
+        public bool CanWritePassword { get; }
+        private string _ownPassword = string.Empty;
+        /// <summary>Empty: the server makes one.</summary>
+        public string OwnPassword { get => _ownPassword; set { if (SetProperty(ref _ownPassword, value ?? string.Empty)) Error = string.Empty; } }
+
         internal static string LoginFor(string name)
         {
             var words = LatinAddress.ToLatin(name).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(word => string.Concat(word.Where(char.IsAsciiLetterOrDigit)));
@@ -224,6 +231,7 @@ namespace Win11DesktopApp.ViewModels
             var rights = ChosenRights();
             return string.IsNullOrWhiteSpace(Name) ? "PhonesNameNeeded"
                 : IsNew && !LoginRule().IsMatch(Login.Trim()) ? "ServerLoginBad"
+                : CanWritePassword && OwnPassword.Length > 0 && PhonePasswordRule.FindMistake(OwnPassword, Login) is { Length: > 0 } mistake ? mistake
                 : !OnPhone && !OnPc ? "PhonesDeviceNeeded"
                 : !rights.Any(right => right is People or Pay or Candidates or Vacancies) ? "PhonesRightNeeded"
                 : rights.Contains(UseAi) && !OnPc && !rights.Any(right => right is AddPeople or ReplaceDocuments or AddCandidates or AddVacancies) ? "PhonesAiNeeds"
@@ -271,7 +279,7 @@ namespace Win11DesktopApp.ViewModels
                     Finished?.Invoke();
                     return;
                 }
-                _access = await _client.AddPhoneAsync(Name.Trim(), Login.Trim(), rights, lines, limits, OnPhone, OnPc);
+                _access = await _client.AddPhoneAsync(Name.Trim(), Login.Trim(), rights, lines, limits, OnPhone, OnPc, CanWritePassword && OwnPassword.Length > 0 ? OwnPassword : null);
                 await GiveAiAsync(rights);
                 foreach (var name in new[] { nameof(IsForm), nameof(IsAccess), nameof(Title), nameof(LoginText), nameof(Password), nameof(HasPassword), nameof(HasCode), nameof(Qr), nameof(CodeHint), nameof(ByHandTitle), nameof(ShowPcHint) })
                     OnPropertyChanged(name);

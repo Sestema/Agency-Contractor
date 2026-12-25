@@ -359,12 +359,80 @@ namespace Win11DesktopApp.ViewModels
             get => _appSettingsService.Settings.SalaryHoursCustomPrecision;
             set
             {
-                _appSettingsService.Settings.SalaryHoursCustomPrecision = value;
-                _appSettingsService.SaveSettings();
-                SalaryEntry.UseCustomHoursFormat = value;
-                foreach (var entry in Entries)
-                    entry.NotifyHoursFormatChanged();
-                OnPropertyChanged(nameof(HoursCustomPrecision));
+                if (_appSettingsService.Settings.SalaryHoursCustomPrecision == value)
+                    return;
+                var before = FinanceSettings;
+                ShowFinanceSettings(before with { ExactHours = value });
+                _ = SaveFinanceSettingsAsync(before);
+            }
+        }
+
+        private ServerFinanceSettings FinanceSettings => new(SalaryDisplayCurrency, HoursCustomPrecision);
+
+        /// <summary>On the server they are the same for everybody, so whoever cannot change the salaries only sees them.</summary>
+        public bool CanChangeFinanceSettings =>
+            !ServerWorkspace.IsActive || !ServerWorkspace.IsViewOnly && ServerWorkspace.Person?.Can(ServerPerson.ChangePay) != false;
+
+        private int _financeSettingsVersion;
+
+        private void ShowFinanceSettings(ServerFinanceSettings wanted)
+        {
+            var settings = _appSettingsService.Settings;
+            settings.SalaryDisplayCurrency = NormalizeDisplayCurrency(wanted.Currency);
+            settings.SalaryHoursCustomPrecision = wanted.ExactHours;
+            _appSettingsService.SaveSettings();
+            SalaryEntry.UseCustomHoursFormat = wanted.ExactHours;
+            foreach (var entry in Entries)
+                entry.NotifyHoursFormatChanged();
+            OnPropertyChanged(nameof(HoursCustomPrecision));
+            NotifyDisplayCurrencyChanged();
+        }
+
+        private async Task LoadFinanceSettingsAsync()
+        {
+            if (!ServerWorkspace.IsActive)
+                return;
+            var version = _financeSettingsVersion;
+            try
+            {
+                if (await Task.Run(() => ServerFinanceSettings.Read(_appSettingsService)) is { } server && version == _financeSettingsVersion)
+                    ShowFinanceSettings(server);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("SalaryViewModel.LoadFinanceSettings", ex.Message); // the last known ones stay
+            }
+        }
+
+        private readonly SemaphoreSlim _financeSettingsGate = new(1);
+
+        private async Task SaveFinanceSettingsAsync(ServerFinanceSettings before)
+        {
+            if (!ServerWorkspace.IsActive)
+                return;
+            var version = ++_financeSettingsVersion;
+            await _financeSettingsGate.WaitAsync();
+            try
+            {
+                if (version != _financeSettingsVersion)
+                    return; // already changed again
+                var wanted = FinanceSettings;
+                await Task.Run(() =>
+                {
+                    if (ServerFinanceSettings.Read(_appSettingsService) != null) // an older server: only on this PC, as before
+                        wanted.Save(_appSettingsService);
+                });
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("SalaryViewModel.SaveFinanceSettings", ex);
+                if (version == _financeSettingsVersion)
+                    ShowFinanceSettings(before);
+                ToastService.Instance.Error(L("FinSettingsNotSaved") ?? "Not saved on the server.");
+            }
+            finally
+            {
+                _financeSettingsGate.Release();
             }
         }
 
@@ -376,9 +444,9 @@ namespace Win11DesktopApp.ViewModels
                 var code = NormalizeDisplayCurrency(value);
                 if (string.Equals(NormalizeDisplayCurrency(_appSettingsService.Settings.SalaryDisplayCurrency), code, StringComparison.OrdinalIgnoreCase))
                     return;
-                _appSettingsService.Settings.SalaryDisplayCurrency = code;
-                _appSettingsService.SaveSettings();
-                NotifyDisplayCurrencyChanged();
+                var before = FinanceSettings;
+                ShowFinanceSettings(before with { Currency = code });
+                _ = SaveFinanceSettingsAsync(before);
             }
         }
 
@@ -626,6 +694,7 @@ namespace Win11DesktopApp.ViewModels
         // "+" (CreateNextMonthCommand) rather than being silently pre-populated on load.
         private async Task InitializeSelectedMonthAndLoadAsync()
         {
+            await LoadFinanceSettingsAsync();
             try
             {
                 var months = await Task.Run(() => _financeService.GetAvailableSalaryMonths());
@@ -3182,7 +3251,8 @@ namespace Win11DesktopApp.ViewModels
                 Amount = amount,
                 Date = AdvanceDate,
                 Month = $"{_selectedYear:D4}-{_selectedMonth:D2}",
-                Note = AdvanceNote
+                Note = AdvanceNote,
+                AddedBy = _activityLogService.CurrentActorName
             };
             _financeService.AddAdvance(advance);
 
@@ -3341,7 +3411,7 @@ namespace Win11DesktopApp.ViewModels
         public List<AdvancePayment> GetAdvancesForEmployeeFirm(string employeeFolder, string firmName)
         {
             var monthKey = $"{_selectedYear:D4}-{_selectedMonth:D2}";
-            return _financeService.GetAdvancesForEmployeeFirmMonth(employeeFolder, firmName, monthKey);
+            return _financeService.GetAdvancesWithAuthors(employeeFolder, firmName, monthKey);
         }
 
         public List<DebtInfoItem> GetDebtInfoForEmployeeFirm(string employeeFolder, string firmName)

@@ -1953,6 +1953,8 @@
     <sys:String x:Key="FinSalaryPostgresSaveBlockedStale">Uložení do PostgreSQL bylo zastaveno, protože načtená tabulka neodpovídá vybranému měsíci. Znovu načtěte měsíc a uložte.</sys:String>
     <sys:String x:Key="FinSalaryPostgresSaveBlockedEmpty">Uložení do PostgreSQL bylo zastaveno, protože tabulka mezd je prázdná. Jde o ochranu před náhodným smazáním sdíleného měsíce.</sys:String>
     <sys:String x:Key="FinUnsavedChanges">Neuložené změny</sys:String>
+    <sys:String x:Key="FinAdvanceByPhoneFmt">{0}, telefon</sys:String>
+    <sys:String x:Key="FinAdvanceByPcFmt">{0}, PC</sys:String>
     <sys:String x:Key="FinAdvanceDeleteConfirm">Smazat zálohu</sys:String>
     <sys:String x:Key="FinSalaryExported">Exportováno!</sys:String>
     <sys:String x:Key="FinSalaryNoData">Žádná data k exportu</sys:String>
@@ -1977,6 +1979,7 @@
     <sys:String x:Key="FinHoursCustom">Vlastní přesnost</sys:String>
     <sys:String x:Key="FinHoursCustomDesc">Můžete zadat libovolný počet desetinných míst, např. 213,23 — bez zaokrouhlení.</sys:String>
     <sys:String x:Key="FinCurrencyConfig">Měna</sys:String>
+    <sys:String x:Key="FinSettingsNotSaved">Na serveru neuloženo. Zkontroluj připojení a vyber znovu.</sys:String>
     <sys:String x:Key="FinCurrencyUsd">Dolar ($)</sys:String>
     <sys:String x:Key="FinCurrencyEur">Euro (€)</sys:String>
     <sys:String x:Key="FinCurrencyCzk">Česká koruna (Kč)</sys:String>
@@ -2893,6 +2896,8 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="WorkspaceListTitle">Další databáze</sys:String>
     <sys:String x:Key="WorkspaceListHint">Každá databáze je samostatná kořenová složka. Přepnutí program restartuje.</sys:String>
     <sys:String x:Key="WorkspaceAdded">Složka byla přidána do seznamu výběru.</sys:String>
+    <sys:String x:Key="WorkspaceCopyAddedFmt">Přidáno. Je to kopie databáze „{0}“. Pracují odděleně: změny v jedné se nedostanou do druhé.</sys:String>
+    <sys:String x:Key="WorkspaceCopyPostgres">V režimu PostgreSQL kopii přidat nelze: obě složky by zapisovaly do jedné databáze.</sys:String>
     <sys:String x:Key="WorkspaceReplaced">Cesta v seznamu byla nahrazena.</sys:String>
     <sys:String x:Key="WorkspaceReplaceConfirmMessageFmt">Nahradit aktuální databázi „{0}“? Program se restartuje.</sys:String>
     <sys:String x:Key="SettingsUsersListTitle">Budoucí tým</sys:String>
@@ -3585,7 +3590,7 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="ServerFolderNotFound">Tato složka už na serveru není.</sys:String>
     <sys:String x:Key="ServerFolderGone">Tato složka byla na serveru vyprázdněna, smazána nebo obnovena z kopie. Zavři program a otevři ho znovu.</sys:String>
     <sys:String x:Key="ServerBackupsTitleFmt">Kopie složky „{0}“</sys:String>
-    <sys:String x:Key="ServerBackupsHint">Server každou noc ve 3:00 udělá úplnou kopii a uchovává posledních 10.</sys:String>
+    <sys:String x:Key="ServerBackupsHint">Server každou noc ve 3:00 udělá úplnou kopii a uchovává posledních 5.</sys:String>
     <sys:String x:Key="ServerBackupLastFmt">Poslední kopie: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupOldFmt">Nové kopie nejsou. Poslední: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupsNone">Zatím žádné kopie.</sys:String>
@@ -3596,6 +3601,14 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="ServerBackupMaking">Server dělá kopii. Můžeš dál pracovat…</sys:String>
     <sys:String x:Key="ServerBackupMade">Kopie je hotová a zkontrolovaná.</sys:String>
     <sys:String x:Key="ServerBackupsOpen">Kopie…</sys:String>
+    <sys:String x:Key="ServerCopyMake">Kopie do složky…</sys:String>
+    <sys:String x:Key="ServerCopyHint">Úplná kopie do tohoto PC, jen když je potřeba. Program s ní může pracovat i bez serveru.</sys:String>
+    <sys:String x:Key="ServerCopyDoneFmt" xml:space="preserve">Kopie je hotová a ověřená:&#10;{0}</sys:String>
+    <sys:String x:Key="ServerCopyPartFmt" xml:space="preserve">Kopie je hotová, ale chybí v ní {0} souborů a záznamů ({1}). Raději ji udělej znovu.&#10;{2}</sys:String>
+    <sys:String x:Key="ServerCopyFailed">Kopie nebyla vytvořena.</sys:String>
+    <sys:String x:Key="ServerCopyNoPlace">Vyber složku v tomto PC.</sys:String>
+    <sys:String x:Key="ServerCopyInsideAnother">Tady už jsou data programu. Vyber složku jinde.</sys:String>
+    <sys:String x:Key="ServerCopyNoSpace">Na tomto disku je málo místa.</sys:String>
     <sys:String x:Key="ServerBackupMbFmt">{0:0} MB</sys:String>
     <sys:String x:Key="ServerBackupGbFmt">{0:0.0} GB</sys:String>
     <sys:String x:Key="ServerFolderRestoreBackupTitle">Obnovit „{0}“ z kopie?</sys:String>
@@ -3745,6 +3758,14 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="PhonesNoLimits">Tento server ještě neumí role a výběr firem. Aktualizujte server.</sys:String>
     <sys:String x:Key="PhonesNameNeeded">Napište jméno.</sys:String>
     <sys:String x:Key="PhonesLoginTaken">Takové přihlášení už existuje. Napište jiné.</sys:String>
+    <sys:String x:Key="PhonesPasswordMade">Vytvořit automaticky</sys:String>
+    <sys:String x:Key="PhonesPasswordOwn">Zadat vlastní</sys:String>
+    <sys:String x:Key="PhonesPasswordRule">Alespoň 8 znaků.</sys:String>
+    <sys:String x:Key="PhonesPasswordHint">Nechte prázdné a heslo vytvoří server. Vlastní: alespoň 8 znaků.</sys:String>
+    <sys:String x:Key="PhonesPasswordShort">Heslo musí mít 8 až 200 znaků.</sys:String>
+    <sys:String x:Key="PhonesPasswordSpaces">Heslo nesmí začínat ani končit mezerou.</sys:String>
+    <sys:String x:Key="PhonesPasswordLogin">Heslo nesmí být stejné jako přihlášení.</sys:String>
+    <sys:String x:Key="PhonesPasswordSimple">Toto heslo je příliš jednoduché a snadno se uhodne. Napište jiné.</sys:String>
     <sys:String x:Key="PhonesQrName">QR kód pro přihlášení</sys:String>
     <sys:String x:Key="PhonesScan">V aplikaci v telefonu klepněte na „Skenovat QR kód“</sys:String>
     <sys:String x:Key="PhonesCodeHintFmt">Platí do {0:HH:mm}, jen jednou. Neposílejte ho cizím lidem.</sys:String>
@@ -3762,6 +3783,7 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="PhonesPcHint">Na tom počítači: Nastavení → Servery → Server, pak tato adresa, přihlášení a heslo. Mimo domov použijte adresu přes internet.</sys:String>
     <sys:String x:Key="PhonesCopy">Kopírovat vše</sys:String>
     <sys:String x:Key="PhonesCopied">Zkopírováno</sys:String>
+    <sys:String x:Key="PhonesRight_finance.advance">Přidávat zálohy z telefonu</sys:String>
     <sys:String x:Key="PhonesRight_finance.change">Měnit výplaty a výdaje (jen na PC)</sys:String>
     <sys:String x:Key="PhonesRight_invoices.change">Měnit faktury (jen na PC)</sys:String>
     <sys:String x:Key="PhonesRight_templates.change">Měnit šablony (jen na PC)</sys:String>

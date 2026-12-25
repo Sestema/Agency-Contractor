@@ -963,7 +963,7 @@ ORDER BY year DESC, month DESC, employee_name, id;";
                 result.Add(new AccommodationRecord
                 {
                     Id = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
-                    EmployeeFolder = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                    EmployeeFolder = _folderService.OwnPath(reader.IsDBNull(1) ? string.Empty : reader.GetString(1)),
                     EmployeeName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
                     CompanyId = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
                     Year = reader.IsDBNull(4) ? 0 : reader.GetInt32(4),
@@ -1277,7 +1277,7 @@ ORDER BY datetime(timestamp) DESC, rowid DESC;";
                     Category = reader.GetString(3),
                     FirmName = reader.GetString(4),
                     EmployeeName = reader.GetString(5),
-                    EmployeeFolder = reader.GetString(6),
+                    EmployeeFolder = _folderService.OwnPath(reader.GetString(6)),
                     Description = reader.GetString(7),
                     OldValue = reader.GetString(8),
                     NewValue = reader.GetString(9),
@@ -1321,7 +1321,7 @@ ORDER BY datetime(timestamp) DESC, id DESC;";
                     OperationId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
                     EmployeeName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
                     FirmName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
-                    EmployeeFolder = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                    EmployeeFolder = _folderService.OwnPath(reader.IsDBNull(3) ? string.Empty : reader.GetString(3)),
                     Action = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                     Date = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
                     Timestamp = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
@@ -1361,7 +1361,7 @@ LIMIT 1;";
                 OperationId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
                 EmployeeName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
                 FirmName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
-                EmployeeFolder = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                EmployeeFolder = _folderService.OwnPath(reader.IsDBNull(3) ? string.Empty : reader.GetString(3)),
                 Action = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                 Date = reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
                 Timestamp = reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
@@ -2161,7 +2161,7 @@ WHERE id IN (
             if (string.IsNullOrWhiteSpace(path))
                 return string.Empty;
 
-            var normalizedPath = NormalizeFullPath(path);
+            var normalizedPath = _folderService.OwnPath(NormalizeFullPath(path));
             var rootPath = NormalizeFullPath(_folderService.RootPath);
             if (string.IsNullOrWhiteSpace(rootPath))
                 return normalizedPath;
@@ -2180,7 +2180,7 @@ WHERE id IN (
                 return string.Empty;
 
             if (Path.IsPathRooted(path))
-                return NormalizeFullPath(path);
+                return _folderService.OwnPath(NormalizeFullPath(path));
 
             var rootPath = NormalizeFullPath(_folderService.RootPath);
             if (string.IsNullOrWhiteSpace(rootPath))

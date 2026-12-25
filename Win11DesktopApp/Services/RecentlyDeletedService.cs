@@ -398,7 +398,12 @@ namespace Win11DesktopApp.Services
 
             var items = SafeFileService.ReadJsonOrDefault(manifestPath, new List<RecentlyDeletedItem>(), JsonOptions, Encoding.UTF8);
             foreach (var item in items)
+            {
+                item.OriginalEmployeeFolder = _folderService.OwnPath(item.OriginalEmployeeFolder);
+                item.DeletedEmployeeFolder = _folderService.OwnPath(item.DeletedEmployeeFolder);
+                item.PhotoPath = _folderService.OwnPath(item.PhotoPath);
                 FollowFirmRename(item);
+            }
             return items;
         }
 

@@ -27,6 +27,9 @@ namespace Win11DesktopApp.Services
             _useLocalDb = _activityLogStorage != null;
         }
 
+        /// <summary>Who works here now, as it is written in the log.</summary>
+        public string CurrentActorName => _currentProfileService.CurrentActorDisplayName;
+
         private string LogFilePath
         {
             get
@@ -47,7 +50,7 @@ namespace Win11DesktopApp.Services
                 if (string.IsNullOrEmpty(path)) return;
 
                 var profile = _currentProfileService.CurrentProfile;
-                var actorName = _currentProfileService.CurrentActorDisplayName;
+                var actorName = CurrentActorName;
                 var entry = new ActivityLogEntry
                 {
                     ActionType = actionType,

@@ -476,6 +476,9 @@ namespace Win11DesktopApp.Models
         public decimal Amount { get; set; }
         public string Month { get; set; } = string.Empty;
         public string Note { get; set; } = string.Empty;
+        /// <summary>Who added it. Known only on the server and only for the newer ones.</summary>
+        public string AddedBy { get; set; } = string.Empty;
+        public bool IsFromPhone { get; set; }
     }
 
     public class AdvanceDisplayItem

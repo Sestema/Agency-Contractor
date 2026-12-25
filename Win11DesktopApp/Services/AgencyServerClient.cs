@@ -37,8 +37,8 @@ namespace Win11DesktopApp.Services
     public sealed record ServerPhoneFirm(string Id, string Name, string Agency, bool IsHidden);
     public sealed record ServerPhoneFirms(string Line, List<ServerPhoneFirm> Firms);
     public sealed record ServerPhoneFolder(string Line, string Name);
-    /// <summary>Outside: the address of the server for phones that are not at home. Now: the clock of the server. Pcs: the server also lets people in from a PC.</summary>
-    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false);
+    /// <summary>Outside: the address of the server for phones that are not at home. Now: the clock of the server. Pcs: the server also lets people in from a PC. Advances: it knows the right to add advances from a phone. Passwords: the owner may choose the password of a person.</summary>
+    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false, bool Advances = false, bool Passwords = false);
     /// <summary>The only time the password or the code is seen: the server keeps neither.</summary>
     public sealed record ServerPhoneAccess(int Id, string Login, string? Password, string? Code, DateTime? CodeUntil);
     /// <summary>Name: the person, can be empty; Pc: empty for a phone. Person: the number of an own login, the same on both devices; 0: the shared login.</summary>
@@ -303,12 +303,12 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        public async Task<ServerPhoneAccess> AddPhoneAsync(string name, string login, IReadOnlyList<string> rights, IReadOnlyList<string>? lines, IReadOnlyList<ServerPhoneLimit>? limits, bool onPhone = true, bool onPc = false) =>
-            Parse<ServerPhoneAccess>(await ChangePhoneAsync(HttpMethod.Post, "", new { name, login, rights, lines, limits, onPhone, onPc }).ConfigureAwait(false));
+        public async Task<ServerPhoneAccess> AddPhoneAsync(string name, string login, IReadOnlyList<string> rights, IReadOnlyList<string>? lines, IReadOnlyList<ServerPhoneLimit>? limits, bool onPhone = true, bool onPc = false, string? password = null) =>
+            Parse<ServerPhoneAccess>(await ChangePhoneAsync(HttpMethod.Post, "", password == null ? new { name, login, rights, lines, limits, onPhone, onPc } : new { name, login, rights, lines, limits, onPhone, onPc, password }).ConfigureAwait(false));
         public Task ChangePhoneAsync(int id, string name, IReadOnlyList<string> rights, IReadOnlyList<string>? lines, IReadOnlyList<ServerPhoneLimit>? limits, bool onPhone = true, bool onPc = false) =>
             ChangePhoneAsync(HttpMethod.Post, $"/{id}", new { name, rights, lines, limits, onPhone, onPc });
         public async Task<ServerPhoneAccess> NewPhoneCodeAsync(int id) => Parse<ServerPhoneAccess>(await ChangePhoneAsync(HttpMethod.Post, $"/{id}/code", null).ConfigureAwait(false));
-        public async Task<ServerPhoneAccess> NewPhonePasswordAsync(int id) => Parse<ServerPhoneAccess>(await ChangePhoneAsync(HttpMethod.Post, $"/{id}/password", null).ConfigureAwait(false));
+        public async Task<ServerPhoneAccess> NewPhonePasswordAsync(int id, string? password = null) => Parse<ServerPhoneAccess>(await ChangePhoneAsync(HttpMethod.Post, $"/{id}/password", password == null ? null : new { password }).ConfigureAwait(false));
         public Task SwitchPhoneAsync(int id, bool isOn) => ChangePhoneAsync(HttpMethod.Post, $"/{id}/{(isOn ? "on" : "off")}", null);
         public Task DeletePhoneAsync(int id) => ChangePhoneAsync(HttpMethod.Delete, $"/{id}", null);
         public Task SavePhoneOutsideAsync(string address) => ChangePhoneAsync(HttpMethod.Post, "/outside", new { address });

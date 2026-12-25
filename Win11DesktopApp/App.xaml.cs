@@ -683,9 +683,7 @@ namespace Win11DesktopApp
             }
 
             ServerWorkspace.Open(session);
-            AppSettingsService.UseServerRoot(session.Root);
-            AppSettingsService.Settings.ServerFolderId = session.FolderId;
-            AppSettingsService.Settings.ServerFolderName = session.HasFolders ? session.FolderName : string.Empty;
+            AppSettingsService.UseServerFolder(session.Root, session.FolderId, session.HasFolders ? session.FolderName : string.Empty);
             if (session.MissingFolder is { } missing)
                 AppMessageBox.Show(string.Format(Res("ServerFolderMissingFmt", "{0} → {1}"), missing, session.FolderName), "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Information);
             if (session.WrongClock != null)

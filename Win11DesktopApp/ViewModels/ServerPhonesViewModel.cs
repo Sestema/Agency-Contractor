@@ -37,6 +37,7 @@ namespace Win11DesktopApp.ViewModels
         private readonly Func<PhonePersonViewModel, bool> _show;
         private readonly Func<string, bool> _confirm;
         private readonly Action<string, IReadOnlyList<PhoneActionLine>> _showHistory;
+        private readonly Func<PhonePasswordViewModel, bool> _askPassword;
         private ServerPhoneList? _list;
         private string _status = string.Empty;
         private bool _isStatusError;
@@ -47,7 +48,7 @@ namespace Win11DesktopApp.ViewModels
         /// <param name="ai">The key and the model of this PC, for the people who may use the AI.</param>
         /// <param name="outside">The same over the internet, for a server that has not been told it yet.</param>
         public ServerPhonesViewModel(Func<AgencyServerClient?> client, Func<string> address, Func<PhonePersonViewModel, bool>? show = null, Func<string, bool>? confirm = null,
-            Action<string, IReadOnlyList<PhoneActionLine>>? showHistory = null, Func<string>? outside = null, Func<(string? Key, string Model)>? ai = null)
+            Action<string, IReadOnlyList<PhoneActionLine>>? showHistory = null, Func<string>? outside = null, Func<(string? Key, string Model)>? ai = null, Func<PhonePasswordViewModel, bool>? askPassword = null)
         {
             _client = client;
             _ai = ai;
@@ -57,10 +58,12 @@ namespace Win11DesktopApp.ViewModels
             _confirm = confirm ?? (text => AppMessageBox.Show(text, Res("PhonesTitle"), MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes);
             _showHistory = showHistory ?? ((title, lines) => new Views.PhoneHistoryWindow(title, lines) { Owner = Application.Current?.MainWindow }.ShowDialog());
 
+            _askPassword = askPassword ?? (password => new Views.PhonePasswordWindow(password) { Owner = Application.Current?.MainWindow }.ShowDialog() == true);
+
             AddCommand = new AsyncRelayCommand(_ => OpenAsync(null, null), _ => !IsBusy && IsAvailable);
             EditCommand = Command(line => OpenAsync(line.Person, null));
             CodeCommand = Command(line => AccessAsync(line, (server, id) => server.NewPhoneCodeAsync(id)));
-            PasswordCommand = Command(line => _confirm(string.Format(Res("PhonesPasswordAskFmt"), line.Title)) ? AccessAsync(line, (server, id) => server.NewPhonePasswordAsync(id)) : Task.CompletedTask);
+            PasswordCommand = Command(NewPasswordAsync);
             HistoryCommand = Command(line => RunAsync(async server =>
             {
                 var actions = await server.GetPhoneHistoryAsync(line.Person.Id);
@@ -179,6 +182,21 @@ namespace Win11DesktopApp.ViewModels
 
         private static PhoneActionLine ToLine(ServerPhoneAction action) => new(action.At.ToLocalTime().ToString("dd.MM.yyyy HH:mm"), Res("PhonesDid_" + action.Action),
             string.Join(" · ", new[] { action.What, action.File, action.Folder }.Where(part => part.Length > 0)));
+
+        private Task NewPasswordAsync(PhoneLine line)
+        {
+            string? own = null;
+            if (_list?.Passwords == true)
+            {
+                var password = new PhonePasswordViewModel(line.Title, line.Person.Login);
+                if (!_askPassword(password))
+                    return Task.CompletedTask;
+                own = password.Chosen;
+            }
+            else if (!_confirm(string.Format(Res("PhonesPasswordAskFmt"), line.Title))) // an older server makes it only by itself
+                return Task.CompletedTask;
+            return AccessAsync(line, (server, id) => server.NewPhonePasswordAsync(id, own));
+        }
 
         private Task AccessAsync(PhoneLine line, Func<AgencyServerClient, int, Task<ServerPhoneAccess>> ask) => RunAsync(async server =>
             OpenWindow(server, line.Person, await ask(server, line.Person.Id), []));

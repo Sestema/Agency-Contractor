@@ -47,6 +47,7 @@ namespace Win11DesktopApp.Services
         private readonly string _folder;
         private readonly bool _toServer;
         private readonly FolderService _folderService;
+        private readonly AppSettingsService _settings;
         private Memory _memory;
         private HashSet<string> _leftovers = [];
         private bool _isFirst;
@@ -57,6 +58,7 @@ namespace Win11DesktopApp.Services
             _client = session.Client;
             _folder = IO.Path.GetFullPath(folder).TrimEnd('\\', '/');
             _toServer = toServer;
+            _settings = settings;
             _folderService = new FolderService(settings, _folder);
             _connectToServer = connectToServer ?? (() => new NpgsqlConnection(session.DatabaseConnectionString(20, 300, pooling: false, keepAlive: 30)));
             _memory = new Memory([], [], []);
@@ -481,6 +483,7 @@ namespace Win11DesktopApp.Services
 
             progress?.Report(new("TransferStepRecords", 0, 0));
             await Task.Run(() => MoveRecords(now, failed), CancellationToken.None).ConfigureAwait(false);
+            await Task.Run(MoveFinanceSettings, CancellationToken.None).ConfigureAwait(false);
 
             // Moved files are read again on both sides, not taken on trust.
             foreach (var item in now.Applied.Where(item => item.Kind == TransferKind.File))
@@ -507,6 +510,25 @@ namespace Win11DesktopApp.Services
                 Removed = removed.Count,
                 ServerChanged = _toServer || removed.Count > 0,
             };
+        }
+
+        /// <summary>The currency and the hours. Not data, so a trouble with them does not stop the transfer.</summary>
+        private void MoveFinanceSettings()
+        {
+            try
+            {
+                if (_toServer && _settings.UiOf(_folder) == null)
+                    return;
+                using var connection = Open(_connectToServer());
+                if (_toServer && _settings.UiOf(_folder) is { } look)
+                    new ServerFinanceSettings(look.SalaryDisplayCurrency, look.SalaryHoursCustomPrecision).SaveMissing(connection, null);
+                else if (ServerFinanceSettings.Read(connection) is { } server)
+                    _settings.StartUiOf(_folder, server.Currency, server.ExactHours);
+            }
+            catch (Exception ex) when (ex is DbException or DataTransferException)
+            {
+                LoggingService.LogWarning("DataTransfer.MoveFinanceSettings", ex.Message);
+            }
         }
 
         /// <summary>The comparison was allowed only for the same agency or a new server, so nothing foreign is replaced here.</summary>

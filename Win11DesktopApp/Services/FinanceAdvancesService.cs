@@ -72,6 +72,14 @@ namespace Win11DesktopApp.Services
             return RequireStorage().GetAdvancesForEmployeeMonth(employeeId, employeeFolder, monthKey);
         }
 
+        /// <summary>With who added them, when the data is on the server.</summary>
+        public List<AdvancePayment> GetAdvancesWithAuthors(string employeeFolder, string firmName, string monthKey)
+        {
+            var advances = GetAdvancesForEmployeeFirmMonth(employeeFolder, firmName, monthKey);
+            (_advancesStorage as PostgresFinanceAdvancesStorage)?.FillAuthors(advances);
+            return advances;
+        }
+
         public List<AdvancePayment> GetAdvancesForEmployeeFirmMonth(string employeeFolder, string firmName, string monthKey)
         {
             var employeeId = _resolveEmployeeId(employeeFolder) ?? string.Empty;

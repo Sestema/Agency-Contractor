@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -45,6 +46,60 @@ namespace Win11DesktopApp.Services
         /// Root folder path from settings.
         /// </summary>
         public string RootPath => _otherRoot ?? _appSettingsService.Settings.RootFolderPath;
+
+        /// <summary>
+        /// The databases also keep whole paths. In a copy of the workspace on the same PC they would lead into the
+        /// original, and a test in the copy would change or delete the real files. Such a path becomes the same place
+        /// in this workspace; every other path stays as it is.
+        /// </summary>
+        public string OwnPath(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !Path.IsPathFullyQualified(path))
+                return path;
+            var root = RootPath?.TrimEnd('\\', '/');
+            if (string.IsNullOrWhiteSpace(root) || ServerWorkspace.IsServerPath(root) || ServerWorkspace.IsServerPath(path) || IsUnder(path, root))
+                return path;
+
+            var folder = Path.GetDirectoryName(path.TrimEnd('\\', '/'));
+            if (folder == null || OtherWorkspaceOf(folder) is not { } other || WorkspaceAt(root, true) is not { Id: { } own }
+                || !string.Equals(own, other.Id, StringComparison.OrdinalIgnoreCase) || string.Equals(root, other.Root, StringComparison.OrdinalIgnoreCase))
+                return path;
+            return Path.Combine(root, Path.GetRelativePath(other.Root, path));
+        }
+
+        private sealed record WorkspacePlace(string Root, string? Id, long At);
+
+        private static readonly ConcurrentDictionary<string, WorkspacePlace> WorkspacePlaces = new(StringComparer.OrdinalIgnoreCase);
+
+        private static WorkspacePlace? OtherWorkspaceOf(string folder) => WorkspaceAt(folder, false) is { Id: not null } place ? place : null;
+
+        // Thousands of rows lead into the same few folders. Looked at again after a minute: a disk may have been connected.
+        private static WorkspacePlace WorkspaceAt(string folder, bool onlyHere)
+        {
+            var key = onlyHere ? folder + "|" : folder;
+            if (WorkspacePlaces.TryGetValue(key, out var known) && Environment.TickCount64 - known.At < 60_000)
+                return known;
+            var place = new WorkspacePlace(folder, null, Environment.TickCount64);
+            try
+            {
+                for (var at = folder; at != null; at = onlyHere ? null : Path.GetDirectoryName(at))
+                {
+                    var passport = GetWorkspacePassportPath(at);
+                    if (!File.Exists(passport) || DataTransferFolder.AgencyIn(File.ReadAllBytes(passport)) is not { } id)
+                        continue;
+                    place = place with { Root = at.TrimEnd('\\', '/'), Id = id };
+                    break;
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                LoggingService.LogWarning("FolderService.OwnPath", ex.Message);
+            }
+            return WorkspacePlaces[key] = place;
+        }
+
+        private static bool IsUnder(string path, string root) =>
+            path.StartsWith(root, StringComparison.OrdinalIgnoreCase) && (path.Length == root.Length || path[root.Length] is '\\' or '/');
 
         public static string GetWorkspacePassportPath(string rootFolderPath) =>
             Path.Combine(rootFolderPath.Trim(), WorkspacePassportFileName);

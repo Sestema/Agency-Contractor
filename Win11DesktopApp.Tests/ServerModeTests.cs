@@ -77,6 +77,67 @@ namespace Win11DesktopApp.Tests
             }
         }
 
+        [Fact]
+        public async Task EachServerFolder_KeepsItsOwnCurrency_AlsoAfterSwitchingBetweenThem()
+        {
+            var directory = Directory.CreateTempSubdirectory("server-mode-").FullName;
+            try
+            {
+                var run = new AppSettingsService(directory, suppressStartupNotifications: true);
+                run.Settings.UseServer = true;
+                await run.SaveSettingsImmediate();
+                run = SignIn("a");
+                Assert.Equal("CZK", run.Settings.SalaryDisplayCurrency);
+                run.Settings.SalaryDisplayCurrency = "EUR";
+                run.Settings.SalaryHoursCustomPrecision = true;
+
+                await SwitchTo("b");
+                Assert.Equal(("CZK", false), (run.Settings.SalaryDisplayCurrency, run.Settings.SalaryHoursCustomPrecision));
+                run.Settings.SalaryDisplayCurrency = "PLN";
+                await SwitchTo("a");
+                Assert.Equal(("EUR", true), (run.Settings.SalaryDisplayCurrency, run.Settings.SalaryHoursCustomPrecision));
+                await SwitchTo("b");
+                Assert.Equal("PLN", run.Settings.SalaryDisplayCurrency);
+
+                await run.SaveSettingsImmediate(); // an ordinary restart
+                run = SignIn("b");
+                Assert.Equal("PLN", run.Settings.SalaryDisplayCurrency);
+
+                run.MoveToServerFolder("c"); // restored from a copy, so it has a new number
+                await run.SaveSettingsImmediate();
+                run = SignIn("c");
+                Assert.Equal("PLN", run.Settings.SalaryDisplayCurrency);
+
+                await run.SaveSettingsImmediate(); // "c" is gone, so the sign-in opened another one
+                run = SignIn("a");
+                Assert.Equal("EUR", run.Settings.SalaryDisplayCurrency);
+                await run.SaveSettingsImmediate();
+                Assert.Equal("EUR", SignIn("a").Settings.SalaryDisplayCurrency);
+
+                AppSettingsService SignIn(string id)
+                {
+                    var started = new AppSettingsService(directory, suppressStartupNotifications: true);
+                    started.UseServerFolder(Path.Combine(ServerWorkspace.BasePath, "Folder " + id), id, "Folder " + id);
+                    return started;
+                }
+
+                // As WorkspaceSwitchService.WritePendingSwitch does it; the old program saves once more when it closes.
+                async Task SwitchTo(string id)
+                {
+                    run.BeginWorkspaceHandoff();
+                    run.Settings.ServerFolderId = id;
+                    await run.SaveSettingsImmediate();
+                    var old = run;
+                    run = SignIn(id);
+                    await old.SaveSettingsImmediate();
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+
         [Theory]
         [InlineData(HttpStatusCode.Unauthorized, "ServerErrorSessionEnded")]
         [InlineData(HttpStatusCode.Forbidden, "ServerErrorOwnerOnly")]
@@ -134,7 +195,7 @@ namespace Win11DesktopApp.Tests
 
                 run = new AppSettingsService(directory, suppressStartupNotifications: true);
                 Assert.True(run.Settings.ShowStatPaid); // looks the same as with the folder
-                run.UseServerRoot(Path.Combine(ServerWorkspace.BasePath, "Test"));
+                run.UseServerFolder(Path.Combine(ServerWorkspace.BasePath, "Test"), "", "Test");
                 await run.SaveSettingsImmediate();
 
                 run = new AppSettingsService(directory, suppressStartupNotifications: true);
@@ -147,7 +208,7 @@ namespace Win11DesktopApp.Tests
                 Assert.Equal(workspace, run.Settings.RootFolderPath);
                 Assert.True(run.Settings.ShowStatPaid);
 
-                run.UseServerRoot(Path.Combine(ServerWorkspace.BasePath, "Test"));
+                run.UseServerFolder(Path.Combine(ServerWorkspace.BasePath, "Test"), "", "Test");
                 run.Settings.UseServer = true;
                 run.Settings.PendingWorkspacePath = workspace; // the user picks a folder from the list
                 await run.SaveSettingsImmediate();

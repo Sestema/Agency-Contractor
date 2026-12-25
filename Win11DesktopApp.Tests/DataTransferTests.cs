@@ -618,6 +618,96 @@ namespace Win11DesktopApp.Tests
             Assert.Equal((TransferFolderState.SameAgency, true), (now.State, now.LastTransfer != null));
         }
 
+        private async Task<ServerFolderCopy> FilledServerAsync()
+        {
+            FillFolder();
+            Save(".agency-workspace.json", "{\"workspace_id\":\"one\"}");
+            await MoveAsync(toServer: true);
+            _server.Writes.Clear();
+            return new ServerFolderCopy(_session!, _settings, OpenServer);
+        }
+
+        [Fact]
+        public async Task CopyOnThisPc_IsWhole_NewEachTime_AndOnlyReadsTheServer()
+        {
+            var copies = await FilledServerAsync();
+            var place = Directory.CreateDirectory(Path.Combine(_root, "Copies")).FullName;
+            Directory.CreateDirectory(Path.Combine(place, "Something else"));
+            // Nobody has entered anything here yet; a copy has it all the same.
+            OnServer("INSERT INTO salary.salary_entries (source_year, source_month, source_db_path, id, firm_name, year, month, employee_id, employee_folder, full_name, updated_at) VALUES (2026, 2, '', 8, 'Firma', 2026, 2, 'e1', 'Firma\\Працівники\\Test One', 'Test One', '2026-02-02')");
+            var before = AskServer("SELECT * FROM salary.salary_entries") + AskServer("SELECT * FROM app.employee_history") + AskServer("SELECT * FROM core.app_database");
+
+            var first = await copies.MakeAsync(place);
+            var second = await copies.MakeAsync(place);
+
+            Assert.Empty(first.Failed);
+            Assert.NotEqual(first.Folder, second.Folder);
+            Assert.Equal(3, Directory.GetDirectories(place).Length);
+            Assert.Empty(_server.Writes);
+            Assert.Equal(before, AskServer("SELECT * FROM salary.salary_entries") + AskServer("SELECT * FROM app.employee_history") + AskServer("SELECT * FROM core.app_database"));
+            foreach (var folder in new[] { first.Folder, second.Folder })
+            {
+                Assert.False(File.Exists(Path.Combine(folder, ServerFolderCopy.UnfinishedMark)));
+                Assert.Equal("passport", File.ReadAllText(Path.Combine(folder, "Firma", "Працівники", "Test One", "Pas.pdf")));
+                Assert.True(Directory.Exists(Path.Combine(folder, "Firma", "Empty")));
+                Assert.True(File.Exists(Path.Combine(folder, ".agency-workspace.json")));
+                string Of(string file, string sql) => Ask(OpenFile(Path.Combine(folder, "SQLite", file)), sql);
+                var person = Path.Combine(folder, "Firma", "Працівники", "Test One");
+                Assert.Equal("1", Of("core.db", "SELECT COUNT(*) FROM app_database WHERE json_extract(payload_json, '$.Companies[0].Id') = 'F1'"));
+                Assert.Equal("e1", Of("employee_index.db", "SELECT unique_id FROM employee_index"));
+                Assert.Equal("e1|" + person, Of("app.db", "SELECT employee_id, employee_folder FROM employee_history"));
+                Assert.Equal("160|" + person, Of(@"Vyplaty\salary_2026_01.db", "SELECT hours_worked, employee_folder FROM salary_entries"));
+                Assert.Equal("Test One", Of(@"Vyplaty\salary_2026_02.db", "SELECT full_name FROM salary_entries"));
+            }
+        }
+
+        [Fact]
+        public async Task CopyOnThisPc_IsNotMadeInsideData_AndLeavesNothingHalfDone()
+        {
+            var copies = await FilledServerAsync();
+            async Task<string> Refused(string place) => (await Assert.ThrowsAsync<DataTransferException>(() => copies.MakeAsync(place))).Message;
+            Assert.Equal("ServerCopyInsideAnother", await Refused(_folder));
+            Assert.Equal("ServerCopyInsideAnother", await Refused(PathOf("Firma")));
+            Assert.Equal("ServerCopyNoPlace", await Refused(Path.Combine(_root, "Missing")));
+
+            var place = Directory.CreateDirectory(Path.Combine(_root, "Copies")).FullName;
+            using var stop = new System.Threading.CancellationTokenSource();
+            var wasStarted = false;
+            await Assert.ThrowsAnyAsync<OperationCanceledException>(() => copies.MakeAsync(place, new Now(step =>
+            {
+                if (step.StepKey != "TransferStepMoving")
+                    return;
+                wasStarted |= Directory.GetFiles(place, ServerFolderCopy.UnfinishedMark, SearchOption.AllDirectories).Length == 1;
+                stop.Cancel();
+            }), stop.Token));
+            Assert.True(wasStarted);
+            Assert.Empty(Directory.GetFileSystemEntries(place));
+        }
+
+        [Fact]
+        public async Task CopyOnThisPc_TakesWhatChangesMeanwhile()
+        {
+            var copies = await FilledServerAsync();
+            var place = Directory.CreateDirectory(Path.Combine(_root, "Copies")).FullName;
+            var isChanged = false;
+            var result = await copies.MakeAsync(place, new Now(step =>
+            {
+                if (step.StepKey != "TransferStepMoving" || isChanged)
+                    return;
+                isChanged = true; // after the comparison, before the file is taken
+                _server.Put("Firma/Працівники/Test One/Pas.pdf", Encoding.UTF8.GetBytes("new passport"));
+            }));
+            Assert.True(isChanged);
+            Assert.Empty(result.Failed);
+            Assert.Equal("new passport", File.ReadAllText(Path.Combine(result.Folder, "Firma", "Працівники", "Test One", "Pas.pdf")));
+        }
+
+        /// <summary>Progress at once, not later on another thread.</summary>
+        private sealed class Now(Action<DataTransferProgress> report) : IProgress<DataTransferProgress>
+        {
+            public void Report(DataTransferProgress value) => report(value);
+        }
+
         [Fact]
         public async Task Folder_IsJudgedBeforeAnythingIsCompared()
         {

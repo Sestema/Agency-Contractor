@@ -1044,7 +1044,7 @@ ON CONFLICT(unique_id) DO UPDATE SET
             if (string.IsNullOrWhiteSpace(path))
                 return string.Empty;
 
-            var normalizedPath = NormalizeFullPath(path);
+            var normalizedPath = _folderService.OwnPath(NormalizeFullPath(path));
             var rootPath = NormalizeFullPath(_folderService.RootPath);
             if (string.IsNullOrWhiteSpace(rootPath))
                 return normalizedPath;
@@ -1063,7 +1063,7 @@ ON CONFLICT(unique_id) DO UPDATE SET
                 return string.Empty;
 
             if (Path.IsPathRooted(path))
-                return NormalizeFullPath(path);
+                return _folderService.OwnPath(NormalizeFullPath(path));
 
             var rootPath = NormalizeFullPath(_folderService.RootPath);
             if (string.IsNullOrWhiteSpace(rootPath))

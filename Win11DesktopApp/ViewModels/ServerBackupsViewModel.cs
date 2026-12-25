@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Data.Common;
+using System.IO;
+using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Input;
@@ -11,7 +15,7 @@ namespace Win11DesktopApp.ViewModels
     public sealed record ServerBackupLine(ServerBackup Backup, string Title, string Details);
 
     /// <summary>
-    /// The window with the copies of the open folder; Settings → Servers shows only the last one. The server makes one every night and keeps ten. Copies of
+    /// The window with the copies of the open folder; Settings → Servers shows only the last one. The server makes one every night and keeps five. Copies of
     /// the other folders are never shown here.
     /// </summary>
     public sealed class ServerBackupsViewModel : ViewModelBase
@@ -23,9 +27,21 @@ namespace Win11DesktopApp.ViewModels
         private string _status = string.Empty;
         private bool _isStatusError;
 
+        private readonly Func<string?> _pickPlace;
+        private readonly CopyToFolder? _copy;
+        private CancellationTokenSource? _stopCopy;
+
+        internal delegate Task<ServerFolderCopyResult> CopyToFolder(ServerSession session, string place, IProgress<DataTransferProgress> progress, CancellationToken cancel);
+
         /// <param name="reopen">Gets the new number of the folder and starts the program with it.</param>
-        public ServerBackupsViewModel(Func<ServerFolderDialogViewModel, bool> show, Func<string, Task> reopen, Action<ServerBackupsViewModel>? open = null)
+        /// <param name="pickPlace">Asks where on this PC a copy should go; null when the user has changed their mind.</param>
+        internal ServerBackupsViewModel(Func<ServerFolderDialogViewModel, bool> show, Func<string, Task> reopen, Action<ServerBackupsViewModel>? open = null,
+            Func<string?>? pickPlace = null, CopyToFolder? copy = null)
         {
+            _pickPlace = pickPlace ?? (() => null);
+            _copy = copy;
+            CopyCommand = new AsyncRelayCommand(_ => CopyAsync(), _ => !IsBusy);
+            StopCopyCommand = new RelayCommand(_ => _stopCopy?.Cancel(), _ => IsCopying);
             _show = show;
             _reopen = reopen;
             MakeCommand = new AsyncRelayCommand(_ => MakeAsync(), _ => !IsBusy);
@@ -40,6 +56,12 @@ namespace Win11DesktopApp.ViewModels
 
         public ICommand MakeCommand { get; }
         public ICommand RestoreCommand { get; }
+        /// <summary>A copy on this PC with which the program can work without the server.</summary>
+        public ICommand CopyCommand { get; }
+        public ICommand StopCopyCommand { get; }
+        public bool IsCopying { get; private set; }
+        /// <summary>It has the data of all firms and salaries, so it is only for the owner.</summary>
+        public bool CanCopy => _copy != null && ServerWorkspace.Person == null;
         public ICommand OpenCommand { get; }
         /// <summary>The program starts again now, so the window is not needed.</summary>
         public event Action? Reopening;
@@ -69,7 +91,7 @@ namespace Win11DesktopApp.ViewModels
             foreach (var backup in _list?.Backups ?? [])
                 Lines.Add(new ServerBackupLine(backup, TitleOf(backup), DetailsOf(backup)));
             (Last, IsLastBad) = _list == null ? (string.Empty, false) : StateOf(_list, DateTime.UtcNow);
-            foreach (var name in new[] { nameof(IsAvailable), nameof(Title), nameof(Last), nameof(IsLastBad) })
+            foreach (var name in new[] { nameof(IsAvailable), nameof(CanCopy), nameof(Title), nameof(Last), nameof(IsLastBad) })
                 OnPropertyChanged(name);
         }
 
@@ -119,6 +141,58 @@ namespace Win11DesktopApp.ViewModels
                 IsBusy = false;
                 CommandManager.InvalidateRequerySuggested();
             }
+        }
+
+        internal async Task CopyAsync()
+        {
+            if (ServerWorkspace.Current is not { } session || _copy == null || _pickPlace() is not { } place)
+                return;
+            using var stop = _stopCopy = new CancellationTokenSource();
+            SetCopying(true);
+            SetStatus(Res("TransferStepFiles"), false);
+            try
+            {
+                var progress = new Progress<DataTransferProgress>(step =>
+                {
+                    if (IsCopying && !stop.IsCancellationRequested)
+                        SetStatus(step.Total == 0 ? Res(step.StepKey) : $"{Res(step.StepKey)}  {step.Done} / {step.Total}", false);
+                });
+                var result = await Task.Run(() => _copy(session, place, progress, stop.Token));
+                SetCopying(false); // a late step must not cover the result
+                if (result.Failed.Count == 0)
+                    SetStatus(string.Format(Res("ServerCopyDoneFmt"), result.Folder), false);
+                else
+                    SetStatus(string.Format(Res("ServerCopyPartFmt"), result.Failed.Count, string.Join(", ", result.Failed.Take(3)), result.Folder), true);
+            }
+            catch (OperationCanceledException)
+            {
+                SetCopying(false);
+                SetStatus(Res("TransferCancelled"), false);
+            }
+            catch (Exception ex) when (ex is DataTransferException or AgencyServerException or DbException or IOException or UnauthorizedAccessException or AggregateException)
+            {
+                SetCopying(false);
+                var cause = ex is AggregateException { InnerException: { } inner } ? inner : ex;
+                LoggingService.LogError("ServerBackups.Copy", cause);
+                SetStatus(Res("ServerCopyFailed") + " " + Res(cause switch
+                {
+                    DataTransferException transfer => transfer.Message,
+                    AgencyServerException server => server.MessageKey,
+                    _ => "TransferErrorOther",
+                }), true);
+            }
+            finally
+            {
+                _stopCopy = null;
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        private void SetCopying(bool isCopying)
+        {
+            IsBusy = IsCopying = isCopying;
+            OnPropertyChanged(nameof(IsCopying));
+            CommandManager.InvalidateRequerySuggested();
         }
 
         internal async Task RestoreAsync(ServerBackupLine line)

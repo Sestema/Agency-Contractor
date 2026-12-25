@@ -38,7 +38,9 @@ namespace Win11DesktopApp.ViewModels
             _show = show ?? (dialog => new Views.ServerFolderWindow(dialog) { Owner = Application.Current?.Windows.OfType<Views.ServerBackupsWindow>().FirstOrDefault() ?? Application.Current?.MainWindow }.ShowDialog() == true);
             _pick = pick ?? (first => _switchService.TryPickFolder(first, out var folder) ? folder : null);
             _links = new ServerFolderLinks(settingsService);
-            Backups = new ServerBackupsViewModel(_show, ReopenAsync);
+            Backups = new ServerBackupsViewModel(_show, ReopenAsync,
+                pickPlace: () => _pick(null),
+                copy: (session, place, progress, cancel) => new ServerFolderCopy(session, _settingsService).MakeAsync(place, progress, cancel));
             LinkCommand = new AsyncRelayCommand(line => LinkAsync((ServerFolderLine)line!), _ => !IsBusy);
             UnlinkCommand = new RelayCommand(line => Unlink((ServerFolderLine)line!), _ => !IsBusy);
             CreateCommand = new RelayCommand(_ => Create(), _ => !IsBusy);
@@ -171,7 +173,7 @@ namespace Win11DesktopApp.ViewModels
                 MoveLink(session.FolderId, newId);
                 session.Leave();
             }
-            _settingsService.Settings.ServerFolderId = newId;
+            _settingsService.MoveToServerFolder(newId);
             await _settingsService.SaveSettingsImmediate();
             if (!_switchService.TryRestartApplication(out var error))
                 SetStatus(error, true);

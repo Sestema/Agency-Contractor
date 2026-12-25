@@ -777,6 +777,80 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task TheOwner_MayChooseThePasswordOfAPerson()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            _server.Phones = [];
+            async Task<PhonePersonViewModel> NewAsync() => new(client, (await client.GetPhonesAsync())!, (await client.GetPhoneFirmsAsync())!, "a", null, null) { Name = "Olena", Login = "olena" };
+
+            var old = await NewAsync(); // an older server would not listen, so it is not offered
+            Assert.False(old.CanWritePassword);
+            old.OwnPassword = "Zelena-Tráva 7";
+            await old.SaveAsync();
+            Assert.Equal("made-password", old.Password);
+            Assert.False(_server.Phones[0].ContainsKey("password"));
+
+            _server.HasPasswords = true;
+            var form = await NewAsync();
+            Assert.True(form.CanWritePassword);
+            form.OwnPassword = "1234";
+            await form.SaveAsync();
+            Assert.True(form.IsForm && form.Error == "PhonesPasswordShort");
+            form.OwnPassword = "Zelena-Tráva 7";
+            Assert.Empty(form.Error);
+            await form.SaveAsync();
+            Assert.True(form.IsAccess && form.HasCode); // the QR code is there as before
+            Assert.Equal("Zelena-Tráva 7", form.Password);
+            var empty = await NewAsync();
+            await empty.SaveAsync();
+            Assert.Equal("made-password", empty.Password);
+            Assert.False(_server.Phones[2].ContainsKey("password"));
+            Assert.False(new PhonePersonViewModel(client, (await client.GetPhonesAsync())!, [], "a", (await client.GetPhonesAsync())!.People[0], null).CanWritePassword);
+
+            PhonePersonViewModel? shown = null;
+            Func<PhonePasswordViewModel, bool> answer = _ => false;
+            var phones = new ServerPhonesViewModel(() => client, () => "a", person => (shown = person) != null, _ => throw new InvalidOperationException("asked in the old way"), askPassword: password => answer(password));
+            await phones.RefreshAsync();
+            async Task NewPassword(Func<PhonePasswordViewModel, bool> say)
+            {
+                answer = say;
+                phones.PasswordCommand.Execute(phones.Lines[0]);
+                for (var i = 0; i < 300 && phones.IsBusy; i++)
+                    await Task.Delay(10);
+            }
+            await NewPassword(_ => false);
+            Assert.True(shown == null && _server.PhoneCalls.Count == 0);
+            await NewPassword(password => password.IsMade && password.Chosen == null);
+            Assert.Equal("next", shown!.Password);
+            await NewPassword(password =>
+            {
+                var isDone = false;
+                password.Finished += () => isDone = true;
+                password.IsOwn = true;
+                password.Password = " olena123";
+                password.Save();
+                Assert.True(!isDone && password.Error == "PhonesPasswordSpaces");
+                password.Password = "Modrá-Řeka";
+                password.Save();
+                return isDone;
+            });
+            Assert.Equal("Modrá-Řeka", shown.Password);
+            Assert.Equal(["1/password", "1/password"], _server.PhoneCalls);
+        }
+
+        [Theory]
+        [InlineData("1234567", "PhonesPasswordShort")]
+        [InlineData("12345678", "PhonesPasswordSimple")]
+        [InlineData("hgfedcba", "PhonesPasswordSimple")]
+        [InlineData("11112222", "PhonesPasswordSimple")]
+        [InlineData("Password", "PhonesPasswordSimple")]
+        [InlineData("Maria.Nova", "PhonesPasswordLogin")]
+        [InlineData("dobrý den", "")]
+        [InlineData("kočka-27", "")]
+        public void SimplePasswords_AreRefused(string password, string mistake) => Assert.Equal(mistake, PhonePasswordRule.FindMistake(password, "maria.nova "));
+
+        [Fact]
         public async Task OnePerson_ComesFromThePhoneAndThePc()
         {
             using var client = new AgencyServerClient(_server.Address);
@@ -809,6 +883,17 @@ namespace Win11DesktopApp.Tests
             Assert.DoesNotContain("finance.change", Rights(both)); // nobody changes what they do not see
             await both.SaveAsync();
             Assert.True(both.HasCode && both.HasPassword && both.ByHandTitle == "PhonesByHandPc");
+
+            // An older server refuses a right it does not know, so it is not shown.
+            Assert.DoesNotContain(both.Rights.SelectMany(group => group.Children), right => right.Id == "finance.advance");
+            _server.HasAdvances = true;
+            var advances = await NewAsync();
+            advances.Roles.First(role => role.Id == "all").IsChosen = true;
+            Assert.DoesNotContain("finance.advance", Rights(advances)); // only when the owner ticks it
+            advances.Roles.First(role => role.Id == "recruiter").IsChosen = true;
+            advances.Rights.SelectMany(group => group.Children).First(right => right.Id == "finance.advance").IsChosen = true;
+            Assert.Contains("finance.pay", Rights(advances)); // nobody adds to what they do not see
+            Assert.DoesNotContain("finance.change", Rights(advances));
 
             var phones = new ServerPhonesViewModel(() => client, () => "");
             await phones.RefreshAsync();
@@ -1096,7 +1181,7 @@ namespace Win11DesktopApp.Tests
                 Assert.Empty(Switch(settings).GetWorkspaces()); // not signed in yet
                 var session = await OpenFolderAsync("f1", "Agency");
                 ServerWorkspace.Open(session);
-                settings.UseServerRoot(session.Root);
+                settings.UseServerFolder(session.Root, "", "");
                 settings.Settings.ServerFolderId = "f1";
                 var service = Switch(settings);
                 var items = service.GetWorkspaces().OrderBy(item => item.DisplayName).ToList();
@@ -1259,6 +1344,37 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(("ServerBackupOldFmt", true), ServerBackupsViewModel.StateOf(List(1, null, now.AddDays(-3)), now));
             Assert.Equal(("ServerBackupLastFmt", false), ServerBackupsViewModel.StateOf(List(0, null, now.AddDays(-3)), now)); // empty folder
             Assert.Equal(("ServerBackupProblemSpaceFmt", true), ServerBackupsViewModel.StateOf(List(1, new(now, "space"), now), now));
+        }
+
+        [Fact]
+        public async Task CopyToAFolder_AsksWhere_AndTellsHowItEnded()
+        {
+            ServerWorkspace.Open(await OpenFolderAsync("f1", "Agency"));
+            string? place = null;
+            var asked = new List<string>();
+            Func<Task<ServerFolderCopyResult>> answer = () => Task.FromResult(new ServerFolderCopyResult("copy", []));
+            var backups = new ServerBackupsViewModel(_ => false, _ => Task.CompletedTask, pickPlace: () => place, copy: (_, to, _, _) =>
+            {
+                asked.Add(to);
+                return answer();
+            });
+            Assert.True(backups.CanCopy);
+            await backups.CopyAsync();
+            Assert.Empty(asked); // changed their mind
+            Assert.Equal("", backups.Status);
+
+            place = "D:\\Copies";
+            await backups.CopyAsync();
+            Assert.Equal((1, "ServerCopyDoneFmt", false, false), (asked.Count, backups.Status, backups.IsStatusError, backups.IsBusy));
+            answer = () => Task.FromResult(new ServerFolderCopyResult("copy", ["a.pdf"]));
+            await backups.CopyAsync();
+            Assert.Equal(("ServerCopyPartFmt", true), (backups.Status, backups.IsStatusError));
+            answer = () => throw new DataTransferException("ServerCopyNoSpace");
+            await backups.CopyAsync();
+            Assert.Equal(("ServerCopyFailed ServerCopyNoSpace", true, false), (backups.Status, backups.IsStatusError, backups.IsCopying));
+            answer = () => throw new OperationCanceledException();
+            await backups.CopyAsync();
+            Assert.Equal(("TransferCancelled", false, false), (backups.Status, backups.IsStatusError, backups.IsBusy));
         }
 
         [Fact]
@@ -1447,6 +1563,8 @@ namespace Win11DesktopApp.Tests
             public List<string> PhoneCalls { get; } = [];
             public bool HasPhoneFirms { get; set; } = true;
             public bool HasPcs { get; set; }
+            public bool HasAdvances { get; set; }
+            public bool HasPasswords;
 
             private (int, object?) Phone(string method, string path, string body)
             {
@@ -1461,7 +1579,7 @@ namespace Win11DesktopApp.Tests
                             id = i + 1, name = (string)person["name"]!, login = (string?)person["login"] ?? "maria", isShared = false, isActive = true, rights = person["rights"], lines = person["lines"], limits = person["limits"], onPhone = person["onPhone"], onPc = person["onPc"],
                             device = "", lastSeen = (DateTime?)null, isOnline = false, phones = 0, codeUntil = until.AddSeconds(-30),
                         }),
-                        folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs,
+                        folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs, advances = HasAdvances, passwords = HasPasswords,
                     });
                 if (path == "firms")
                     return !HasPhoneFirms ? (404, null) : (200, new object[]
@@ -1481,16 +1599,16 @@ namespace Win11DesktopApp.Tests
                     if ((string)asked!["login"]! == "taken")
                         return (409, null);
                     people.Add(asked);
-                    return (200, new { id = people.Count, login = (string)asked["login"]!, password = "made-password", code = (bool)asked["onPhone"]! ? "made-code" : null, codeUntil = until });
+                    return (200, new { id = people.Count, login = (string)asked["login"]!, password = (string?)asked["password"] ?? "made-password", code = (bool)asked["onPhone"]! ? "made-code" : null, codeUntil = until });
                 }
-                if (asked != null)
+                if (asked != null && !path.EndsWith("/password"))
                 {
                     people[int.Parse(path) - 1] = asked;
                     return (204, null);
                 }
                 PhoneCalls.Add(path);
                 return path.EndsWith("/code") ? (200, new { id = 1, login = "maria", password = (string?)null, code = (string?)"other", codeUntil = (DateTime?)until })
-                    : path.EndsWith("/password") ? (200, new { id = 1, login = "maria", password = (string?)"next", code = (string?)null, codeUntil = (DateTime?)null }) : (204, null);
+                    : path.EndsWith("/password") ? (200, new { id = 1, login = "maria", password = (string?)asked?["password"] ?? "next", code = (string?)null, codeUntil = (DateTime?)null }) : (204, null);
             }
 
             private object EntryOf(string name) => new { p = name, s = (long)Files[name].Length, t = TimeOf(name).Ticks };

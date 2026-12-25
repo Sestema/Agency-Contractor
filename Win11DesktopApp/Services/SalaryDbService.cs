@@ -376,7 +376,7 @@ ORDER BY ifnull(updated_at, '') DESC, id DESC;";
                 while (reader.Read())
                 {
                     var rowEmployeeId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
-                    var rowEmployeeFolder = reader.IsDBNull(1) ? string.Empty : NormalizeEmployeePath(reader.GetString(1));
+                    var rowEmployeeFolder = reader.IsDBNull(1) ? string.Empty : NormalizeEmployeePath(_folderService.OwnPath(reader.GetString(1)));
                     var netSalary = reader.IsDBNull(2) ? 0m : ParseDecimal(reader.GetString(2));
                     var status = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
                     var matchedRequestKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -468,7 +468,7 @@ ORDER BY ifnull(updated_at, '') DESC, id DESC;";
                 {
                     var rowFirmName = reader.IsDBNull(0) ? string.Empty : reader.GetString(0);
                     var rowEmployeeId = reader.IsDBNull(1) ? string.Empty : reader.GetString(1);
-                    var rowEmployeeFolder = reader.IsDBNull(2) ? string.Empty : NormalizeEmployeePath(reader.GetString(2));
+                    var rowEmployeeFolder = reader.IsDBNull(2) ? string.Empty : NormalizeEmployeePath(_folderService.OwnPath(reader.GetString(2)));
                     var netSalary = reader.IsDBNull(3) ? 0m : ParseDecimal(reader.GetString(3));
                     var status = reader.IsDBNull(4) ? string.Empty : reader.GetString(4);
                     var matchedRequestKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -588,7 +588,7 @@ WHERE lower(firm_name) = lower(@firmName);";
             while (reader.Read())
             {
                 var rowId = reader.IsDBNull(2) ? string.Empty : reader.GetString(2);
-                var rowFolder = reader.IsDBNull(3) ? string.Empty : reader.GetString(3);
+                var rowFolder = reader.IsDBNull(3) ? string.Empty : _folderService.OwnPath(reader.GetString(3));
                 var sameId = !string.IsNullOrWhiteSpace(employeeId) && string.Equals(rowId, employeeId, StringComparison.OrdinalIgnoreCase);
                 var sameFolder = string.IsNullOrWhiteSpace(rowId) && folders.Contains(rowFolder);
                 if (!sameId && !sameFolder)
@@ -1671,7 +1671,7 @@ WHERE id = @id;";
             public decimal ExpenseTotal { get; set; }
         }
 
-        private static SalaryEntry ReadSalaryEntry(SqliteDataReader reader)
+        private SalaryEntry ReadSalaryEntry(SqliteDataReader reader)
         {
             var customValuesJson = reader.IsDBNull(11) ? "{}" : reader.GetString(11);
             var customValues = JsonSerializer.Deserialize<Dictionary<string, decimal>>(customValuesJson)
@@ -1680,7 +1680,7 @@ WHERE id = @id;";
             return new SalaryEntry
             {
                 EmployeeId = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
-                EmployeeFolder = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                EmployeeFolder = reader.IsDBNull(1) ? string.Empty : _folderService.OwnPath(reader.GetString(1)),
                 FullName = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
                 FirmName = reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
                 HoursWorked = reader.IsDBNull(4) ? 0m : ParseDecimal(reader.GetString(4)),

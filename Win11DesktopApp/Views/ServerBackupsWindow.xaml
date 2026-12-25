@@ -24,6 +24,16 @@
                 </TextBlock.Style>
             </TextBlock>
         </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" Visibility="{Binding CanCopy, Converter={StaticResource BoolToVis}}">
+            <Grid DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+                <Button Command="{Binding CopyCommand}" Content="{DynamicResource ServerCopyMake}" Padding="18,9" Style="{StaticResource HeaderGhostButton}"
+                        Visibility="{Binding IsCopying, Converter={StaticResource InverseBoolToVis}}"/>
+                <Button Command="{Binding StopCopyCommand}" Content="{DynamicResource BtnCancel}" Padding="18,9" Style="{StaticResource HeaderGhostButton}"
+                        Visibility="{Binding IsCopying, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+            <TextBlock Text="{DynamicResource ServerCopyHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+        </DockPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0">
             <Button DockPanel.Dock="Right" Command="{Binding MakeCommand}" Content="{DynamicResource ServerBackupMake}"
                     Padding="18,9" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource FilledActionButton}"/>

@@ -2017,12 +2017,12 @@
                     <TextBlock Text="{DynamicResource FinHoursFormatConfig}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
                     <RadioButton GroupName="SalaryHoursFormatDialog" Content="{DynamicResource FinHoursRounded}"
-                                 IsChecked="{Binding HoursCustomPrecision, Converter={StaticResource InverseBool}}"
+                                 IsChecked="{Binding HoursCustomPrecision, Converter={StaticResource InverseBool}}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                     <TextBlock Text="{DynamicResource FinHoursRoundedDesc}" FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" Margin="20,1,0,5"/>
                     <RadioButton GroupName="SalaryHoursFormatDialog" Content="{DynamicResource FinHoursCustom}"
-                                 IsChecked="{Binding HoursCustomPrecision}"
+                                 IsChecked="{Binding HoursCustomPrecision}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                     <TextBlock Text="{DynamicResource FinHoursCustomDesc}" FontSize="{DynamicResource FS11}"
                                Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" Margin="20,1,0,0"/>
@@ -2032,16 +2032,16 @@
                     <TextBlock Text="{DynamicResource FinCurrencyConfig}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,5"/>
                     <RadioButton GroupName="SalaryCurrencyDialog" Content="{DynamicResource FinCurrencyUsd}"
-                                 IsChecked="{Binding IsDisplayCurrencyUsd}"
+                                 IsChecked="{Binding IsDisplayCurrencyUsd}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                     <RadioButton GroupName="SalaryCurrencyDialog" Content="{DynamicResource FinCurrencyEur}"
-                                 IsChecked="{Binding IsDisplayCurrencyEur}"
+                                 IsChecked="{Binding IsDisplayCurrencyEur}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                     <RadioButton GroupName="SalaryCurrencyDialog" Content="{DynamicResource FinCurrencyCzk}"
-                                 IsChecked="{Binding IsDisplayCurrencyCzk}"
+                                 IsChecked="{Binding IsDisplayCurrencyCzk}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                     <RadioButton GroupName="SalaryCurrencyDialog" Content="{DynamicResource FinCurrencyPln}"
-                                 IsChecked="{Binding IsDisplayCurrencyPln}"
+                                 IsChecked="{Binding IsDisplayCurrencyPln}" IsEnabled="{Binding CanChangeFinanceSettings}"
                                  Foreground="{DynamicResource ForegroundBrush}" FontSize="{DynamicResource FS11}" Margin="0,3,0,0"/>
                 </StackPanel>
             </Border>

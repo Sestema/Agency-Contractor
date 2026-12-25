@@ -1953,6 +1953,8 @@
     <sys:String x:Key="FinSalaryPostgresSaveBlockedStale">Сохранение PostgreSQL остановлено, потому что загруженная таблица не соответствует выбранному месяцу. Перезагрузите месяц и сохраните ещё раз.</sys:String>
     <sys:String x:Key="FinSalaryPostgresSaveBlockedEmpty">Сохранение PostgreSQL остановлено, потому что таблица зарплат пустая. Это защита от случайной очистки общего месяца.</sys:String>
     <sys:String x:Key="FinUnsavedChanges">Несохранённые изменения</sys:String>
+    <sys:String x:Key="FinAdvanceByPhoneFmt">{0}, телефон</sys:String>
+    <sys:String x:Key="FinAdvanceByPcFmt">{0}, ПК</sys:String>
     <sys:String x:Key="FinAdvanceDeleteConfirm">Удалить аванс</sys:String>
     <sys:String x:Key="FinSalaryExported">Экспортировано!</sys:String>
     <sys:String x:Key="FinSalaryNoData">Нет данных для экспорта</sys:String>
@@ -1977,6 +1979,7 @@
     <sys:String x:Key="FinHoursCustom">Произвольная точность</sys:String>
     <sys:String x:Key="FinHoursCustomDesc">Можно вводить любое количество знаков после запятой, например 213,23 — без округления.</sys:String>
     <sys:String x:Key="FinCurrencyConfig">Валюта</sys:String>
+    <sys:String x:Key="FinSettingsNotSaved">Не сохранено на сервере. Проверь связь и выбери ещё раз.</sys:String>
     <sys:String x:Key="FinCurrencyUsd">Доллар ($)</sys:String>
     <sys:String x:Key="FinCurrencyEur">Евро (€)</sys:String>
     <sys:String x:Key="FinCurrencyCzk">Чешская крона (Kč)</sys:String>
@@ -2893,6 +2896,8 @@
     <sys:String x:Key="WorkspaceListTitle">Другие базы</sys:String>
     <sys:String x:Key="WorkspaceListHint">Каждая база — отдельная корневая папка. Переход перезапускает программу.</sys:String>
     <sys:String x:Key="WorkspaceAdded">Папка добавлена в список выбора.</sys:String>
+    <sys:String x:Key="WorkspaceCopyAddedFmt">Добавлено. Это копия базы «{0}». Они работают отдельно: изменения в одной не попадают в другую.</sys:String>
+    <sys:String x:Key="WorkspaceCopyPostgres">В режиме PostgreSQL копию добавить нельзя: обе папки писали бы в одну базу.</sys:String>
     <sys:String x:Key="WorkspaceReplaced">Путь в списке заменён.</sys:String>
     <sys:String x:Key="WorkspaceReplaceConfirmMessageFmt">Заменить текущую базу на «{0}»? Программа перезапустится.</sys:String>
     <sys:String x:Key="SettingsUsersListTitle">Будущая команда</sys:String>
@@ -3585,7 +3590,7 @@
     <sys:String x:Key="ServerFolderNotFound">Этой папки уже нет на сервере.</sys:String>
     <sys:String x:Key="ServerFolderGone">Эту папку на сервере очистили, удалили или восстановили из копии. Закрой программу и открой её снова.</sys:String>
     <sys:String x:Key="ServerBackupsTitleFmt">Копии папки «{0}»</sys:String>
-    <sys:String x:Key="ServerBackupsHint">Сервер сам делает полную копию каждую ночь в 3:00 и хранит 10 последних.</sys:String>
+    <sys:String x:Key="ServerBackupsHint">Сервер сам делает полную копию каждую ночь в 3:00 и хранит 5 последних.</sys:String>
     <sys:String x:Key="ServerBackupLastFmt">Последняя копия: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupOldFmt">Новых копий нет. Последняя: {0:dd.MM.yyyy HH:mm}</sys:String>
     <sys:String x:Key="ServerBackupsNone">Копий ещё нет.</sys:String>
@@ -3596,6 +3601,14 @@
     <sys:String x:Key="ServerBackupMaking">Сервер делает копию. Можно работать дальше…</sys:String>
     <sys:String x:Key="ServerBackupMade">Копия сделана и проверена.</sys:String>
     <sys:String x:Key="ServerBackupsOpen">Копии…</sys:String>
+    <sys:String x:Key="ServerCopyMake">Копия в папку…</sys:String>
+    <sys:String x:Key="ServerCopyHint">Полная копия на этот ПК, только когда нужна. Программа может работать с ней и без сервера.</sys:String>
+    <sys:String x:Key="ServerCopyDoneFmt" xml:space="preserve">Копия сделана и проверена:&#10;{0}</sys:String>
+    <sys:String x:Key="ServerCopyPartFmt" xml:space="preserve">Копия сделана, но без {0} из файлов и записей ({1}). Лучше сделай её ещё раз.&#10;{2}</sys:String>
+    <sys:String x:Key="ServerCopyFailed">Копия не сделана.</sys:String>
+    <sys:String x:Key="ServerCopyNoPlace">Выбери папку на этом ПК.</sys:String>
+    <sys:String x:Key="ServerCopyInsideAnother">Здесь уже лежат данные программы. Выбери папку в другом месте.</sys:String>
+    <sys:String x:Key="ServerCopyNoSpace">На этом диске мало места.</sys:String>
     <sys:String x:Key="ServerBackupMbFmt">{0:0} МБ</sys:String>
     <sys:String x:Key="ServerBackupGbFmt">{0:0.0} ГБ</sys:String>
     <sys:String x:Key="ServerFolderRestoreBackupTitle">Восстановить «{0}» из копии?</sys:String>
@@ -3745,6 +3758,14 @@
     <sys:String x:Key="PhonesNoLimits">Этот сервер ещё не умеет роли и выбор фирм. Обновите сервер.</sys:String>
     <sys:String x:Key="PhonesNameNeeded">Напишите имя.</sys:String>
     <sys:String x:Key="PhonesLoginTaken">Такой логин уже есть. Напишите другой.</sys:String>
+    <sys:String x:Key="PhonesPasswordMade">Придумать автоматически</sys:String>
+    <sys:String x:Key="PhonesPasswordOwn">Ввести свой</sys:String>
+    <sys:String x:Key="PhonesPasswordRule">Не менее 8 символов.</sys:String>
+    <sys:String x:Key="PhonesPasswordHint">Оставьте пустым — пароль придумает сервер. Свой: не менее 8 символов.</sys:String>
+    <sys:String x:Key="PhonesPasswordShort">Пароль должен быть от 8 до 200 символов.</sys:String>
+    <sys:String x:Key="PhonesPasswordSpaces">Пароль не может начинаться или заканчиваться пробелом.</sys:String>
+    <sys:String x:Key="PhonesPasswordLogin">Пароль не может быть таким же, как логин.</sys:String>
+    <sys:String x:Key="PhonesPasswordSimple">Этот пароль слишком простой, его легко угадать. Напишите другой.</sys:String>
     <sys:String x:Key="PhonesQrName">QR-код для входа</sys:String>
     <sys:String x:Key="PhonesScan">В программе на телефоне нажмите «Сканировать QR-код»</sys:String>
     <sys:String x:Key="PhonesCodeHintFmt">Действует до {0:HH:mm}, только один раз. Не отправляйте его посторонним.</sys:String>
@@ -3762,6 +3783,7 @@
     <sys:String x:Key="PhonesPcHint">На том компьютере: Настройки → Серверы → Сервер, затем этот адрес, логин и пароль. Не дома нужен адрес через интернет.</sys:String>
     <sys:String x:Key="PhonesCopy">Скопировать всё</sys:String>
     <sys:String x:Key="PhonesCopied">Скопировано</sys:String>
+    <sys:String x:Key="PhonesRight_finance.advance">Добавлять авансы с телефона</sys:String>
     <sys:String x:Key="PhonesRight_finance.change">Менять выплаты и расходы (только на ПК)</sys:String>
     <sys:String x:Key="PhonesRight_invoices.change">Менять счета (только на ПК)</sys:String>
     <sys:String x:Key="PhonesRight_templates.change">Менять шаблоны (только на ПК)</sys:String>

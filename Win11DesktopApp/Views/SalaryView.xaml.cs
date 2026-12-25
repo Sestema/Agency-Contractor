@@ -1128,6 +1128,18 @@ namespace Win11DesktopApp.Views
                     }
 
                     AdvancePopupList.Children.Add(row);
+                    if (adv.AddedBy.Length > 0)
+                    {
+                        row.Margin = new Thickness(0);
+                        AdvancePopupList.Children.Add(new TextBlock
+                        {
+                            Text = string.Format(L(adv.IsFromPhone ? "FinAdvanceByPhoneFmt" : "FinAdvanceByPcFmt"), adv.AddedBy),
+                            FontSize = 11,
+                            Foreground = secondaryFg,
+                            TextTrimming = TextTrimming.CharacterEllipsis,
+                            Margin = new Thickness(0, 0, 0, 6)
+                        });
+                    }
                 }
             }
 

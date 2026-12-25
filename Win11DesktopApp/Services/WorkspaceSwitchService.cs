@@ -201,7 +201,7 @@ namespace Win11DesktopApp.Services
             });
             _appSettingsService.SaveSettings();
             RaiseWorkspacesChanged();
-            return WorkspaceSwitchResult.Ok(Res("WorkspaceAdded"));
+            return WorkspaceSwitchResult.Ok(prepared.CopyOf == null ? Res("WorkspaceAdded") : string.Format(Res("WorkspaceCopyAddedFmt"), prepared.CopyOf));
         }
 
         public WorkspaceSwitchResult TryReplaceWorkspace(
@@ -410,19 +410,19 @@ namespace Win11DesktopApp.Services
             settings.Workspaces ??= new List<AppSettingsService.WorkspaceSetting>();
             var workspaceId = passportResult.Passport.WorkspaceId ?? string.Empty;
 
-            if (settings.Workspaces.Any(entry =>
-                !AppSettingsService.PathsEqual(entry.Path, ignoreExistingPath)
-                && (AppSettingsService.PathsEqual(entry.Path, normalized)
-                    || (!string.IsNullOrWhiteSpace(workspaceId)
-                        && !string.IsNullOrWhiteSpace(entry.WorkspaceId)
-                        && string.Equals(entry.WorkspaceId, workspaceId, StringComparison.OrdinalIgnoreCase)))))
-            {
+            var others = settings.Workspaces.Where(entry => !AppSettingsService.PathsEqual(entry.Path, ignoreExistingPath)).ToList();
+            if (others.Any(entry => AppSettingsService.PathsEqual(entry.Path, normalized)))
                 return WorkspacePrepareResult.Fail(Res("WorkspaceAlreadyAdded"));
-            }
+
+            // A copy of a workspace, for instance for tests, has the same number and is a workspace of its own.
+            var original = string.IsNullOrWhiteSpace(workspaceId) ? null : others.FirstOrDefault(entry =>
+                string.Equals(entry.WorkspaceId, workspaceId, StringComparison.OrdinalIgnoreCase));
+            if (original != null && IsPostgresStorageMode) // its data is not in the folder: both would write to the same database
+                return WorkspacePrepareResult.Fail(Res("WorkspaceCopyPostgres"));
 
             var displayName = AppSettingsService.SafeWorkspaceDisplayName(normalized);
 
-            return WorkspacePrepareResult.Ok(normalized, workspaceId, displayName);
+            return WorkspacePrepareResult.Ok(normalized, workspaceId, displayName, original?.Path);
         }
 
         private static string Res(string key) =>
@@ -436,12 +436,16 @@ namespace Win11DesktopApp.Services
             public string WorkspaceId { get; init; } = string.Empty;
             public string DisplayName { get; init; } = string.Empty;
 
-            public static WorkspacePrepareResult Ok(string path, string workspaceId, string displayName) => new()
+            /// <summary>Another folder of the list with the same number.</summary>
+            public string? CopyOf { get; init; }
+
+            public static WorkspacePrepareResult Ok(string path, string workspaceId, string displayName, string? copyOf) => new()
             {
                 Success = true,
                 NormalizedPath = path,
                 WorkspaceId = workspaceId,
-                DisplayName = displayName
+                DisplayName = displayName,
+                CopyOf = copyOf
             };
 
             public static WorkspacePrepareResult Fail(string message) => new()
