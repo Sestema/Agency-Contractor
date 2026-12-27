@@ -180,6 +180,8 @@ namespace Win11DesktopApp.Services
         public string ServerId => _info.Id ?? string.Empty;
         internal AgencyServerClient Client => _client;
         public ServerPerson? Person => _info.Person;
+        /// <summary>False when the server is older than the tasks.</summary>
+        public bool HasTasks => _info.Tasks;
         /// <summary>Empty when the server is older.</summary>
         internal string NewsChannel => _info.Db.Channel ?? string.Empty;
 

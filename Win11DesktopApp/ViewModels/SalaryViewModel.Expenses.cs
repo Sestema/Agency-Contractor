@@ -136,7 +136,7 @@ namespace Win11DesktopApp.ViewModels
             PickExpenseSuggestionCommand = new RelayCommand(o => PickExpenseSuggestion(o as ExpenseSuggestion));
             BeginEditExpenseCommand = new RelayCommand(o => BeginEditExpense(o as ExpenseRow), o => o is ExpenseRow row && row.CanEdit);
             SaveExpenseEditCommand = new AsyncRelayCommand(async o => await SaveExpenseEditAsync(o as ExpenseRow));
-            CancelExpenseEditCommand = new RelayCommand(o => { if (o is ExpenseRow row) row.IsEditing = false; });
+            CancelExpenseEditCommand = new RelayCommand(o => { if (o is ExpenseRow row) row.IsEditing = false; AfterExpenseEdit(); });
         }
 
         /// <summary>"172 300" — spaces between thousands, like the rest of the finance page.</summary>
@@ -338,6 +338,7 @@ namespace Win11DesktopApp.ViewModels
 
             var expense = row.Expense;
             row.IsEditing = false;
+            AfterExpenseEdit();
             if (string.Equals(expense.Name, name, StringComparison.Ordinal) && expense.Amount == amount)
                 return;
             if (!CanEditSalaryFirm(expense.FirmName, "змінити витрату"))

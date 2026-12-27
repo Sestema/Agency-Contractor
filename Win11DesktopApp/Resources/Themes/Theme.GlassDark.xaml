@@ -10,6 +10,11 @@
         <GradientStop Color="#A80B0F17" Offset="0"/>
         <GradientStop Color="#8F060910" Offset="1"/>
     </LinearGradientBrush>
+    <!-- The same, but never see-through: for a window over a page full of text. -->
+    <LinearGradientBrush x:Key="DialogBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF0B0F17" Offset="0"/>
+        <GradientStop Color="#FF060910" Offset="1"/>
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="ForegroundBrush" Color="#F2F4F7"/>
     <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#AEB6C2"/>
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="#7B8491"/>

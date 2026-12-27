@@ -339,6 +339,16 @@ namespace Win11DesktopApp.Services
                 settings.PendingWorkspacePath = normalized;
             }
 
+            ForgetFolderChoices(settings);
+
+            var match = settings.Workspaces.FirstOrDefault(entry => AppSettingsService.PathsEqual(entry.Path, normalized));
+            if (match != null)
+                match.LastOpenedAtUtc = DateTime.UtcNow;
+        }
+
+        /// <summary>What was chosen in the folder before means nothing in another one.</summary>
+        internal static void ForgetFolderChoices(AppSettingsService.AppSettings settings)
+        {
             settings.SelectedCompanyId = string.Empty;
             settings.HiddenCompanyIds = new List<string>();
             settings.HiddenTags = new List<string>();
@@ -347,13 +357,10 @@ namespace Win11DesktopApp.Services
             settings.EncryptedBusinessUserSessionToken = string.Empty;
             settings.CurrentBusinessUserId = string.Empty;
             settings.RememberedBusinessUserId = string.Empty;
-
-            var match = settings.Workspaces.FirstOrDefault(entry => AppSettingsService.PathsEqual(entry.Path, normalized));
-            if (match != null)
-                match.LastOpenedAtUtc = DateTime.UtcNow;
         }
 
-        public bool TryRestartApplication(out string error)
+        /// <param name="showsAccounts">The new run asks which account of the server to open.</param>
+        public bool TryRestartApplication(out string error, bool showsAccounts = false)
         {
             error = string.Empty;
             try
@@ -365,7 +372,7 @@ namespace Win11DesktopApp.Services
                     return false;
                 }
 
-                Process.Start(Program.CreateRestartStartInfo(exePath));
+                Process.Start(Program.CreateRestartStartInfo(exePath, showsAccounts));
 
                 Application.Current?.Shutdown();
                 return true;

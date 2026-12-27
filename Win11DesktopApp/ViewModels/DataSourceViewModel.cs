@@ -49,6 +49,7 @@ namespace Win11DesktopApp.ViewModels
             _isServerChosen = IsServerActive;
             Folders = new ServerFoldersViewModel(settingsService, workspaceSwitchService);
             Phones = new ServerPhonesViewModel(() => ServerWorkspace.Current?.Client, () => settingsService.Settings.ServerAddress, outside: () => settingsService.Settings.ServerOutsideAddress, ai: ai);
+            Errors = new ServerErrorsViewModel(() => ServerWorkspace.Current?.Client);
 
             ChooseFolderCommand = new RelayCommand(_ => IsServerChosen = false, _ => !IsBusy);
             ChooseServerCommand = new RelayCommand(_ => IsServerChosen = true, _ => !IsBusy);
@@ -62,6 +63,7 @@ namespace Win11DesktopApp.ViewModels
             RefreshPcsCommand = new AsyncRelayCommand(_ => RefreshPcsAsync());
             MoveOldDatabaseCommand = new AsyncRelayCommand(_ => MoveOldDatabaseAsync(), _ => !IsBusy);
             UseFolderCommand = new AsyncRelayCommand(_ => UseFolderAsync(), _ => !IsBusy);
+            ChangeAccountCommand = new AsyncRelayCommand(_ => ChangeAccountAsync(), _ => !IsBusy);
         }
 
         public ICommand ChooseFolderCommand { get; }
@@ -71,6 +73,8 @@ namespace Win11DesktopApp.ViewModels
         public ICommand SetWayCommand { get; }
         public ICommand SaveAddressesCommand { get; }
         public ICommand UseFolderCommand { get; }
+        /// <summary>To the list of accounts: to open, add or forget one.</summary>
+        public ICommand ChangeAccountCommand { get; }
         public ICommand TransferCommand { get; }
         public ICommand ImportCommand { get; }
         public ICommand ChangePasswordCommand { get; }
@@ -85,6 +89,9 @@ namespace Win11DesktopApp.ViewModels
 
         /// <summary>The people who work from a phone.</summary>
         public ServerPhonesViewModel Phones { get; }
+
+        /// <summary>What went wrong in the programs of all people.</summary>
+        public ServerErrorsViewModel Errors { get; }
 
         public ObservableCollection<ConnectedPc> ConnectedPcs { get; } = [];
         public string PcsStatus { get => _pcsStatus; private set => SetProperty(ref _pcsStatus, value); }
@@ -176,7 +183,7 @@ namespace Win11DesktopApp.ViewModels
 
         public string Login { get => _login; set => SetProperty(ref _login, value ?? string.Empty); }
 
-        /// <summary>Never saved.</summary>
+        /// <summary>Saved, encrypted, only after a sign-in that worked.</summary>
         public string Password { get => _password; set => SetProperty(ref _password, value ?? string.Empty); }
 
         public bool IsBusy { get => _isBusy; private set => SetProperty(ref _isBusy, value); }
@@ -197,12 +204,19 @@ namespace Win11DesktopApp.ViewModels
             if (await TrySignInAsync() == null || !Confirm("DataSourceConfirmServer"))
                 return;
 
-            var settings = _settingsService.Settings;
-            if (settings.ServerLogin != Login.Trim())
-                settings.EncryptedServerPassword = string.Empty; // it belongs to another person
-            KeepAddresses();
-            settings.ServerLogin = Login.Trim();
+            UseAccount();
             await SwitchAsync(useServer: true);
+        }
+
+        /// <summary>The saved sign-in with this login at this server, or a new one: the others stay as they are.</summary>
+        internal void UseAccount()
+        {
+            var settings = _settingsService.Settings;
+            var account = ServerAccounts.All(settings).FirstOrDefault(one => one.IsSame(Address, OutsideAddress, Login)) ?? ServerAccounts.Add(settings);
+            (account.Address, account.OutsideAddress, account.Way) = (Address, OutsideAddress, Way);
+            (account.Login, account.EncryptedPassword) = (Login.Trim(), LocalSecretProtection.Protect(Password)); // kept until the account is left
+            ServerAccounts.Use(settings, account);
+            (settings.ServerFolderId, settings.ServerFolderName) = (account.FolderId, account.FolderName);
         }
 
         private void KeepAddresses()
@@ -389,6 +403,19 @@ namespace Win11DesktopApp.ViewModels
             [.. clients.GetClients()
                 .Where(client => IsOnline(client, client.ReadAtUtc) && client.MachineName != Environment.MachineName)
                 .Select(client => client.ProfileName.Length > 0 ? $"{client.ProfileName} ({client.MachineName})" : client.MachineName).Distinct()];
+
+        private async Task ChangeAccountAsync()
+        {
+            if (!Confirm("AccountsChangeConfirm"))
+                return;
+            await _settingsService.SaveSettingsImmediate();
+            if (!_workspaceSwitchService.TryRestartApplication(out var error, showsAccounts: true))
+                SetStatus(error, true);
+        }
+
+        /// <summary>Which of the saved sign-ins is open.</summary>
+        public string AccountText => ServerAccounts.Current(_settingsService.Settings) is { } account
+            ? string.Join(" · ", new[] { account.Name.Length > 0 ? account.Name : account.Login, account.Title.Length > 0 ? account.Title : account.Host }) : string.Empty;
 
         private async Task UseFolderAsync()
         {

@@ -123,6 +123,8 @@ namespace Win11DesktopApp.Views
             {
                 oldVm.CustomFieldsChanged -= ScheduleRebuildDynamicColumns;
                 oldVm.DataLoaded -= OnViewModelDataLoaded;
+                oldVm.RowsRefreshed -= PointAtRows;
+                oldVm.ExpensesRefreshed -= PointAtExpenses;
                 oldVm.PropertyChanged -= OnVmPropertyChanged;
                 foreach (var entry in oldVm.Entries)
                     entry.PropertyChanged -= OnEntryPropertyChanged;
@@ -134,6 +136,8 @@ namespace Win11DesktopApp.Views
             {
                 vm.CustomFieldsChanged += ScheduleRebuildDynamicColumns;
                 vm.DataLoaded += OnViewModelDataLoaded;
+                vm.RowsRefreshed += PointAtRows;
+                vm.ExpensesRefreshed += PointAtExpenses;
                 vm.PropertyChanged += OnVmPropertyChanged;
                 RebuildDynamicColumns();
                 foreach (var entry in vm.Entries)
@@ -897,6 +901,36 @@ namespace Win11DesktopApp.Views
 
             settings.SalarySidebarWidth = width;
             vm.AppSettingsService.SaveSettings();
+        }
+
+        // ===== Somebody else has changed something: a light on it for a moment =====
+
+        private void PointAtRows(IReadOnlyCollection<SalaryEntry> entries)
+        {
+            var changed = entries.ToHashSet();
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+                PointAt<DataGridRow>(SalaryGrid, row => row.Item is SalaryEntry entry && changed.Contains(entry), 0)));
+        }
+
+        private void PointAtExpenses(IReadOnlyCollection<string> ids)
+        {
+            var changed = ids.ToHashSet();
+            Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+                PointAt<Border>(ExpenseList, border => border.Name == "Row" && border.DataContext is ExpenseRow row && changed.Contains(row.Id), 6)));
+        }
+
+        private static void PointAt<T>(DependencyObject parent, Func<T, bool> isChanged, double radius) where T : FrameworkElement
+        {
+            for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+            {
+                var child = VisualTreeHelper.GetChild(parent, i);
+                if (child is not T element)
+                    PointAt(child, isChanged, radius);
+                else if (element.IsVisible && isChanged(element))
+                    ChangeGlow.Show(element, radius);
+                else
+                    PointAt(child, isChanged, radius);
+            }
         }
 
         private void OnViewModelDataLoaded()

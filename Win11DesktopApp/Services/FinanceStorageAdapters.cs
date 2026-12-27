@@ -31,7 +31,8 @@ namespace Win11DesktopApp.Services
         void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries);
         void ReplaceFirmPaymentsForFirm(int year, int month, string firmName, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses);
         void UpsertFirmExpense(int year, int month, FirmExpense expense);
-        bool DeleteFirmExpense(int year, int month, string expenseId);
+        /// <summary>Refused (<see cref="ExpenseChangedElsewhereException"/>) when it is no longer what was seen. A folder does not check it.</summary>
+        bool DeleteFirmExpense(int year, int month, string expenseId, (string Name, decimal Amount)? seen = null);
         void ReplaceFirmExpensesForFirm(int year, int month, string firmName, IReadOnlyList<FirmExpense> expenses);
         void ReplaceAllFirmExpenses(int year, int month, IReadOnlyList<FirmExpense> expenses);
         /// <summary>
@@ -187,7 +188,7 @@ namespace Win11DesktopApp.Services
         public void UpsertFirmExpense(int year, int month, FirmExpense expense)
             => _salaryDbService.UpsertFirmExpense(year, month, expense);
 
-        public bool DeleteFirmExpense(int year, int month, string expenseId)
+        public bool DeleteFirmExpense(int year, int month, string expenseId, (string Name, decimal Amount)? seen = null)
             => _salaryDbService.DeleteFirmExpense(year, month, expenseId);
 
         public void ReplaceFirmExpensesForFirm(int year, int month, string firmName, IReadOnlyList<FirmExpense> expenses)

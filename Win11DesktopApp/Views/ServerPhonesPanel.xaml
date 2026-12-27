@@ -1,6 +1,7 @@
 <UserControl x:Class="Win11DesktopApp.Views.ServerPhonesPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctrl="clr-namespace:Win11DesktopApp.Controls"
              x:Name="Panel">
     <UserControl.Resources>
         <Style x:Key="PhoneMenuIcon" TargetType="TextBlock">
@@ -101,10 +102,7 @@
                                     <ContentControl Style="{StaticResource DeviceState}" Content="{Binding PcText}" Tag="{Binding PcState}"/>
                                 </Border>
                             </StackPanel>
-                            <Border Width="34" Height="34" CornerRadius="17" Margin="0,0,12,0" VerticalAlignment="Center" Background="{DynamicResource AccentLightBrush}">
-                                <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Foreground="{DynamicResource AccentDarkBrush}"/>
-                            </Border>
+                            <ctrl:ProfileAvatar Width="34" Height="34" Margin="0,0,12,0" VerticalAlignment="Center" Icon="{Binding Person.Icon}" Letters="{Binding Initials}"/>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock Text="{Binding Title}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                            Foreground="{DynamicResource ForegroundBrush}"/>

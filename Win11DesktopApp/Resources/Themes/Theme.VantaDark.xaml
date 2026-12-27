@@ -7,6 +7,8 @@
         <GradientStop Color="#150B2B" Offset="1"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#141B34"/>
+    <!-- The same, but never see-through: for a window over a page full of text. -->
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#141B34"/>
     <SolidColorBrush x:Key="ForegroundBrush" Color="#F4F7FF"/>
     <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#A8B0C7"/>
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="#7B849D"/>

@@ -17,7 +17,7 @@ namespace Win11DesktopApp.Services
     public sealed record ServerUser(string Login, string Role, bool CanSeeDocuments, bool CanDownload, bool CanUpload, bool CanSeeSalaries, bool IsOwner);
     public sealed record ServerDatabase(string Database, string User, string Password, string? Channel = null);
     /// <summary>Channel: where the open programs tell each other what has changed. Person: null for the owner.</summary>
-    public sealed record ServerWorkspaceInfo(string Name, bool CanWrite, ServerDatabase Db, string? Id = null, ServerPerson? Person = null);
+    public sealed record ServerWorkspaceInfo(string Name, bool CanWrite, ServerDatabase Db, string? Id = null, ServerPerson? Person = null, bool Tasks = false);
     /// <summary>One agency on the server, with its own files and database. Users: who else works there now.</summary>
     public sealed record ServerFolder(string Id, string Name, int Firms, int People, bool IsFirst, IReadOnlyList<string>? Users = null);
     public sealed record ServerTrashedFolder(string Id, string Name, int Firms, int People, DateTime DeletedAt, DateTime UntilAt, int Backups = 0, bool BeforeRestore = false);
@@ -31,21 +31,27 @@ namespace Win11DesktopApp.Services
     /// <summary>A person with a phone. Lines: the folders (<see cref="ServerPhoneFolder.Line"/>), null: all. Limits: of these the ones where only some firms are open. Phones: how many are signed in. Times are in UTC.</summary>
     public sealed record ServerPhonePerson(int Id, string Name, string Login, bool IsShared, bool IsActive, string[] Rights, string[]? Lines, string Device,
         DateTime? LastSeen, bool IsOnline, int Phones, DateTime? CodeUntil, ServerPhoneLimit[]? Limits = null,
-        bool OnPhone = true, bool OnPc = false, string? Pc = null, DateTime? PcSeen = null, bool IsPcOnline = false);
+        bool OnPhone = true, bool OnPc = false, string? Pc = null, DateTime? PcSeen = null, bool IsPcOnline = false, string Icon = "");
     /// <summary>Agencies: whole ones by name, also with the firms that come later; "" are the firms without an agency. Firms: the others, by the id of the firm.</summary>
     public sealed record ServerPhoneLimit(string Line, string[] Agencies, string[] Firms);
     public sealed record ServerPhoneFirm(string Id, string Name, string Agency, bool IsHidden);
     public sealed record ServerPhoneFirms(string Line, List<ServerPhoneFirm> Firms);
     public sealed record ServerPhoneFolder(string Line, string Name);
     /// <summary>Outside: the address of the server for phones that are not at home. Now: the clock of the server. Pcs: the server also lets people in from a PC. Advances: it knows the right to add advances from a phone. Passwords: the owner may choose the password of a person.</summary>
-    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false, bool Advances = false, bool Passwords = false);
+    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false, bool Advances = false, bool Passwords = false, bool Errors = false, bool Tasks = false);
     /// <summary>The only time the password or the code is seen: the server keeps neither.</summary>
     public sealed record ServerPhoneAccess(int Id, string Login, string? Password, string? Code, DateTime? CodeUntil);
     /// <summary>Name: the person, can be empty; Pc: empty for a phone. Person: the number of an own login, the same on both devices; 0: the shared login.</summary>
-    public sealed record ServerNewsPerson(string Key, string Name, string Pc, bool IsPhone, int Person = 0);
+    public sealed record ServerNewsPerson(string Key, string Name, string Pc, bool IsPhone, int Person = 0, string Icon = "");
     public sealed record ServerNewsAction(DateTime At, string Who, string Action, string Folder, string What, string File);
     /// <summary>Last: the number to ask from the next time. Access: see <see cref="ServerPerson"/>.</summary>
-    public sealed record ServerNews(long Last, List<ServerNewsPerson> Online, List<ServerNewsAction> Actions, string? Access = null);
+    public sealed record ServerNews(long Last, List<ServerNewsPerson> Online, List<ServerNewsAction> Actions, string? Access = null, string? Icon = null, string? Tasks = null);
+    /// <summary>What went wrong here, without a name or anything typed. Ago: how many seconds ago.</summary>
+    public sealed record ServerSentError(string Place, string Text, string Trace, string Version, string System, int Count, long Ago);
+    /// <summary>The times are in UTC. Login: who had it; Count: how many times.</summary>
+    public sealed record ServerKnownError(long Id, bool IsPhone, string Login, string Device, string System, string Version, string Place, string Text, string Trace, long Count, DateTime FirstAt, DateTime LastAt, bool IsNew);
+    /// <summary>Days: how long the server keeps one after it happened last.</summary>
+    public sealed record ServerErrorList(int Days, List<ServerKnownError> Errors);
     public sealed record ServerPhoneAction(DateTime At, string Action, string Folder, string What, string File);
     public sealed record ServerFolderList(List<ServerFolder> Folders, List<ServerTrashedFolder> Trash);
     public sealed record ServerFileHash(string P, long S, long T, string H);
@@ -77,7 +83,7 @@ namespace Win11DesktopApp.Services
         private const string FolderHeader = "X-Folder";
         private const string PcHeader = "X-Pc";
         private const string PersonHeader = "X-Person";
-        private const string NewsPath = "api/news";
+        private const string NewsPath = "api/news", IconPath = "api/icon", ErrorsPath = "api/errors", TasksPath = "api/tasks";
         private string _person = string.Empty;
         private const string UserAgent = "AgencyContractor"; // Cloudflare may refuse a program that does not say its name
         private static readonly TimeSpan LookTime = TimeSpan.FromSeconds(4);
@@ -335,6 +341,66 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>For the person of whom the news were asked last. Empty: without an icon again.</summary>
+        public async Task SaveIconAsync(string icon)
+        {
+            using var content = JsonContent.Create(new { icon });
+            using (await SendAsync(HttpMethod.Post, IconPath, content, isLogin: false, CancellationToken.None).ConfigureAwait(false)) { }
+        }
+
+        // ---- The tasks of the own team ----
+
+        public Task<TaskBook> GetTasksAsync(CancellationToken cancel) => GetAsync<TaskBook>(TasksPath, cancel);
+
+        public Task AddTaskAsync(NewTeamTask task) => PostTaskAsync(string.Empty, task);
+
+        public Task ChangeTaskAsync(string id, TeamTaskChange change) => PostTaskAsync($"/{id}", change);
+
+        public Task SayInTaskAsync(string id, string wordId, string text) => PostTaskAsync($"/{id}/say", new { id = wordId, text });
+
+        public Task UnsayInTaskAsync(string id, long number) => PostTaskAsync($"/{id}/unsay", new { n = number });
+
+        public Task TaskSeenAsync(string id, long number) => PostTaskAsync($"/{id}/seen", new { n = number });
+
+        /// <summary>The key to put it back within two minutes; empty when that is not possible.</summary>
+        public async Task<string> DeleteTaskAsync(string id) => (await PostTaskAsync($"/{id}/delete", null).ConfigureAwait(false)).Undo ?? string.Empty;
+
+        public Task UndoTaskAsync(string key) => PostTaskAsync($"/undo/{key}", null);
+
+        private async Task<TaskAnswer> PostTaskAsync(string path, object? what)
+        {
+            using var content = what == null ? null : JsonContent.Create(what, options: Json);
+            using var response = await SendAsync(HttpMethod.Post, TasksPath + path, content, isLogin: false, CancellationToken.None).ConfigureAwait(false);
+            return Parse<TaskAnswer>(await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false));
+        }
+
+        private sealed record TaskAnswer(string Id, string? Undo = null);
+
+        public Task SendErrorsAsync(IReadOnlyList<ServerSentError> errors) => PostErrorsAsync(string.Empty, errors);
+
+        /// <summary>Only for the owner. Null: an older server.</summary>
+        public async Task<ServerErrorList?> GetErrorsAsync()
+        {
+            try
+            {
+                return await GetAsync<ServerErrorList>(ErrorsPath, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (AgencyServerException ex) when (ex.MessageKey == "ServerErrorNotFound")
+            {
+                return null;
+            }
+        }
+
+        public Task SeeErrorsAsync(IReadOnlyList<long> ids) => PostErrorsAsync("/seen", ids);
+
+        public Task ClearErrorsAsync() => PostErrorsAsync("/clear", null);
+
+        private async Task PostErrorsAsync(string path, object? what)
+        {
+            using var content = what == null ? null : JsonContent.Create(what, options: Json);
+            using (await SendAsync(HttpMethod.Post, ErrorsPath + path, content, isLogin: false, CancellationToken.None).ConfigureAwait(false)) { }
+        }
+
         public async Task LogoutAsync()
         {
             using (await SendAsync(HttpMethod.Post, "api/logout", null, isLogin: false, CancellationToken.None).ConfigureAwait(false)) { }
@@ -583,7 +649,7 @@ namespace Win11DesktopApp.Services
             var request = new HttpRequestMessage(method, path) { Content = content };
             if (folderId != null)
                 request.Headers.Add(FolderHeader, folderId); // goes instead of the one that is set for all
-            if (_person.Length > 0 && path.StartsWith(NewsPath, StringComparison.Ordinal))
+            if (_person.Length > 0 && (path.StartsWith(NewsPath, StringComparison.Ordinal) || path.StartsWith(TasksPath, StringComparison.Ordinal) || path == IconPath))
                 request.Headers.Add(PersonHeader, Uri.EscapeDataString(_person));
             return request;
         }

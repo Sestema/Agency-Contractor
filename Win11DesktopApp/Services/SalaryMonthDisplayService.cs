@@ -36,6 +36,8 @@ namespace Win11DesktopApp.Services
         {
             public List<SalaryEntry> Entries { get; init; } = new();
             public bool NeedResave { get; init; }
+            /// <summary>False when the month or the one before it could not be read, so rows may be missing.</summary>
+            public bool IsComplete { get; init; }
             public Dictionary<string, HashSet<string>> ActiveFoldersByFirm { get; init; } =
                 new(StringComparer.OrdinalIgnoreCase);
             public BuildTiming Timing { get; init; } = new();
@@ -331,6 +333,7 @@ namespace Win11DesktopApp.Services
             {
                 Entries = entries,
                 NeedResave = needResave,
+                IsComplete = prevMonthResult.success && currentMonthResult.success,
                 ActiveFoldersByFirm = activeFoldersByFirm,
                 Timing = timing
             };

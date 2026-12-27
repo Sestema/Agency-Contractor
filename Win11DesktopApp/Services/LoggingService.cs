@@ -43,11 +43,28 @@ namespace Win11DesktopApp.Services
         public static void LogError(string source, Exception ex)
         {
             Log("ERROR", source, ex.Message, ex.ToString());
+            Tell(source, ex);
         }
 
         public static void LogError(string source, string message)
         {
             Log("ERROR", source, message, null);
+            Tell(source, null);
+        }
+
+        /// <summary>With the server the owner learns of it too. Nobody listens while the program works with a folder.</summary>
+        internal static Action<string, Exception?>? ErrorLogged { get; set; }
+
+        private static void Tell(string source, Exception? ex)
+        {
+            try
+            {
+                ErrorLogged?.Invoke(source, ex);
+            }
+            catch (Exception failure)
+            {
+                Log("WARN", "LoggingService.Tell", failure.Message, null);
+            }
         }
 
         public static void LogWarning(string source, string message)

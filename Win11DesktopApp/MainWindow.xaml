@@ -6,6 +6,7 @@
         xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
         xmlns:local="clr-namespace:Win11DesktopApp"
         xmlns:views="clr-namespace:Win11DesktopApp.Views"
+        xmlns:ctrl="clr-namespace:Win11DesktopApp.Controls"
         xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
         xmlns:invViews="clr-namespace:Win11DesktopApp.Invoices.Views"
         xmlns:invVm="clr-namespace:Win11DesktopApp.Invoices.ViewModels"
@@ -87,6 +88,9 @@
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:CandidatesViewModel}">
             <views:CandidatesView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:TasksViewModel}">
+            <views:TasksView/>
         </DataTemplate>
         <DataTemplate DataType="{x:Type vm:VacanciesViewModel}">
             <views:VacanciesView/>
@@ -199,6 +203,7 @@
                             <StackPanel Orientation="Horizontal" Margin="14,10,18,10">
                                 <TextBlock x:Name="ToastIcon" Text="{Binding Icon}" FontFamily="{DynamicResource IconFont}"
                                            FontSize="16" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <ctrl:ProfileAvatar x:Name="ToastPerson" Icon="{Binding Person}" Width="36" Height="36" Margin="0,0,12,0" VerticalAlignment="Center" Visibility="Collapsed"/>
                                 <TextBlock Text="{Binding Message}" FontSize="{DynamicResource FS13}" TextWrapping="Wrap"
                                            MaxWidth="340" VerticalAlignment="Center"
                                            Foreground="{DynamicResource ForegroundBrush}"/>
@@ -216,6 +221,10 @@
                         </Grid>
                     </Border>
                     <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding HasPerson}" Value="True">
+                            <Setter TargetName="ToastPerson" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="ToastIcon" Property="Visibility" Value="Collapsed"/>
+                        </DataTrigger>
                         <!-- Severity colors -->
                         <DataTrigger Binding="{Binding Severity}" Value="Info">
                             <Setter TargetName="ToastBorder" Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>

@@ -217,6 +217,14 @@
                 <views:DataSourceCard DataContext="{Binding DataSource}"/>
             </Border>
 
+            <!-- The own icon: only with a server that keeps it -->
+            <Grid Grid.Row="1" Visibility="{Binding IsProgramSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">
+                <Border DataContext="{Binding ServerNews}" Style="{StaticResource SettingsSectionCard}"
+                        Visibility="{Binding HasIcons, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}">
+                    <views:ProfileIconPanel/>
+                </Border>
+            </Grid>
+
             <!-- Users & Roles Section -->
             <Border Grid.Row="1" Style="{StaticResource SettingsSectionCard}" Padding="24,22"
                     Visibility="{Binding IsUsersAdminSettingsSection, Converter={StaticResource BooleanToVisibilityConverter}}">

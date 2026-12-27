@@ -1317,6 +1317,9 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
+        /// <summary>The own icon is chosen there.</summary>
+        public ServerNewsService? ServerNews { get; }
+
         public SettingsViewModel(
             NavigationService? navigationService = null,
             AppSettingsService? appSettingsService = null,
@@ -1345,8 +1348,10 @@ namespace Win11DesktopApp.ViewModels
             WorkspaceSessionService? workspaceSessionService = null,
             WorkspaceSwitchService? workspaceSwitchService = null,
             EmployeeHistoryCleanupService? employeeHistoryCleanupService = null,
-            FirmTransferService? firmTransferService = null)
+            FirmTransferService? firmTransferService = null,
+            ServerNewsService? serverNewsService = null)
         {
+            ServerNews = serverNewsService;
             _employeeHistoryCleanupService = employeeHistoryCleanupService;
             MoveFirmCommand = new RelayCommand(_ =>
             {

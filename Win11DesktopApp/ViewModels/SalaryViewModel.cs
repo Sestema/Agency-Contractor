@@ -1086,6 +1086,7 @@ namespace Win11DesktopApp.ViewModels
 
         private sealed class BuildEntriesTimingMetrics
         {
+            public bool IsComplete { get; set; }
             public long TotalMs { get; set; }
             public long ArchivedMs { get; set; }
             public long FirmHistoryMs { get; set; }
@@ -1423,7 +1424,7 @@ namespace Win11DesktopApp.ViewModels
             _editingSalaryEntryKey = null;
             ClearPendingSalaryConflictsForMonth(year, month);
             if (_deferredSalarySyncYear == year && _deferredSalarySyncMonth == month)
-                _deferredSalarySyncReload = false;
+                _deferredSalarySyncReload = _deferredFullLoad = false;
             foreach (var entry in newEntries)
             {
                 entry.CanEditSalary = CanEditSalaryEntry(entry);
@@ -1566,7 +1567,8 @@ namespace Win11DesktopApp.ViewModels
                 SharedEntriesCount = t.SharedEntriesCount,
                 PrevEntriesCount = t.PrevEntriesCount,
                 HistoryEntriesCount = t.HistoryEntriesCount,
-                ActiveEmployeesCount = t.ActiveEmployeesCount
+                ActiveEmployeesCount = t.ActiveEmployeesCount,
+                IsComplete = result.IsComplete
             };
 
             return (result.Entries, result.NeedResave, result.ActiveFoldersByFirm, timing);
@@ -2534,8 +2536,9 @@ namespace Win11DesktopApp.ViewModels
                 {
                     _ = companyDispatcher.InvokeAsync(() =>
                     {
-                        if (ShouldDeferSalarySyncReload())
+                        if (ServerWorkspace.IsActive ? HasOwnUnsavedRows() : ShouldDeferSalarySyncReload())
                         {
+                            _deferredFullLoad = true;
                             DeferSalarySyncReload(_selectedYear, _selectedMonth,
                                 "Є незбережені зміни зарплати. Оновлення після зміни фірм відкладено.");
                             return;
@@ -2544,6 +2547,13 @@ namespace Win11DesktopApp.ViewModels
                         _ = LoadReportAsync();
                     });
                 }
+                return;
+            }
+
+            if (string.Equals(e.Record.Type, "ExpensesChanged", StringComparison.OrdinalIgnoreCase))
+            {
+                if (ServerWorkspace.IsActive && e.Record.Year == _selectedYear && e.Record.Month == _selectedMonth)
+                    AskForRowRefresh(rows: false);
                 return;
             }
 
@@ -2556,6 +2566,12 @@ namespace Win11DesktopApp.ViewModels
 
             if (e.Record.Year != _selectedYear || e.Record.Month != _selectedMonth)
                 return;
+
+            if (ServerWorkspace.IsActive)
+            {
+                AskForRowRefresh(rows: true);
+                return;
+            }
 
             if (string.Equals(e.Record.Type, "SalaryEntryChanged", StringComparison.OrdinalIgnoreCase))
             {
@@ -2642,23 +2658,7 @@ namespace Win11DesktopApp.ViewModels
             _suppressEntryChangeTracking = true;
             try
             {
-                target.EmployeeId = source.EmployeeId;
-                target.EmployeeFolder = source.EmployeeFolder;
-                target.FullName = source.FullName;
-                target.FirmName = source.FirmName;
-                target.UpdatedAt = source.UpdatedAt;
-                target.HoursWorked = source.HoursWorked;
-                target.HourlyRate = source.HourlyRate;
-                target.Advance = source.Advance;
-                target.SavedNetSalary = source.SavedNetSalary;
-                target.Status = source.Status;
-                target.Note = source.Note;
-                target.ColorTag = source.ColorTag;
-                target.CustomValues = new Dictionary<string, decimal>(
-                    source.CustomValues ?? new Dictionary<string, decimal>(),
-                    StringComparer.OrdinalIgnoreCase);
-                target.FieldDefinitions = ActiveCustomFields.ToList();
-                target.RecalcNet();
+                CopySalaryEntry(target, source);
 
                 var key = BuildEmployeeFirmKey(target.EmployeeId, target.EmployeeFolder, target.FirmName);
                 _originalNotes[key] = target.Note;
@@ -2671,6 +2671,27 @@ namespace Win11DesktopApp.ViewModels
             {
                 _suppressEntryChangeTracking = false;
             }
+        }
+
+        private void CopySalaryEntry(SalaryEntry target, SalaryEntry source)
+        {
+            target.EmployeeId = source.EmployeeId;
+            target.EmployeeFolder = source.EmployeeFolder;
+            target.FullName = source.FullName;
+            target.FirmName = source.FirmName;
+            target.UpdatedAt = source.UpdatedAt;
+            target.HoursWorked = source.HoursWorked;
+            target.HourlyRate = source.HourlyRate;
+            target.Advance = source.Advance;
+            target.SavedNetSalary = source.SavedNetSalary;
+            target.Status = source.Status;
+            target.Note = source.Note;
+            target.ColorTag = source.ColorTag;
+            target.CustomValues = new Dictionary<string, decimal>(
+                source.CustomValues ?? new Dictionary<string, decimal>(),
+                StringComparer.OrdinalIgnoreCase);
+            target.FieldDefinitions = ActiveCustomFields.ToList();
+            target.RecalcNet();
         }
 
         /// <summary>
@@ -2785,6 +2806,22 @@ namespace Win11DesktopApp.ViewModels
 
         private void TryFlushPendingSalarySync()
         {
+            if (ServerWorkspace.IsActive)
+            {
+                if (!_deferredSalarySyncReload || HasOwnUnsavedRows())
+                    return;
+
+                var full = _deferredFullLoad;
+                _deferredSalarySyncReload = _deferredFullLoad = false;
+                if (_deferredSalarySyncYear != _selectedYear || _deferredSalarySyncMonth != _selectedMonth)
+                    return;
+                if (full)
+                    _ = LoadReportAsync();
+                else
+                    AskForRowRefresh(rows: true);
+                return;
+            }
+
             if (ShouldDeferSalarySyncReload())
                 return;
 
@@ -4356,15 +4393,26 @@ namespace Win11DesktopApp.ViewModels
 
         private void LoadExpenses()
         {
-            foreach (var old in FirmExpenses)
-                old.PropertyChanged -= OnExpenseChanged;
-
             var allLabel = L("FinFilterAll") ?? "All";
             var isAll = string.IsNullOrEmpty(_selectedFirmFilter) || _selectedFirmFilter == allLabel;
 
             var expenses = isAll
                 ? _financeService.GetFirmExpenses(_selectedYear, _selectedMonth)
                 : _financeService.GetFirmExpenses(_selectedYear, _selectedMonth, _selectedFirmFilter);
+
+            ShowExpenses(ExpensesToShow(expenses), reloadSuggestions: true);
+        }
+
+        /// <summary>Of the chosen firm (or all) and only of the firms this person may see.</summary>
+        private List<FirmExpense> ExpensesToShow(List<FirmExpense> expenses)
+        {
+            var allLabel = L("FinFilterAll") ?? "All";
+            if (!string.IsNullOrEmpty(_selectedFirmFilter) && _selectedFirmFilter != allLabel)
+            {
+                expenses = expenses
+                    .Where(expense => string.Equals(expense.FirmName, _selectedFirmFilter, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
             if (PolicyService.IsCompanyDataScopeRestricted)
             {
@@ -4373,6 +4421,14 @@ namespace Win11DesktopApp.ViewModels
                     .Where(expense => accessibleFirmNames.Contains(expense.FirmName))
                     .ToList();
             }
+
+            return expenses;
+        }
+
+        private void ShowExpenses(List<FirmExpense> expenses, bool reloadSuggestions)
+        {
+            foreach (var old in FirmExpenses)
+                old.PropertyChanged -= OnExpenseChanged;
 
             foreach (var exp in expenses)
             {
@@ -4383,7 +4439,7 @@ namespace Win11DesktopApp.ViewModels
             FirmExpenses = new ObservableCollection<FirmExpense>(expenses);
             OnPropertyChanged(nameof(ExpenseHeaderText));
             RecalcTotals();
-            RefreshExpenseView(reloadSuggestions: true);
+            RefreshExpenseView(reloadSuggestions);
         }
 
         private void OnExpenseChanged(object? sender, PropertyChangedEventArgs e)
@@ -4404,15 +4460,24 @@ namespace Win11DesktopApp.ViewModels
 
         private async Task PersistExpenseChangeAsync(FirmExpense exp)
         {
+            // One after another: the second change of an expense must know what the first one has saved.
+            await _expenseSaveGate.WaitAsync().ConfigureAwait(true);
             try
             {
                 await _financeService.UpdateFirmExpenseAsync(exp).ConfigureAwait(true);
                 if (!string.IsNullOrWhiteSpace(_financeService.LastSalaryConflictMessage))
                     StatusMessage = _financeService.LastSalaryConflictMessage;
+                AfterExpenseSaved(exp);
             }
             catch (Exception ex)
             {
                 LoggingService.LogError("SalaryViewModel.PersistExpenseChangeAsync", ex);
+                ExpenseNotSaved(exp);
+            }
+            finally
+            {
+                _expenseVersion++;
+                _expenseSaveGate.Release();
             }
         }
 
@@ -4449,6 +4514,7 @@ namespace Win11DesktopApp.ViewModels
             catch (Exception ex)
             {
                 LoggingService.LogError("SalaryViewModel.AddExpenseAsync", ex);
+                ExpenseNotSaved(null);
                 return false;
             }
 
@@ -4458,6 +4524,8 @@ namespace Win11DesktopApp.ViewModels
                 return false;
             }
 
+            _expenseVersion++;
+            AfterExpenseSaved(exp);
             exp.PropertyChanged += OnExpenseChanged;
             FirmExpenses.Add(exp);
             OnPropertyChanged(nameof(ExpenseHeaderText));
@@ -4481,11 +4549,14 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                await _financeService.RemoveFirmExpenseAsync(expenseId, item.Year, item.Month).ConfigureAwait(true);
+                await _financeService.RemoveFirmExpenseAsync(expenseId, item.Year, item.Month, item.Stored).ConfigureAwait(true);
+                _expenseVersion++;
+                AfterExpenseSaved(item);
             }
             catch (Exception ex)
             {
                 LoggingService.LogError("SalaryViewModel.RemoveExpenseAsync", ex);
+                ExpenseNotSaved(null);
                 return;
             }
 
@@ -4970,6 +5041,7 @@ namespace Win11DesktopApp.ViewModels
         {
             LoggingService.LogInfo("SalaryViewModel.Cleanup", "Unsubscribed sync and cancelled pending work.");
             _syncEventService.SyncEventReceived -= OnSyncEventReceived;
+            _refreshStopped = true;
             _financeService.InvalidatePaymentsCache();
             DataLoaded = null;
             _editingSalaryEntryKey = null;

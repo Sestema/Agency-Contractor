@@ -1603,7 +1603,7 @@
 
                             <!-- Expenses: compact rows, grouped by firm when all firms are shown -->
                             <ScrollViewer Grid.Row="2" Style="{StaticResource ThinScroll}" VerticalScrollBarVisibility="Auto">
-                                <ItemsControl ItemsSource="{Binding ExpenseGroups}">
+                                <ItemsControl x:Name="ExpenseList" ItemsSource="{Binding ExpenseGroups}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <Border Margin="0,0,4,6" CornerRadius="8" BorderThickness="1"

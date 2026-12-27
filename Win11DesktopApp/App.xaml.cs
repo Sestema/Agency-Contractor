@@ -91,10 +91,12 @@ namespace Win11DesktopApp
                 FrameworkElement.LoadedEvent,
                 new RoutedEventHandler(OnAnyWindowLoaded_FadeIn));
 
+            LoggingService.ErrorLogged = ServerErrorSender.Instance.Take; // does nothing while the program works with a folder
             AppDomain.CurrentDomain.UnhandledException += (s, args) =>
             {
                 if (args.ExceptionObject is Exception ex)
                     LoggingService.LogError("AppDomain.UnhandledException", ex);
+                ServerErrorSender.Instance.SendNow(TimeSpan.FromSeconds(2)); // the program ends now
             };
 
             TaskScheduler.UnobservedTaskException += (s, args) =>
@@ -664,8 +666,8 @@ namespace Win11DesktopApp
         internal async Task<bool> SignInToServerAsync()
         {
             ApplySavedLanguageAndTheme();
-            var viewModel = new ServerSignInViewModel(AppSettingsService);
-            var window = new Views.ServerSignInWindow(viewModel);
+            var viewModel = new ServerAccountsViewModel(AppSettingsService, Program.ShowsAccounts, Program.IsRestart);
+            var window = new Views.ServerAccountsWindow(viewModel);
             MainWindow = window;
             var accepted = window.ShowDialog() == true;
             MainWindow = null;
@@ -692,6 +694,17 @@ namespace Win11DesktopApp
             await AppSettingsService.SaveSettingsImmediate();
             session.ProblemFound += messageKey => Dispatcher.BeginInvoke(() => ShowServerProblem(session, messageKey));
             return true;
+        }
+
+        /// <summary>The name and the icon come with the news; the list of accounts shows them at the next start.</summary>
+        private static void KeepFaceOfAccount(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName is nameof(ServerNewsService.MyIcon) or nameof(ServerNewsService.MyName) && sender is ServerNewsService { MyIcon: { } icon, MyName: var name })
+                Current?.Dispatcher.BeginInvoke(() =>
+                {
+                    if (ServerAccounts.KeepFace(AppSettingsService.Settings, name, icon))
+                        AppSettingsService.SaveSettings();
+                });
         }
 
         private void ShowServerProblem(ServerSession session, string messageKey)
@@ -743,6 +756,7 @@ namespace Win11DesktopApp
                 if (!ServerWorkspace.IsViewOnly)
                 {
                     ConnectedClientsService.Start();
+                    ServerNewsService.PropertyChanged += KeepFaceOfAccount;
                     ServerNewsService.Start();
                 }
                 return;
@@ -851,7 +865,8 @@ namespace Win11DesktopApp
             }
 
             if (string.Equals(e.Record.Type, "SalaryChanged", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(e.Record.Type, "SalaryEntryChanged", StringComparison.OrdinalIgnoreCase))
+                || string.Equals(e.Record.Type, "SalaryEntryChanged", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(e.Record.Type, "ExpensesChanged", StringComparison.OrdinalIgnoreCase))
             {
                 if (e.Record.Year > 0 && e.Record.Month is >= 1 and <= 12)
                     FinanceService.InvalidatePaymentsCache(e.Record.Year, e.Record.Month);
@@ -1031,6 +1046,9 @@ namespace Win11DesktopApp
 
                 try { _serviceProvider?.Dispose(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServiceProvider", ex.Message); }
+
+                try { ServerErrorSender.Instance.SendNow(TimeSpan.FromSeconds(2)); }
+                catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServerErrorSender", ex.Message); }
 
                 try { ServerWorkspace.Close(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.ServerWorkspace", ex.Message); }

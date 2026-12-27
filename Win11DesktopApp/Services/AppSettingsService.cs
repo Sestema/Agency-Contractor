@@ -313,6 +313,9 @@ namespace Win11DesktopApp.Services
             public string FolderBeforeServer { get; set; } = string.Empty;
             /// <summary>The folder of this PC the user has linked with a folder of the server, by the number of the latter.</summary>
             public Dictionary<string, string> LinkedFolders { get; set; } = new();
+            /// <summary>All saved sign-ins. The open one is also in the fields above; use <see cref="Services.ServerAccounts"/>.</summary>
+            public List<ServerAccount> ServerAccounts { get; set; } = new();
+            public string ServerAccountId { get; set; } = string.Empty;
         }
 
         /// <summary>True when this run works with the server. The folder path is empty until the sign-in, then it is the path of the server.</summary>

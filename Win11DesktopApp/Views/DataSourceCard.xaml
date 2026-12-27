@@ -239,6 +239,17 @@
                            Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
             </DockPanel>
 
+            <DockPanel Margin="0,16,0,0" Visibility="{Binding IsServerActive, Converter={StaticResource BoolToVis}}">
+                <Button DockPanel.Dock="Right" Command="{Binding ChangeAccountCommand}" Content="{DynamicResource AccountsChange}"
+                        Padding="16,8" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding AccountText, Mode=OneWay}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource ForegroundBrush}"/>
+                    <TextBlock Text="{DynamicResource AccountsChangeHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                </StackPanel>
+            </DockPanel>
+
             <DockPanel Margin="0,16,0,0" Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}">
                 <Button DockPanel.Dock="Right" Command="{Binding ChangePasswordCommand}" Content="{DynamicResource ServerPasswordOpen}"
                         Padding="16,8" Margin="16,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
@@ -451,6 +462,24 @@
             <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
                     Visibility="{Binding IsServerOwner, Converter={StaticResource BoolToVis}}">
                 <views:ServerPhonesPanel DataContext="{Binding Phones}"/>
+            </Border>
+
+            <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"
+                    Visibility="{Binding Errors.IsAvailable, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding Errors.OpenCommand}" Content="{DynamicResource ErrorsOpen}"
+                            Padding="16,8" Margin="16,0,0,0" VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <WrapPanel>
+                            <TextBlock Text="{DynamicResource ErrorsTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold" Margin="0,0,10,0"
+                                       Foreground="{DynamicResource ForegroundBrush}"/>
+                            <TextBlock Text="{Binding Errors.NewText}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ErrorTextBrush}" Visibility="{Binding Errors.HasNew, Converter={StaticResource BoolToVis}}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{DynamicResource ErrorsHint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <Border Margin="0,16,0,0" Padding="0,16,0,0" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}"

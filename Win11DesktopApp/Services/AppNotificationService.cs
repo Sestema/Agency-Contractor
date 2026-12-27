@@ -51,8 +51,9 @@ public sealed class AppNotificationService : ViewModelBase
         LoadNotifications();
     }
 
-    public void Success(string title, string message, bool showToast = true) =>
-        Add(title, message, ToastSeverity.Success, "\uE73E", showToast);
+    /// <param name="person">The profile icon of the person it is about.</param>
+    public void Success(string title, string message, bool showToast = true, string person = "") =>
+        Add(title, message, ToastSeverity.Success, "\uE73E", showToast, person);
 
     public void Info(string title, string message, bool showToast = true) =>
         Add(title, message, ToastSeverity.Info, "\uE946", showToast);
@@ -87,7 +88,7 @@ public sealed class AppNotificationService : ViewModelBase
         SaveNotifications();
     }
 
-    private void Add(string title, string message, ToastSeverity severity, string icon, bool showToast)
+    private void Add(string title, string message, ToastSeverity severity, string icon, bool showToast, string person = "")
     {
         void AddOnUiThread()
         {
@@ -119,7 +120,7 @@ public sealed class AppNotificationService : ViewModelBase
             SaveNotifications();
 
             if (showToast)
-                ToastService.Instance.Show(message, severity);
+                ToastService.Instance.Show(message, severity, person: person);
         }
 
         var dispatcher = Application.Current?.Dispatcher;

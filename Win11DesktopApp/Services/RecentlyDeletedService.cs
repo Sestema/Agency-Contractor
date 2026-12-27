@@ -7,6 +7,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Win11DesktopApp.EmployeeModels;
+using Win11DesktopApp.Helpers;
 using Win11DesktopApp.Models;
 
 namespace Win11DesktopApp.Services
@@ -26,6 +27,7 @@ namespace Win11DesktopApp.Services
         private readonly IEmployeeHistoryStorage? _employeeHistoryStorage;
         private readonly EmployeeIndexDbService? _employeeIndexDbService;
         private readonly CompanyService? _companyService;
+        private readonly object _manifestLock = new();
 
         public RecentlyDeletedService(
             FolderService folderService,
@@ -71,32 +73,13 @@ namespace Win11DesktopApp.Services
         {
             EnsureStorage();
 
-            var manifest = LoadManifest();
-            var filtered = new List<RecentlyDeletedItem>();
-
-            foreach (var item in manifest)
-            {
-                if (string.IsNullOrWhiteSpace(item.Id))
-                    continue;
-
-                if (!Directory.Exists(item.DeletedEmployeeFolder))
-                    continue;
-
-                if (IsDirectoryEffectivelyEmpty(item.DeletedEmployeeFolder))
-                {
-                    DeleteDirectoryRobust(item.DeletedEmployeeFolder);
-                    continue;
-                }
-
-                filtered.Add(item);
-            }
-
-            filtered = filtered.OrderByDescending(item => item.DeletedAtUtc).ToList();
-
-            if (filtered.Count != manifest.Count && !IsForReading)
-                SaveManifest(filtered);
-
-            return filtered;
+            // Whoever has no files here is only not shown: they may still be on the way from another PC. The list is
+            // tidied when the time of the person is over.
+            return LoadManifest()
+                .Where(item => !string.IsNullOrWhiteSpace(item.Id)
+                    && Directory.Exists(item.DeletedEmployeeFolder) && !IsDirectoryEffectivelyEmpty(item.DeletedEmployeeFolder))
+                .OrderByDescending(item => item.DeletedAtUtc)
+                .ToList();
         }
 
         /// <summary>
@@ -189,11 +172,13 @@ namespace Win11DesktopApp.Services
                     PurgeAfterUtc = DateTime.UtcNow.AddDays(30)
                 };
 
-                var manifest = LoadManifest();
-                manifest.RemoveAll(existing =>
-                    string.Equals(existing.OriginalEmployeeFolder, item.OriginalEmployeeFolder, StringComparison.OrdinalIgnoreCase));
-                manifest.Add(item);
-                SaveManifest(manifest);
+                ChangeManifest(manifest =>
+                {
+                    manifest.RemoveAll(existing =>
+                        string.Equals(existing.OriginalEmployeeFolder, item.OriginalEmployeeFolder, StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(existing.DeletedEmployeeFolder, item.DeletedEmployeeFolder, StringComparison.OrdinalIgnoreCase));
+                    manifest.Add(item);
+                });
 
                 return new RecentlyDeletedOperationResult
                 {
@@ -238,8 +223,7 @@ namespace Win11DesktopApp.Services
                     item.DeletedEmployeeFolder,
                     restorePath) ?? 0;
 
-                manifest.Remove(item);
-                SaveManifest(manifest);
+                RemoveFromManifest(item);
 
                 item.OriginalEmployeeFolder = restorePath;
                 item.PhotoPath = string.Empty;
@@ -275,8 +259,7 @@ namespace Win11DesktopApp.Services
                 if (!result.Success)
                     return Fail("Archive operation failed.");
 
-                manifest.Remove(item);
-                SaveManifest(manifest);
+                RemoveFromManifest(item);
 
                 item.PhotoPath = string.Empty;
                 item.HasPhoto = false;
@@ -303,15 +286,19 @@ namespace Win11DesktopApp.Services
                 if (item == null)
                     return Fail("Item was not found.");
 
-                _financeService?.RemoveEmployeeReferences(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.UniqueId);
-                _activityLogService?.RemoveEmployeeEntries(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.FullName, item.FirmName);
-                _employeeHistoryStorage?.DeleteEmployeeHistory(item.UniqueId);
-                _employeeIndexDbService?.DeleteEmployeeIndex(item.UniqueId);
+                RemoveReferences(item);
+                if (!DeleteDirectoryRobust(item.DeletedEmployeeFolder))
+                {
+                    // It stays in the list with no days left, so the next start of the program finishes it.
+                    ChangeManifest(list =>
+                    {
+                        foreach (var same in list.Where(x => x.Id == item.Id))
+                            same.PurgeAfterUtc = DateTime.UtcNow;
+                    });
+                    return Fail(Res("RecentlyDeletedFilesInUse"));
+                }
 
-                DeleteDirectoryRobust(item.DeletedEmployeeFolder);
-
-                manifest.Remove(item);
-                SaveManifest(manifest);
+                RemoveFromManifest(item);
 
                 return new RecentlyDeletedOperationResult
                 {
@@ -330,39 +317,33 @@ namespace Win11DesktopApp.Services
         {
             try
             {
-                // On the server only the program of the owner empties it: a person may not see everything that has to go.
-                if (ServerWorkspace.Current?.Person != null)
+                // The server does it itself every night.
+                if (ServerWorkspace.IsActive)
                     return 0;
 
-                var manifest = LoadManifest();
-                if (manifest.Count == 0)
-                    return 0;
+                FindLostPeople();
 
                 var now = DateTime.UtcNow;
+                var expired = LoadManifest().Where(item => item.PurgeAfterUtc <= now).ToList();
+                if (expired.Count == 0)
+                    return 0;
+
+                var working = FindWorkingPeople();
                 var removed = 0;
-
-                foreach (var item in manifest.ToList())
+                foreach (var item in expired)
                 {
-                    var isMissing = !Directory.Exists(item.DeletedEmployeeFolder);
-                    var isExpired = item.PurgeAfterUtc <= now;
-                    if (!isMissing && !isExpired)
-                        continue;
-
-                    if (!isMissing)
+                    if (Directory.Exists(item.DeletedEmployeeFolder))
                     {
-                        _financeService?.RemoveEmployeeReferences(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.UniqueId);
-                        _activityLogService?.RemoveEmployeeEntries(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.FullName, item.FirmName);
-                        _employeeHistoryStorage?.DeleteEmployeeHistory(item.UniqueId);
-                        _employeeIndexDbService?.DeleteEmployeeIndex(item.UniqueId);
-                        DeleteDirectoryRobust(item.DeletedEmployeeFolder);
+                        // Somebody who is back in a firm or in the archive keeps the salaries; only the old files go.
+                        if (!working.Contains(item.UniqueId))
+                            RemoveReferences(item);
+                        if (!DeleteDirectoryRobust(item.DeletedEmployeeFolder))
+                            continue; // at the next start again
                     }
 
-                    manifest.Remove(item);
+                    RemoveFromManifest(item);
                     removed++;
                 }
-
-                if (removed > 0)
-                    SaveManifest(manifest);
 
                 return removed;
             }
@@ -371,6 +352,82 @@ namespace Win11DesktopApp.Services
                 LoggingService.LogError("RecentlyDeletedService.PurgeExpired", ex);
                 return 0;
             }
+        }
+
+        private void RemoveReferences(RecentlyDeletedItem item)
+        {
+            _financeService?.RemoveEmployeeReferences(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.UniqueId);
+            _activityLogService?.RemoveEmployeeEntries(item.OriginalEmployeeFolder, item.DeletedEmployeeFolder, item.FullName, item.FirmName);
+            _employeeHistoryStorage?.DeleteEmployeeHistory(item.UniqueId);
+            _employeeIndexDbService?.DeleteEmployeeIndex(item.UniqueId);
+        }
+
+        /// <summary>
+        /// Earlier versions lost people from the list when it was opened on another PC, and their files stayed for ever.
+        /// Such a person comes back into the list with 30 new days.
+        /// </summary>
+        private void FindLostPeople()
+        {
+            var home = GetEmployeesFolderPath();
+            if (string.IsNullOrWhiteSpace(home) || !Directory.Exists(home) || !IsManifestReadable())
+                return;
+
+            var known = LoadManifest().Select(item => Path.GetFileName(item.DeletedEmployeeFolder)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var lost = Directory.GetDirectories(home).Where(folder => !known.Contains(Path.GetFileName(folder))).ToList();
+            if (lost.Count == 0)
+                return;
+
+            var working = FindWorkingPeople();
+            var log = _activityLogService?.GetAll() ?? [];
+            var found = new List<RecentlyDeletedItem>();
+            foreach (var folder in lost)
+            {
+                var data = File.Exists(Path.Combine(folder, "employee.json")) ? _employeeService.LoadEmployeeData(folder) : null;
+                // The finances hide everybody who is in the list, so nobody who works may get there.
+                if (data == null || string.IsNullOrWhiteSpace(data.UniqueId) || working.Contains(data.UniqueId))
+                    continue;
+
+                var deleted = log.LastOrDefault(entry => entry.ActionType == "EmployeeMovedToRecentlyDeleted"
+                    && string.Equals(Path.GetFileName(entry.EmployeeFolder?.TrimEnd('\\', '/')), Path.GetFileName(folder), StringComparison.OrdinalIgnoreCase));
+                var photo = ResolvePhotoPath(folder, data);
+                found.Add(new RecentlyDeletedItem
+                {
+                    UniqueId = data.UniqueId,
+                    FullName = $"{data.FirstName} {data.LastName}".Trim(),
+                    FirmName = !string.IsNullOrWhiteSpace(deleted?.FirmName) ? deleted.FirmName : data.ArchivedFromFirm ?? string.Empty,
+                    PositionTitle = data.PositionTag ?? string.Empty,
+                    StartDate = data.StartDate ?? string.Empty,
+                    DeletedEmployeeFolder = folder,
+                    PhotoPath = photo,
+                    HasPhoto = !string.IsNullOrWhiteSpace(photo),
+                    DeletedBy = deleted?.ActorName ?? string.Empty,
+                    DeletedAtUtc = DateTime.TryParse(deleted?.Timestamp, System.Globalization.CultureInfo.InvariantCulture,
+                        System.Globalization.DateTimeStyles.AssumeLocal | System.Globalization.DateTimeStyles.AdjustToUniversal, out var at) ? at : DateTime.UtcNow
+                });
+            }
+
+            if (found.Count > 0)
+                ChangeManifest(manifest => manifest.AddRange(found.Where(item =>
+                    !manifest.Any(other => string.Equals(other.DeletedEmployeeFolder, item.DeletedEmployeeFolder, StringComparison.OrdinalIgnoreCase)))));
+        }
+
+        /// <summary>The numbers of all people in the firms and in the archive, read from the folders themselves.</summary>
+        private HashSet<string> FindWorkingPeople()
+        {
+            var people = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var top in Directory.GetDirectories(_folderService.RootPath))
+            {
+                var name = Path.GetFileName(top);
+                if (FolderNames.AllRecentlyDeletedFolderNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+                    continue;
+                var homes = FolderNames.AllArchiveFolderNames.Contains(name, StringComparer.OrdinalIgnoreCase)
+                    ? [top]
+                    : FolderNames.AllEmployeesFolderNames.Select(sub => Path.Combine(top, sub)).Where(Directory.Exists);
+                foreach (var folder in homes.SelectMany(home => Directory.GetDirectories(home)))
+                    if (File.Exists(Path.Combine(folder, "employee.json")) && _employeeService.LoadEmployeeData(folder)?.UniqueId is { Length: > 0 } id)
+                        people.Add(id);
+            }
+            return people;
         }
 
         private string GetRootFolderPath()
@@ -400,12 +457,50 @@ namespace Win11DesktopApp.Services
             foreach (var item in items)
             {
                 item.OriginalEmployeeFolder = _folderService.OwnPath(item.OriginalEmployeeFolder);
-                item.DeletedEmployeeFolder = _folderService.OwnPath(item.DeletedEmployeeFolder);
-                item.PhotoPath = _folderService.OwnPath(item.PhotoPath);
+                item.DeletedEmployeeFolder = HereByName(item.DeletedEmployeeFolder);
+                if (!string.IsNullOrWhiteSpace(item.PhotoPath))
+                    item.PhotoPath = Path.Combine(item.DeletedEmployeeFolder, Path.GetFileName(item.PhotoPath));
                 FollowFirmRename(item);
             }
             return items;
         }
+
+        /// <summary>
+        /// The list keeps the whole path of the PC that deleted the person. On another PC, for another Windows user or
+        /// in a copy of the workspace it leads elsewhere, but the folder with this name is always here.
+        /// </summary>
+        private string HereByName(string? folder)
+        {
+            var name = Path.GetFileName((folder ?? string.Empty).TrimEnd('\\', '/'));
+            return string.IsNullOrWhiteSpace(name) || name is "." or ".." ? string.Empty : Path.Combine(GetEmployeesFolderPath(), name);
+        }
+
+        /// <summary>A list that is broken or not here yet must not be taken for an empty one.</summary>
+        private bool IsManifestReadable()
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<RecentlyDeletedItem>>(SafeFileService.ReadAllText(GetManifestPath(), Encoding.UTF8), JsonOptions) != null;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
+            {
+                LoggingService.LogWarning("RecentlyDeletedService.IsManifestReadable", ex.Message);
+                return false;
+            }
+        }
+
+        /// <summary>Always on the newest list: deleting takes a while, and somebody else may have been added meanwhile.</summary>
+        private void ChangeManifest(Action<List<RecentlyDeletedItem>> change)
+        {
+            lock (_manifestLock)
+            {
+                var manifest = LoadManifest();
+                change(manifest);
+                SaveManifest(manifest);
+            }
+        }
+
+        private void RemoveFromManifest(RecentlyDeletedItem item) => ChangeManifest(manifest => manifest.RemoveAll(other => other.Id == item.Id));
 
         /// <summary>The firm may have been renamed after the deletion: restoring must not bring back its old folder.</summary>
         private void FollowFirmRename(RecentlyDeletedItem item)
@@ -459,8 +554,13 @@ namespace Win11DesktopApp.Services
         private string ResolveRestorePath(RecentlyDeletedItem item)
         {
             var preferred = item.OriginalEmployeeFolder;
-            if (!string.IsNullOrWhiteSpace(preferred) && !Directory.Exists(preferred))
+            var isHere = !string.IsNullOrWhiteSpace(preferred)
+                && preferred.StartsWith(_folderService.RootPath.TrimEnd('\\', '/') + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+            if (isHere && !Directory.Exists(preferred))
                 return preferred;
+
+            if (string.IsNullOrWhiteSpace(item.FirmName))
+                return string.Empty;
 
             var firmFolder = _folderService.GetEmployeesFolder(item.FirmName);
             if (string.IsNullOrWhiteSpace(firmFolder))
@@ -468,7 +568,7 @@ namespace Win11DesktopApp.Services
 
             var baseName = Path.GetFileName(item.OriginalEmployeeFolder);
             if (string.IsNullOrWhiteSpace(baseName))
-                baseName = Path.GetFileName(item.DeletedEmployeeFolder);
+                baseName = ExistingUniqueSuffix.Replace(Path.GetFileName(item.DeletedEmployeeFolder), string.Empty);
             if (string.IsNullOrWhiteSpace(baseName))
                 return string.Empty;
 
@@ -573,6 +673,9 @@ namespace Win11DesktopApp.Services
 
             return $"{profile.FirstName} {profile.LastName}".Trim();
         }
+
+        private static string Res(string key) =>
+            System.Windows.Application.Current?.TryFindResource(key) as string ?? key;
 
         private static RecentlyDeletedOperationResult Fail(string message)
         {

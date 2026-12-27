@@ -9,6 +9,10 @@ using Win11DesktopApp.Models;
 
 namespace Win11DesktopApp.Services
 {
+    /// <summary>Somebody has changed or deleted the expense since it was read here, so it was not overwritten.</summary>
+    public sealed class ExpenseChangedElsewhereException(bool deleted)
+        : InvalidOperationException(ServerWorkspace.Text(deleted ? "FinExpenseDeletedElsewhere" : "FinExpenseChangedElsewhere"));
+
     public sealed class PostgresFinanceMonthPaymentsStorage : IFinanceMonthPaymentsStorage
     {
         private readonly AppSettingsService _settingsService;
@@ -271,25 +275,58 @@ WHERE (
             EnsureInitialized();
             using var connection = OpenConnection();
             using var transaction = connection.BeginTransaction();
+            if (expense.Stored is { } seen)
+            {
+                var now = LockExpense(connection, transaction, year, month, expense.Id) ?? throw new ExpenseChangedElsewhereException(deleted: true);
+                if (now != seen && now != (expense.Name ?? string.Empty, expense.Amount))
+                    throw new ExpenseChangedElsewhereException(deleted: false);
+            }
+
             InsertSalaryExpense(connection, transaction, year, month, expense);
             transaction.Commit();
         }
 
-        public bool DeleteFirmExpense(int year, int month, string expenseId)
+        /// <summary>The expense as it is now. Nobody else can change it until the transaction ends.</summary>
+        private static (string Name, decimal Amount)? LockExpense(NpgsqlConnection connection, NpgsqlTransaction transaction, int year, int month, string expenseId)
+        {
+            using var command = connection.CreateCommand();
+            command.Transaction = transaction;
+            command.CommandText = @"
+SELECT name, amount
+FROM salary.salary_expenses
+WHERE source_year = @year AND source_month = @month AND id = @id
+FOR UPDATE;";
+            command.Parameters.AddWithValue("year", year);
+            command.Parameters.AddWithValue("month", month);
+            command.Parameters.AddWithValue("id", expenseId);
+            using var reader = command.ExecuteReader();
+            if (!reader.Read())
+                return null;
+            return (reader.IsDBNull(0) ? string.Empty : reader.GetString(0), reader.IsDBNull(1) ? 0m : ParseDecimal(reader.GetString(1)));
+        }
+
+        public bool DeleteFirmExpense(int year, int month, string expenseId, (string Name, decimal Amount)? seen = null)
         {
             if (string.IsNullOrWhiteSpace(expenseId))
                 return false;
 
             EnsureInitialized();
             using var connection = OpenConnection();
+            using var transaction = connection.BeginTransaction();
+            if (seen != null && LockExpense(connection, transaction, year, month, expenseId) is { } now && now != seen)
+                throw new ExpenseChangedElsewhereException(deleted: false);
+
             using var command = connection.CreateCommand();
+            command.Transaction = transaction;
             command.CommandText = @"
 DELETE FROM salary.salary_expenses
 WHERE source_year = @year AND source_month = @month AND id = @id;";
             command.Parameters.AddWithValue("year", year);
             command.Parameters.AddWithValue("month", month);
             command.Parameters.AddWithValue("id", expenseId);
-            return command.ExecuteNonQuery() > 0;
+            var deleted = command.ExecuteNonQuery() > 0;
+            transaction.Commit();
+            return deleted;
         }
 
         public void ReplaceFirmExpensesForFirm(int year, int month, string firmName, IReadOnlyList<FirmExpense> expenses)
@@ -1002,7 +1039,7 @@ WHERE NOT @keepExisting;";
 
         private static FirmExpense ReadFirmExpense(NpgsqlDataReader reader)
         {
-            return new FirmExpense
+            var expense = new FirmExpense
             {
                 Id = reader.IsDBNull(0) ? string.Empty : reader.GetString(0),
                 FirmName = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
@@ -1011,6 +1048,8 @@ WHERE NOT @keepExisting;";
                 Name = reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
                 Amount = reader.IsDBNull(5) ? 0m : ParseDecimal(reader.GetString(5))
             };
+            expense.Stored = (expense.Name, expense.Amount);
+            return expense;
         }
 
         private NpgsqlConnection OpenConnection()

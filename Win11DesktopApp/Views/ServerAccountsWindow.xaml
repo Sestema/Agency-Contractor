@@ -1,0 +1,158 @@
+<Window x:Class="Win11DesktopApp.Views.ServerAccountsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
+        xmlns:ctrl="clr-namespace:Win11DesktopApp.Controls"
+        Title="Agency Contractor"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource AppWindow}"
+        h:WindowAssist.Glyph="&#xE77B;">
+    <Window.Resources>
+        <Style x:Key="FieldName" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="{DynamicResource FS12}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="RowButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Card" CornerRadius="14" Padding="12,11" BorderThickness="1"
+                                Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <StackPanel Margin="28,24,28,26">
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+            <Border Style="{StaticResource PageHeaderIconBadge}">
+                <TextBlock Text="&#xE77B;" Style="{StaticResource PageHeaderIconText}"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center" MaxWidth="330">
+                <TextBlock Text="{Binding Heading, Mode=OneWay}" FontSize="{DynamicResource FS18}" Style="{StaticResource PageHeaderTitleText}"/>
+                <TextBlock Text="{Binding Hint, Mode=OneWay}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,2,0,0"/>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- The list -->
+        <ScrollViewer MaxHeight="336" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-8,0" Padding="0,0,8,0"
+                      Visibility="{Binding IsList, Converter={StaticResource BoolToVis}}">
+            <ItemsControl ItemsSource="{Binding Accounts}" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,10">
+                            <Button Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    Style="{StaticResource RowButton}" AutomationProperties.Name="{Binding Who, Mode=OneWay}" AutomationProperties.HelpText="{Binding Place, Mode=OneWay}">
+                                <DockPanel Margin="0,0,40,0">
+                                    <Grid DockPanel.Dock="Left" Width="50" Height="50" Margin="0,0,14,0">
+                                        <Ellipse Stroke="{Binding Color, Mode=OneWay}" StrokeThickness="2.5"/>
+                                        <ctrl:ProfileAvatar Width="42" Height="42" Icon="{Binding Icon, Mode=OneWay}" Person="{Binding Who, Mode=OneWay}"/>
+                                    </Grid>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Who, Mode=OneWay}" FontSize="{DynamicResource FS14}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource ForegroundBrush}"/>
+                                        <DockPanel Margin="0,3,0,0">
+                                            <Ellipse Width="8" Height="8" Margin="0,1,7,0" Fill="{Binding Color, Mode=OneWay}" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Place, Mode=OneWay}" ToolTip="{Binding Place, Mode=OneWay}" FontSize="{DynamicResource FS12}" TextTrimming="CharacterEllipsis"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </DockPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0" Visibility="{Binding NeedsPassword, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="&#xE72E;" FontFamily="{DynamicResource IconFont}" FontSize="12" Width="15" VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                            <TextBlock Text="{DynamicResource AccountsNeedsPassword}" FontSize="{DynamicResource FS12}"
+                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                        </StackPanel>
+                                        <TextBlock Text="{DynamicResource ServerSigningIn}" FontSize="{DynamicResource FS12}" Margin="0,3,0,0"
+                                                   Foreground="{DynamicResource AccentBrush}" Visibility="{Binding IsOpening, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                            <Button Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                    Style="{DynamicResource BtnIcon}" Width="34" Height="34" Margin="0,0,10,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    ToolTip="{DynamicResource AccountsMore}" AutomationProperties.Name="{DynamicResource AccountsMore}">
+                                <TextBlock Text="&#xE712;" FontFamily="{DynamicResource IconFont}" FontSize="16" Foreground="{DynamicResource ForegroundBrush}"/>
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <!-- A new one, or the password of a saved one -->
+        <StackPanel Visibility="{Binding IsSignIn, Converter={StaticResource BoolToVis}}">
+            <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                <TextBlock Style="{StaticResource FieldName}"><Run Text="{DynamicResource AccountsTitle}"/><Run Text=". "/><Run Text="{DynamicResource AccountsTitleExample}"/></TextBlock>
+                <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" Margin="0,0,0,12" AutomationProperties.Name="{DynamicResource AccountsTitle}"/>
+                <TextBlock Text="{DynamicResource DataSourceAddress}" Style="{StaticResource FieldName}"/>
+                <TextBox x:Name="AddressBox" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="{DynamicResource DataSourceAddress}"/>
+            </StackPanel>
+            <TextBlock Text="{DynamicResource DataSourceLogin}" Style="{StaticResource FieldName}"/>
+            <TextBox x:Name="LoginBox" Text="{Binding Login, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" AutomationProperties.Name="{DynamicResource DataSourceLogin}"/>
+            <TextBlock Text="{DynamicResource DataSourcePassword}" Style="{StaticResource FieldName}"/>
+            <PasswordBox x:Name="PasswordInput" CaretBrush="{DynamicResource ForegroundBrush}" PasswordChanged="Password_Changed" AutomationProperties.Name="{DynamicResource DataSourcePassword}"/>
+            <CheckBox IsChecked="{Binding RemembersPassword}" Content="{DynamicResource AccountsRemember}" Margin="0,14,0,0" ToolTip="{DynamicResource ServerRememberPasswordHint}"/>
+        </StackPanel>
+
+        <!-- The own name and colour -->
+        <StackPanel Visibility="{Binding IsEdit, Converter={StaticResource BoolToVis}}">
+            <TextBlock Style="{StaticResource FieldName}"><Run Text="{DynamicResource AccountsTitle}"/><Run Text=". "/><Run Text="{DynamicResource AccountsTitleExample}"/></TextBlock>
+            <TextBox x:Name="NameBox" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" MaxLength="30" Margin="0,0,0,14" AutomationProperties.Name="{DynamicResource AccountsTitle}"/>
+            <TextBlock Text="{DynamicResource AccountsColor}" Style="{StaticResource FieldName}"/>
+            <ItemsControl ItemsSource="{Binding Colors}" Focusable="False">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Command="{Binding DataContext.ChooseColorCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}" Cursor="Hand"
+                                Margin="0,0,10,0" AutomationProperties.Name="{Binding Color, Mode=OneWay}">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Grid Width="38" Height="38" Background="Transparent">
+                                        <Ellipse x:Name="Ring" Stroke="{Binding Color, Mode=OneWay}" StrokeThickness="2.5" Visibility="{Binding IsChosen, Converter={StaticResource BoolToVis}}"/>
+                                        <Ellipse Width="26" Height="26" Fill="{Binding Color, Mode=OneWay}"/>
+                                    </Grid>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <TextBlock Text="{Binding Error, Mode=OneWay}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource ErrorTextBrush}"
+                   AutomationProperties.LiveSetting="Assertive" Visibility="{Binding Error, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+
+        <Button x:Name="ContinueButton" Command="{Binding ContinueCommand}" Content="{Binding ContinueText, Mode=OneWay}" IsDefault="{Binding IsSignIn, Mode=OneWay}"
+                Padding="18,10" Margin="0,18,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsSignIn, Converter={StaticResource BoolToVis}}"/>
+        <Button Command="{Binding SaveCommand}" Content="{DynamicResource AccountsSave}" IsDefault="{Binding IsEdit, Mode=OneWay}"
+                Padding="18,10" Margin="0,20,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsEdit, Converter={StaticResource BoolToVis}}"/>
+        <Button Command="{Binding ForgetCommand}" Padding="18,9" Margin="0,10,0,0" Style="{StaticResource HeaderGhostButton}" Visibility="{Binding IsEdit, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{DynamicResource AccountsForget}" Foreground="{DynamicResource ErrorTextBrush}"/>
+        </Button>
+        <Button Command="{Binding BackCommand}" Content="{DynamicResource AccountsBack}" IsCancel="{Binding CanGoBack, Mode=OneWay}"
+                Padding="18,9" Margin="0,10,0,0" Style="{StaticResource HeaderGhostButton}" Visibility="{Binding CanGoBack, Converter={StaticResource BoolToVis}}"/>
+        <Button Command="{Binding AddCommand}" Content="{DynamicResource AccountsAdd}"
+                Padding="18,10" Margin="0,8,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsList, Converter={StaticResource BoolToVis}}"/>
+        <Button Command="{Binding UseFolderCommand}" Content="{DynamicResource AccountsUseFolder}"
+                Padding="18,9" Margin="0,10,0,0" Style="{StaticResource HeaderGhostButton}">
+            <Button.Visibility>
+                <Binding Path="CanGoBack" Converter="{StaticResource InverseBoolToVis}"/>
+            </Button.Visibility>
+        </Button>
+    </StackPanel>
+</Window>

@@ -6,14 +6,13 @@ using Win11DesktopApp.Services;
 namespace Win11DesktopApp.ViewModels
 {
     /// <summary>
-    /// The sign-in to the agency server when the program starts. The same window appears over the program when the
-    /// connection is lost or the sign-in has ended.
+    /// The window over the program when the connection with the agency server is lost or the sign-in has ended.
+    /// At the start there is <see cref="ServerAccountsViewModel"/>.
     /// </summary>
     public sealed class ServerSignInViewModel : ViewModelBase
     {
         private readonly AppSettingsService _settingsService;
-        private readonly Func<Uri, AgencyServerClient> _createClient;
-        private readonly ServerSession? _lostSession;
+        private readonly ServerSession _lostSession;
         private string _login;
         private string _password = string.Empty;
         private string _error = string.Empty;
@@ -21,23 +20,14 @@ namespace Win11DesktopApp.ViewModels
         private bool _isBusy;
         private bool _needsPassword = true;
 
-        /// <summary>At the start of the program.</summary>
-        public ServerSignInViewModel(AppSettingsService settingsService, Func<Uri, AgencyServerClient>? createClient = null)
+        public ServerSignInViewModel(AppSettingsService settingsService, ServerSession lostSession, string messageKey, ICommand useFolderCommand)
         {
             _settingsService = settingsService;
-            _createClient = createClient ?? (address => new AgencyServerClient(address));
+            _lostSession = lostSession;
             _login = settingsService.Settings.ServerLogin;
             _password = LocalSecretProtection.Unprotect(settingsService.Settings.EncryptedServerPassword);
             _rememberPassword = _password.Length > 0;
             ContinueCommand = new AsyncRelayCommand(_ => ContinueAsync(), _ => CanContinue);
-            UseFolderCommand = new RelayCommand(_ => Finished?.Invoke(), _ => !IsBusy);
-        }
-
-        /// <summary>While the program works.</summary>
-        public ServerSignInViewModel(AppSettingsService settingsService, ServerSession lostSession, string messageKey, ICommand useFolderCommand)
-            : this(settingsService)
-        {
-            _lostSession = lostSession;
             UseFolderCommand = useFolderCommand;
             ShowError(messageKey);
         }
@@ -45,15 +35,10 @@ namespace Win11DesktopApp.ViewModels
         public ICommand ContinueCommand { get; }
         public ICommand UseFolderCommand { get; }
 
-        /// <summary>The window may close: signed in, connected again, or going back to the folder.</summary>
+        /// <summary>The window may close: connected again.</summary>
         public event Action? Finished;
 
-        /// <summary>The new connection; null when the folder was chosen.</summary>
-        public ServerSession? Session { get; private set; }
-
-        public string ServerAddress => _lostSession != null
-            ? _lostSession.Client.Address.GetLeftPart(UriPartial.Authority)
-            : string.Join(" · ", ServerAddresses.Of(_settingsService.Settings));
+        public string ServerAddress => _lostSession.Client.Address.GetLeftPart(UriPartial.Authority);
         public string Title => Res(NeedsPassword ? "ServerSignInTitle" : "ServerLostTitle");
         public string ContinueText => Res(NeedsPassword ? IsBusy ? "ServerSigningIn" : "ServerSignIn" : "ServerRetry");
 
@@ -71,9 +56,6 @@ namespace Win11DesktopApp.ViewModels
                     KeepPassword(string.Empty); // forgotten at once, not only after the next sign-in
             }
         }
-
-        /// <summary>At the start the folder is for one run; from a working program it disconnects the server.</summary>
-        public string UseFolderText => Res(_lostSession == null ? "ServerStartFromFolder" : "DataSourceUseFolder");
 
         public string Error { get => _error; private set => SetProperty(ref _error, value); }
 
@@ -102,17 +84,14 @@ namespace Win11DesktopApp.ViewModels
         private bool CanContinue => !IsBusy && (!NeedsPassword || (!string.IsNullOrWhiteSpace(Login) && Password.Length > 0));
 
         /// <summary>A lost connection comes back by itself; a password must be typed.</summary>
-        public Task RetryQuietlyAsync() => _lostSession != null && !NeedsPassword && !IsBusy ? ContinueAsync() : Task.CompletedTask;
+        public Task RetryQuietlyAsync() => !NeedsPassword && !IsBusy ? ContinueAsync() : Task.CompletedTask;
 
         private async Task ContinueAsync()
         {
             IsBusy = true;
             try
             {
-                if (_lostSession != null)
-                    await _lostSession.ReconnectAsync(Login.Trim(), NeedsPassword ? Password : null);
-                else
-                    Session = await OpenAsync();
+                await _lostSession.ReconnectAsync(Login.Trim(), NeedsPassword ? Password : null);
 
                 if (_settingsService.Settings.ServerLogin != Login.Trim())
                 {
@@ -151,26 +130,11 @@ namespace Win11DesktopApp.ViewModels
             _settingsService.SaveSettings();
         }
 
-        private async Task<ServerSession> OpenAsync()
-        {
-            var client = _createClient(await ServerAddresses.FindAsync(ServerAddresses.Of(_settingsService.Settings), _createClient));
-            try
-            {
-                return await ServerSession.OpenAsync(client, Login.Trim(), Password, _settingsService.Settings.ServerFolderId, _settingsService.Settings.ServerFolderName);
-            }
-            catch
-            {
-                client.Dispose();
-                throw;
-            }
-        }
-
         private void ShowError(string messageKey)
         {
-            if (_lostSession != null)
-                NeedsPassword = messageKey is AgencyServerException.LoginNeededKey or "ServerErrorWrongPassword" or "ServerErrorTooManyTries" or "ServerErrorOwnerOnly" or "ServerErrorNotOnPc";
-            Error = Res(_lostSession != null && messageKey == "ServerErrorNoConnection" ? "ServerLostHint" : messageKey);
-            if (_lostSession != null && !NeedsPassword && ServerAddresses.Of(_settingsService.Settings).Count > 1)
+            NeedsPassword = messageKey is AgencyServerException.LoginNeededKey or "ServerErrorWrongPassword" or "ServerErrorTooManyTries" or "ServerErrorOwnerOnly" or "ServerErrorNotOnPc";
+            Error = Res(messageKey == "ServerErrorNoConnection" ? "ServerLostHint" : messageKey);
+            if (!NeedsPassword && ServerAddresses.Of(_settingsService.Settings).Count > 1)
                 Error += " " + Res("ServerLostOtherNetwork"); // the other address is looked for only at the start
         }
     }

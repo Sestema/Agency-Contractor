@@ -37,19 +37,19 @@ namespace Win11DesktopApp.ViewModels
         // The same words on the server (PhonePeople).
         public const string People = "people.see", Documents = "people.files", AddPeople = "people.add", EditPeople = "people.edit", ReplaceDocuments = "people.replace", Archive = "people.archive", Pay = "finance.pay", Rates = "finance.rates", Costs = "finance.costs",
             Candidates = "candidates.see", AddCandidates = "candidates.add", Vacancies = "vacancies.see", AddVacancies = "vacancies.add", UseAi = "ai", Send = "files.send",
-            ChangePay = ServerPerson.ChangePay, ChangeInvoices = ServerPerson.ChangeInvoices, ChangeTemplates = ServerPerson.ChangeTemplates, Delete = ServerPerson.Delete, AddAdvances = ServerPerson.AddAdvances;
+            ChangePay = ServerPerson.ChangePay, ChangeInvoices = ServerPerson.ChangeInvoices, ChangeTemplates = ServerPerson.ChangeTemplates, Delete = ServerPerson.Delete, AddAdvances = ServerPerson.AddAdvances, SeeErrors = ServerPerson.SeeErrors, AllTasks = ServerPerson.AllTasks;
         /// <summary>Of these the phone has nothing.</summary>
         private static readonly string[] OnlyOnPc = [ChangePay, ChangeInvoices, ChangeTemplates, Delete];
         private static readonly (string Name, string[] Rights)[] Groups =
         [
-            ("people", [People, Documents, AddPeople, EditPeople, ReplaceDocuments, Archive]), ("finance", [Pay, Rates, Costs, AddAdvances, ChangePay]), ("candidates", [Candidates, AddCandidates]), ("vacancies", [Vacancies, AddVacancies]), ("other", [UseAi, Send, ChangeInvoices, ChangeTemplates, Delete]),
+            ("people", [People, Documents, AddPeople, EditPeople, ReplaceDocuments, Archive]), ("finance", [Pay, Rates, Costs, AddAdvances, ChangePay]), ("candidates", [Candidates, AddCandidates]), ("vacancies", [Vacancies, AddVacancies]), ("other", [UseAi, Send, AllTasks, SeeErrors, ChangeInvoices, ChangeTemplates, Delete]),
         ];
         public static readonly string[] AllRights = [.. Groups.SelectMany(group => group.Rights)];
         private const string OwnRole = "own", UsualRole = "recruiter"; // a new person sees no salaries until the owner says so
         private static readonly (string Name, string[] Rights)[] KnownRoles =
         [
-            // To delete for good and to add advances from a phone are always ticks of their own.
-            ("all", [.. AllRights.Where(right => right is not (Delete or AddAdvances))]), (UsualRole, [People, Candidates, AddCandidates, Vacancies, AddVacancies, UseAi, Send]), ("accountant", [People, Pay, Rates, Costs, ChangePay]), ("viewer", [People, Documents, Candidates, Vacancies]),
+            // To delete for good, to add advances from a phone and to see the errors of the programs are always ticks of their own.
+            ("all", [.. AllRights.Where(right => right is not (Delete or AddAdvances or SeeErrors or AllTasks))]), (UsualRole, [People, Candidates, AddCandidates, Vacancies, AddVacancies, UseAi, Send]), ("accountant", [People, Pay, Rates, Costs, ChangePay]), ("viewer", [People, Documents, Candidates, Vacancies]),
         ];
 
         /// <param name="onPc">Without a PC the rights that only a PC has do not make another role.</param>
@@ -93,7 +93,7 @@ namespace Win11DesktopApp.ViewModels
             _onPhone = person?.OnPhone ?? true;
             _onPc = person?.OnPc ?? false;
             Rights = [.. Groups.Select(group => new PhoneTick(group.Name, Res("PhonesGroup_" + group.Name), Changed, firstIsNeeded: group.Name != "other",
-                children: [.. group.Rights.Where(right => (HasDevices || !OnlyOnPc.Contains(right)) && (list.Advances || right != AddAdvances)).Select(right => new PhoneTick(right, Res("PhonesRight_" + right), Changed, person?.Rights.Contains(right) == true,
+                children: [.. group.Rights.Where(right => (HasDevices || !OnlyOnPc.Contains(right)) && (list.Advances || right != AddAdvances) && (list.Errors || right != SeeErrors) && (list.Tasks || right != AllTasks)).Select(right => new PhoneTick(right, Res("PhonesRight_" + right), Changed, person?.Rights.Contains(right) == true,
                     needs: right == ReplaceDocuments ? Documents : right == ChangePay ? Rates : null))]))];
             Roles = [.. KnownRoles.Append((OwnRole, null!)).Select(role => new PhoneRole(role.Item1, role.Item2, Res("PhonesRole_" + role.Item1), Choose))];
             if (person == null)

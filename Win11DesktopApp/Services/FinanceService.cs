@@ -209,8 +209,8 @@ namespace Win11DesktopApp.Services
         public void RemoveFirmExpense(string expenseId, int year, int month)
             => MonthPaymentsService.RemoveFirmExpense(expenseId, year, month);
 
-        public Task RemoveFirmExpenseAsync(string expenseId, int year, int month, CancellationToken cancellationToken = default)
-            => MonthPaymentsService.RemoveFirmExpenseAsync(expenseId, year, month, cancellationToken);
+        public Task RemoveFirmExpenseAsync(string expenseId, int year, int month, (string Name, decimal Amount)? seen = null, CancellationToken cancellationToken = default)
+            => MonthPaymentsService.RemoveFirmExpenseAsync(expenseId, year, month, seen, cancellationToken);
 
         public void SaveFirmExpenses(List<FirmExpense> expenses, int year, int month, string? firmNameFilter = null)
             => MonthPaymentsService.SaveFirmExpenses(expenses, year, month, firmNameFilter);

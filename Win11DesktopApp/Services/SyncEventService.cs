@@ -177,6 +177,25 @@ public sealed class SyncEventService
         });
     }
 
+    /// <summary>
+    /// Only for the server. Without a notification and without a pause between two of them: the last change must reach the others too.
+    /// Programs before 0.2.31 do not know it and leave it alone.
+    /// </summary>
+    public void PublishExpensesChanged(int year, int month, string firmName)
+    {
+        Publish(new SyncEventRecord
+        {
+            Type = "ExpensesChanged",
+            FirmName = firmName ?? string.Empty,
+            Year = year,
+            Month = month,
+            ActorName = GetCurrentActorName(),
+            MachineName = Environment.MachineName,
+            SourceMachineId = LicenseService.GetMachineId(),
+            CreatedAtUtc = DateTime.UtcNow
+        });
+    }
+
     private bool ShouldPublishSalaryChanged(int year, int month, string firmName)
     {
         var key = BuildSalarySyncKey(year, month, firmName);

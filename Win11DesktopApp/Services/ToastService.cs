@@ -14,6 +14,9 @@ namespace Win11DesktopApp.Services
         public ToastSeverity Severity { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.Now;
         public int DurationMs { get; set; } = 4000;
+        /// <summary>The profile icon of the person it is about; empty: the sign of the severity.</summary>
+        public string Person { get; set; } = "";
+        public bool HasPerson => Person.Length > 0;
 
         private bool _isVisible = true;
         public bool IsVisible
@@ -38,11 +41,11 @@ namespace Win11DesktopApp.Services
 
         public ObservableCollection<ToastItem> Toasts { get; } = new();
 
-        public void Show(string message, ToastSeverity severity = ToastSeverity.Info, int durationMs = 4000)
+        public void Show(string message, ToastSeverity severity = ToastSeverity.Info, int durationMs = 4000, string person = "")
         {
             Application.Current?.Dispatcher?.BeginInvoke(() =>
             {
-                var toast = new ToastItem { Message = message, Severity = severity, DurationMs = durationMs };
+                var toast = new ToastItem { Message = message, Severity = severity, DurationMs = durationMs, Person = person };
                 Toasts.Add(toast);
 
                 var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(durationMs) };

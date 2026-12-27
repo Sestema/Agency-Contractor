@@ -4,13 +4,16 @@ using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using System.Windows.Input;
+using Win11DesktopApp.Controls;
+using Win11DesktopApp.ViewModels;
 
 namespace Win11DesktopApp.Services
 {
-    public sealed record ServerNewsMessage(string Title, string Text, ToastSeverity Severity);
+    public sealed record ServerNewsMessage(string Title, string Text, ToastSeverity Severity, string Icon = "");
 
     /// <summary>Someone who works with the server now: a person with a phone, or another PC.</summary>
-    public sealed record OnlinePerson(string Title, string Place, bool IsPhone)
+    public sealed record OnlinePerson(string Title, string Place, bool IsPhone, string Icon = "")
     {
         /// <summary>One line for a person with an own login, also when the phone and the PC are both there.</summary>
         internal static IEnumerable<OnlinePerson> FromAll(IEnumerable<ServerNewsPerson> all) => all
@@ -20,10 +23,10 @@ namespace Win11DesktopApp.Services
 
         internal static OnlinePerson From(ServerNewsPerson someone) => someone switch
         {
-            { IsPhone: true } => new(ServerNewsReader.NameOf(someone.Name), ServerNewsReader.Res("OnlinePhone"), true),
+            { IsPhone: true } => new(ServerNewsReader.NameOf(someone.Name), ServerNewsReader.Res("OnlinePhone"), true, someone.Icon),
             // The PCs of the owner share one login: there the name is there only when a person is chosen in the program.
-            { Name.Length: > 0 } => new(someone.Name, string.Format(ServerNewsReader.Res("OnlinePcFmt"), someone.Pc), false),
-            _ => new(someone.Pc, ServerNewsReader.Res("OnlinePc"), false),
+            { Name.Length: > 0 } => new(someone.Name, string.Format(ServerNewsReader.Res("OnlinePcFmt"), someone.Pc), false, someone.Icon),
+            _ => new(someone.Pc, ServerNewsReader.Res("OnlinePc"), false, someone.Icon),
         };
     }
 
@@ -31,11 +34,33 @@ namespace Win11DesktopApp.Services
     /// With the server: tells who came online (a PC or a phone) and what was changed from a phone.
     /// Does nothing while the program works with a folder.
     /// </summary>
-    public sealed class ServerNewsService(AppNotificationService notifications, CurrentProfileService profiles) : INotifyPropertyChanged, IDisposable
+    public sealed class ServerNewsService : INotifyPropertyChanged, IDisposable
     {
+        private readonly AppNotificationService notifications;
+        private readonly CurrentProfileService profiles;
+        private readonly ServerTasksService? tasks;
+
+        public ServerNewsService(AppNotificationService notifications, CurrentProfileService profiles, ServerTasksService? tasks = null)
+        {
+            this.tasks = tasks;
+            if (tasks != null)
+                tasks.Said += (task, line) => notifications.Info(string.Format(ServerNewsReader.Res("TkTalkNewsFmt"), Short(task.Text, 60)), $"{line.Name}: {Short(line.Text, 160)}");
+            this.notifications = notifications;
+            this.profiles = profiles;
+            ChooseIconCommand = new AsyncRelayCommand(icon => ChooseIconAsync(icon as string ?? string.Empty));
+        }
+
+        private static string Short(string text, int most)
+        {
+            text = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+            return text.Length <= most ? text : string.Concat(text.AsSpan(0, most).TrimEnd(), "…");
+        }
+
         private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15), OnlineIsOld = TimeSpan.FromMinutes(1);
         // After a night without internet there can be many: the rest is only under the bell.
         private const int MostToasts = 3;
+        // More icons do not fit into the button.
+        private const int MostIcons = 3;
         private CancellationTokenSource? _stop;
         private DateTime _onlineAt;
 
@@ -47,6 +72,53 @@ namespace Win11DesktopApp.Services
         public bool HasOnline => Online.Count > 0;
 
         public string OnlineCount => string.Format(ServerNewsReader.Res("OnlineCountFmt"), Online.Count);
+
+        /// <summary>The ones whose icons are in the button.</summary>
+        public IReadOnlyList<OnlinePerson> FirstOnline => [.. Online.Take(MostIcons)];
+
+        public bool HasMoreOnline => Online.Count > MostIcons;
+
+        public string MoreOnline => $"+{Online.Count - MostIcons}";
+
+        // ---- The own icon ----
+
+        /// <summary>What this person has chosen; empty: nothing. Null: with a folder, or the server is older.</summary>
+        public string? MyIcon { get; private set; }
+
+        public bool HasIcons => MyIcon != null;
+
+        public bool HasMyIcon => ProfileIcons.IsKnown(MyIcon);
+
+        public string MyName { get; private set; } = string.Empty;
+
+        public string IconProblem { get; private set; } = string.Empty;
+
+        public ICommand ChooseIconCommand { get; }
+
+        internal void SetIcon(string? icon, string name, string problem = "")
+        {
+            if (icon == MyIcon && name == MyName && problem == IconProblem)
+                return;
+            (MyIcon, MyName, IconProblem) = (icon, name, problem);
+            foreach (var changed in new[] { nameof(MyIcon), nameof(HasIcons), nameof(HasMyIcon), nameof(MyName), nameof(IconProblem) })
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(changed));
+        }
+
+        private async Task ChooseIconAsync(string icon)
+        {
+            if (ServerWorkspace.Current is not { } current || icon == MyIcon)
+                return;
+            var before = MyIcon;
+            SetIcon(icon, MyName); // at once: the server is asked meanwhile
+            try
+            {
+                await current.Client.SaveIconAsync(icon);
+            }
+            catch (AgencyServerException ex)
+            {
+                SetIcon(before, MyName, ServerNewsReader.Res(ex.MessageKey));
+            }
+        }
 
         internal void SetOnline(IEnumerable<ServerNewsPerson> people)
         {
@@ -81,19 +153,26 @@ namespace Win11DesktopApp.Services
                         {
                             (session, reader) = (current, new ServerNewsReader());
                             SetOnline([]);
+                            SetIcon(null, string.Empty);
                         }
                         try
                         {
                             var who = profiles.CurrentProfile is { } profile ? $"{profile.FirstName} {profile.LastName}".Trim() : string.Empty;
+                            var icon = MyIcon;
                             if (await current.Client.GetNewsAsync(reader.Last, who, cancel).ConfigureAwait(false) is not { } news)
                                 return; // an older server
                             SetOnline(news.Online);
+                            // One that was chosen while the answer was on its way is the newer one.
+                            if (icon == MyIcon)
+                                SetIcon(news.Icon, current.Person?.Name ?? who, IconProblem);
                             if (current.Person is { } person && news.Access is { Length: > 0 } access && access != person.Access)
                             {
                                 await current.RenewPersonAsync(cancel).ConfigureAwait(false);
                                 notifications.Info(ServerNewsReader.Res("ServerAccessChangedTitle"), ServerNewsReader.Res("ServerAccessChanged"), true);
                             }
                             Show(reader.Read(news, current.FolderName, DateTime.UtcNow));
+                            if (tasks != null && current.HasTasks)
+                                await tasks.NoticeAsync(news.Tasks, cancel).ConfigureAwait(false);
                         }
                         catch (AgencyServerException ex) when (ex.MessageKey == "ServerErrorNoRight")
                         {
@@ -122,9 +201,9 @@ namespace Win11DesktopApp.Services
         {
             for (var i = 0; i < messages.Count; i++)
             {
-                var (title, text, severity) = messages[i];
+                var (title, text, severity, icon) = messages[i];
                 if (severity == ToastSeverity.Success)
-                    notifications.Success(title, text, i < MostToasts);
+                    notifications.Success(title, text, i < MostToasts, ProfileIcons.IsKnown(icon) ? icon : string.Empty);
                 else
                     notifications.Info(title, text, i < MostToasts);
             }
@@ -159,7 +238,7 @@ namespace Win11DesktopApp.Services
             foreach (var someone in news.Online)
             {
                 if (isWatching && (!_seen.TryGetValue(someone.Key, out var seen) || now - seen > Away))
-                    messages.Add(new ServerNewsMessage(Res("NewsOnlineTitle"), OnlineText(someone), ToastSeverity.Success));
+                    messages.Add(new ServerNewsMessage(Res("NewsOnlineTitle"), OnlineText(someone), ToastSeverity.Success, someone.Icon));
                 _seen[someone.Key] = now;
             }
             if (Last != null)

@@ -112,8 +112,25 @@ namespace Win11DesktopApp.Services
 
         private void PersistFirmExpenseAdd(FirmExpense expense)
         {
-            _monthPaymentsStorage!.UpsertFirmExpense(expense.Year, expense.Month, CloneFirmExpense(expense));
-            InvalidatePaymentsCache(expense.Year, expense.Month);
+            SaveExpense(expense);
+        }
+
+        private void SaveExpense(FirmExpense expense)
+        {
+            var sent = CloneFirmExpense(expense);
+            try
+            {
+                _monthPaymentsStorage!.UpsertFirmExpense(sent.Year, sent.Month, sent);
+            }
+            catch (ExpenseChangedElsewhereException ex)
+            {
+                _setSalaryConflictMessage(ex.Message);
+                return;
+            }
+
+            if (ServerWorkspace.IsActive)
+                expense.Stored = (sent.Name, sent.Amount);
+            InvalidatePaymentsCache(sent.Year, sent.Month);
             _clearSalarySaveState();
         }
 
@@ -148,9 +165,7 @@ namespace Win11DesktopApp.Services
 
         private void PersistFirmExpenseUpdate(FirmExpense updated)
         {
-            _monthPaymentsStorage!.UpsertFirmExpense(updated.Year, updated.Month, CloneFirmExpense(updated));
-            InvalidatePaymentsCache(updated.Year, updated.Month);
-            _clearSalarySaveState();
+            SaveExpense(updated);
         }
 
         public void RemoveFirmExpense(string expenseId)
@@ -184,7 +199,7 @@ namespace Win11DesktopApp.Services
             PersistFirmExpenseRemove(expenseId, year, month);
         }
 
-        public async Task RemoveFirmExpenseAsync(string expenseId, int year, int month, CancellationToken cancellationToken = default)
+        public async Task RemoveFirmExpenseAsync(string expenseId, int year, int month, (string Name, decimal Amount)? seen = null, CancellationToken cancellationToken = default)
         {
             EnsureSalaryDbConfigured();
             var monthExpenses = LoadFirmExpensesForMonth(year, month);
@@ -198,16 +213,33 @@ namespace Win11DesktopApp.Services
                 return;
             }
 
-            PersistFirmExpenseRemove(expenseId, year, month);
+            PersistFirmExpenseRemove(expenseId, year, month, seen);
         }
 
-        private void PersistFirmExpenseRemove(string expenseId, int year, int month)
+        private void PersistFirmExpenseRemove(string expenseId, int year, int month, (string Name, decimal Amount)? seen = null)
         {
-            if (_monthPaymentsStorage!.DeleteFirmExpense(year, month, expenseId))
+            try
             {
-                InvalidatePaymentsCache(year, month);
-                _clearSalarySaveState();
+                // One that somebody else has already deleted is deleted: that is what was asked for.
+                if (_monthPaymentsStorage!.DeleteFirmExpense(year, month, expenseId, seen) || seen != null)
+                {
+                    InvalidatePaymentsCache(year, month);
+                    _clearSalarySaveState();
+                }
             }
+            catch (ExpenseChangedElsewhereException ex)
+            {
+                _setSalaryConflictMessage(ex.Message);
+            }
+        }
+
+        /// <summary>All expenses of a month. Unlike the other ways to read them, it fails when they cannot be read, so nobody takes it for "no expenses".</summary>
+        public List<FirmExpense> ReadFirmExpenses(int year, int month)
+        {
+            EnsureSalaryDbConfigured();
+            return _monthPaymentsStorage!.MonthDbExists(year, month)
+                ? CloneFirmExpenses(_monthPaymentsStorage.LoadFirmExpensesOnly(year, month))
+                : new List<FirmExpense>();
         }
 
         public void SaveFirmExpenses(List<FirmExpense> expenses, int year, int month, string? firmNameFilter = null)
@@ -669,7 +701,8 @@ namespace Win11DesktopApp.Services
                 Year = expense.Year,
                 Month = expense.Month,
                 Name = expense.Name,
-                Amount = expense.Amount
+                Amount = expense.Amount,
+                Stored = expense.Stored
             };
         }
 

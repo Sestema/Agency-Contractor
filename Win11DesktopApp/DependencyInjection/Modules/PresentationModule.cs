@@ -37,6 +37,7 @@ namespace Win11DesktopApp.DependencyInjection
             services.AddTransient<CandidatesViewModel>();
             services.AddTransient<VacanciesViewModel>();
             services.AddTransient<NewsViewModel>();
+            services.AddTransient<TasksViewModel>();
             return services;
         }
     }

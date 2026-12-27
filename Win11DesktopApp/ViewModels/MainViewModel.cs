@@ -10,6 +10,7 @@ using Win11DesktopApp.Invoices.Services;
 using System.Collections.ObjectModel;
 using Win11DesktopApp.Invoices.ViewModels;
 using Win11DesktopApp.EmployeeModels;
+using Win11DesktopApp.Helpers;
 using Win11DesktopApp.Models;
 using Win11DesktopApp.Services;
 using System.Linq;
@@ -674,8 +675,10 @@ namespace Win11DesktopApp.ViewModels
             WeatherService weatherService,
             WorkspaceSwitchService workspaceSwitchService,
             VacancyService vacancyService,
-            ServerNewsService serverNews)
+            ServerNewsService serverNews,
+            ServerTasksService tasks)
         {
+            _tasks = tasks ?? throw new ArgumentNullException(nameof(tasks));
             ServerNews = serverNews ?? throw new ArgumentNullException(nameof(serverNews));
             _vacancyService = vacancyService ?? throw new ArgumentNullException(nameof(vacancyService));
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -730,6 +733,7 @@ namespace Win11DesktopApp.ViewModels
             _companyService.VisibilityChanged += OnVisibilityChanged;
 
             BuildMenuCards();
+            _tasks.Changed += OnTasksChanged;
 
             _clockTimer = new DispatcherTimer
             {
@@ -995,6 +999,7 @@ namespace Win11DesktopApp.ViewModels
 
         public void Cleanup()
         {
+            _tasks.Changed -= OnTasksChanged;
             _companyService.SelectedCompanyChanged -= OnSelectedCompanyChanged;
             _companyService.VisibilityChanged -= OnVisibilityChanged;
             _workspaceSwitchService.WorkspacesChanged -= OnWorkspacesChanged;
@@ -1011,6 +1016,16 @@ namespace Win11DesktopApp.ViewModels
             _overviewStatsCts?.Dispose();
             _clockTimer.Stop();
         }
+
+        // ---- The tasks: only with the server ----
+
+        private readonly ServerTasksService _tasks;
+
+        private void OnTasksChanged() => _ = App.Current?.Dispatcher?.BeginInvoke((Action)(() =>
+        {
+            if (MenuCards.FirstOrDefault(card => card.Id == HomeCardOrder.Tasks) is { } card)
+                card.BadgeCount = _tasks.CountOpen;
+        }));
 
         private void BuildMenuCards()
         {
@@ -1045,6 +1060,10 @@ namespace Win11DesktopApp.ViewModels
                 new() { Id = "aichat", TitleKey = "BtnAIAssistant",
                     Command = new RelayCommand(_ => _navigationService.NavigateTo(_mainModuleViewModelFactory.CreateAiChat())) },
             };
+
+            if (ServerTasksService.IsThere)
+                allCards.Add(new() { Id = HomeCardOrder.Tasks, TitleKey = "BtnTasks",
+                    Command = new RelayCommand(_ => _navigationService.NavigateTo<TasksViewModel>()), BadgeCount = _tasks.CountOpen });
 
             var savedOrder = _appSettingsService.Settings.MenuCardOrder;
             if (savedOrder != null && savedOrder.Count > 0)
@@ -1081,7 +1100,7 @@ namespace Win11DesktopApp.ViewModels
         {
             try
             {
-                _appSettingsService.Settings.MenuCardOrder = MenuCards.Select(c => c.Id).ToList();
+                _appSettingsService.Settings.MenuCardOrder = HomeCardOrder.Keep(_appSettingsService.Settings.MenuCardOrder, MenuCards.Select(c => c.Id).ToList());
                 await _appSettingsService.SaveSettingsImmediate();
             }
             catch (Exception ex)

@@ -217,13 +217,13 @@ namespace Win11DesktopApp.Tests
         public async Task WrongPassword_DoesNotOpenAnything()
         {
             var settings = Settings(out var directory);
-            settings.Settings.ServerAddress = _server.Address.ToString();
-            var viewModel = new ServerSignInViewModel(settings) { Login = "owner", Password = "wrong" };
+            var viewModel = new ServerAccountsViewModel(settings) { Address = _server.Address.ToString(), Login = "owner", Password = "wrong" };
             viewModel.ContinueCommand.Execute(null);
             for (var i = 0; i < 200 && viewModel.Error.Length == 0; i++)
                 await Task.Delay(20);
             Assert.Equal("ServerErrorWrongPassword", viewModel.Error);
             Assert.Null(viewModel.Session);
+            Assert.Empty(settings.Settings.ServerAccounts);
             System.IO.Directory.Delete(directory, true);
         }
 
@@ -463,7 +463,7 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(folder, ServerWorkspace.FromStored(folder));
         }
 
-        private static async Task ContinueAsync(ServerSignInViewModel viewModel)
+        private static async Task ContinueAsync(ServerAccountsViewModel viewModel)
         {
             var finished = false;
             viewModel.Finished += () => finished = true;
@@ -996,8 +996,11 @@ namespace Win11DesktopApp.Tests
             var settings = Settings(out var directory);
             async Task<Uri?> SignIn(string home, string outside, ServerWay way)
             {
-                (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress, settings.Settings.ServerWay) = (home, outside, way);
-                var viewModel = new ServerSignInViewModel(settings) { Login = "owner", Password = "x" };
+                (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress, settings.Settings.ServerWay, settings.Settings.ServerLogin) = (home, outside, way, "owner");
+                settings.Settings.EncryptedServerPassword = string.Empty;
+                var viewModel = new ServerAccountsViewModel(settings);
+                viewModel.OpenCommand.Execute(viewModel.Accounts[0]);
+                viewModel.Password = "x";
                 await ContinueAsync(viewModel);
                 using var session = viewModel.Session;
                 return session?.Client.Address;
@@ -1021,8 +1024,10 @@ namespace Win11DesktopApp.Tests
         {
             using var other = new FakeServer();
             var settings = Settings(out var directory);
-            (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress) = (_server.Address.ToString(), other.Address.ToString());
-            var viewModel = new ServerSignInViewModel(settings) { Login = "owner", Password = "wrong" };
+            (settings.Settings.ServerAddress, settings.Settings.ServerOutsideAddress, settings.Settings.ServerLogin) = (_server.Address.ToString(), other.Address.ToString(), "owner");
+            var viewModel = new ServerAccountsViewModel(settings);
+            viewModel.OpenCommand.Execute(viewModel.Accounts[0]);
+            viewModel.Password = "wrong";
             await ContinueAsync(viewModel);
             Assert.Equal(("ServerErrorWrongPassword", 0), (viewModel.Error, other.Logins));
             System.IO.Directory.Delete(directory, true);
@@ -1069,37 +1074,122 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
-        public async Task RememberedPassword_LeavesOnlyTheButton()
+        public async Task TheSignInFromBefore_IsTheFirstAccount_AndIsStillChosen()
         {
             var settings = Settings(out var directory);
-            settings.Settings.ServerAddress = _server.Address.ToString();
+            (settings.Settings.ServerAddress, settings.Settings.ServerLogin, settings.Settings.ServerFolderId) = (_server.Address.ToString(), "owner", "f1");
 
-            var first = new ServerSignInViewModel(settings) { Login = "owner", Password = "secret-1" };
+            var first = new ServerAccountsViewModel(settings);
+            Assert.True(first.IsList);
+            first.OpenCommand.Execute(first.Accounts[0]);
+            Assert.True(first is { IsSignIn: true, IsNew: false, CanGoBack: true }); // the password is missing
+            first.RemembersPassword = false;
+            first.Password = "secret-1";
             await ContinueAsync(first);
             first.Session!.Dispose();
-            Assert.Equal(string.Empty, settings.Settings.EncryptedServerPassword); // nobody asked for it
+            Assert.Equal((string.Empty, "f1"), (settings.Settings.EncryptedServerPassword, Assert.Single(settings.Settings.ServerAccounts).FolderId));
 
-            var second = new ServerSignInViewModel(settings) { Password = "secret-1", RememberPassword = true };
+            var second = new ServerAccountsViewModel(settings);
+            second.OpenCommand.Execute(second.Accounts[0]);
+            second.Password = "secret-1";
             await ContinueAsync(second);
             second.Session!.Dispose();
             Assert.NotEmpty(settings.Settings.EncryptedServerPassword);
             Assert.DoesNotContain("secret-1", settings.Settings.EncryptedServerPassword);
 
-            var third = new ServerSignInViewModel(settings);
-            Assert.True(third.RememberPassword);
-            Assert.True(third.ContinueCommand.CanExecute(null));
-            await ContinueAsync(third);
+            var usual = new ServerAccountsViewModel(settings);
+            await usual.StartAsync();
+            Assert.True(usual is { Session: null, IsList: true }); // also a single one: another can be added here
+
+            var third = new ServerAccountsViewModel(settings, isRestart: true);
+            await third.StartAsync();
             Assert.NotNull(third.Session);
             third.Session.Dispose();
 
-            new ServerSignInViewModel(settings).RememberPassword = false;
-            Assert.Equal(string.Empty, settings.Settings.EncryptedServerPassword);
+            var asked = new ServerAccountsViewModel(settings, showsList: true, isRestart: true);
+            await asked.StartAsync();
+            Assert.True(asked is { Session: null, IsList: true });
 
             // A wrong one is not kept, or the program would send it at every start.
             settings.Settings.EncryptedServerPassword = LocalSecretProtection.Protect("wrong");
-            var fourth = new ServerSignInViewModel(settings);
-            await ContinueAsync(fourth);
-            Assert.Equal((string.Empty, string.Empty), (fourth.Password, settings.Settings.EncryptedServerPassword));
+            var fourth = new ServerAccountsViewModel(settings, isRestart: true);
+            await fourth.StartAsync();
+            Assert.Equal((string.Empty, string.Empty, "ServerErrorWrongPassword", true), (fourth.Password, settings.Settings.EncryptedServerPassword, fourth.Error, fourth.IsSignIn));
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public async Task Accounts_AreKeptApart_AndForgottenOneByOne()
+        {
+            using var other = new FakeServer();
+            var settings = Settings(out var directory);
+            var all = settings.Settings;
+            async Task Add(string title, FakeServer server, string login)
+            {
+                var adding = new ServerAccountsViewModel(settings, showsList: true);
+                adding.AddCommand.Execute(null);
+                (adding.Title, adding.Address, adding.Login, adding.Password) = (title, server.Address.ToString(), login, "secret-" + title);
+                await ContinueAsync(adding);
+                Assert.Equal(string.Empty, adding.Error);
+                adding.Session!.Dispose();
+            }
+            await Add("Work", _server, "owner");
+            (all.ServerFolderId, all.ServerFolderName, all.SelectedCompanyId) = ("f1", "Agency", "firm");
+            await Add("Test", other, "owner");
+            Assert.Equal(["Work", "Test"], all.ServerAccounts.Select(account => account.Title));
+            Assert.Equal(2, all.ServerAccounts.Select(account => account.Color).Distinct().Count());
+            Assert.Equal((other.Address.GetLeftPart(UriPartial.Authority), string.Empty), (all.ServerAddress, all.SelectedCompanyId));
+            Assert.Equal("f1", all.ServerAccounts[0].FolderId);
+            Assert.Equal("secret-Work", LocalSecretProtection.Unprotect(all.ServerAccounts[0].EncryptedPassword));
+
+            // The same login at the same server is the same account.
+            await Add("Test 2", other, "OWNER");
+            Assert.Equal(["Work", "Test 2"], all.ServerAccounts.Select(account => account.Title));
+
+            // Two to choose from: nothing opens by itself, only after a restart of the program.
+            var start = new ServerAccountsViewModel(settings);
+            await start.StartAsync();
+            Assert.True(start is { IsList: true, Session: null });
+            var restart = new ServerAccountsViewModel(settings, isRestart: true);
+            await restart.StartAsync();
+            Assert.Equal(other.Address, restart.Session!.Client.Address);
+            restart.Session.Dispose();
+
+            start.EditCommand.Execute(start.Accounts[1]);
+            start.Title = "Demo";
+            start.ChooseColorCommand.Execute(start.Colors[4]);
+            start.SaveCommand.Execute(null);
+            Assert.Equal(("Demo · " + start.Accounts[1].Account.Host, ServerAccounts.Colors[4]), (start.Accounts[1].Place, start.Accounts[1].Color));
+
+            start.EditCommand.Execute(start.Accounts[1]);
+            start.Forget();
+            Assert.Equal("Work", Assert.Single(all.ServerAccounts).Title);
+            Assert.Equal((string.Empty, string.Empty, true), (all.ServerAddress, all.EncryptedServerPassword, start.IsList));
+            start.EditCommand.Execute(start.Accounts[0]);
+            start.Forget();
+            Assert.True(start is { IsNew: true, CanGoBack: false });
+            Assert.True(new ServerAccountsViewModel(settings).IsNew);
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public void ConnectingFromTheSettings_DoesNotOverwriteAnotherAccount()
+        {
+            var settings = Settings(out var directory);
+            var all = settings.Settings;
+            (all.ServerAddress, all.ServerLogin, all.ServerFolderId) = ("http://192.168.1.10:8088", "owner", "f1");
+            var form = new DataSourceViewModel(settings, null!) { Address = "http://192.168.1.10:8089", Login = "owner", Password = "x" };
+            form.UseAccount();
+            Assert.Equal(["192.168.1.10", "192.168.1.10:8089"], ServerAccounts.All(all).Select(account => account.Host));
+            Assert.Equal(("f1", string.Empty, "x"), (all.ServerAccounts[0].FolderId, all.ServerFolderId, LocalSecretProtection.Unprotect(all.EncryptedServerPassword)));
+
+            form.Address = "http://192.168.1.10:8088";
+            form.UseAccount();
+            Assert.Equal((2, "f1"), (all.ServerAccounts.Count, all.ServerFolderId));
+
+            Assert.True(ServerAccounts.KeepFace(all, "Test Person", "fox"));
+            Assert.False(ServerAccounts.KeepFace(all, "Test Person", "fox"));
+            Assert.Equal("Test Person", all.ServerAccounts[0].Name);
             System.IO.Directory.Delete(directory, true);
         }
 

@@ -3,6 +3,8 @@
     <!-- Aurora: light theme on a soft painted background (AuroraBackgroundBrushes); clean white cards, pastel home tiles (MenuTilePalette). No acrylic, no glass rim. -->
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#EEF2FA"/>
     <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#F4F7FD"/>
+    <!-- The same, but never see-through: for a window over a page full of text. -->
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#F4F7FD"/>
     <SolidColorBrush x:Key="ForegroundBrush" Color="#1B2B4A"/>
     <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#46587A"/>
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="#62739A"/>

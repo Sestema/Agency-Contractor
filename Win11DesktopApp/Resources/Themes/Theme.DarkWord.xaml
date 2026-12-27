@@ -2,6 +2,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#1E1D1B"/>
     <SolidColorBrush x:Key="ContentBackgroundBrush" Color="#2A2825"/>
+    <!-- The same, but never see-through: for a window over a page full of text. -->
+    <SolidColorBrush x:Key="DialogBackgroundBrush" Color="#2A2825"/>
     <SolidColorBrush x:Key="ForegroundBrush" Color="#EDE9E1"/>
     <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#B8B2A6"/>
     <SolidColorBrush x:Key="MutedForegroundBrush" Color="#B8B2A6"/>

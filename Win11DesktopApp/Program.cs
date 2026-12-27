@@ -14,13 +14,19 @@ namespace Win11DesktopApp
     {
         private const string AppMutexName = @"Local\AgencyContractor.Win11DesktopApp";
         public const string RestartArgument = "--restart";
+        private const string AccountsArgument = "--accounts";
+
+        /// <summary>This run was started by the program itself, after a switch or a change of the settings.</summary>
+        internal static bool IsRestart { get; private set; }
+        internal static bool ShowsAccounts { get; private set; }
 
         [STAThread]
         public static void Main(string[] args)
         {
             VelopackApp.Build().Run();
 
-            var isRestart = HasRestartFlag(args);
+            var isRestart = IsRestart = HasFlag(args, RestartArgument);
+            ShowsAccounts = HasFlag(args, AccountsArgument);
             using var mutex = new Mutex(initiallyOwned: false, AppMutexName);
             if (!TryAcquireMutex(mutex, isRestart))
             {
@@ -50,17 +56,17 @@ namespace Win11DesktopApp
             }
         }
 
-        public static ProcessStartInfo CreateRestartStartInfo(string exePath)
+        public static ProcessStartInfo CreateRestartStartInfo(string exePath, bool showsAccounts = false)
         {
             return new ProcessStartInfo(exePath)
             {
                 UseShellExecute = true,
-                Arguments = RestartArgument
+                Arguments = showsAccounts ? $"{RestartArgument} {AccountsArgument}" : RestartArgument
             };
         }
 
-        private static bool HasRestartFlag(string[] args) =>
-            args.Any(argument => string.Equals(argument, RestartArgument, StringComparison.OrdinalIgnoreCase));
+        private static bool HasFlag(string[] args, string flag) =>
+            args.Any(argument => string.Equals(argument, flag, StringComparison.OrdinalIgnoreCase));
 
         private static bool TryAcquireMutex(Mutex mutex, bool isRestart)
         {

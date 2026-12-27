@@ -31,6 +31,7 @@ namespace Win11DesktopApp.Helpers
             ["invoices"] = new(88, 138, 185),
             ["recentlydeleted"] = new(354, 334, 334, IsAlert: true),
             ["news"] = new(282, 322, 205),
+            ["tasks"] = new(46, 34, 20, KeepsHue: true),
 
             // Weather keeps its natural colours in every theme: the sun must not turn teal.
             ["IconWeatherSun"] = new(50, 26, 18, KeepsHue: true),

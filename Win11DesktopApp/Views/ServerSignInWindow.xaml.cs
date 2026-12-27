@@ -6,7 +6,7 @@ using Win11DesktopApp.ViewModels;
 
 namespace Win11DesktopApp.Views
 {
-    /// <summary>DialogResult is true when the program can go on: with the server or with the folder.</summary>
+    /// <summary>DialogResult is true when the program can go on.</summary>
     public partial class ServerSignInWindow : Window
     {
         private readonly ServerSignInViewModel _viewModel;

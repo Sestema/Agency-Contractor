@@ -47,6 +47,12 @@ namespace Win11DesktopApp.Models
             set { _amount = value; PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Amount))); }
         }
 
+        /// <summary>
+        /// What the server had when this expense was read or saved here. A save is refused when somebody has changed it since.
+        /// Null for a new expense and for a folder.
+        /// </summary>
+        internal (string Name, decimal Amount)? Stored { get; set; }
+
         private bool _canEdit = true;
         [JsonIgnore]
         public bool CanEdit
@@ -460,6 +466,16 @@ namespace Win11DesktopApp.Models
         {
             get => _canEditSalary;
             set { _canEditSalary = value; OnPropertyChanged(nameof(CanEditSalary)); }
+        }
+
+        /// <summary>Call after the whole row was replaced with fresh data: some of its values do not tell the table about it themselves.</summary>
+        internal void NotifyReplaced()
+        {
+            OnPropertyChanged("Item[]");
+            OnPropertyChanged(nameof(GrossSalary));
+            OnPropertyChanged(nameof(CanEditGrossSalary));
+            OnPropertyChanged(nameof(DisplayName));
+            OnPropertyChanged(nameof(ColorTag));
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

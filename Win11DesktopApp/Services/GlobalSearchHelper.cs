@@ -15,7 +15,7 @@ namespace Win11DesktopApp.Services
         {
             typeof(MainViewModel), typeof(DashboardViewModel), typeof(ProblemsViewModel), typeof(ReportViewModel),
             typeof(ActivityLogViewModel), typeof(NewsViewModel), typeof(ArchiveViewModel), typeof(CandidatesViewModel),
-            typeof(VacanciesViewModel), typeof(TemplatesViewModel), typeof(RecentlyDeletedViewModel)
+            typeof(VacanciesViewModel), typeof(TemplatesViewModel), typeof(RecentlyDeletedViewModel), typeof(TasksViewModel)
         };
 
         // «Is…Open» flags of menus and side panels; the others are windows with possibly unsaved data.

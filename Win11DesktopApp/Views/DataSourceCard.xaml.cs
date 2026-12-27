@@ -12,7 +12,7 @@ namespace Win11DesktopApp.Views
             IsVisibleChanged += async (_, _) =>
             {
                 if (IsVisible && DataContext is DataSourceViewModel viewModel)
-                    await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync());
+                    await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync(), viewModel.Errors.RefreshAsync());
             };
         }
 
