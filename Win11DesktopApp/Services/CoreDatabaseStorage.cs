@@ -52,14 +52,7 @@ namespace Win11DesktopApp.Services
             _settingsService = settingsService ?? throw new ArgumentNullException(nameof(settingsService));
         }
 
-        public string DatabasePath
-        {
-            get
-            {
-                var settings = _settingsService.Settings;
-                return $"postgresql://{settings.PostgresHost}:{settings.PostgresPort}/{settings.PostgresDatabase}/core.app_database";
-            }
-        }
+        public string DatabasePath => "postgresql://server/core.app_database";
 
         public bool Exists
         {

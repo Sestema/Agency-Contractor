@@ -4,8 +4,7 @@
 
 **Systém pro správu zaměstnanců, dokumentů, mezd a evidence pro personální agentury**
 
-**Poslední stabilní verze:** `0.2.31`  
-**PostgreSQL multi-PC:** dostupné ve stabilním kanálu  
+**Poslední stabilní verze:** `0.2.32`  
 **Stáhnout:** [GitHub Releases](https://github.com/Sestema/Agency-Contractor/releases/latest)
 
 Agency Contractor je profesionální desktopová WPF aplikace pro personální a pracovní agentury. Automatizuje celý pracovní cyklus: evidenci zaměstnanců, dokumenty, firmy, agentury, generování smluv, mzdy, reporty, faktury, AI asistenta, Telegram bota a práci více počítačů s jednou společnou databází.
@@ -117,31 +116,23 @@ Agency Contractor je profesionální desktopová WPF aplikace pro personální a
 - Dokumenty s končící platností
 - Analytika zaměstnanců a firem
 
-### PostgreSQL multi-PC
-- SQLite režim pro jeden počítač
-- PostgreSQL režim pro 3–5+ uživatelů
-- Migrace SQLite → PostgreSQL
-- Připojení dalších PC ke společné databázi
-- Kopírování údajů pro připojení druhého PC
-- Seznam připojených PC/uživatelů
-- Live sync přes PostgreSQL LISTEN/NOTIFY
+### Složka a server agentury
+- Režim složky: databáze SQLite ve sdílené kořenové složce
+- Více počítačů může pracovat se stejnou složkou
+- Server agentury: samostatný režim s vlastním přihlášením pro každou osobu
+- Seznam připojených PC
 - Automatické opětovné připojení po výpadku sítě, VPN nebo uspání PC
-- Práce přes lokální síť nebo Tailscale
-- PostgreSQL může běžet na hlavním PC nebo serveru
 
 ### Sdílená složka dokumentů
-- Databáze je uložena v PostgreSQL
 - Fotografie, skeny, šablony a složky zaměstnanců zůstávají ve sdílené kořenové složce
 - Složku zaměstnance lze otevřít jako běžnou složku Windows
-- Vhodné pro SMB/NAS/serverovou složku nebo sdílený disk
+- Vhodné pro OneDrive, SMB/NAS nebo sdílený disk
 
 ### Backup
 - Automatický denní backup do `Backup\YYYY-MM-DD`
 - Jeden backup denně pro všechna PC
-- V PostgreSQL režimu se nejdříve aktualizuje SQLite kopie z PostgreSQL, poté se vytvoří backup
 - Uchovává se posledních 7 dní
 - Lock chrání před současným backupem z více počítačů
-- SQLite backup umožňuje rychle se vrátit do starého režimu nebo přenést složku
 
 ### Protokol aktivit
 - Logování akcí v systému
@@ -161,7 +152,7 @@ Agency Contractor je profesionální desktopová WPF aplikace pro personální a
 - **Jazyk dokumentů:** nastavení nezávisle na jazyku rozhraní
 - **Viditelnost firem:** skrytí neaktivních firem
 - **Viditelnost tagů:** nastavení zobrazení tagů v katalogu
-- **Nastavení serverů:** PostgreSQL, Telegram, Web panel
+- **Nastavení serverů:** server agentury, Telegram, Web panel
 - **Nastavení AI:** klíč Gemini, model, AI funkce
 
 ---
@@ -171,7 +162,7 @@ Agency Contractor je profesionální desktopová WPF aplikace pro personální a
 - **Licenční systém** s vazbou na počítač (Machine ID)
 - **HMAC-SHA256 podpis** licenčního souboru
 - **DPAPI pro tajné údaje a hesla**
-- **PostgreSQL přístup přes uživatelské jméno a heslo**
+- **Server agentury:** vlastní přihlášení a heslo pro každou osobu
 - **Anti-rollback ochrana** (detekce změny systémového data)
 - **Potvrzení pro nebezpečné akce**
 - Dokumenty zůstávají ve vaší složce pod vaší kontrolou
@@ -196,7 +187,7 @@ Aplikace podporuje automatické aktualizace přes GitHub Releases a Velopack:
 - **Runtime:** .NET 10 Desktop Runtime (součástí Setup.exe)
 - **Místo na disku:** ~200 MB
 - **Operační paměť:** 4 GB (doporučeno 8 GB)
-- **Pro multi-PC:** PostgreSQL a sdílená kořenová složka dokumentů
+- **Pro více PC:** sdílená kořenová složka dokumentů nebo server agentury
 - **Pro vzdálenou práci:** lokální síť, VPN nebo Tailscale
 
 ---
@@ -219,9 +210,9 @@ Aplikace podporuje automatické aktualizace přes GitHub Releases a Velopack:
 
 - **WPF** (.NET 10) — rozhraní
 - **MVVM** — architektura
-- **SQLite** — lokální režim pro jeden počítač
-- **PostgreSQL** — multi-PC režim
-- **Npgsql** — práce s PostgreSQL
+- **SQLite** — režim složky
+- **PostgreSQL** — databáze serveru agentury
+- **Npgsql** — práce s PostgreSQL na serveru agentury
 - **OpenXML SDK** — práce s DOCX/XLSX
 - **PDFsharp** — generování PDF
 - **ClosedXML** — práce s Excelem

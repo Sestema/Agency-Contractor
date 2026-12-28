@@ -446,6 +446,8 @@ namespace Win11DesktopApp.ViewModels
             return top.Count == 0 ? string.Empty : $"{top.Firm} · {top.Count}";
         }
 
+        private static string VisaDateName(EmployeeSummary emp) => Res(emp.IsVisaExpiryOfPassportPage2 ? "StepPassportPage2Data" : "DetDocVisa");
+
         /// <summary>Uses the same documents and rules as <see cref="AreEmployeeDocumentsOk"/>.</summary>
         internal static DocumentStatusPerson BuildDocumentStatusPerson(EmployeeSummary emp, string firmName)
         {
@@ -453,8 +455,8 @@ namespace Win11DesktopApp.ViewModels
             {
                 (Res("DetDocPassport") ?? "Паспорт", emp.PassportExpiry)
             };
-            if (emp.EmployeeType != "eu_citizen")
-                docs.Add((Res("DetDocVisa") ?? "Віза", emp.VisaExpiry));
+            if (emp.WatchesVisaExpiry)
+                docs.Add((VisaDateName(emp) ?? "Віза", emp.VisaExpiry));
             docs.Add((Res("DetDocInsurance") ?? "Страховка", emp.InsuranceExpiry));
             if (emp.EmployeeType == "work_permit")
                 docs.Add((Res("DetDocWorkPermit") ?? "Дозвіл", emp.WorkPermitExpiry));
@@ -529,7 +531,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (IsProblem(emp.PassportExpiry) || IsProblem(emp.InsuranceExpiry))
                 return false;
-            if (emp.EmployeeType != "eu_citizen" && IsProblem(emp.VisaExpiry))
+            if (emp.WatchesVisaExpiry && IsProblem(emp.VisaExpiry))
                 return false;
             if (emp.EmployeeType == "work_permit" && IsProblem(emp.WorkPermitExpiry))
                 return false;
@@ -1262,9 +1264,9 @@ Use text section headers like [OVERVIEW], [PROBLEMS], [RECOMMENDATIONS], [RISKS]
 
                         CheckExpiry(emp.PassportExpiry, emp.FullName,
                             Res("DetDocPassport"), company.Name, emp.EmployeeFolder, emp.UniqueId, result.ExpiringDocs, ref companyProblems, ref expiredCount, ref criticalCount);
-                        if (emp.EmployeeType != "eu_citizen")
+                        if (emp.WatchesVisaExpiry)
                             CheckExpiry(emp.VisaExpiry, emp.FullName,
-                                Res("DetDocVisa"), company.Name, emp.EmployeeFolder, emp.UniqueId, result.ExpiringDocs, ref companyProblems, ref expiredCount, ref criticalCount);
+                                VisaDateName(emp), company.Name, emp.EmployeeFolder, emp.UniqueId, result.ExpiringDocs, ref companyProblems, ref expiredCount, ref criticalCount);
                         CheckExpiry(emp.InsuranceExpiry, emp.FullName,
                             Res("DetDocInsurance"), company.Name, emp.EmployeeFolder, emp.UniqueId, result.ExpiringDocs, ref companyProblems, ref expiredCount, ref criticalCount);
                         if (emp.EmployeeType == "work_permit")

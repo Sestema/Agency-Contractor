@@ -100,6 +100,8 @@ namespace Win11DesktopApp.Services
             {
                 if (ServerWorkspace.Current is { } server)
                     return server.FolderName;
+                if (_appSettingsService.HasNoData)
+                    return Res("ConnectNoData");
 
                 var current = _appSettingsService.Settings.RootFolderPath;
                 var item = GetWorkspaces().FirstOrDefault(w => w.IsActive);
@@ -108,12 +110,6 @@ namespace Win11DesktopApp.Services
                 return AppSettingsService.SafeWorkspaceDisplayName(current);
             }
         }
-
-        public bool IsPostgresStorageMode =>
-            string.Equals(
-                _appSettingsService.Settings.DatabaseStorageMode,
-                DatabaseStorageModes.Postgres,
-                StringComparison.OrdinalIgnoreCase);
 
         /// <summary>With the server only its folders, otherwise only the ones of this PC. The two are never mixed.</summary>
         public IReadOnlyList<WorkspaceItem> GetWorkspaces()
@@ -183,6 +179,9 @@ namespace Win11DesktopApp.Services
             folderPath = dialog.FolderName;
             return true;
         }
+
+        /// <summary>Asked for a folder without a database.</summary>
+        internal Func<DataFolderCheck, bool> ConfirmsNewDatabase { get; set; } = DataFolder.AskToCreate;
 
         public WorkspaceSwitchResult TryAddWorkspace(string folderPath, bool allowCreatePassport)
         {
@@ -284,18 +283,12 @@ namespace Win11DesktopApp.Services
 
         public string BuildConfirmMessage(string displayName)
         {
-            var message = string.Format(Res("WorkspaceConfirmMessageFmt"), displayName);
-            if (IsPostgresStorageMode)
-                message += Environment.NewLine + Environment.NewLine + Res("WorkspacePostgresHint");
-            return message;
+            return string.Format(Res("WorkspaceConfirmMessageFmt"), displayName);
         }
 
         public string BuildReplaceConfirmMessage(string displayName)
         {
-            var message = string.Format(Res("WorkspaceReplaceConfirmMessageFmt"), displayName);
-            if (IsPostgresStorageMode)
-                message += Environment.NewLine + Environment.NewLine + Res("WorkspacePostgresHint");
-            return message;
+            return string.Format(Res("WorkspaceReplaceConfirmMessageFmt"), displayName);
         }
 
         public async Task<WorkspaceSwitchResult> PrepareSwitchAsync(string folderPath, bool discardUnsavedSalary = false)
@@ -359,8 +352,9 @@ namespace Win11DesktopApp.Services
             settings.RememberedBusinessUserId = string.Empty;
         }
 
-        /// <param name="showsAccounts">The new run asks which account of the server to open.</param>
-        public bool TryRestartApplication(out string error, bool showsAccounts = false)
+        /// <param name="accountId">The saved account of the server the new run opens.</param>
+        /// <param name="withoutData">The new run opens neither a folder nor the server.</param>
+        public bool TryRestartApplication(out string error, string accountId = "", bool withoutData = false)
         {
             error = string.Empty;
             try
@@ -372,7 +366,7 @@ namespace Win11DesktopApp.Services
                     return false;
                 }
 
-                Process.Start(Program.CreateRestartStartInfo(exePath, showsAccounts));
+                Process.Start(Program.CreateRestartStartInfo(exePath, accountId, withoutData));
 
                 Application.Current?.Shutdown();
                 return true;
@@ -401,6 +395,8 @@ namespace Win11DesktopApp.Services
                 return WorkspacePrepareResult.Fail(Res("WorkspaceUnavailableMissingFolder"));
 
             var normalized = AppSettingsService.NormalizeWorkspacePath(folderPath);
+            if (!DataFolder.TryAccept(_appSettingsService, normalized, allowCreatePassport ? ConfirmsNewDatabase : null, out var check))
+                return WorkspacePrepareResult.Fail(check.Reason);
             var passportResult = _folderService.EnsureWorkspacePassport(normalized, allowCreatePassport);
             if (passportResult.HasConflict)
                 return WorkspacePrepareResult.Fail(Res("WorkspacePassportConflictError"));
@@ -424,8 +420,6 @@ namespace Win11DesktopApp.Services
             // A copy of a workspace, for instance for tests, has the same number and is a workspace of its own.
             var original = string.IsNullOrWhiteSpace(workspaceId) ? null : others.FirstOrDefault(entry =>
                 string.Equals(entry.WorkspaceId, workspaceId, StringComparison.OrdinalIgnoreCase));
-            if (original != null && IsPostgresStorageMode) // its data is not in the folder: both would write to the same database
-                return WorkspacePrepareResult.Fail(Res("WorkspaceCopyPostgres"));
 
             var displayName = AppSettingsService.SafeWorkspaceDisplayName(normalized);
 

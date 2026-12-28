@@ -58,7 +58,8 @@ namespace Win11DesktopApp.Services
             if (!IsAvailable)
                 throw new InvalidOperationException("Local SQLite path is not available.");
 
-            var connection = new SqliteConnection($"Data Source={DatabasePath};Cache=Shared;Pooling=False");
+            // Once it was opened it is never made anew: it would hide the real one when that comes back.
+            var connection = new SqliteConnection($"Data Source={DatabasePath};Cache=Shared;Pooling=False{(_isInitialized ? ";Mode=ReadWrite" : string.Empty)}");
             connection.Open();
 
             using (var command = connection.CreateCommand())

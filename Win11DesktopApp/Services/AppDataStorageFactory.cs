@@ -2,13 +2,6 @@ using System;
 
 namespace Win11DesktopApp.Services
 {
-    public static class DatabaseStorageModes
-    {
-        public const string Sqlite = "Sqlite";
-        public const string Postgres = "Postgres";
-        public static readonly bool PostgresRuntimeStorageEnabled = true;
-    }
-
     public sealed class AppDataStorageFactory
     {
         private readonly AppSettingsService _settingsService;
@@ -30,32 +23,19 @@ namespace Win11DesktopApp.Services
             _coreDbService = coreDbService ?? throw new ArgumentNullException(nameof(coreDbService));
             _localDbService = localDbService ?? throw new ArgumentNullException(nameof(localDbService));
             _salaryDbService = salaryDbService ?? throw new ArgumentNullException(nameof(salaryDbService));
-            _isPostgresRuntimeActiveAtStartup = IsPostgresEnabled(_settingsService.Settings);
+            _isPostgresRuntimeActiveAtStartup = IsPostgresEnabled;
         }
 
-        public string CurrentMode => NormalizeMode(_settingsService.Settings.DatabaseStorageMode);
-
-        public bool IsSqliteMode => !IsPostgresExplicitlyEnabled;
+        public bool IsSqliteMode => !IsPostgresEnabled;
 
         public bool IsPostgresRuntimeActiveAtStartup => _isPostgresRuntimeActiveAtStartup;
-
-        public string ActiveRuntimeModeAtStartup =>
-            _isPostgresRuntimeActiveAtStartup ? DatabaseStorageModes.Postgres : DatabaseStorageModes.Sqlite;
-
-        public bool IsPostgresExplicitlyEnabled
-        {
-            get
-            {
-                return IsPostgresEnabled(_settingsService.Settings);
-            }
-        }
 
         public ICoreDatabaseStorage CreateCoreDatabaseStorage()
         {
             if (ServerWorkspace.Current is { Person: not null } session)
                 return new ServerFirmsStorage(session);
 
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresCoreDatabaseStorage(_settingsService);
 
             return new SqliteCoreDatabaseStorage(_coreDbService);
@@ -63,19 +43,17 @@ namespace Win11DesktopApp.Services
 
         public IFinanceMonthPaymentsStorage CreateMonthPaymentsStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresFinanceMonthPaymentsStorage(_settingsService);
 
-            EnsureSqliteMode("month payments");
             return new SqliteFinanceMonthPaymentsStorage(_salaryDbService);
         }
 
         public IFinanceAdvancesStorage CreateAdvancesStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresFinanceAdvancesStorage(_settingsService, _folderService);
 
-            EnsureSqliteMode("advances");
             return new SqliteFinanceAdvancesStorage(_localDbService);
         }
 
@@ -90,7 +68,7 @@ namespace Win11DesktopApp.Services
             string oldCompanyFolder,
             string newCompanyFolder)
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
             {
                 return PostgresAppFirmRename.Rename(
                     _settingsService,
@@ -110,100 +88,53 @@ namespace Win11DesktopApp.Services
 
         public IFinanceCustomFieldsStorage CreateCustomFieldsStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresFinanceCustomFieldsStorage(_settingsService);
 
-            EnsureSqliteMode("custom salary fields");
             return new SqliteFinanceCustomFieldsStorage(_localDbService);
         }
 
         public IFinanceReportsStorage CreateReportsStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresFinanceReportsStorage(_settingsService, _folderService);
 
-            EnsureSqliteMode("salary reports");
             return new SqliteFinanceReportsStorage(_localDbService);
         }
 
         public IFinanceSalaryHistoryStorage CreateSalaryHistoryStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresFinanceSalaryHistoryStorage(_settingsService, _folderService);
 
-            EnsureSqliteMode("salary history");
             return new SqliteFinanceSalaryHistoryStorage(_localDbService);
         }
 
         public IActivityLogStorage CreateActivityLogStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresActivityLogStorage(_settingsService);
 
-            EnsureSqliteMode("activity log");
             return new SqliteActivityLogStorage(_localDbService);
         }
 
         public IArchiveLogStorage CreateArchiveLogStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresArchiveLogStorage(_settingsService);
 
-            EnsureSqliteMode("archive log");
             return new SqliteArchiveLogStorage(_localDbService);
         }
 
         public IEmployeeHistoryStorage CreateEmployeeHistoryStorage()
         {
-            if (IsPostgresExplicitlyEnabled)
+            if (IsPostgresEnabled)
                 return new PostgresEmployeeHistoryStorage(_settingsService);
 
-            EnsureSqliteMode("employee history");
             return new SqliteEmployeeHistoryStorage(_localDbService);
         }
 
-        private void EnsureSqliteMode(string storageName)
-        {
-            var configuredMode = _settingsService.Settings.DatabaseStorageMode;
-            if (!IsPostgresExplicitlyEnabled)
-            {
-                if (string.Equals(CurrentMode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase))
-                {
-                    LoggingService.LogWarning(
-                        "AppDataStorageFactory",
-                        $"PostgreSQL mode is requested for {storageName}, but migration/enabled markers are missing; using SQLite storage.");
-                }
-
-                return;
-            }
-
-            LoggingService.LogWarning(
-                "AppDataStorageFactory",
-                $"DatabaseStorageMode '{configuredMode}' is enabled for {storageName}, but PostgreSQL storage is not implemented yet; using SQLite storage.");
-        }
-
-        private static string NormalizeMode(string? mode)
-        {
-            if (string.Equals(mode, DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase))
-                return DatabaseStorageModes.Postgres;
-
-            return DatabaseStorageModes.Sqlite;
-        }
-
-        /// <summary>The agency server has only PostgreSQL; otherwise the choice in Settings decides.</summary>
-        internal static bool IsPostgresEnabled(AppSettingsService.AppSettings settings)
-        {
-            return ServerWorkspace.IsActive || IsOldPostgresEnabled(settings);
-        }
-
-        /// <summary>The way before the agency server: PostgreSQL on one of the PCs, with the files in a shared folder.</summary>
-        internal static bool IsOldPostgresEnabled(AppSettingsService.AppSettings settings)
-        {
-            return DatabaseStorageModes.PostgresRuntimeStorageEnabled
-                && string.Equals(NormalizeMode(settings.DatabaseStorageMode), DatabaseStorageModes.Postgres, StringComparison.OrdinalIgnoreCase)
-                && !string.IsNullOrWhiteSpace(settings.PostgresConnectionString)
-                && !string.IsNullOrWhiteSpace(settings.PostgresMigrationCompletedAtUtc)
-                && !string.IsNullOrWhiteSpace(settings.PostgresEnabledAtUtc);
-        }
+        /// <summary>PostgreSQL is only the database of the agency server. A folder always has its own SQLite files.</summary>
+        internal static bool IsPostgresEnabled => ServerWorkspace.IsActive;
     }
 }

@@ -3,14 +3,15 @@ using System.Threading.Tasks;
 
 namespace Win11DesktopApp.AppStartup.Steps
 {
-    public sealed class ServerSignInStep : IStartupStep
+    /// <summary>With what the program works: the server, a folder, or without data. Before the other services are made.</summary>
+    public sealed class ConnectStep : IStartupStep
     {
-        public string Name => "server";
+        public string Name => "connect";
 
         public async Task<StartupStepResult> RunAsync(StartupContext ctx, CancellationToken ct)
         {
             App.BuildServices();
-            return !App.IsServerMode || await ctx.App.SignInToServerAsync()
+            return await ctx.App.ConnectAsync()
                 ? StartupStepResult.Continue
                 : StartupStepResult.Stop;
         }

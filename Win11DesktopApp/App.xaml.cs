@@ -129,7 +129,7 @@ namespace Win11DesktopApp
             var ctx = new StartupContext(this, LogStartupPhase, BackgroundTaskToken);
             IStartupStep[] steps =
             {
-                new ServerSignInStep(),
+                new ConnectStep(),
                 new InitializeServicesStep(),
                 new LanguageThemeStep(),
                 new SplashStep(),
@@ -235,27 +235,21 @@ namespace Win11DesktopApp
             {
                 if (employeeIndexRebuild.IsSuccessful)
                 {
-                    var indexStorageName = AppSettingsService.Settings.DatabaseStorageMode == DatabaseStorageModes.Postgres
-                        ? "PostgreSQL"
-                        : "SQLite";
                     var successMessage = string.Format(
                         Res("MsgEmployeeIndexBuildSuccess", "Employee index was built in {3}. Imported records: {0}. Folders scanned: {1}. Skipped: {2}"),
                         employeeIndexRebuild.RecordsImported,
                         employeeIndexRebuild.FoldersScanned,
                         employeeIndexRebuild.FoldersSkipped,
-                        indexStorageName);
+                        "SQLite");
                     ToastService.Instance.Warning(successMessage);
                     LoggingService.LogInfo("App.EmployeeIndexBuild", successMessage);
                 }
                 else
                 {
-                    var indexStorageName = AppSettingsService.Settings.DatabaseStorageMode == DatabaseStorageModes.Postgres
-                        ? "PostgreSQL"
-                        : "SQLite";
                     var failedMessage = string.Format(
                         Res("MsgEmployeeIndexBuildFailed", "Employee index build in {1} failed. The program will keep using the current source. Details: {0}"),
                         employeeIndexRebuild.Message,
-                        indexStorageName);
+                        "SQLite");
                     AppMessageBox.Show(
                         failedMessage,
                         Res("TitleWarning", "Warning"),
@@ -328,7 +322,7 @@ namespace Win11DesktopApp
 
         internal async Task<MultiUserStartupResult> RunMultiUserStartupGateAsync(StartupFlowState state, Action<string> logStartupPhase)
         {
-            if (IsServerMode || !AppSettingsService.Settings.ExperimentalMultiUser)
+            if (IsServerMode || !AppSettingsService.Settings.ExperimentalMultiUser || HasNoData && AppSettingsService.KnownFolder.Length > 0) // the logins are in the folder
             {
                 logStartupPhase("unified_login_skipped");
                 return MultiUserStartupResult.Skipped;
@@ -465,7 +459,7 @@ namespace Win11DesktopApp
         {
             if (!string.IsNullOrWhiteSpace(state.StartupClientId))
             {
-                if (!IsServerMode)
+                if (!IsServerMode && !HasNoData) // without data it would send an empty list of firms
                     AdminMirrorSyncService.Start(state.StartupClientId);
                 var profileCheckTask = ProfileAuthService.CheckProfileAsync(state.StartupClientId);
                 ProfileCheckResult profileCheck;
@@ -653,20 +647,150 @@ namespace Win11DesktopApp
             MainWindow = mainWindow;
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             mainWindow.Show();
+            StartMark.Remove();
             logStartupPhase("main_window_shown");
         }
 
         internal static bool IsServerMode => AppSettingsService.IsServerMode;
 
+        /// <summary>Neither a folder nor a server: only the settings can be opened, and nothing is made or saved outside of them.</summary>
+        internal static bool HasNoData => AppSettingsService.HasNoData;
+
         internal static void BuildServices() => _serviceProvider = BuildServiceProvider();
+
+        private static readonly StartMark StartMark = new(ProgramFolder);
+
+        private static string ProgramFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AgencyContractor");
 
         /// <summary>
         /// Must run before the other services are made: they read the folder path and choose the database when created.
         /// </summary>
-        internal async Task<bool> SignInToServerAsync()
+        /// <returns>False when the user closed the window: the program ends.</returns>
+        internal async Task<bool> ConnectAsync()
         {
             ApplySavedLanguageAndTheme();
-            var viewModel = new ServerAccountsViewModel(AppSettingsService, Program.ShowsAccounts, Program.IsRestart);
+            if (Program.IsWithoutData)
+            {
+                AppSettingsService.WorkWithoutData();
+                return true;
+            }
+            if (IsServerMode && !await SignInToServerAsync())
+                return false;
+            var folder = AppSettingsService.Settings.RootFolderPath;
+            if (IsServerMode || string.IsNullOrWhiteSpace(folder))
+                return true;
+
+            var isAfterFailure = StartMark.IsThere;
+            StartMark.Set();
+            var check = isAfterFailure ? new DataFolderCheck(DataFolderState.LastStartFailed, folder) : await CheckBehindSplashAsync(folder);
+            if (!check.IsReady && !await ChooseConnectionAsync(check))
+                return false;
+            DataFolder.Opened = IsServerMode ? string.Empty : AppSettingsService.Settings.RootFolderPath;
+            return true;
+        }
+
+        private static async Task<DataFolderCheck> CheckBehindSplashAsync(string folder)
+        {
+            ShowSplashWindow();
+            var skipped = new TaskCompletionSource<DataFolderCheck>();
+            _splashWindow?.ShowConnecting(AppSettingsService.SafeWorkspaceDisplayName(folder), () => skipped.TrySetResult(new(DataFolderState.Silent, folder)));
+            var check = await await Task.WhenAny(DataFolder.CheckAsync(folder), skipped.Task);
+            _splashWindow?.ShowLoading();
+            return check;
+        }
+
+        /// <summary>The folder does not open: the user says where to work. Nothing is chosen for them.</summary>
+        private async Task<bool> ChooseConnectionAsync(DataFolderCheck problem)
+        {
+            LoggingService.LogWarning("App.Connect", $"{problem.State}: {problem.Details}");
+            var viewModel = new ServerAccountsViewModel(AppSettingsService, problem: problem);
+            var window = new Views.ServerAccountsWindow(viewModel);
+            MainWindow = window;
+            var accepted = window.ShowDialog() == true;
+            MainWindow = null;
+            switch (accepted ? viewModel.Choice : ServerAccountsChoice.None)
+            {
+                case ServerAccountsChoice.Account:
+                    AppSettingsService.UseServerAtStartup();
+                    await OpenSessionAsync(viewModel.Session!);
+                    return true;
+                case ServerAccountsChoice.Folder:
+                    if (!AppSettingsService.PathsEqual(viewModel.Folder, AppSettingsService.Settings.RootFolderPath))
+                        AppSettingsService.UseFolderAtStartup(viewModel.Folder);
+                    return true;
+                case ServerAccountsChoice.NoData:
+                    AppSettingsService.WorkWithoutData();
+                    return true;
+                default:
+                    Shutdown();
+                    return false;
+            }
+        }
+
+        /// <summary>
+        /// The same window over the open program: it runs without data, or its folder has disappeared. Whatever is chosen
+        /// starts the program anew, because every service keeps the folder it was made with.
+        /// </summary>
+        internal async Task AskForConnectionAsync(DataFolderCheck problem)
+        {
+            var viewModel = new ServerAccountsViewModel(AppSettingsService, problem: problem, isRunning: true);
+            var window = new Views.ServerAccountsWindow(viewModel);
+            if (AppMessageBox.FindOwner(this) is { } owner) // an open form, so that the window is not under it
+            {
+                window.Owner = owner;
+                window.WindowStartupLocation = WindowStartupLocation.CenterOwner;
+            }
+            if (window.ShowDialog() != true)
+                return;
+            viewModel.Session?.Dispose(); // only tried; the new run signs in itself
+
+            var hadData = !HasNoData;
+            var isBack = viewModel.Choice == ServerAccountsChoice.Folder && AppSettingsService.PathsEqual(viewModel.Folder, AppSettingsService.Settings.RootFolderPath);
+            if (isBack && hadData)
+                return; // the same folder again: everything goes on, also an open form
+            if (hadData && AppMessageBox.Show(Res("ConnectRestartAsk"), "Agency Contractor", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+                return;
+
+            var switcher = GetRequiredService<WorkspaceSwitchService>();
+            if (viewModel.Choice == ServerAccountsChoice.Folder)
+                switcher.WritePendingSwitch(viewModel.Folder);
+            else if (viewModel.Choice == ServerAccountsChoice.Account)
+                AppSettingsService.Settings.UseServer = true;
+            await AppSettingsService.SaveSettingsImmediate();
+            if (!switcher.TryRestartApplication(out var error, viewModel.AccountId, viewModel.Choice == ServerAccountsChoice.NoData))
+                AppMessageBox.Show(error, "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        /// <summary>
+        /// Looks every few seconds whether the folder is still there. Asks once; closed by the user, it only tells when the
+        /// folder is back. Nothing is made in place of the folder meanwhile, see <see cref="DataFolder.RefuseWhenGone"/>.
+        /// </summary>
+        private static async Task WatchFolderAsync(CancellationToken cancel)
+        {
+            var folder = DataFolder.Opened;
+            var isGone = false;
+            var misses = 0;
+            while (folder.Length > 0)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(misses > 0 ? 3 : 10), cancel).ConfigureAwait(false);
+                var isThere = DataFolder.IsThere(folder);
+                misses = isThere ? 0 : misses + 1;
+                if (isGone && isThere)
+                {
+                    isGone = false;
+                    await Current.Dispatcher.InvokeAsync(() => ToastService.Instance.Success(string.Format(Res("ConnectFolderBack"), AppSettingsService.SafeWorkspaceDisplayName(folder))));
+                }
+                else if (!isGone && misses >= 3) // a short break of the network is not worth a window
+                {
+                    isGone = true;
+                    await await Current.Dispatcher.InvokeAsync(() => ((App)Current).AskForConnectionAsync(new(DataFolderState.Missing, folder, folder)));
+                }
+            }
+        }
+
+        private async Task<bool> SignInToServerAsync()
+        {
+            var viewModel = new ServerAccountsViewModel(AppSettingsService, Program.IsRestart, Program.AccountId);
             var window = new Views.ServerAccountsWindow(viewModel);
             MainWindow = window;
             var accepted = window.ShowDialog() == true;
@@ -684,6 +808,12 @@ namespace Win11DesktopApp
                 return true;
             }
 
+            await OpenSessionAsync(session);
+            return true;
+        }
+
+        private async Task OpenSessionAsync(ServerSession session)
+        {
             ServerWorkspace.Open(session);
             AppSettingsService.UseServerFolder(session.Root, session.FolderId, session.HasFolders ? session.FolderName : string.Empty);
             if (session.MissingFolder is { } missing)
@@ -693,7 +823,6 @@ namespace Win11DesktopApp
                     "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Warning);
             await AppSettingsService.SaveSettingsImmediate();
             session.ProblemFound += messageKey => Dispatcher.BeginInvoke(() => ShowServerProblem(session, messageKey));
-            return true;
         }
 
         /// <summary>The name and the icon come with the news; the list of accounts shows them at the next start.</summary>
@@ -728,7 +857,7 @@ namespace Win11DesktopApp
                 await CommandService.ExecutePendingCommandsAsync(state.StartupAccess.PendingCommands, state.StartupClientId);
 
             RunBackgroundTask("App.HeartbeatLoop", StartHeartbeatLoopAsync, BackgroundTaskToken);
-            if (!IsServerMode)
+            if (!IsServerMode && !HasNoData)
                 _ = WorkspaceSessionService.ReportSessionAsync(state.StartupClientId);
             if (!string.IsNullOrEmpty(AppSettingsService.PendingUpdateFrom))
             {
@@ -762,6 +891,11 @@ namespace Win11DesktopApp
                 return;
             }
 
+            if (HasNoData)
+                return;
+
+            DataFolder.Opened = AppSettingsService.Settings.RootFolderPath; // may have been chosen for the first time just now
+            RunBackgroundTask("App.WatchFolder", WatchFolderAsync, BackgroundTaskToken);
             RunBackgroundTask("StartupIntegrityService.BackgroundCheck", () =>
             {
                 startupIntegrityService.RunBackgroundCheck(CompanyService.Companies);
@@ -794,12 +928,11 @@ namespace Win11DesktopApp
         internal static StartupIntegrityService InitializeCoreServices()
         {
             // Resolve the minimum set first so logging is configured before other services can emit startup diagnostics.
-            if (IsServerMode)
+            if (IsServerMode || HasNoData)
             {
-                LoggingService.Initialize(Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AgencyContractor", "logs"));
+                LoggingService.Initialize(Path.Combine(ProgramFolder, "logs"));
             }
-            else if (!string.IsNullOrEmpty(FolderService.RootPath))
+            else
             {
                 LoggingService.Initialize(FolderService.RootPath);
                 FolderService.EnsureWorkspacePassport();
@@ -811,7 +944,7 @@ namespace Win11DesktopApp
 
             var startupIntegrityService = GetRequiredService<StartupIntegrityService>();
             startupIntegrityService.IncludeSettingsStartupState(AppSettingsService);
-            if (!IsServerMode)
+            if (!IsServerMode && !HasNoData)
                 startupIntegrityService.RunQuickCheck();
 
             if (!string.IsNullOrEmpty(AppSettingsService.Settings.GeminiModel))
@@ -841,7 +974,7 @@ namespace Win11DesktopApp
             AdminMirrorSyncService.InitializeEmployeeService(EmployeeService);
             EmployeeService.InitializeFinanceService(FinanceService);
             CommandService.Initialize(AccessStatusService);
-            if (!ServerWorkspace.IsViewOnly)
+            if (!ServerWorkspace.IsViewOnly && !HasNoData)
                 SyncEventService.Start();
             SyncEventService.SyncEventReceived += OnStartupSyncEventReceived;
         }
@@ -980,7 +1113,7 @@ namespace Win11DesktopApp
                         if (heartbeat.PendingCommands.Count > 0)
                             await CommandService.ExecutePendingCommandsAsync(heartbeat.PendingCommands, heartbeat.ClientId).ConfigureAwait(false);
 
-                        if (!IsServerMode) // it would also give the server a passport of its own
+                        if (!IsServerMode && !HasNoData) // it would also give the server a passport of its own
                             _ = WorkspaceSessionService.ReportSessionAsync(heartbeat.ClientId);
                     }
                     catch (Exception ex)
@@ -1011,6 +1144,8 @@ namespace Win11DesktopApp
             {
                 LoggingService.LogInfo("App.OnExit", $"Application exit started. ExitCode={e.ApplicationExitCode}.");
                 _backgroundTasksCts?.Cancel();
+                if (e.ApplicationExitCode == 0)
+                    StartMark.Remove(); // closed on purpose
                 try { AppStatisticsService.StopSession(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.AppStatisticsService", ex.Message); }
 
@@ -1092,6 +1227,8 @@ namespace Win11DesktopApp
         {
             try
             {
+                if (_splashWindow != null)
+                    return;
                 _splashWindow = new Views.SplashWindow();
                 _splashWindow.Show();
             }

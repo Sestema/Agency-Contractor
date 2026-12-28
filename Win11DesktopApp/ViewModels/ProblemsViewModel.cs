@@ -284,6 +284,12 @@ namespace Win11DesktopApp.ViewModels
             _ => internalKey
         };
 
+        private static string LocalizePassportPage2() => Res("StepPassportPage2Data") ?? "Дані з паспорту (стор. 2)";
+
+        private string DocLocalizeDocType(DocumentExpiryInfo info) => info.IsPassportPage2
+            ? DocRes("StepPassportPage2Data") ?? info.DocumentTypeDisplay
+            : DocLocalizeDocType(info.DocumentType);
+
         private string DocLocalizeDocType(string internalKey) => internalKey switch
         {
             DocKeyPassport => DocRes("ProbDocPassport") ?? internalKey,
@@ -542,7 +548,7 @@ namespace Win11DesktopApp.ViewModels
 
                                 var ignoredDocuments = employeeData?.IgnoredDocuments;
                                 var needsPassport = IsProblematic(emp.PassportExpiry);
-                                var needsVisa = emp.EmployeeType != "eu_citizen" && IsProblematic(emp.VisaExpiry);
+                                var needsVisa = emp.WatchesVisaExpiry && IsProblematic(emp.VisaExpiry);
                                 var needsInsurance = IsProblematic(emp.InsuranceExpiry);
                                 var needsWorkPermit = emp.EmployeeType == "work_permit" && IsProblematic(emp.WorkPermitExpiry);
 
@@ -560,7 +566,7 @@ namespace Win11DesktopApp.ViewModels
                                     foreach (var cd in employeeData.CustomDocuments)
                                     {
                                         token.ThrowIfCancellationRequested();
-                                        if (cd.IsHidden || cd.IsClosed || string.IsNullOrWhiteSpace(cd.ExpiryDate))
+                                        if (cd.IsHidden || cd.IsFinished || string.IsNullOrWhiteSpace(cd.ExpiryDate))
                                             continue;
 
                                         CollectProblem(activeProblems, ignoredProblems, emp, cd.Name, cd.ExpiryDate, ignoredDocuments,
@@ -809,6 +815,7 @@ namespace Win11DesktopApp.ViewModels
             if (severity == "Ok" || severity == "Unknown") return false;
 
             var days = DateParsingHelper.GetDaysRemaining(expiryDate);
+            var isPassportPage2 = docType == DocKeyVisa && emp.IsVisaExpiryOfPassportPage2;
             var info = new DocumentExpiryInfo
             {
                 UniqueId = emp.UniqueId,
@@ -816,7 +823,8 @@ namespace Win11DesktopApp.ViewModels
                 EmployeeFolder = emp.EmployeeFolder,
                 FirmName = emp.FirmName,
                 DocumentType = docType,
-                DocumentTypeDisplay = LocalizeDocType(docType),
+                DocumentTypeDisplay = isPassportPage2 ? LocalizePassportPage2() : LocalizeDocType(docType),
+                IsPassportPage2 = isPassportPage2,
                 ExpiryDateStr = expiryDate,
                 ExpiryDate = DateParsingHelper.TryParseDate(expiryDate) ?? DateTime.MinValue,
                 DaysRemaining = days,
@@ -860,7 +868,7 @@ namespace Win11DesktopApp.ViewModels
                         foreach (var emp in employees)
                         {
                             var needsPassport = IsProblematic(emp.PassportExpiry);
-                            var needsVisa = emp.EmployeeType != "eu_citizen" && IsProblematic(emp.VisaExpiry);
+                            var needsVisa = emp.WatchesVisaExpiry && IsProblematic(emp.VisaExpiry);
                             var needsInsurance = IsProblematic(emp.InsuranceExpiry);
                             var needsWorkPermit = emp.EmployeeType == "work_permit" && IsProblematic(emp.WorkPermitExpiry);
                             if (!needsPassport && !needsVisa && !needsInsurance && !needsWorkPermit)
@@ -892,7 +900,7 @@ namespace Win11DesktopApp.ViewModels
                 foreach (var emp in employees)
                 {
                     var needsPassport = IsProblematic(emp.PassportExpiry);
-                    var needsVisa = emp.EmployeeType != "eu_citizen" && IsProblematic(emp.VisaExpiry);
+                    var needsVisa = emp.WatchesVisaExpiry && IsProblematic(emp.VisaExpiry);
                     var needsInsurance = IsProblematic(emp.InsuranceExpiry);
                     var needsWorkPermit = emp.EmployeeType == "work_permit" && IsProblematic(emp.WorkPermitExpiry);
                     if (!needsPassport && !needsVisa && !needsInsurance && !needsWorkPermit)
@@ -1162,7 +1170,7 @@ namespace Win11DesktopApp.ViewModels
                         gfx.DrawEllipse(dotBrush, marginLeft + 14, y + 2, 6, 6);
 
                         // Document type
-                        gfx.DrawString(DocLocalizeDocType(issue.DocumentType), fontIssueBold, brushBlack,
+                        gfx.DrawString(DocLocalizeDocType(issue), fontIssueBold, brushBlack,
                             new XPoint(marginLeft + 26, y), topLeftFormat);
 
                         // Expiry date
@@ -1213,7 +1221,7 @@ namespace Win11DesktopApp.ViewModels
                             y = 40;
                         }
 
-                        gfx.DrawString($"{ign.EmployeeName} — {DocLocalizeDocType(ign.DocumentType)}", fontIssue, brushBlack,
+                        gfx.DrawString($"{ign.EmployeeName} — {DocLocalizeDocType(ign)}", fontIssue, brushBlack,
                             new XPoint(marginLeft + 12, y), topLeftFormat);
                         var untilPrefix = DocRes("ProbUntil") ?? "until ";
                         gfx.DrawString($"{untilPrefix}{ign.IgnoredUntil}", fontFirm, brushIndigo,

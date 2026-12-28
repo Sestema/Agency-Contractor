@@ -80,7 +80,7 @@
                                     <Grid.RenderTransform>
                                         <ScaleTransform x:Name="IconScale" ScaleX="1" ScaleY="1"/>
                                     </Grid.RenderTransform>
-                                    <views:LayeredTileIcon TileId="{Binding TileId, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    <views:LayeredTileIcon x:Name="TileIcon" TileId="{Binding TileId, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                            Width="{DynamicResource UiMenuCardIcon}"
                                                            Height="{DynamicResource UiMenuCardIcon}"/>
                                 </Grid>
@@ -107,6 +107,13 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
+                            </Grid>
+
+                            <!-- Without data -->
+                            <Grid x:Name="ClosedMark" Visibility="Collapsed" IsHitTestVisible="False" Margin="-1">
+                                <Rectangle RadiusX="12" RadiusY="12" StrokeThickness="1.5" StrokeDashArray="4 3" Stroke="{DynamicResource TertiaryForegroundBrush}"/>
+                                <TextBlock Text="—" FontSize="{DynamicResource FS16}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,14,0"
+                                           Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                             </Grid>
 
                             <!-- Badge inside top-right corner of the card -->
@@ -139,6 +146,13 @@
                     </Border>
 
                     <ControlTemplate.Triggers>
+                        <DataTrigger Binding="{Binding IsClosed, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="True">
+                            <Setter TargetName="ClosedMark" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="PastelSurface" Property="Visibility" Value="Collapsed"/>
+                            <Setter TargetName="CardBorder" Property="Background" Value="Transparent"/>
+                            <Setter TargetName="CardBorder" Property="BorderBrush" Value="Transparent"/>
+                            <Setter TargetName="TileIcon" Property="Opacity" Value="0.6"/>
+                        </DataTrigger>
                         <!-- Hover: lift + scale + icon pulse (no cursor-follow reveal). -->
                         <EventTrigger RoutedEvent="MouseEnter">
                             <BeginStoryboard>

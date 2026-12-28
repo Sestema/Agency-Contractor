@@ -1036,6 +1036,7 @@
                                                        TileId="{Binding Id}"
                                                        Command="{Binding Command}"
                                                        BadgeCount="{Binding BadgeCount}"
+                                                       IsClosed="{Binding IsClosed, Mode=OneWay}" IsEnabled="{Binding IsOpen, Mode=OneWay}"
                                                        Margin="10"/>
                                 </Border>
                             </DataTemplate>

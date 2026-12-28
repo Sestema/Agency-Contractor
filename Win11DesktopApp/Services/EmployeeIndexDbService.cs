@@ -57,7 +57,7 @@ namespace Win11DesktopApp.Services
         private bool UsePostgresStorage =>
             _postgresStorage != null
             && _settingsService != null
-            && AppDataStorageFactory.IsPostgresEnabled(_settingsService.Settings);
+            && AppDataStorageFactory.IsPostgresEnabled;
 
         public void EnsureInitialized()
         {

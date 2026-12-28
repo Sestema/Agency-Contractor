@@ -1340,7 +1340,6 @@ namespace Win11DesktopApp.ViewModels
             TelegramPairingService? telegramPairingService = null,
             WebPanelHostService? webPanelHostService = null,
             SyncEventService? syncEventService = null,
-            PostgresToSqliteBackupService? postgresToSqliteBackupService = null,
             ConnectedClientsService? connectedClientsService = null,
             BusinessUserAuthService? businessUserAuthService = null,
             BusinessUserDirectoryService? businessUserDirectoryService = null,
@@ -1676,7 +1675,7 @@ namespace Win11DesktopApp.ViewModels
                 OnPropertyChanged(nameof(SyncStatusSummary));
             });
 
-            DataSource = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService, connectedClientsService, postgresToSqliteBackupService, () => (_geminiApiService.KeyInUse, _geminiApiService.CurrentModel));
+            DataSource = new DataSourceViewModel(_appSettingsService, _workspaceSwitchService, connectedClientsService, () => (_geminiApiService.KeyInUse, _geminiApiService.CurrentModel));
             PhoneAi = new PhoneAiViewModel(() => ServerWorkspace.Current?.Client, () => (_geminiApiService.KeyInUse, _geminiApiService.CurrentModel));
             _ = PhoneAi.RefreshAsync();
             SwitchWorkspaceCommand = new RelayCommand(param =>

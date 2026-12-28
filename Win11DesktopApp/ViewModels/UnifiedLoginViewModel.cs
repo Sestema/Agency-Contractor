@@ -123,6 +123,12 @@ public sealed class UnifiedLoginViewModel : ViewModelBase
         if (dialog.ShowDialog() != true || string.IsNullOrWhiteSpace(dialog.FolderName))
             return;
 
+        if (!DataFolder.TryAccept(_appSettingsService, dialog.FolderName, DataFolder.AskToCreate, out var check))
+        {
+            ErrorMessage = check.Reason;
+            return;
+        }
+
         _appSettingsService.Settings.RootFolderPath = dialog.FolderName;
         _appSettingsService.SaveSettings();
         _unifiedLoginService.ImportBusinessUsersFromRootIfAvailable();

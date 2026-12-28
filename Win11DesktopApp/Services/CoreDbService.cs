@@ -34,12 +34,17 @@ namespace Win11DesktopApp.Services
 
         public void EnsureInitialized()
         {
-            if (_isInitialized && Exists)
+            if (_isInitialized)
+            {
+                // It was there a moment ago. A new empty one in its place would look as if all the firms were gone.
+                if (IsAvailable && !Exists)
+                    throw new FileNotFoundException(string.Format(DataFolder.Res("ConnectReasonNoDatabase"), AppSettingsService.SafeWorkspaceDisplayName(_folderService.RootPath)), DatabasePath);
                 return;
+            }
 
             lock (_initLock)
             {
-                if (_isInitialized && Exists)
+                if (_isInitialized)
                     return;
 
                 if (!IsAvailable)
@@ -62,7 +67,7 @@ namespace Win11DesktopApp.Services
             if (!IsAvailable)
                 throw new InvalidOperationException("Core SQLite path is not available.");
 
-            var connection = new SqliteConnection($"Data Source={DatabasePath};Cache=Shared;Pooling=False");
+            var connection = new SqliteConnection($"Data Source={DatabasePath};Cache=Shared;Pooling=False{(_isInitialized ? ";Mode=ReadWrite" : string.Empty)}");
             connection.Open();
 
             using (var command = connection.CreateCommand())

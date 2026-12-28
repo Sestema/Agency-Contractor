@@ -148,10 +148,6 @@ namespace Win11DesktopApp.Tests
             Assert.Equal((true, "WorkspaceCopyAddedFmt"), (added.Success, added.Message));
             Assert.Equal([Original, Copy], settings.Settings.Workspaces.Select(entry => entry.Path));
             Assert.Equal("WorkspaceAlreadyAdded", workspaces.TryAddWorkspace(Copy + "\\", allowCreatePassport: false).Message);
-
-            settings.Settings.Workspaces.RemoveAt(1);
-            settings.Settings.DatabaseStorageMode = DatabaseStorageModes.Postgres;
-            Assert.Equal("WorkspaceCopyPostgres", workspaces.TryAddWorkspace(Copy, allowCreatePassport: false).Message);
         }
 
         [Fact]

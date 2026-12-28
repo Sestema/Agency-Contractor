@@ -167,7 +167,7 @@
                             <Border Margin="8,0,0,0" CornerRadius="6" Padding="6,1"
                                     VerticalAlignment="Center"
                                     Background="{DynamicResource SuccessChipBackgroundBrush}"
-                                    Visibility="{Binding IsClosed, Converter={StaticResource BoolToVis}}">
+                                    Visibility="{Binding IsFinished, Converter={StaticResource BoolToVis}}">
                                 <TextBlock Text="{DynamicResource DetCustomDocClosed}"
                                            FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                            Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
@@ -211,7 +211,7 @@
                         <Button Style="{StaticResource DocCardIconBtn}" Margin="0,0,4,0"
                                 Command="{Binding DataContext.RestoreCustomDocValidityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}"
-                                Visibility="{Binding IsClosed, Converter={StaticResource BoolToVis}}"
+                                Visibility="{Binding CanReopen, Converter={StaticResource BoolToVis}}"
                                 ToolTip="{DynamicResource DetBtnRestoreValidity}">
                             <TextBlock Text="&#xE777;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"/>
                         </Button>

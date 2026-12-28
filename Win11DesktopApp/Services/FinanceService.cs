@@ -49,7 +49,7 @@ namespace Win11DesktopApp.Services
             _localDbService = localDbService;
             _companyService = companyService ?? throw new InvalidOperationException("CompanyService is not initialized.");
             _employeeIndexDbService = employeeIndexDbService;
-            _isPostgresRuntimeStorage = storageFactory?.IsPostgresExplicitlyEnabled == true;
+            _isPostgresRuntimeStorage = storageFactory is { IsSqliteMode: false };
             var advancesStorage = storageFactory?.CreateAdvancesStorage()
                 ?? (_localDbService == null ? null : new SqliteFinanceAdvancesStorage(_localDbService));
             var customFieldsStorage = storageFactory?.CreateCustomFieldsStorage()

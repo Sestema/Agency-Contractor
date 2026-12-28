@@ -115,6 +115,7 @@
     <Grid x:Name="RootLayout" ClipToBounds="False">
         <Grid.RowDefinitions>
             <RowDefinition Height="36"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
@@ -162,7 +163,17 @@
             </StackPanel>
         </Grid>
 
-        <ContentControl x:Name="PageHost" Grid.Row="1"
+        <!-- Neither a folder nor a server -->
+        <Border Grid.Row="1" Visibility="{Binding HasNoData, Mode=OneWay, Converter={StaticResource BoolToVis}}" Margin="16,4,16,8" Padding="16,9,10,9" CornerRadius="12" BorderThickness="1"
+                Background="{DynamicResource WarningLightBrush}" BorderBrush="{DynamicResource WarningBrush}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding ConnectCommand}" Content="{DynamicResource ConnectButton}" Padding="18,7" Style="{StaticResource FilledActionButton}"/>
+                <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,12,0" Foreground="{DynamicResource WarningTextBrush}"/>
+                <TextBlock Text="{DynamicResource ConnectStrip}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ForegroundBrush}"/>
+            </DockPanel>
+        </Border>
+
+        <ContentControl x:Name="PageHost" Grid.Row="2"
                         Content="{Binding CurrentView}" ClipToBounds="False">
             <ContentControl.LayoutTransform>
                 <ScaleTransform
@@ -172,7 +183,7 @@
         </ContentControl>
 
         <!-- Toast notifications overlay -->
-        <ItemsControl Grid.Row="0" Grid.RowSpan="2"
+        <ItemsControl Grid.Row="0" Grid.RowSpan="3"
                       ItemsSource="{Binding Toasts, Source={x:Static local:ToastServiceLocator.Instance}}"
                       VerticalAlignment="Bottom" HorizontalAlignment="Right"
                       Margin="0,0,24,24" Panel.ZIndex="9999"

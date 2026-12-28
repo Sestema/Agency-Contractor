@@ -85,6 +85,12 @@ public sealed class MemberRootFolderViewModel : ViewModelBase
             return;
         }
 
+        if (!DataFolder.TryAccept(_appSettingsService, path, null, out var check))
+        {
+            ErrorMessage = check.Reason;
+            return;
+        }
+
         _appSettingsService.Settings.RootFolderPath = path;
         _appSettingsService.SaveSettings();
         var passportResult = _folderService.EnsureWorkspacePassport(path, allowCreate: false);

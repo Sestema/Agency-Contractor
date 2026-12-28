@@ -22,6 +22,16 @@ namespace Win11DesktopApp.EmployeeModels
         /// Firm where this file was added. Kept after archive/restore so old and new firms stay separate.
         /// </summary>
         public string FirmName { get; set; } = string.Empty;
+        /// <summary>
+        /// The day when it was added, or made valid again by hand. Empty for documents of older versions:
+        /// only for them CustomDocumentValidity compares the date of signing with the end of the work.
+        /// </summary>
+        public string WatchedSince { get; set; } = string.Empty;
+        /// <summary>Closed, of the archive, or of work that is over (CustomDocumentValidity). Only for the screen.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool IsFinished { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool CanReopen { get; set; }
     }
 
     /// <summary>
@@ -88,6 +98,21 @@ namespace Win11DesktopApp.EmployeeModels
 
     public class EmployeeData
     {
+        /// <summary>
+        /// A passport with a second page and no visa: the date in <see cref="VisaExpiry"/> is the one of that page.
+        /// Not for ID cards, both sides of them end on the same day.
+        /// </summary>
+        public bool HasPassportPage2WithoutVisa()
+        {
+            var profile = DocumentProfileType ?? string.Empty;
+            var hasVisa = profile.Length > 0
+                ? profile.Contains("visa", StringComparison.Ordinal)
+                : EmployeeType is not ("eu_citizen" or "passport_only");
+            return !hasVisa
+                && (profile.Contains("page2", StringComparison.Ordinal) || !string.IsNullOrWhiteSpace(Files?.PassportPage2))
+                && !string.Equals(EuDocumentType, "id_card", StringComparison.OrdinalIgnoreCase);
+        }
+
         public string UniqueId { get; set; } = string.Empty;
         public string EmployeeType { get; set; } = "visa";
         public string DocumentProfileType { get; set; } = string.Empty;
@@ -153,7 +178,7 @@ namespace Win11DesktopApp.EmployeeModels
     /// <summary>
     /// The two fields of employee.json that the expiry scans need. Unknown properties are
     /// ignored on deserialize, so this reads the same file without touching its format.
-    /// LoadEmployeeData is also read-only now; this type still avoids allocating a full
+    /// "IsFinished" of the own documents is set. LoadEmployeeData is also read-only now; this type still avoids allocating a full
     /// <see cref="EmployeeData"/> on the menu-badge walk.
     /// </summary>
     public class EmployeeExpiryDocuments
@@ -198,6 +223,11 @@ namespace Win11DesktopApp.EmployeeModels
         public string InsuranceExpiry { get; set; } = string.Empty;
         public string PassportSeverity { get; set; } = "Ok";
         public string VisaSeverity { get; set; } = "Ok";
+        /// <summary>The date is not of a visa but of page 2 of the passport. Known only when that date is a problem.</summary>
+        public bool IsVisaExpiryOfPassportPage2 { get; set; }
+        /// <summary>Whether <see cref="VisaExpiry"/> is a date to watch: people without a visa have none, except for page 2 of the passport.</summary>
+        public bool WatchesVisaExpiry =>
+            IsVisaExpiryOfPassportPage2 || !string.Equals(EmployeeType, "eu_citizen", StringComparison.OrdinalIgnoreCase);
         public string InsuranceSeverity { get; set; } = "Ok";
         public string WorkPermitSeverity { get; set; } = "Ok";
         public string Status { get; set; } = string.Empty;
@@ -247,6 +277,7 @@ namespace Win11DesktopApp.EmployeeModels
             InsuranceExpiry = source.InsuranceExpiry;
             PassportSeverity = source.PassportSeverity;
             VisaSeverity = source.VisaSeverity;
+            IsVisaExpiryOfPassportPage2 = source.IsVisaExpiryOfPassportPage2;
             InsuranceSeverity = source.InsuranceSeverity;
             WorkPermitSeverity = source.WorkPermitSeverity;
             Status = source.Status;

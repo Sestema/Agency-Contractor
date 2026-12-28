@@ -14,11 +14,16 @@ namespace Win11DesktopApp
     {
         private const string AppMutexName = @"Local\AgencyContractor.Win11DesktopApp";
         public const string RestartArgument = "--restart";
-        private const string AccountsArgument = "--accounts";
+        internal const string NoDataArgument = "--no-data";
+        private const string AccountArgument = "--account=";
 
         /// <summary>This run was started by the program itself, after a switch or a change of the settings.</summary>
         internal static bool IsRestart { get; private set; }
-        internal static bool ShowsAccounts { get; private set; }
+        /// <summary>The saved account chosen in the settings before the restart; empty: the one of the last time.</summary>
+        internal static string AccountId { get; private set; } = string.Empty;
+
+        /// <summary>Chosen before the restart: neither the folder nor the server is opened.</summary>
+        internal static bool IsWithoutData { get; private set; }
 
         [STAThread]
         public static void Main(string[] args)
@@ -26,7 +31,8 @@ namespace Win11DesktopApp
             VelopackApp.Build().Run();
 
             var isRestart = IsRestart = HasFlag(args, RestartArgument);
-            ShowsAccounts = HasFlag(args, AccountsArgument);
+            AccountId = AccountOf(args);
+            IsWithoutData = HasFlag(args, NoDataArgument);
             using var mutex = new Mutex(initiallyOwned: false, AppMutexName);
             if (!TryAcquireMutex(mutex, isRestart))
             {
@@ -56,14 +62,17 @@ namespace Win11DesktopApp
             }
         }
 
-        public static ProcessStartInfo CreateRestartStartInfo(string exePath, bool showsAccounts = false)
+        public static ProcessStartInfo CreateRestartStartInfo(string exePath, string accountId = "", bool withoutData = false)
         {
             return new ProcessStartInfo(exePath)
             {
                 UseShellExecute = true,
-                Arguments = showsAccounts ? $"{RestartArgument} {AccountsArgument}" : RestartArgument
+                Arguments = withoutData ? $"{RestartArgument} {NoDataArgument}" : accountId.Length > 0 ? $"{RestartArgument} {AccountArgument}{accountId}" : RestartArgument
             };
         }
+
+        internal static string AccountOf(string[] args) =>
+            args.FirstOrDefault(argument => argument.StartsWith(AccountArgument, StringComparison.OrdinalIgnoreCase))?[AccountArgument.Length..] ?? string.Empty;
 
         private static bool HasFlag(string[] args, string flag) =>
             args.Any(argument => string.Equals(argument, flag, StringComparison.OrdinalIgnoreCase));

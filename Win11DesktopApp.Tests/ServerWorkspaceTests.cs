@@ -153,16 +153,14 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
-        public async Task Database_IsTheOneOfTheServer_AndOwnSettingsStay()
+        public async Task Database_IsTheOneOfTheServer_AndNoneWithoutIt()
         {
-            var settings = new AppSettingsService.AppSettings { PostgresHost = "my-pc", PostgresDatabase = "mine" };
-            Assert.False(AppDataStorageFactory.IsPostgresEnabled(settings));
+            Assert.False(AppDataStorageFactory.IsPostgresEnabled);
 
             await OpenAsync();
-            Assert.True(AppDataStorageFactory.IsPostgresEnabled(settings));
-            var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionFactory.BuildConnectionStringFromSettings(settings));
+            Assert.True(AppDataStorageFactory.IsPostgresEnabled);
+            var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionFactory.ConnectionString());
             Assert.Equal(("127.0.0.1", "agency_app", "agency_program"), (builder.Host, builder.Database, builder.Username));
-            Assert.Equal("my-pc", settings.PostgresHost);
 
             // Bytes go through the web connection both ways, whole and in order.
             using var tcp = new TcpClient();
@@ -177,8 +175,8 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(sent, received);
 
             ServerWorkspace.Close();
-            Assert.False(AppDataStorageFactory.IsPostgresEnabled(settings));
-            Assert.Equal("my-pc", new NpgsqlConnectionStringBuilder(PostgresConnectionFactory.BuildConnectionStringFromSettings(settings)).Host);
+            Assert.False(AppDataStorageFactory.IsPostgresEnabled);
+            Assert.Throws<InvalidOperationException>(() => PostgresConnectionFactory.ConnectionString());
         }
 
         [Fact]
@@ -903,6 +901,25 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task SharedLogin_OfAnOlderServer_IsShownOnlyWhileItWorks()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            var shared = new JsonObject { ["name"] = "", ["login"] = "phone", ["rights"] = new JsonArray(), ["onPhone"] = true, ["onPc"] = false, ["isShared"] = true };
+            _server.Phones = [new JsonObject { ["name"] = "Test One", ["rights"] = new JsonArray(), ["onPhone"] = true, ["onPc"] = false }, shared];
+            var phones = new ServerPhonesViewModel(() => client, () => "");
+            await phones.RefreshAsync();
+            Assert.Equal(["Test One", "PhonesShared"], phones.Lines.Select(line => line.Title)); // it can still be switched off
+
+            shared["isActive"] = false;
+            await phones.RefreshAsync();
+            Assert.Equal("Test One", Assert.Single(phones.Lines).Title);
+
+            // A newer server says nothing about it at all.
+            Assert.False(System.Text.Json.JsonSerializer.Deserialize<ServerPhonePerson>("""{"id":1,"name":"Test One"}""", new JsonSerializerOptions(JsonSerializerDefaults.Web))!.IsShared);
+        }
+
+        [Fact]
         public void PhoneList_SaysWhoIsThereNow()
         {
             var now = new DateTime(2026, 1, 5, 12, 0, 0, DateTimeKind.Utc);
@@ -1106,10 +1123,6 @@ namespace Win11DesktopApp.Tests
             Assert.NotNull(third.Session);
             third.Session.Dispose();
 
-            var asked = new ServerAccountsViewModel(settings, showsList: true, isRestart: true);
-            await asked.StartAsync();
-            Assert.True(asked is { Session: null, IsList: true });
-
             // A wrong one is not kept, or the program would send it at every start.
             settings.Settings.EncryptedServerPassword = LocalSecretProtection.Protect("wrong");
             var fourth = new ServerAccountsViewModel(settings, isRestart: true);
@@ -1126,7 +1139,7 @@ namespace Win11DesktopApp.Tests
             var all = settings.Settings;
             async Task Add(string title, FakeServer server, string login)
             {
-                var adding = new ServerAccountsViewModel(settings, showsList: true);
+                var adding = new ServerAccountsViewModel(settings);
                 adding.AddCommand.Execute(null);
                 (adding.Title, adding.Address, adding.Login, adding.Password) = (title, server.Address.ToString(), login, "secret-" + title);
                 await ContinueAsync(adding);
@@ -1155,6 +1168,16 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(other.Address, restart.Session!.Client.Address);
             restart.Session.Dispose();
 
+            // One chosen in the settings: only now the program belongs to it. Its folder is taken after the look of the other is put away.
+            all.ServerFolderId = "t1";
+            var chosen = new ServerAccountsViewModel(settings, isRestart: true, all.ServerAccounts[0].Id);
+            all.ServerAccounts[0].EncryptedPassword = LocalSecretProtection.Protect("x");
+            await chosen.StartAsync();
+            Assert.Equal((_server.Address, all.ServerAccounts[0].Id, "f1"), (chosen.Session!.Client.Address, all.ServerAccountId, all.ServerAccounts[0].FolderId));
+            Assert.Equal("t1", all.ServerAccounts[1].FolderId);
+            chosen.Session.Dispose();
+            ServerAccounts.Use(all, all.ServerAccounts[1]);
+
             start.EditCommand.Execute(start.Accounts[1]);
             start.Title = "Demo";
             start.ChooseColorCommand.Execute(start.Colors[4]);
@@ -1179,18 +1202,82 @@ namespace Win11DesktopApp.Tests
             var all = settings.Settings;
             (all.ServerAddress, all.ServerLogin, all.ServerFolderId) = ("http://192.168.1.10:8088", "owner", "f1");
             var form = new DataSourceViewModel(settings, null!) { Address = "http://192.168.1.10:8089", Login = "owner", Password = "x" };
-            form.UseAccount();
+            var added = form.SaveAccount();
             Assert.Equal(["192.168.1.10", "192.168.1.10:8089"], ServerAccounts.All(all).Select(account => account.Host));
-            Assert.Equal(("f1", string.Empty, "x"), (all.ServerAccounts[0].FolderId, all.ServerFolderId, LocalSecretProtection.Unprotect(all.EncryptedServerPassword)));
+            Assert.Equal((string.Empty, "x"), (added.FolderId, LocalSecretProtection.Unprotect(added.EncryptedPassword)));
+            Assert.Equal(("http://192.168.1.10:8088", "f1", all.ServerAccounts[0].Id), (all.ServerAddress, all.ServerFolderId, all.ServerAccountId)); // the open one goes on
 
-            form.Address = "http://192.168.1.10:8088";
-            form.UseAccount();
-            Assert.Equal((2, "f1"), (all.ServerAccounts.Count, all.ServerFolderId));
+            (form.Address, form.Password) = ("http://192.168.1.10:8088", "new");
+            Assert.Same(all.ServerAccounts[0], form.SaveAccount());
+            Assert.Equal((2, "f1", "new"), (ServerAccounts.All(all).Count, all.ServerFolderId, LocalSecretProtection.Unprotect(all.EncryptedServerPassword)));
 
             Assert.True(ServerAccounts.KeepFace(all, "Test Person", "fox"));
             Assert.False(ServerAccounts.KeepFace(all, "Test Person", "fox"));
             Assert.Equal("Test Person", all.ServerAccounts[0].Name);
             System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public async Task SavedAccounts_StandInTheSettings_AlsoWithAFolder()
+        {
+            using var other = new FakeServer();
+            var settings = Settings(out var directory);
+            var all = settings.Settings;
+            var empty = new DataSourceViewModel(settings, null!);
+            Assert.False(empty.ShowServerForm); // the folder is chosen
+            empty.ChooseServerCommand.Execute(null);
+            Assert.True(empty is { ShowServerForm: true, ShowAddresses: true, ShowAccounts: false });
+
+            ServerAccount Add(string title, Uri address, string password)
+            {
+                var account = ServerAccounts.Add(all);
+                (account.Title, account.Address, account.Login, account.EncryptedPassword) = (title, address.ToString(), "owner", LocalSecretProtection.Protect(password));
+                return account;
+            }
+            var work = Add("Work", _server.Address, "x");
+            var test = Add("Test", other.Address, "wrong");
+            ServerAccounts.Use(all, work);
+
+            var card = new DataSourceViewModel(settings, null!);
+            card.ChooseServerCommand.Execute(null);
+            Assert.True(card is { ShowAccounts: true, ShowServerForm: false, ShowAddresses: false, CanAddAccount: true });
+            Assert.Equal(["owner · Work", "owner · Test"], card.Accounts.Select(row => row.Heading));
+            Assert.DoesNotContain(card.Accounts, row => row.IsHere); // the program works with the folder
+
+            Assert.True(await card.CanOpenAsync(work));
+            Assert.Equal(string.Empty, card.Status);
+            Assert.False(await card.CanOpenAsync(test));
+            Assert.True(card is { ShowServerForm: true, Status: "ServerErrorWrongPassword", Password: "", Login: "owner", FormTitle: "owner · Test" });
+            Assert.True(card.Accounts[1].NeedsPassword); // not sent again and again
+            var logins = other.Logins;
+            Assert.False(await card.CanOpenAsync(test));
+            Assert.Equal((logins, other.Address.ToString()), (other.Logins, card.Address));
+            Assert.Equal((work.Id, work.Address, false), (all.ServerAccountId, all.ServerAddress, all.UseServer)); // nothing was switched
+
+            card.AddAccountCommand.Execute(null);
+            Assert.True(card is { ShowServerForm: true, ShowAddresses: true, ShowSaveAddresses: false, CanAddAccount: false, Address: "", Login: "" });
+            card.CancelAddingCommand.Execute(null);
+            Assert.Equal((false, work.Address, "owner"), (card.ShowServerForm, card.Address, card.Login));
+
+            work.Address = all.ServerAddress = Nowhere();
+            Assert.False(await card.CanOpenAsync(work));
+            Assert.True(card is { ShowServerForm: false, IsStatusError: true });
+            Assert.False(card.Accounts[0].NeedsPassword); // no connection says nothing about the password
+
+            settings.Settings.UseServer = true;
+            await settings.SaveSettingsImmediate();
+            var there = new DataSourceViewModel(new AppSettingsService(directory, suppressStartupNotifications: true), null!);
+            Assert.Equal([true, false], there.Accounts.Select(row => row.IsHere));
+            Assert.True(there is { ShowAccounts: true, ShowAddresses: true, ShowSaveAddresses: true, ShowServerForm: false });
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public void ChosenAccount_SurvivesTheRestart()
+        {
+            var start = Program.CreateRestartStartInfo("app.exe", "abc").Arguments.Split(' ');
+            Assert.Equal((Program.RestartArgument, "abc"), (start[0], Program.AccountOf(start)));
+            Assert.Equal(string.Empty, Program.AccountOf([Program.CreateRestartStartInfo("app.exe").Arguments]));
         }
 
         private static AppSettingsService Settings(out string directory)
@@ -1666,7 +1753,7 @@ namespace Win11DesktopApp.Tests
                     {
                         people = people.Select((person, i) => new
                         {
-                            id = i + 1, name = (string)person["name"]!, login = (string?)person["login"] ?? "maria", isShared = false, isActive = true, rights = person["rights"], lines = person["lines"], limits = person["limits"], onPhone = person["onPhone"], onPc = person["onPc"],
+                            id = i + 1, name = (string)person["name"]!, login = (string?)person["login"] ?? "maria", isShared = (bool?)person["isShared"] ?? false, isActive = (bool?)person["isActive"] ?? true, rights = person["rights"], lines = person["lines"], limits = person["limits"], onPhone = person["onPhone"], onPc = person["onPc"],
                             device = "", lastSeen = (DateTime?)null, isOnline = false, phones = 0, codeUntil = until.AddSeconds(-30),
                         }),
                         folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs, advances = HasAdvances, passwords = HasPasswords,

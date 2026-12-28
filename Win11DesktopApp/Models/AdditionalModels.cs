@@ -31,6 +31,8 @@ namespace Win11DesktopApp.EmployeeModels
         public string FirmName { get; set; } = string.Empty;
         public string DocumentType { get; set; } = string.Empty;
         public string DocumentTypeDisplay { get; set; } = string.Empty;
+        /// <summary>Kept and postponed as the visa, but shown as page 2 of the passport.</summary>
+        public bool IsPassportPage2 { get; set; }
         public string ExpiryDateStr { get; set; } = string.Empty;
         public DateTime ExpiryDate { get; set; }
         public int DaysRemaining { get; set; }

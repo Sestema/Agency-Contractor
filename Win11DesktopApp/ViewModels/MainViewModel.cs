@@ -44,6 +44,9 @@ namespace Win11DesktopApp.ViewModels
         public string TitleKey { get; set; } = "";
         public string Title => Res(TitleKey);
         public ICommand? Command { get; set; }
+        /// <summary>The program works without data: the card stays in its place but opens nothing.</summary>
+        public bool IsClosed { get; set; }
+        public bool IsOpen => !IsClosed;
 
         private int _badgeCount;
         public int BadgeCount
@@ -761,7 +764,7 @@ namespace Win11DesktopApp.ViewModels
                 AddCompanyVm.RequestClose += OnAddCompanyClose;
                 IsAddCompanyDialogOpen = true;
                 IsDrawerOpen = false;
-            });
+            }, _ => !_appSettingsService.HasNoData);
 
             EditCompanyCommand = new RelayCommand(o =>
             {
@@ -1085,6 +1088,8 @@ namespace Win11DesktopApp.ViewModels
                 .Where(card => PolicyService.IsFeatureVisible(card.Id))
                 .ToList();
 
+            foreach (var card in allCards)
+                card.IsClosed = _appSettingsService.HasNoData;
             MenuCards = new ObservableCollection<MenuCardItem>(allCards);
         }
 

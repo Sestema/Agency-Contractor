@@ -63,11 +63,12 @@ namespace Win11DesktopApp
             }
         }
 
-        private static Window? FindOwner(Application app)
+        /// <summary>Never the splash: it closes as soon as another window opens and would take the message with it, unread.</summary>
+        internal static Window? FindOwner(Application app)
         {
-            var windows = app.Windows.OfType<Window>().Where(w => w.IsVisible && w.IsLoaded && w is not AppDialogWindow).ToList();
+            var windows = app.Windows.OfType<Window>().Where(w => w.IsVisible && w.IsLoaded && w is not (AppDialogWindow or SplashWindow)).ToList();
             return windows.FirstOrDefault(w => w.IsActive)
-                   ?? (app.MainWindow is { IsVisible: true, IsLoaded: true } main ? main : null)
+                   ?? (app.MainWindow is { IsVisible: true, IsLoaded: true } and not SplashWindow ? app.MainWindow : null)
                    ?? windows.LastOrDefault();
         }
 

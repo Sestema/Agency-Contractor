@@ -10,7 +10,7 @@ namespace Win11DesktopApp.AppStartup.Steps
 
         public Task<StartupStepResult> RunAsync(StartupContext ctx, CancellationToken ct)
         {
-            if (!App.IsServerMode)
+            if (!App.IsServerMode && !App.HasNoData)
             {
                 App.RunStartupMigrations();
                 ctx.App.StartStatisticsSession();

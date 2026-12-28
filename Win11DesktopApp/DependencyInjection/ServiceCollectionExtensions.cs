@@ -12,7 +12,7 @@ namespace Win11DesktopApp.DependencyInjection
             services
                 .AddInfrastructure()
                 .AddStorage()
-                .AddPostgres()
+                .AddBackup()
                 .AddSyncAndNotifications()
                 .AddDomain()
                 .AddScanning()

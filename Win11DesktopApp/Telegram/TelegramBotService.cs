@@ -4024,6 +4024,7 @@ namespace Win11DesktopApp.Telegram
                     name = doc.Name,
                     sign_date = doc.SignDate,
                     expiry_date = doc.ExpiryDate,
+                    is_finished = CustomDocumentValidity.IsFinished(doc, data.IsArchived, data.FirmHistory),
                     is_hidden = doc.IsHidden
                 }).ToList(),
                 is_archived = data.IsArchived,
@@ -4079,6 +4080,7 @@ namespace Win11DesktopApp.Telegram
                     name = doc.Name,
                     sign_date = doc.SignDate,
                     expiry_date = doc.ExpiryDate,
+                    is_finished = CustomDocumentValidity.IsFinished(doc, data.IsArchived, data.FirmHistory),
                     is_hidden = doc.IsHidden
                 }).ToList(),
                 is_archived = data.IsArchived,

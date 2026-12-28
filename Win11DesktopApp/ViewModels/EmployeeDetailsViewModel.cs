@@ -5579,6 +5579,12 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             EmployeeService.AssignMissingCustomDocumentFirms(Data, fallbackFirm);
 
             var all = Data.CustomDocuments;
+            var isArchived = IsArchiveMode || Data.IsArchived;
+            foreach (var doc in all)
+            {
+                doc.IsFinished = CustomDocumentValidity.IsFinished(doc, isArchived, Data.FirmHistory);
+                doc.CanReopen = doc.IsFinished && !isArchived;
+            }
             var visible = all.Where(d => !d.IsHidden).ToList();
             CustomDocuments = new ObservableCollection<CustomSignedDocument>(visible);
             HiddenCustomDocuments = new ObservableCollection<CustomSignedDocument>(
@@ -5706,11 +5712,12 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             if (!PolicyService.EnsureWriteAllowed("Відновити дійсність документа"))
                 return;
 
-            var previousClosed = doc.IsClosed;
+            var (previousClosed, previousSince) = (doc.IsClosed, doc.WatchedSince);
             doc.IsClosed = false;
+            doc.WatchedSince = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
             if (!_employeeService.SaveEmployeeData(_employeeFolder, Data))
             {
-                doc.IsClosed = previousClosed;
+                (doc.IsClosed, doc.WatchedSince) = (previousClosed, previousSince);
                 StatusMessage = Res("MsgProfileSaveFail");
                 return;
             }
@@ -5805,7 +5812,8 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                 SignDate = NewCustomDocSignDate,
                 ExpiryDate = NewCustomDocExpiryDate,
                 FileName = savedFileName,
-                FirmName = _firmName ?? string.Empty
+                FirmName = _firmName ?? string.Empty,
+                WatchedSince = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)
             };
 
             Data.CustomDocuments ??= new List<CustomSignedDocument>();

@@ -22,7 +22,7 @@ namespace Win11DesktopApp.AppStartup.Steps
 #endif
                 ctx.LogStartupPhase("startup_begin");
                 ctx.App.IncludeFinanceStartupState(ctx.Integrity);
-                if (!App.IsServerMode)
+                if (!App.IsServerMode && !App.HasNoData)
                     App.RunBackgroundWarmupTasks();
                 return Task.FromResult(StartupStepResult.Continue);
             }

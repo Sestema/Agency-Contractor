@@ -39,6 +39,34 @@
         </Style>
     </Window.Resources>
     <StackPanel Margin="28,24,28,26">
+        <!-- Why the folder does not open -->
+        <Border Visibility="{Binding ShowsProblem, Converter={StaticResource BoolToVis}}" CornerRadius="14" Padding="14,12" Margin="0,0,0,20" BorderThickness="1"
+                Background="{DynamicResource WarningLightBrush}" BorderBrush="{DynamicResource WarningBrush}">
+            <StackPanel>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Command="{Binding RetryFolderCommand}" Content="{DynamicResource ConnectRetry}" Padding="14,7" Margin="12,0,0,0"
+                            VerticalAlignment="Center" Style="{StaticResource HeaderGhostButton}"/>
+                    <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="18" Margin="0,1,12,0" Foreground="{DynamicResource WarningTextBrush}"/>
+                    <TextBlock Text="{Binding Reason, Mode=OneWay}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="{DynamicResource FS13}"
+                               Foreground="{DynamicResource ForegroundBrush}" AutomationProperties.LiveSetting="Assertive"/>
+                </DockPanel>
+                <ToggleButton x:Name="DetailsSwitch" Cursor="Hand" HorizontalAlignment="Left" Margin="30,6,0,0" FocusVisualStyle="{x:Null}">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <TextBlock x:Name="Words" Text="{DynamicResource ConnectDetails}" Background="Transparent" FontSize="{DynamicResource FS12}" Foreground="{DynamicResource WarningTextBrush}"/>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Words" Property="TextDecorations" Value="Underline"/></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Words" Property="TextDecorations" Value="Underline"/></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <TextBox Text="{Binding Details, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="130" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0"
+                         FontSize="{DynamicResource FS12}" AutomationProperties.Name="{DynamicResource ConnectDetails}"
+                         Visibility="{Binding IsChecked, ElementName=DetailsSwitch, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </Border>
+
         <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
             <Border Style="{StaticResource PageHeaderIconBadge}">
                 <TextBlock Text="&#xE77B;" Style="{StaticResource PageHeaderIconText}"/>
@@ -109,6 +137,12 @@
             <CheckBox IsChecked="{Binding RemembersPassword}" Content="{DynamicResource AccountsRemember}" Margin="0,14,0,0" ToolTip="{DynamicResource ServerRememberPasswordHint}"/>
         </StackPanel>
 
+        <!-- The server has none yet -->
+        <StackPanel Visibility="{Binding IsNewFolder, Converter={StaticResource BoolToVis}}">
+            <TextBlock Text="{DynamicResource AccountsNewFolderName}" Style="{StaticResource FieldName}"/>
+            <TextBox x:Name="NewFolderBox" Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" AutomationProperties.Name="{DynamicResource AccountsNewFolderName}"/>
+        </StackPanel>
+
         <!-- The own name and colour -->
         <StackPanel Visibility="{Binding IsEdit, Converter={StaticResource BoolToVis}}">
             <TextBlock Style="{StaticResource FieldName}"><Run Text="{DynamicResource AccountsTitle}"/><Run Text=". "/><Run Text="{DynamicResource AccountsTitleExample}"/></TextBlock>
@@ -137,6 +171,10 @@
         <TextBlock Text="{Binding Error, Mode=OneWay}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="0,10,0,0" Foreground="{DynamicResource ErrorTextBrush}"
                    AutomationProperties.LiveSetting="Assertive" Visibility="{Binding Error, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
 
+        <Button Command="{Binding RetryAccountCommand}" Content="{DynamicResource ConnectRetryServer}" HorizontalAlignment="Left" Padding="14,7" Margin="0,10,0,4"
+                Style="{StaticResource HeaderGhostButton}" Visibility="{Binding CanRetryAccount, Converter={StaticResource BoolToVis}}"/>
+        <Button Command="{Binding CreateFolderCommand}" Content="{DynamicResource AccountsNewFolderMake}" IsDefault="{Binding IsNewFolder, Mode=OneWay}"
+                Padding="18,10" Margin="0,18,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsNewFolder, Converter={StaticResource BoolToVis}}"/>
         <Button x:Name="ContinueButton" Command="{Binding ContinueCommand}" Content="{Binding ContinueText, Mode=OneWay}" IsDefault="{Binding IsSignIn, Mode=OneWay}"
                 Padding="18,10" Margin="0,18,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsSignIn, Converter={StaticResource BoolToVis}}"/>
         <Button Command="{Binding SaveCommand}" Content="{DynamicResource AccountsSave}" IsDefault="{Binding IsEdit, Mode=OneWay}"
@@ -149,10 +187,15 @@
         <Button Command="{Binding AddCommand}" Content="{DynamicResource AccountsAdd}"
                 Padding="18,10" Margin="0,8,0,0" Style="{StaticResource FilledActionButton}" Visibility="{Binding IsList, Converter={StaticResource BoolToVis}}"/>
         <Button Command="{Binding UseFolderCommand}" Content="{DynamicResource AccountsUseFolder}"
-                Padding="18,9" Margin="0,10,0,0" Style="{StaticResource HeaderGhostButton}">
-            <Button.Visibility>
-                <Binding Path="CanGoBack" Converter="{StaticResource InverseBoolToVis}"/>
-            </Button.Visibility>
-        </Button>
+                Padding="18,9" Margin="0,10,0,0" Style="{StaticResource HeaderGhostButton}" Visibility="{Binding ShowsUseFolder, Converter={StaticResource BoolToVis}}"/>
+
+        <!-- Without the server -->
+        <StackPanel Visibility="{Binding ShowsProblem, Converter={StaticResource BoolToVis}}">
+            <Border Height="1" Margin="0,18,0,14" Background="{DynamicResource CardBorderBrush}"/>
+            <UniformGrid Rows="1">
+                <Button Command="{Binding OtherFolderCommand}" Content="{DynamicResource ConnectOtherFolder}" Padding="12,9" Margin="0,0,5,0" Style="{StaticResource HeaderGhostButton}"/>
+                <Button Command="{Binding NoDataCommand}" Visibility="{Binding ShowsNoData, Mode=OneWay, Converter={StaticResource BoolToVis}}" Content="{DynamicResource ConnectNoData}" ToolTip="{DynamicResource ConnectNoDataHint}" Padding="12,9" Margin="5,0,0,0" Style="{StaticResource HeaderGhostButton}"/>
+            </UniformGrid>
+        </StackPanel>
     </StackPanel>
 </Window>

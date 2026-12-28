@@ -118,7 +118,9 @@ namespace Win11DesktopApp.ViewModels
         private void Fill(ServerPhoneList? list)
         {
             _list = list;
-            var lines = (list?.People ?? []).Select(person => ToLine(person, list!)).ToList();
+            // An older server still has the one login for all phones. Switched off it is of no use to anybody; while it works, it can be switched off here.
+            var people = (list?.People ?? []).Where(person => !person.IsShared || person.IsActive).ToList();
+            var lines = people.Select(person => ToLine(person, list!)).ToList();
             // An open menu belongs to its row, so a row that is the same stays.
             if (Lines.Count != lines.Count)
             {
@@ -129,7 +131,7 @@ namespace Win11DesktopApp.ViewModels
                 for (var i = 0; i < lines.Count; i++)
                     if (!IsSame(Lines[i], lines[i]))
                         Lines[i] = lines[i];
-            Summary = list == null ? Res("PhonesOldServer") : string.Format(Res("PhonesOnlineFmt"), list.People.Count(person => person.IsOnline || person.IsPcOnline), list.People.Count);
+            Summary = list == null ? Res("PhonesOldServer") : string.Format(Res("PhonesOnlineFmt"), people.Count(person => person.IsOnline || person.IsPcOnline), people.Count);
             OnPropertyChanged(nameof(Summary));
             OnPropertyChanged(nameof(IsAvailable));
             CommandManager.InvalidateRequerySuggested();

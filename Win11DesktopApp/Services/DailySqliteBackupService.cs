@@ -12,7 +12,6 @@ public sealed class DailySqliteBackupResult
 {
     public bool Created { get; init; }
     public bool Skipped { get; init; }
-    public bool ExportedFromPostgres { get; init; }
     public int FilesCopied { get; init; }
     public int OldBackupsDeleted { get; init; }
     public string BackupFolderPath { get; init; } = string.Empty;
@@ -27,17 +26,10 @@ public sealed class DailySqliteBackupService
     private static readonly string[] ExcludedFolderNames = { "Backup", "Backups" };
 
     private readonly FolderService _folderService;
-    private readonly AppDataStorageFactory _storageFactory;
-    private readonly PostgresToSqliteBackupService _postgresToSqliteBackupService;
 
-    public DailySqliteBackupService(
-        FolderService folderService,
-        AppDataStorageFactory storageFactory,
-        PostgresToSqliteBackupService postgresToSqliteBackupService)
+    public DailySqliteBackupService(FolderService folderService)
     {
         _folderService = folderService ?? throw new ArgumentNullException(nameof(folderService));
-        _storageFactory = storageFactory ?? throw new ArgumentNullException(nameof(storageFactory));
-        _postgresToSqliteBackupService = postgresToSqliteBackupService ?? throw new ArgumentNullException(nameof(postgresToSqliteBackupService));
     }
 
     public async Task<DailySqliteBackupResult> CreateTodayBackupIfNeededAsync(CancellationToken cancellationToken = default)
@@ -80,27 +72,8 @@ public sealed class DailySqliteBackupService
                 };
             }
 
-            var exportedFromPostgres = false;
-            if (_storageFactory.IsPostgresRuntimeActiveAtStartup)
-            {
-                var exportResult = await _postgresToSqliteBackupService
-                    .CreateBackupAsync(progress: null, cancellationToken)
-                    .ConfigureAwait(false);
-                if (!exportResult.Success)
-                {
-                    return new DailySqliteBackupResult
-                    {
-                        Skipped = true,
-                        OldBackupsDeleted = context.OldBackupsDeleted,
-                        Message = $"PostgreSQL to SQLite export failed. Daily backup was not created: {exportResult.ErrorMessage}"
-                    };
-                }
-
-                exportedFromPostgres = true;
-            }
-
             return await Task
-                .Run(() => CreateTodayBackup(context, exportedFromPostgres, cancellationToken), cancellationToken)
+                .Run(() => CreateTodayBackup(context, cancellationToken), cancellationToken)
                 .ConfigureAwait(false);
         }
         finally
@@ -157,7 +130,6 @@ public sealed class DailySqliteBackupService
 
     private static DailySqliteBackupResult CreateTodayBackup(
         BackupContext context,
-        bool exportedFromPostgres,
         CancellationToken cancellationToken)
     {
         TryDeleteBackupDirectory(context.TempBackup);
@@ -168,7 +140,7 @@ public sealed class DailySqliteBackupService
             var filesCopied = CopySqliteFiles(context.SqliteFolder, context.TempBackup, cancellationToken);
             SafeFileService.WriteTextAtomic(
                 Path.Combine(context.TempBackup, "_backup_info.txt"),
-                $"CreatedAtUtc={DateTime.UtcNow:O}{Environment.NewLine}Source={context.SqliteFolder}{Environment.NewLine}ExportedFromPostgres={exportedFromPostgres}{Environment.NewLine}FilesCopied={filesCopied}{Environment.NewLine}");
+                $"CreatedAtUtc={DateTime.UtcNow:O}{Environment.NewLine}Source={context.SqliteFolder}{Environment.NewLine}FilesCopied={filesCopied}{Environment.NewLine}");
 
             if (Directory.Exists(context.TodayBackup))
                 TryDeleteBackupDirectory(context.TodayBackup);
@@ -178,13 +150,10 @@ public sealed class DailySqliteBackupService
             return new DailySqliteBackupResult
             {
                 Created = true,
-                ExportedFromPostgres = exportedFromPostgres,
                 FilesCopied = filesCopied,
                 OldBackupsDeleted = context.OldBackupsDeleted,
                 BackupFolderPath = context.TodayBackup,
-                Message = exportedFromPostgres
-                    ? $"PostgreSQL exported to SQLite and daily backup created. Files copied: {filesCopied}."
-                    : $"SQLite daily backup created. Files copied: {filesCopied}."
+                Message = $"SQLite daily backup created. Files copied: {filesCopied}."
             };
         }
         catch

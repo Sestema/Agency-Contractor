@@ -723,6 +723,7 @@ namespace Win11DesktopApp.Services
                 InsuranceExpiry = source.InsuranceExpiry,
                 PassportSeverity = source.PassportSeverity,
                 VisaSeverity = source.VisaSeverity,
+                IsVisaExpiryOfPassportPage2 = source.IsVisaExpiryOfPassportPage2,
                 InsuranceSeverity = source.InsuranceSeverity,
                 WorkPermitSeverity = source.WorkPermitSeverity,
                 Status = source.Status,
@@ -822,6 +823,9 @@ namespace Win11DesktopApp.Services
             var data = ReadEmployeeDataUsingIndex(employeeFolder, null);
             if (data == null)
                 return null;
+
+            foreach (var doc in data.CustomDocuments ?? new List<CustomSignedDocument>())
+                doc.IsFinished = CustomDocumentValidity.IsFinished(doc, data.IsArchived, data.FirmHistory);
 
             return new EmployeeExpiryDocuments
             {
@@ -1581,6 +1585,7 @@ namespace Win11DesktopApp.Services
                 InsuranceExpiry = data.InsuranceExpiry,
                 PassportSeverity = DateParsingHelper.GetSeverity(data.PassportExpiry),
                 VisaSeverity = DateParsingHelper.GetSeverity(data.VisaExpiry),
+                IsVisaExpiryOfPassportPage2 = IsProblemSeverity(DateParsingHelper.GetSeverity(data.VisaExpiry)) && data.HasPassportPage2WithoutVisa(),
                 InsuranceSeverity = DateParsingHelper.GetSeverity(data.InsuranceExpiry),
                 WorkPermitSeverity = DateParsingHelper.GetSeverity(data.WorkPermitExpiry),
                 Status = StatusHelper.Normalize(data.Status),
@@ -1600,7 +1605,28 @@ namespace Win11DesktopApp.Services
         {
             var summary = new EmployeeSummary();
             PopulateSummaryFromIndexRow(summary, row);
+            summary.IsVisaExpiryOfPassportPage2 = IsDateOfPassportPage2(summary);
             return summary;
+        }
+
+        private static bool IsProblemSeverity(string severity) => severity is "Expired" or "Critical" or "Warning";
+
+        /// <summary>The index does not know about page 2, so the card itself is read, but only for the few people without a visa whose date is a problem.</summary>
+        private static bool IsDateOfPassportPage2(EmployeeSummary summary)
+        {
+            if (!IsProblemSeverity(summary.VisaSeverity) || summary.EmployeeType is not ("eu_citizen" or "passport_only"))
+                return false;
+
+            try
+            {
+                var jsonPath = Path.Combine(summary.EmployeeFolder, "employee.json");
+                return File.Exists(jsonPath) && ReadJson<EmployeeData>(jsonPath)?.HasPassportPage2WithoutVisa() == true;
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("EmployeeService.IsDateOfPassportPage2", ex.Message);
+                return false;
+            }
         }
 
         private ArchivedEmployeeSummary BuildArchivedSummaryFromIndexRow(EmployeeIndexRow row)
@@ -3420,6 +3446,7 @@ namespace Win11DesktopApp.Services
             if (!isUndo)
             {
                 DocumentPackagePeriods.CloseOpenPeriods(data);
+                CustomDocumentValidity.CloseAll(data);
                 data.StartDate = newStartDate;
                 data.ContractSignDate = newContractSignDate;
                 data.PositionTag = positionTag;

@@ -1535,7 +1535,7 @@ namespace Win11DesktopApp.ViewModels
                    && month == _selectedMonth;
         }
 
-        private bool IsPostgresRuntimeStorage => AppDataStorageFactory.IsPostgresEnabled(_appSettingsService.Settings);
+        private bool IsPostgresRuntimeStorage => AppDataStorageFactory.IsPostgresEnabled;
 
         private (List<SalaryEntry> entries, bool needResave, Dictionary<string, HashSet<string>> activeFoldersByFirm, BuildEntriesTimingMetrics timing)
             BuildEntriesBackground(List<CustomSalaryField> fieldList, int year, int month, DateTime monthEnd,

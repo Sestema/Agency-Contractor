@@ -518,6 +518,7 @@ namespace Win11DesktopApp.Services
             current.PositionNumber = archived.PositionNumber;
             current.WorkAddressTag = archived.WorkAddressTag;
             current.RequiredDocumentStatuses = archived.RequiredDocumentStatuses ?? new List<RequiredDocumentStatus>();
+            CustomDocumentValidity.PutBack(current, archived);
             current.FirmHistory = (archived.FirmHistory ?? new List<FirmHistoryEntry>())
                 .Select(entry => new FirmHistoryEntry { FirmName = entry.FirmName, StartDate = entry.StartDate, EndDate = entry.EndDate })
                 .ToList();

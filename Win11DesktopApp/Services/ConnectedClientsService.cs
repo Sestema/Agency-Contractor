@@ -261,7 +261,6 @@ ON app.connected_clients(last_seen_at_utc DESC);";
 
         private string BuildStableClientId()
         {
-            var settings = _settingsService.Settings;
             // On one PC several people may sign in to the server: each has an own line, and sees only it.
             if (ServerWorkspace.Current?.Person is { } person)
                 return $"server|{person.Id}|{Environment.MachineName.Trim().ToLowerInvariant()}|{Environment.UserName.Trim().ToLowerInvariant()}";
@@ -269,9 +268,7 @@ ON app.connected_clients(last_seen_at_utc DESC);";
                 "v2",
                 Environment.MachineName.Trim().ToLowerInvariant(),
                 Environment.UserName.Trim().ToLowerInvariant(),
-                (settings.PostgresHost ?? string.Empty).Trim().ToLowerInvariant(),
-                settings.PostgresPort.ToString(),
-                (settings.PostgresDatabase ?? string.Empty).Trim().ToLowerInvariant());
+                "localhost|5432|agency_db"); // as in the versions before, so the line of this PC stays the same
         }
 
         private static string BuildClientGroupKey(string machineName, string windowsUser, string rootFolderPath)

@@ -92,6 +92,16 @@ namespace Win11DesktopApp.Views
             set { SetValue(BadgeCountProperty, value); }
         }
 
+        /// <summary>The program works without data: the card stays in its place but opens nothing.</summary>
+        public static readonly DependencyProperty IsClosedProperty =
+            DependencyProperty.Register("IsClosed", typeof(bool), typeof(CardControl), new PropertyMetadata(false));
+
+        public bool IsClosed
+        {
+            get { return (bool)GetValue(IsClosedProperty); }
+            set { SetValue(IsClosedProperty, value); }
+        }
+
         public static readonly DependencyProperty IconGradientProperty =
             DependencyProperty.Register("IconGradient", typeof(Brush), typeof(CardControl),
                 new PropertyMetadata(new SolidColorBrush(Color.FromRgb(0, 120, 212))));

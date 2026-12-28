@@ -217,10 +217,20 @@ namespace Win11DesktopApp.Services
         /// <summary>Signs in and loads the list of files. The client then belongs to the session.</summary>
         /// <param name="folderId">The folder this PC worked with last time.</param>
         /// <param name="folderName">Its name: a cleared folder has another number.</param>
-        public static async Task<ServerSession> OpenAsync(AgencyServerClient client, string login, string password, string folderId = "", string folderName = "")
+        /// <param name="newFolder">The name of a folder to make when the server has none. Without it nothing is made.</param>
+        public static async Task<ServerSession> OpenAsync(AgencyServerClient client, string login, string password, string folderId = "", string folderName = "", string newFolder = "")
         {
-            await client.LoginAsync(login, password).ConfigureAwait(false);
+            var user = await client.LoginAsync(login, password).ConfigureAwait(false);
             var list = await client.GetFoldersAsync().ConfigureAwait(false);
+            if (list is { Folders.Count: 0 })
+            {
+                if (!user.IsOwner)
+                    throw new AgencyServerException("ServerErrorNoFolderForYou");
+                if (newFolder.Length == 0)
+                    throw new AgencyServerException("ServerErrorNoFolder");
+                await client.CreateFolderAsync(newFolder).ConfigureAwait(false);
+                list = await client.GetFoldersAsync().ConfigureAwait(false);
+            }
             string? missing = null;
             if (list != null)
             {

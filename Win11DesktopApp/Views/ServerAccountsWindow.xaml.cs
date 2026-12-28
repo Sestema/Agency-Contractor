@@ -43,6 +43,7 @@ namespace Win11DesktopApp.Views
                 { IsSignIn: true, Login.Length: 0 } => LoginBox,
                 { IsSignIn: true } => (UIElement)PasswordInput,
                 { IsEdit: true } => NameBox,
+                { IsNewFolder: true } => NewFolderBox,
                 _ => null,
             };
             if (first != null)

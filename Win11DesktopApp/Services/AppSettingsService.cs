@@ -285,15 +285,6 @@ namespace Win11DesktopApp.Services
             public bool RememberBusinessUserLogin { get; set; } = false;
             public string RememberedBusinessUserId { get; set; } = string.Empty;
             public string EncryptedBusinessUserSessionToken { get; set; } = string.Empty;
-            public string DatabaseStorageMode { get; set; } = "Sqlite";
-            public string PostgresConnectionString { get; set; } = string.Empty;
-            public string PostgresHost { get; set; } = "localhost";
-            public int PostgresPort { get; set; } = 5432;
-            public string PostgresDatabase { get; set; } = "agency_db";
-            public string PostgresUsername { get; set; } = "postgres";
-            public string EncryptedPostgresPassword { get; set; } = string.Empty;
-            public string PostgresMigrationCompletedAtUtc { get; set; } = string.Empty;
-            public string PostgresEnabledAtUtc { get; set; } = string.Empty;
             public TelegramBotSettings Telegram { get; set; } = new TelegramBotSettings();
 
             /// <summary>Work with the agency server instead of a folder. Applied at the next start.</summary>
@@ -385,8 +376,6 @@ namespace Win11DesktopApp.Services
                 if (ApplyPendingWorkspace())
                     persistAfterLoad = true;
                 if (ApplyDataSource())
-                    persistAfterLoad = true;
-                if (ForgetOldPostgres(Settings, IsServerMode ? Settings.FolderBeforeServer : Settings.RootFolderPath))
                     persistAfterLoad = true;
                 if (SeedWorkspaceListFromCurrentRoot())
                     persistAfterLoad = true;
@@ -488,32 +477,6 @@ namespace Win11DesktopApp.Services
             return changed;
         }
 
-        /// <summary>
-        /// Removes the address and the password of the old PostgreSQL, unless this PC still works with it and its data
-        /// was not brought into the folder yet.
-        /// </summary>
-        internal static bool ForgetOldPostgres(AppSettings settings, string? folder)
-        {
-            if (AppDataStorageFactory.IsOldPostgresEnabled(settings) && !PostgresToSqliteBackupService.IsMovedToFolder(folder))
-                return false;
-
-            var none = new AppSettings();
-            var changed = settings.DatabaseStorageMode != none.DatabaseStorageMode
-                || settings.PostgresHost != none.PostgresHost
-                || settings.PostgresConnectionString.Length + settings.EncryptedPostgresPassword.Length
-                    + settings.PostgresMigrationCompletedAtUtc.Length + settings.PostgresEnabledAtUtc.Length > 0;
-            settings.DatabaseStorageMode = none.DatabaseStorageMode;
-            settings.PostgresConnectionString = none.PostgresConnectionString;
-            settings.PostgresHost = none.PostgresHost;
-            settings.PostgresPort = none.PostgresPort;
-            settings.PostgresDatabase = none.PostgresDatabase;
-            settings.PostgresUsername = none.PostgresUsername;
-            settings.EncryptedPostgresPassword = none.EncryptedPostgresPassword;
-            settings.PostgresMigrationCompletedAtUtc = none.PostgresMigrationCompletedAtUtc;
-            settings.PostgresEnabledAtUtc = none.PostgresEnabledAtUtc;
-            return changed;
-        }
-
         /// <summary>After the sign-in: the whole program works with the server through this path.</summary>
         internal void UseServerFolder(string serverRoot, string id, string name)
         {
@@ -556,6 +519,47 @@ namespace Win11DesktopApp.Services
             Settings.UseServer = false;
             ApplyDataSource();
             Settings.UseServer = true;
+            RestoreActiveUiFromStore();
+            _liveUiWorkspacePath = CurrentUiPath;
+            SaveSettings();
+        }
+
+        /// <summary>
+        /// This run has neither a folder nor a server, so nothing is read, made or saved apart from the settings of this PC.
+        /// The next start tries the same folder again.
+        /// </summary>
+        internal void WorkWithoutData()
+        {
+            if (!string.IsNullOrWhiteSpace(Settings.RootFolderPath))
+                Settings.FolderBeforeServer = Settings.RootFolderPath; // ApplyDataSource brings it back
+            Settings.RootFolderPath = string.Empty;
+            IsServerMode = false;
+            _liveUiWorkspacePath = string.Empty;
+            SaveSettings();
+        }
+
+        /// <summary>No folder is chosen, or none could be opened.</summary>
+        public bool HasNoData => !IsServerMode && string.IsNullOrWhiteSpace(Settings.RootFolderPath);
+
+        /// <summary>The folder this run works with, or the one it would work with if it could be opened.</summary>
+        internal string KnownFolder => string.IsNullOrWhiteSpace(Settings.RootFolderPath) ? Settings.FolderBeforeServer ?? string.Empty : Settings.RootFolderPath;
+
+        /// <summary>An account was chosen because the folder does not open. Before the other services are made.</summary>
+        internal void UseServerAtStartup()
+        {
+            Settings.UseServer = true;
+            ApplyDataSource();
+            RestoreActiveUiFromStore();
+            _liveUiWorkspacePath = CurrentUiPath;
+        }
+
+        /// <summary>Another folder was chosen because the first one does not open. Before the other services are made.</summary>
+        internal void UseFolderAtStartup(string folder)
+        {
+            Settings.PendingWorkspacePath = NormalizeWorkspacePath(folder);
+            WorkspaceSwitchService.ForgetFolderChoices(Settings);
+            ApplyPendingWorkspace();
+            ApplyDataSource();
             RestoreActiveUiFromStore();
             _liveUiWorkspacePath = CurrentUiPath;
             SaveSettings();
@@ -873,20 +877,6 @@ namespace Win11DesktopApp.Services
                 ? Settings.CurrentBusinessUserId.Trim()
                 : string.Empty;
 
-            Settings.DatabaseStorageMode = string.Equals(Settings.DatabaseStorageMode, "Postgres", StringComparison.OrdinalIgnoreCase)
-                ? "Postgres"
-                : "Sqlite";
-            Settings.PostgresHost = string.IsNullOrWhiteSpace(Settings.PostgresHost)
-                ? "localhost"
-                : Settings.PostgresHost.Trim();
-            Settings.PostgresPort = Math.Clamp(Settings.PostgresPort <= 0 ? 5432 : Settings.PostgresPort, 1, 65535);
-            Settings.PostgresDatabase = string.IsNullOrWhiteSpace(Settings.PostgresDatabase)
-                ? "agency_db"
-                : Settings.PostgresDatabase.Trim();
-            Settings.PostgresUsername = string.IsNullOrWhiteSpace(Settings.PostgresUsername)
-                ? "postgres"
-                : Settings.PostgresUsername.Trim();
-            Settings.EncryptedPostgresPassword ??= string.Empty;
 
             Settings.WindowLeft = SafeDouble(Settings.WindowLeft);
             Settings.WindowTop = SafeDouble(Settings.WindowTop);

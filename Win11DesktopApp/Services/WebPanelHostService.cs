@@ -440,8 +440,8 @@ namespace Win11DesktopApp.Services
                     }
 
                     CheckDashboardExpiry(employee.PassportExpiry, employee.FullName, "Паспорт", company.Name, employee.UniqueId, expiringDocs, ref companyProblems, ref expiredCount);
-                    if (!string.Equals(employee.EmployeeType, "eu_citizen", StringComparison.OrdinalIgnoreCase))
-                        CheckDashboardExpiry(employee.VisaExpiry, employee.FullName, "Віза", company.Name, employee.UniqueId, expiringDocs, ref companyProblems, ref expiredCount);
+                    if (employee.WatchesVisaExpiry)
+                        CheckDashboardExpiry(employee.VisaExpiry, employee.FullName, employee.IsVisaExpiryOfPassportPage2 ? "Дані з паспорту (стор. 2)" : "Віза", company.Name, employee.UniqueId, expiringDocs, ref companyProblems, ref expiredCount);
                     CheckDashboardExpiry(employee.InsuranceExpiry, employee.FullName, "Страховка", company.Name, employee.UniqueId, expiringDocs, ref companyProblems, ref expiredCount);
                     if (string.Equals(employee.EmployeeType, "work_permit", StringComparison.OrdinalIgnoreCase))
                         CheckDashboardExpiry(employee.WorkPermitExpiry, employee.FullName, "Дозвіл на роботу", company.Name, employee.UniqueId, expiringDocs, ref companyProblems, ref expiredCount);

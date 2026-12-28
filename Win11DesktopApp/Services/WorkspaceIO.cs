@@ -205,7 +205,10 @@ namespace Win11DesktopApp.Services
         public static DirectoryInfo CreateDirectory(string path)
         {
             if (!ServerWorkspace.IsServerPath(path))
+            {
+                DataFolder.RefuseWhenGone(path);
                 return IO.Directory.CreateDirectory(path);
+            }
             if (!ServerWorkspace.IsViewOnly)
                 ServerWorkspace.Files.CreateFolder(path);
             return new DirectoryInfo(path);

@@ -11,9 +11,12 @@ namespace Win11DesktopApp.Views
             InitializeComponent();
             IsVisibleChanged += async (_, _) =>
             {
-                if (IsVisible && DataContext is DataSourceViewModel viewModel)
-                    await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync(), viewModel.Errors.RefreshAsync());
+                if (!IsVisible || DataContext is not DataSourceViewModel viewModel)
+                    return;
+                viewModel.FillAccounts();
+                await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync(), viewModel.Errors.RefreshAsync());
             };
+            PasswordInput.IsVisibleChanged += (_, _) => PasswordInput.Clear();
         }
 
         private void Password_Changed(object sender, RoutedEventArgs e)

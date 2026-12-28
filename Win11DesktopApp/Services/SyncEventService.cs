@@ -444,10 +444,7 @@ public sealed class SyncEventService
     }
 
     private NpgsqlConnection OpenPostgresConnection()
-        => PostgresConnectionFactory.CreateConnection(_settingsService!, new PostgresConnectionStringOptions
-        {
-            KeepAliveSeconds = PostgresConnectionKeepAliveSeconds
-        });
+        => PostgresConnectionFactory.CreateConnection(PostgresConnectionKeepAliveSeconds);
 
     private async Task LegacySyncEventsFileCleanupLoopAsync(CancellationToken token)
     {

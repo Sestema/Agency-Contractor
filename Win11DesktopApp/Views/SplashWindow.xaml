@@ -173,12 +173,28 @@
             </Border>
         </Grid>
 
-        <TextBlock Text="{DynamicResource DashLoading}"
+        <TextBlock x:Name="StateText" Text="{DynamicResource DashLoading}"
+                   MaxWidth="420" TextTrimming="CharacterEllipsis"
                    FontFamily="Segoe UI Variable Small, Segoe UI"
                    FontSize="{DynamicResource FS12}"
                    Foreground="#BB00E5FF"
                    HorizontalAlignment="Center"
                    Margin="0,4,0,0"/>
+
+        <!-- Keeps its place while hidden, so that nothing jumps -->
+        <Button x:Name="OtherWayButton" Content="{DynamicResource ConnectChooseOther}" Click="OtherWay_Click" Visibility="Hidden" Cursor="Hand"
+                HorizontalAlignment="Center" Margin="0,10,0,4" Focusable="False">
+            <Button.Template>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Card" CornerRadius="15" Padding="18,7" Background="#E6101820" BorderBrush="#8800E5FF" BorderThickness="1">
+                        <TextBlock Text="{TemplateBinding Content}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="{DynamicResource FS13}" Foreground="#FF7FF2FF"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Card" Property="Background" Value="#FF17313B"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Button.Template>
+        </Button>
 
         <TextBlock x:Name="VersionText"
                    Text="v0.0.0"

@@ -20,7 +20,6 @@ namespace Win11DesktopApp.ViewModels
         private readonly AppSettingsService _settingsService;
         private readonly WorkspaceSwitchService _workspaceSwitchService;
         private readonly ConnectedClientsService? _connectedClients;
-        private readonly PostgresToSqliteBackupService? _oldDatabase;
         private string _pcsStatus = string.Empty;
         private bool _isServerChosen;
         private bool _isBusy;
@@ -34,11 +33,12 @@ namespace Win11DesktopApp.ViewModels
         private string _password = string.Empty;
         private string _status = string.Empty;
         private bool _isStatusError;
+        private bool _isAdding;
+        private string _formTitle = string.Empty;
 
-        public DataSourceViewModel(AppSettingsService settingsService, WorkspaceSwitchService workspaceSwitchService, ConnectedClientsService? connectedClients = null, PostgresToSqliteBackupService? oldDatabase = null,
+        public DataSourceViewModel(AppSettingsService settingsService, WorkspaceSwitchService workspaceSwitchService, ConnectedClientsService? connectedClients = null,
             Func<(string? Key, string Model)>? ai = null)
         {
-            _oldDatabase = oldDatabase;
             _connectedClients = connectedClients;
             _settingsService = settingsService;
             _workspaceSwitchService = workspaceSwitchService;
@@ -55,15 +55,17 @@ namespace Win11DesktopApp.ViewModels
             ChooseServerCommand = new RelayCommand(_ => IsServerChosen = true, _ => !IsBusy);
             CheckCommand = new AsyncRelayCommand(_ => CheckAsync(), _ => CanCallServer);
             SetWayCommand = new RelayCommand(way => Way = Enum.Parse<ServerWay>((string)way!), _ => !IsBusy);
-            SaveAddressesCommand = new AsyncRelayCommand(_ => SaveAddressesAsync(), _ => !IsBusy && HasAddress && AreAddressesChanged);
+            SaveAddressesCommand = new AsyncRelayCommand(_ => SaveAddressesAsync(), _ => !IsBusy && !IsAdding && HasAddress && AreAddressesChanged);
             ConnectCommand = new AsyncRelayCommand(_ => ConnectAsync(), _ => CanCallServer);
             TransferCommand = new RelayCommand(to => Transfer(to as string == "server"), _ => !IsBusy);
             ChangePasswordCommand = new RelayCommand(_ => ChangePassword(), _ => !IsBusy);
             ImportCommand = new RelayCommand(_ => Transfer(toServer: true), _ => !IsBusy);
             RefreshPcsCommand = new AsyncRelayCommand(_ => RefreshPcsAsync());
-            MoveOldDatabaseCommand = new AsyncRelayCommand(_ => MoveOldDatabaseAsync(), _ => !IsBusy);
             UseFolderCommand = new AsyncRelayCommand(_ => UseFolderAsync(), _ => !IsBusy);
-            ChangeAccountCommand = new AsyncRelayCommand(_ => ChangeAccountAsync(), _ => !IsBusy);
+            OpenAccountCommand = new AsyncRelayCommand(row => OpenAccountAsync(((ServerAccountRow)row!).Account), _ => !IsBusy);
+            AddAccountCommand = new RelayCommand(_ => ShowForm(null), _ => !IsBusy);
+            CancelAddingCommand = new RelayCommand(_ => IsAdding = false, _ => !IsBusy);
+            FillAccounts();
         }
 
         public ICommand ChooseFolderCommand { get; }
@@ -73,16 +75,14 @@ namespace Win11DesktopApp.ViewModels
         public ICommand SetWayCommand { get; }
         public ICommand SaveAddressesCommand { get; }
         public ICommand UseFolderCommand { get; }
-        /// <summary>To the list of accounts: to open, add or forget one.</summary>
-        public ICommand ChangeAccountCommand { get; }
+        /// <summary>The program starts again with this saved sign-in.</summary>
+        public ICommand OpenAccountCommand { get; }
+        public ICommand AddAccountCommand { get; }
+        public ICommand CancelAddingCommand { get; }
         public ICommand TransferCommand { get; }
         public ICommand ImportCommand { get; }
         public ICommand ChangePasswordCommand { get; }
         public ICommand RefreshPcsCommand { get; }
-        public ICommand MoveOldDatabaseCommand { get; }
-
-        /// <summary>This PC still works with PostgreSQL on one of the PCs, the way before the agency server.</summary>
-        public bool IsOldDatabase => _oldDatabase != null && !IsServerActive && AppDataStorageFactory.IsOldPostgresEnabled(_settingsService.Settings);
 
         /// <summary>The folders of the server: make, open, rename, clear, delete.</summary>
         public ServerFoldersViewModel Folders { get; }
@@ -97,7 +97,60 @@ namespace Win11DesktopApp.ViewModels
         public string PcsStatus { get => _pcsStatus; private set => SetProperty(ref _pcsStatus, value); }
 
         public bool IsServerActive => _settingsService.IsServerMode;
-        public bool ShowServerForm => IsServerChosen && !IsServerActive;
+        /// <summary>The saved sign-ins of this PC, also while the program works with a folder.</summary>
+        public ObservableCollection<ServerAccountRow> Accounts { get; } = [];
+        public bool ShowAccounts => IsServerChosen && Accounts.Count > 0;
+        public bool CanAddAccount => !IsAdding;
+        /// <summary>The form for one more account, or for the password of a saved one. Otherwise the addresses are those of the open one.</summary>
+        public bool IsAdding
+        {
+            get => _isAdding;
+            private set
+            {
+                if (!SetProperty(ref _isAdding, value))
+                    return;
+                var settings = _settingsService.Settings;
+                if (!value)
+                    (Address, OutsideAddress, Way, Login) = (settings.ServerAddress, settings.ServerOutsideAddress, settings.ServerWay, settings.ServerLogin);
+                Password = string.Empty;
+                SetStatus(string.Empty, false);
+                SetWayStatus(string.Empty, false);
+                TellForms();
+            }
+        }
+
+        public string FormTitle { get => _formTitle; private set => SetProperty(ref _formTitle, value); }
+
+        private void ShowForm(ServerAccount? account)
+        {
+            IsAdding = false; // also clears the password that was typed
+            IsAdding = true;
+            FormTitle = account == null ? Res("AccountsNew") : new ServerAccountRow(account).Heading;
+            (Address, OutsideAddress, Way, Login) = account == null ? (string.Empty, string.Empty, ServerWay.Auto, string.Empty)
+                : (account.Address, account.OutsideAddress, account.Way, account.Login);
+        }
+
+        /// <summary>For an account that is not saved yet, or whose password is missing.</summary>
+        public bool ShowServerForm => IsServerChosen && (IsAdding || !IsServerActive && Accounts.Count == 0);
+        public bool ShowAddresses => ShowServerForm || IsServerChosen && IsServerActive;
+        public bool ShowSaveAddresses => IsServerActive && !IsAdding;
+
+        private void TellForms()
+        {
+            foreach (var name in new[] { nameof(ShowAccounts), nameof(CanAddAccount), nameof(ShowServerForm), nameof(ShowAddresses), nameof(ShowSaveAddresses) })
+                OnPropertyChanged(name);
+        }
+
+        /// <summary>Also when the page is shown again: the name and the icon come from the server a little later.</summary>
+        internal void FillAccounts()
+        {
+            var settings = _settingsService.Settings;
+            Accounts.Clear();
+            foreach (var account in ServerAccounts.All(settings))
+                Accounts.Add(new ServerAccountRow(account, IsServerActive && account.Id == settings.ServerAccountId));
+            TellForms();
+        }
+
         public bool ShowReturnToFolder => !IsServerChosen && _settingsService.Settings.UseServer; // also in a run that was started with the folder
 
         /// <summary>Only the owner can enter with the program and write.</summary>
@@ -110,7 +163,7 @@ namespace Win11DesktopApp.ViewModels
             get
             {
                 var settings = _settingsService.Settings;
-                var path = IsServerActive ? settings.FolderBeforeServer : settings.RootFolderPath;
+                var path = IsServerActive ? settings.FolderBeforeServer : _settingsService.KnownFolder;
                 return string.IsNullOrWhiteSpace(path) ? Res("DataSourceNoFolder") : NameOf(path);
             }
         }
@@ -145,7 +198,8 @@ namespace Win11DesktopApp.ViewModels
                 if (!SetProperty(ref _isServerChosen, value))
                     return;
                 SetStatus(string.Empty, false);
-                OnPropertyChanged(nameof(ShowServerForm));
+                IsAdding = false;
+                TellForms();
                 OnPropertyChanged(nameof(ShowReturnToFolder));
             }
         }
@@ -201,23 +255,55 @@ namespace Win11DesktopApp.ViewModels
 
         private async Task ConnectAsync()
         {
-            if (await TrySignInAsync() == null || !Confirm("DataSourceConfirmServer"))
-                return;
-
-            UseAccount();
-            await SwitchAsync(useServer: true);
+            if (await TrySignInAsync() != null && ConfirmsSwitch())
+                await SwitchAsync(useServer: true, SaveAccount().Id);
         }
 
-        /// <summary>The saved sign-in with this login at this server, or a new one: the others stay as they are.</summary>
-        internal void UseAccount()
+        /// <summary>The saved sign-in with this login at this server, or a new one: the others and the open one stay as they are.</summary>
+        internal ServerAccount SaveAccount()
         {
             var settings = _settingsService.Settings;
             var account = ServerAccounts.All(settings).FirstOrDefault(one => one.IsSame(Address, OutsideAddress, Login)) ?? ServerAccounts.Add(settings);
             (account.Address, account.OutsideAddress, account.Way) = (Address, OutsideAddress, Way);
             (account.Login, account.EncryptedPassword) = (Login.Trim(), LocalSecretProtection.Protect(Password)); // kept until the account is left
-            ServerAccounts.Use(settings, account);
-            (settings.ServerFolderId, settings.ServerFolderName) = (account.FolderId, account.FolderName);
+            if (account.Id == settings.ServerAccountId)
+                ServerAccounts.Use(settings, account); // otherwise the old address and password would come back
+            FillAccounts();
+            return account;
         }
+
+        private async Task OpenAccountAsync(ServerAccount account)
+        {
+            if (await CanOpenAsync(account) && ConfirmsSwitch())
+                await SwitchAsync(useServer: true, account.Id); // the settings of the server become its own only after the sign-in at the start
+        }
+
+        /// <summary>Tried before anything is disconnected. Without a password that works it is asked for here.</summary>
+        internal async Task<bool> CanOpenAsync(ServerAccount account)
+        {
+            IsAdding = false;
+            var password = LocalSecretProtection.Unprotect(account.EncryptedPassword);
+            if (password.Length == 0)
+            {
+                ShowForm(account);
+                SetStatus(Res("AccountsNeedsPassword"), true);
+                return false;
+            }
+            var (user, problem) = await SignInAsync(ServerAddresses.Of(account.Address, account.OutsideAddress, account.Way), account.Login, password);
+            if (user != null)
+                return true;
+            if (problem == "ServerErrorWrongPassword")
+            {
+                ServerAccounts.ForgetPassword(_settingsService.Settings, account);
+                _settingsService.SaveSettings();
+                FillAccounts();
+                ShowForm(account);
+            }
+            SetStatus(Res(problem), true);
+            return false;
+        }
+
+        private bool ConfirmsSwitch() => Confirm(IsServerActive ? "AccountsOpenConfirm" : "DataSourceConfirmServer");
 
         private void KeepAddresses()
         {
@@ -256,6 +342,7 @@ namespace Win11DesktopApp.ViewModels
             {
                 var isNewOutside = OutsideAddress.Length > 0 && OutsideAddress != _settingsService.Settings.ServerOutsideAddress;
                 KeepAddresses();
+                FillAccounts();
                 await _settingsService.SaveSettingsImmediate();
 
                 var addresses = ServerAddresses.Of(Address, OutsideAddress, Way);
@@ -357,65 +444,12 @@ namespace Win11DesktopApp.ViewModels
         private static bool IsOnline(ConnectedClientInfo client, DateTime now) =>
             client.ClosedAtUtc == null && client.LastSeenAtUtc.ToUniversalTime() > now.AddMinutes(-3);
 
-        /// <summary>Brings the data of the old PostgreSQL into the folder and leaves that database for good.</summary>
-        private async Task MoveOldDatabaseAsync()
-        {
-            IsBusy = true;
-            try
-            {
-                var others = await Task.Run(OtherPeople);
-                if (others.Count > 0)
-                {
-                    SetStatus(string.Format(Res("OldDatabaseOthersFmt"), string.Join(", ", others)), true);
-                    return;
-                }
-                if (!Confirm("OldDatabaseConfirm"))
-                    return;
-
-                SetStatus(Res("OldDatabaseMoving"), false);
-                var settings = _settingsService.Settings;
-                var folder = settings.RootFolderPath;
-                var result = await Task.Run(() => _oldDatabase!.MoveToFolderAsync(folder));
-                if (!result.Success)
-                {
-                    SetStatus(result.ErrorMessage, true);
-                    return;
-                }
-                AppSettingsService.ForgetOldPostgres(settings, folder);
-                await _settingsService.SaveSettingsImmediate();
-                if (!_workspaceSwitchService.TryRestartApplication(out var error))
-                    SetStatus(error, true);
-            }
-            catch (Exception ex)
-            {
-                LoggingService.LogError("DataSource.MoveOldDatabase", ex);
-                SetStatus(PostgresErrorMessageService.ToUserMessage(ex), true);
-            }
-            finally
-            {
-                IsBusy = false;
-            }
-        }
-
         /// <summary>Programs on other PCs that work with the same database right now.</summary>
         private System.Collections.Generic.IReadOnlyList<string> OtherPeople() =>
             _connectedClients is not { IsAvailable: true } clients ? [] :
             [.. clients.GetClients()
                 .Where(client => IsOnline(client, client.ReadAtUtc) && client.MachineName != Environment.MachineName)
                 .Select(client => client.ProfileName.Length > 0 ? $"{client.ProfileName} ({client.MachineName})" : client.MachineName).Distinct()];
-
-        private async Task ChangeAccountAsync()
-        {
-            if (!Confirm("AccountsChangeConfirm"))
-                return;
-            await _settingsService.SaveSettingsImmediate();
-            if (!_workspaceSwitchService.TryRestartApplication(out var error, showsAccounts: true))
-                SetStatus(error, true);
-        }
-
-        /// <summary>Which of the saved sign-ins is open.</summary>
-        public string AccountText => ServerAccounts.Current(_settingsService.Settings) is { } account
-            ? string.Join(" · ", new[] { account.Name.Length > 0 ? account.Name : account.Login, account.Title.Length > 0 ? account.Title : account.Host }) : string.Empty;
 
         private async Task UseFolderAsync()
         {
@@ -435,22 +469,29 @@ namespace Win11DesktopApp.ViewModels
                 return null;
             }
 
+            var (user, problem) = await SignInAsync(ServerAddresses.Of(Address, OutsideAddress, Way), Login.Trim(), Password);
+            if (user == null)
+                SetStatus(Res(problem), true);
+            return user;
+        }
+
+        private async Task<(ServerUser? User, string Problem)> SignInAsync(System.Collections.Generic.IReadOnlyList<string> addresses, string login, string password)
+        {
             IsBusy = true;
             SetStatus(Res("DataSourceChecking"), false);
             try
             {
-                using var client = new AgencyServerClient(await ServerAddresses.FindAsync(ServerAddresses.Of(Address, OutsideAddress, Way)));
-                var user = await client.LoginAsync(Login.Trim(), Password);
+                using var client = new AgencyServerClient(await ServerAddresses.FindAsync(addresses));
+                var user = await client.LoginAsync(login, password);
                 await client.GetWorkspaceAsync();
                 await client.LogoutAsync();
                 _checkedAddress = client.Address.GetLeftPart(UriPartial.Authority);
                 SetStatus(string.Empty, false);
-                return user;
+                return (user, string.Empty);
             }
             catch (AgencyServerException ex)
             {
-                SetStatus(Res(ex.MessageKey), true);
-                return null;
+                return (null, ex.MessageKey);
             }
             finally
             {
@@ -459,13 +500,13 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        private async Task SwitchAsync(bool useServer)
+        private async Task SwitchAsync(bool useServer, string accountId = "")
         {
             var settings = _settingsService.Settings;
             var before = settings.UseServer;
             settings.UseServer = useServer;
             await _settingsService.SaveSettingsImmediate();
-            if (_workspaceSwitchService.TryRestartApplication(out var error))
+            if (_workspaceSwitchService.TryRestartApplication(out var error, accountId))
                 return;
 
             settings.UseServer = before;
