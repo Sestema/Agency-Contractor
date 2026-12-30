@@ -7,7 +7,7 @@ using Kind = Win11DesktopApp.Services.SalaryReportColumnKind;
 
 namespace Win11DesktopApp.Services
 {
-    /// <summary>Salary report in Excel in one of the new styles. «Classic» stays in SalaryViewModel.</summary>
+    /// <summary>Salary report in Excel in one of the new styles. «Classic» is SalaryClassicExcelExportService.</summary>
     public static class SalaryStyledExcelExportService
     {
         // A zero is shown as a dash, but the cell keeps the real 0 for formulas.

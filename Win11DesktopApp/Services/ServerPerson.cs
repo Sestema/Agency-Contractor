@@ -18,8 +18,8 @@ namespace Win11DesktopApp.Services
         public const string People = "people.see", Documents = "people.files", AddPeople = "people.add", EditPeople = "people.edit", ReplaceDocuments = "people.replace", Archive = "people.archive",
             Pay = "finance.pay", Rates = "finance.rates", Costs = "finance.costs", ChangePay = "finance.change", Candidates = "candidates.see", AddCandidates = "candidates.add",
             Vacancies = "vacancies.see", AddVacancies = "vacancies.add", UseAi = "ai", Send = "files.send", ChangeInvoices = "invoices.change", ChangeTemplates = "templates.change", Delete = "delete",
-            // Only for a phone: here the advances belong to ChangePay.
-            AddAdvances = "finance.advance", SeeErrors = "errors.see", AllTasks = "tasks.all";
+            // Only for a phone: here the advances belong to ChangePay, and a candidate is deleted with Delete.
+            AddAdvances = "finance.advance", DeleteCandidates = "candidates.delete", SeeErrors = "errors.see", AllTasks = "tasks.all";
 
         private const string ChangeCard = EditPeople + "|" + ReplaceDocuments, MakeDocument = EditPeople + " " + Documents + " " + Rates, ChangeMoney = Pay + " " + Rates + " " + ChangePay;
 

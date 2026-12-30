@@ -40,6 +40,8 @@ namespace Win11DesktopApp.Services
                     FullName = $"{data.FirstName} {data.LastName}",
                     Phone = data.Phone,
                     DesiredPosition = data.DesiredPosition,
+                    DesiredFirm = data.DesiredFirm ?? string.Empty,
+                    AvailableFrom = data.AvailableFrom ?? string.Empty,
                     LocationPreference = data.LocationPreference,
                     LocationDetails = data.LocationDetails,
                     DateAdded = data.DateAdded,
@@ -94,7 +96,58 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        public string SaveNewCandidate(CandidateData data, string? photoPath, string? passportPath)
+        /// <summary>
+        /// Together with the additional documents (CandidatePapers.Changes): a new picture is there before the card says so, and an old one goes after it.
+        /// When it fails, the card in the program is as before, and it can be saved again.
+        /// </summary>
+        public bool SaveData(string candidateFolder, CandidateData data, IReadOnlyDictionary<string, string> papers)
+        {
+            var before = papers.Keys.ToDictionary(kind => kind, data.Files.NameOf);
+            try
+            {
+                foreach (var (kind, picture) in papers)
+                {
+                    var name = string.Empty;
+                    if (picture.Length > 0)
+                    {
+                        name = CandidateFiles.BaseNameOf(kind) + Path.GetExtension(picture).ToLowerInvariant();
+                        SafeFileService.CopyFile(picture, Path.Combine(candidateFolder, name));
+                    }
+                    data.Files.Rename(kind, name);
+                }
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("CandidateService.SaveData.Papers", ex);
+                return Restore();
+            }
+            if (!SaveData(candidateFolder, data))
+                return Restore();
+
+            foreach (var (kind, old) in before)
+            {
+                if (string.IsNullOrEmpty(old) || string.Equals(old, data.Files.NameOf(kind), StringComparison.OrdinalIgnoreCase))
+                    continue;
+                try
+                {
+                    SafeFileService.DeleteFile(Path.Combine(candidateFolder, Path.GetFileName(old)));
+                }
+                catch (Exception ex)
+                {
+                    LoggingService.LogWarning("CandidateService.SaveData.Papers", $"The old picture stayed: {ex.Message}");
+                }
+            }
+            return true;
+
+            bool Restore()
+            {
+                foreach (var (kind, name) in before)
+                    data.Files.Rename(kind, name);
+                return false;
+            }
+        }
+
+        public string SaveNewCandidate(CandidateData data, string? photoPath, string? passportPath, IReadOnlyDictionary<string, string>? papers = null)
         {
             try
             {
@@ -123,7 +176,11 @@ namespace Win11DesktopApp.Services
                     data.Files.Passport = $"passport{ext}";
                 }
 
-                SaveData(folder, data);
+                if (papers is { Count: > 0 } ? !SaveData(folder, data, papers) : !SaveData(folder, data))
+                {
+                    DeleteCandidate(folder);
+                    return string.Empty;
+                }
                 return folder;
             }
             catch (Exception ex)

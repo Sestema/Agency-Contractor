@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -14,6 +15,11 @@ namespace Win11DesktopApp.ViewModels
         private readonly CandidateService _service;
         private readonly ActivityLogService _activityLogService;
         private readonly string _folder;
+        private readonly EmployeeService _employeeService;
+        private string? _tempFolder;
+
+        public CandidateWishes Wishes { get; }
+        public CandidatePapers Papers { get; }
 
         public event Action? RequestClose;
 
@@ -76,10 +82,13 @@ namespace Win11DesktopApp.ViewModels
         public CandidateDetailsViewModel(
             string candidateFolder,
             CandidateService? candidateService = null,
-            ActivityLogService? activityLogService = null)
+            ActivityLogService? activityLogService = null,
+            EmployeeService? employeeService = null,
+            IReadOnlyDictionary<string, IReadOnlyList<string>>? firms = null)
         {
             _service = candidateService ?? throw new InvalidOperationException("CandidateService is not initialized.");
             _activityLogService = activityLogService ?? throw new InvalidOperationException("ActivityLogService is not initialized.");
+            _employeeService = employeeService ?? throw new InvalidOperationException("EmployeeService is not initialized.");
             _folder = candidateFolder;
 
             var loaded = _service.LoadData(candidateFolder);
@@ -90,6 +99,8 @@ namespace Win11DesktopApp.ViewModels
             }
 
             LoadImages();
+            Wishes = new CandidateWishes(Data, firms ?? new Dictionary<string, IReadOnlyList<string>>(), _service.GetAllPositions());
+            Papers = new CandidatePapers(Data.Files, _folder, title => CandidatePapers.PickPicture(_employeeService, TempFolder, title), path => CandidatePapers.EditPicture(TempFolder, path));
 
             SaveCommand = new RelayCommand(o => Save());
             DeleteCommand = new RelayCommand(async o =>
@@ -100,9 +111,22 @@ namespace Win11DesktopApp.ViewModels
                 if (result == MessageBoxResult.Yes)
                     await PerformDeleteAsync();
             });
-            CloseCommand = new RelayCommand(o => RequestClose?.Invoke());
+            CloseCommand = new RelayCommand(o => Close());
             BrowsePhotoCommand = new RelayCommand(o => BrowseAndReplacePhoto());
             BrowsePassportCommand = new RelayCommand(o => BrowseAndReplacePassport());
+        }
+
+        private string TempFolder => _tempFolder ??= _employeeService.CreateTempFolder();
+
+        private void Close()
+        {
+            if (_tempFolder != null)
+            {
+                try { _employeeService.CleanupTempFolder(_tempFolder); }
+                catch (Exception ex) { LoggingService.LogWarning("CandidateDetailsViewModel.Close", $"Cleanup failed: {ex.Message}"); }
+                _tempFolder = null;
+            }
+            RequestClose?.Invoke();
         }
 
         private void LoadImages()
@@ -141,7 +165,7 @@ namespace Win11DesktopApp.ViewModels
 
         private void Save()
         {
-            if (!_service.SaveData(_folder, Data))
+            if (!_service.SaveData(_folder, Data, Papers.Changes()))
             {
                 AppMessageBox.Show(
                     Application.Current?.TryFindResource("MsgSaveFail") as string ?? "Failed to save.",
@@ -153,7 +177,7 @@ namespace Win11DesktopApp.ViewModels
 
             _activityLogService.Log("CandidateUpdated", "Candidate", "",
                 FullName, $"Оновлено кандидата: {FullName}");
-            RequestClose?.Invoke();
+            Close();
         }
 
         private async Task PerformDeleteAsync()
@@ -170,7 +194,7 @@ namespace Win11DesktopApp.ViewModels
             _activityLogService.Log("CandidateDeleted", "Candidate", "",
                 name, $"Видалено кандидата: {name}");
 
-            RequestClose?.Invoke();
+            Close();
         }
 
         private void BrowseAndReplacePhoto()

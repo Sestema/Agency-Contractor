@@ -87,14 +87,25 @@ namespace Win11DesktopApp.Views
                 Dispatcher.BeginInvoke(DispatcherPriority.Input, () => NewText.Focus());
         }
 
+        private void Correction_IsVisibleChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            if (e.NewValue is true)
+                Dispatcher.BeginInvoke(DispatcherPriority.Input, () => { CorrectionText.Focus(); CorrectionText.CaretIndex = CorrectionText.Text.Length; });
+        }
+
         protected override void OnPreviewKeyDown(KeyEventArgs e)
         {
             base.OnPreviewKeyDown(e);
             if (Page is not { } page)
                 return;
-            if (e.Key == Key.Escape && (page.IsNewOpen || page.IsHandOverOpen))
+            if (e.Key == Key.Escape && (page.IsNewOpen || page.IsHandOverOpen || page.IsCorrecting))
             {
-                (page.IsNewOpen ? page.New!.CloseCommand : page.CloseHandOverCommand).Execute(null);
+                (page.IsNewOpen ? page.New!.CloseCommand : page.IsCorrecting ? page.CloseCorrectionCommand : page.CloseHandOverCommand).Execute(null);
+                e.Handled = true;
+            }
+            else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && page.IsCorrecting)
+            {
+                page.CorrectNowCommand.Execute(null);
                 e.Handled = true;
             }
             else if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.Control && page.New is { CanAdd: true } form)

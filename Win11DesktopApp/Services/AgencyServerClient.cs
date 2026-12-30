@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -38,7 +39,7 @@ namespace Win11DesktopApp.Services
     public sealed record ServerPhoneFirms(string Line, List<ServerPhoneFirm> Firms);
     public sealed record ServerPhoneFolder(string Line, string Name);
     /// <summary>Outside: the address of the server for phones that are not at home. Now: the clock of the server. Pcs: the server also lets people in from a PC. Advances: it knows the right to add advances from a phone. Passwords: the owner may choose the password of a person.</summary>
-    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false, bool Advances = false, bool Passwords = false, bool Errors = false, bool Tasks = false);
+    public sealed record ServerPhoneList(List<ServerPhonePerson> People, List<ServerPhoneFolder> Folders, string Outside, DateTime Now, bool Pcs = false, bool Advances = false, bool Passwords = false, bool Errors = false, bool Tasks = false, bool CandidateDeletes = false);
     /// <summary>The only time the password or the code is seen: the server keeps neither.</summary>
     public sealed record ServerPhoneAccess(int Id, string Login, string? Password, string? Code, DateTime? CodeUntil);
     /// <summary>Name: the person, can be empty; Pc: empty for a phone. Person: the number of an own login, the same on both devices; 0: the shared login.</summary>
@@ -87,7 +88,22 @@ namespace Win11DesktopApp.Services
         private string _person = string.Empty;
         private const string UserAgent = "AgencyContractor"; // Cloudflare may refuse a program that does not say its name
         private static readonly TimeSpan LookTime = TimeSpan.FromSeconds(4);
+        private static readonly TimeSpan AgainWithin = TimeSpan.FromSeconds(9); // one connection that did not come in time still gets a second chance
         private readonly HttpClient _http;
+        private volatile bool _isLost;
+
+        /// <summary>The waits before the second and the third try of a reading; a test needs none.</summary>
+        internal TimeSpan[] Pauses { get; init; } = [TimeSpan.FromMilliseconds(300), TimeSpan.FromMilliseconds(1200)];
+
+        /// <summary>
+        /// A short break of the line should not be seen. Only for what changes nothing: the server may have got the first try of a change.
+        /// While the server stays away, every question is asked once, so that nobody waits longer than before.
+        /// </summary>
+        private bool MayAskAgain(int tries, Stopwatch clock) => !_isLost && tries < Pauses.Length && clock.Elapsed < AgainWithin;
+
+        /// <summary>Cloudflare answers instead of the server, or the server has lost its database.</summary>
+        private static bool IsAway(HttpStatusCode status) =>
+            status is HttpStatusCode.BadGateway or HttpStatusCode.GatewayTimeout or (>= (HttpStatusCode)520 and <= (HttpStatusCode)530) and not (HttpStatusCode)524;
 
         /// <summary>The folder of the server that every request is about. Empty with a server that has only one.</summary>
         public string FolderId { get; private set; } = string.Empty;
@@ -172,8 +188,20 @@ namespace Win11DesktopApp.Services
 
         public async Task<ServerUser> LoginAsync(string login, string password, CancellationToken cancel = default)
         {
-            using var content = JsonContent.Create(new { login, password }, options: Json);
-            using (await SendAsync(HttpMethod.Post, "api/login", content, isLogin: true, cancel).ConfigureAwait(false)) { }
+            var clock = Stopwatch.StartNew();
+            for (var tries = 0; ; tries++)
+            {
+                try
+                {
+                    using var content = JsonContent.Create(new { login, password }, options: Json);
+                    using (await SendAsync(HttpMethod.Post, "api/login", content, isLogin: true, cancel).ConfigureAwait(false)) { }
+                    break;
+                }
+                catch (AgencyServerException ex) when (ex.MessageKey == "ServerErrorNoConnection" && MayAskAgain(tries, clock))
+                {
+                    await Task.Delay(Pauses[tries], cancel).ConfigureAwait(false);
+                }
+            }
             return await GetAsync<ServerUser>("api/me", cancel).ConfigureAwait(false);
         }
 
@@ -624,21 +652,42 @@ namespace Win11DesktopApp.Services
 
         private byte[] Send(HttpMethod method, string path, HttpContent? content, string? folderId = null)
         {
-            try
+            var clock = Stopwatch.StartNew();
+            for (var tries = 0; ; tries++)
             {
-                using var limit = new CancellationTokenSource(FileTime);
-                using var request = Request(method, path, content, folderId);
-                using var response = _http.Send(request, limit.Token);
-                if (!response.IsSuccessStatusCode)
-                    throw Failure(response.StatusCode, isLogin: false);
-                using var source = response.Content.ReadAsStream();
-                using var target = new MemoryStream();
-                source.CopyTo(target);
-                return target.ToArray();
-            }
-            catch (Exception ex) when (ex is HttpRequestException or ObjectDisposedException or OperationCanceledException or IOException)
-            {
-                throw new AgencyServerException("ServerErrorNoConnection", ex);
+                try
+                {
+                    using var limit = new CancellationTokenSource(FileTime);
+                    using var request = Request(method, path, content, folderId);
+                    using var response = _http.Send(request, limit.Token);
+                    if (!IsAway(response.StatusCode))
+                    {
+                        if (!response.IsSuccessStatusCode)
+                        {
+                            _isLost = false;
+                            throw Failure(response.StatusCode, isLogin: false);
+                        }
+                        using var source = response.Content.ReadAsStream();
+                        using var target = new MemoryStream();
+                        source.CopyTo(target);
+                        _isLost = false;
+                        return target.ToArray();
+                    }
+                    if (method != HttpMethod.Get || !MayAskAgain(tries, clock))
+                    {
+                        _isLost |= method == HttpMethod.Get;
+                        throw Failure(response.StatusCode, isLogin: false);
+                    }
+                }
+                catch (Exception ex) when (ex is HttpRequestException or ObjectDisposedException or OperationCanceledException or IOException)
+                {
+                    if (method != HttpMethod.Get || ex is ObjectDisposedException || !MayAskAgain(tries, clock))
+                    {
+                        _isLost |= method == HttpMethod.Get;
+                        throw new AgencyServerException("ServerErrorNoConnection", ex);
+                    }
+                }
+                Thread.Sleep(Pauses[tries]);
             }
         }
 
@@ -657,17 +706,38 @@ namespace Win11DesktopApp.Services
         private async Task<HttpResponseMessage> SendAsync(HttpMethod method, string path, HttpContent? content, bool isLogin, CancellationToken cancel, string? folderId = null, TimeSpan? time = null)
         {
             HttpResponseMessage response;
-            try
+            var clock = Stopwatch.StartNew();
+            var isReading = method == HttpMethod.Get && time == null; // with its own time it only looks whether the server is there
+            for (var tries = 0; ; tries++)
             {
-                using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-                limit.CancelAfter(time ?? AnswerTime);
-                using var request = Request(method, path, content, folderId);
-                response = await _http.SendAsync(request, limit.Token).ConfigureAwait(false);
-            }
-            catch (Exception ex) when (ex is HttpRequestException or ObjectDisposedException
-                || (ex is OperationCanceledException && !cancel.IsCancellationRequested))
-            {
-                throw new AgencyServerException("ServerErrorNoConnection", ex);
+                try
+                {
+                    using var limit = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+                    limit.CancelAfter(time ?? AnswerTime);
+                    using var request = Request(method, path, content, folderId);
+                    response = await _http.SendAsync(request, limit.Token).ConfigureAwait(false);
+                    if (!IsAway(response.StatusCode))
+                    {
+                        _isLost = false;
+                        break;
+                    }
+                    if (!isReading || !MayAskAgain(tries, clock))
+                    {
+                        _isLost |= isReading;
+                        break;
+                    }
+                    response.Dispose();
+                }
+                catch (Exception ex) when (ex is HttpRequestException or ObjectDisposedException
+                    || (ex is OperationCanceledException && !cancel.IsCancellationRequested))
+                {
+                    if (!isReading || ex is ObjectDisposedException || !MayAskAgain(tries, clock))
+                    {
+                        _isLost |= isReading;
+                        throw new AgencyServerException("ServerErrorNoConnection", ex);
+                    }
+                }
+                await Task.Delay(Pauses[tries], cancel).ConfigureAwait(false);
             }
 
             if (response.IsSuccessStatusCode)

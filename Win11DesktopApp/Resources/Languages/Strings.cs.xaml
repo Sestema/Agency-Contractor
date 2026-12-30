@@ -817,7 +817,7 @@
     <sys:String x:Key="HistoryValueEmpty">(prázdné)</sys:String>
     <sys:String x:Key="EmpDocumentPackageOpenEmployeeTooltip">Otevřít profil zaměstnance na kartě „Balíček dokumentů“</sys:String>
     <sys:String x:Key="DetSalaryTitle">Historie plateb</sys:String>
-    <sys:String x:Key="DetSalaryTotalNet">Celková výplata</sys:String>
+    <sys:String x:Key="DetSalaryTotalNet">Vyděláno</sys:String>
     <sys:String x:Key="DetSalaryTotalHours">Celkové hodiny</sys:String>
     <sys:String x:Key="DetSalaryMonthCount">Měsíců</sys:String>
     <sys:String x:Key="DetSalaryAverageMonth">Průměr za měsíc</sys:String>
@@ -2533,8 +2533,8 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="CandLastName">Příjmení</sys:String>
     <sys:String x:Key="CandPassportNum">Číslo pasu</sys:String>
     <sys:String x:Key="CandPassportExpiry">Platnost pasu</sys:String>
-    <sys:String x:Key="CandPassportCity">Město vydání</sys:String>
-    <sys:String x:Key="CandPassportCountry">Země</sys:String>
+    <sys:String x:Key="CandPassportCity">Město narození</sys:String>
+    <sys:String x:Key="CandPassportCountry">Země narození</sys:String>
     <sys:String x:Key="CandPosition">Požadovaná pozice</sys:String>
     <sys:String x:Key="CandLocation">Místo práce</sys:String>
     <sys:String x:Key="CandAllPositions">Všechny pozice</sys:String>
@@ -2554,6 +2554,23 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="CandStepCrop">Oříznutí fotky</sys:String>
     <sys:String x:Key="CandStepData">Údaje kandidáta</sys:String>
     <sys:String x:Key="CandCroppedPreview">Výsledek:</sys:String>
+    <sys:String x:Key="CandFirm">Chce do firmy</sys:String>
+    <sys:String x:Key="CandAny">Nezáleží</sys:String>
+    <sys:String x:Key="CandAvailableFrom">Může nastoupit od</sys:String>
+    <sys:String x:Key="CandClearDate">Odebrat datum</sys:String>
+    <sys:String x:Key="CandFirmPositionsFmt">Pozice firmy {0}</sys:String>
+    <sys:String x:Key="CandFromFmt">od {0}</sys:String>
+    <sys:String x:Key="CandCanAlready">může hned</sys:String>
+    <sys:String x:Key="CandOtherPapers">Další dokumenty</sys:String>
+    <sys:String x:Key="CandAddMore">Přidat další</sys:String>
+    <sys:String x:Key="CandAddMoreHint">nepovinné, jen fotografie</sys:String>
+    <sys:String x:Key="CandPaperPassportPage2">Pas, 2. strana</sys:String>
+    <sys:String x:Key="CandPaperIdCardPage2">Občanský průkaz, 2. strana</sys:String>
+    <sys:String x:Key="CandPaperVisa">Vízum</sys:String>
+    <sys:String x:Key="CandPaperInsurance">Pojištění</sys:String>
+    <sys:String x:Key="CandPaperOpen">Otevřít</sys:String>
+    <sys:String x:Key="CandPaperEdit">Oříznout a vylepšit</sys:String>
+    <sys:String x:Key="CandPaperRemove">Odebrat</sys:String>
 
     <!-- AI Chat -->
     <sys:String x:Key="BtnAIAssistant">AI Asistent</sys:String>
@@ -3715,6 +3732,7 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="PhonesDid_phone-restore">Vráceno do práce</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-candidate">Přidán kandidát</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-candidate">Upraven kandidát</sys:String>
+    <sys:String x:Key="PhonesDid_phone-delete-candidate">Smazán kandidát</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-vacancy">Přidána volná pozice</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-vacancy">Upravena pozice</sys:String>
     <sys:String x:Key="PhonesDid_phone-vacancy-texts">Uloženy texty pozice</sys:String>
@@ -3747,6 +3765,7 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="PhonesRight_finance.costs">Vidět výdaje</sys:String>
     <sys:String x:Key="PhonesRight_candidates.see">Vidět všechny kandidáty složky</sys:String>
     <sys:String x:Key="PhonesRight_candidates.add">Přidávat a upravovat kandidáty</sys:String>
+    <sys:String x:Key="PhonesRight_candidates.delete">Mazat kandidáty z telefonu</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.see">Vidět pozice</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.add">Přidávat a upravovat</sys:String>
     <sys:String x:Key="PhonesRight_ai">Používat AI</sys:String>
@@ -3867,6 +3886,11 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="TkWithoutDay">bez data</sys:String>
     <sys:String x:Key="TkNoDay">dnes, dokud není hotovo</sys:String>
     <sys:String x:Key="TkDate">Datum</sys:String>
+    <sys:String x:Key="TkCorrect">Opravit text</sys:String>
+    <sys:String x:Key="TkCorrectSave">Uložit</sys:String>
+    <sys:String x:Key="TkCorrectChangedFmt">Někdo tento text právě změnil: „{0}“. Chcete-li ho nahradit svým, uložte znovu.</sys:String>
+    <sys:String x:Key="TkCorrectClosed">Úkol je už hotový, text se proto nezměnil.</sys:String>
+    <sys:String x:Key="TkTalkText">Text opraven</sys:String>
     <sys:String x:Key="TkHandOver">Předat jinému</sys:String>
     <sys:String x:Key="TkHandOverNow">Předat</sys:String>
     <sys:String x:Key="TkCopy">Kopírovat</sys:String>

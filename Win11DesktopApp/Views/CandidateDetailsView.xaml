@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
+             xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d"
              d:DesignWidth="880">
     <UserControl.Resources>
@@ -225,6 +226,10 @@
                                            Foreground="{DynamicResource AccentBrush}"/>
                             </Button>
                         </Grid>
+
+                        <!-- Additional documents: only pictures -->
+                        <TextBlock Text="{DynamicResource CandOtherPapers}" Style="{StaticResource FieldLabel}" Margin="0,16,0,8"/>
+                        <views:CandidatePapersView DataContext="{Binding Papers}"/>
                     </StackPanel>
                 </Border>
 
@@ -240,9 +245,21 @@
                         </StackPanel>
 
                         <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="{DynamicResource CandFirm}" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ThemedComboBox}" Height="36" Margin="0,0,0,10" FontSize="{DynamicResource FS13}"
+                                      ItemsSource="{Binding Wishes.Firms}" SelectedItem="{Binding Wishes.Firm}"/>
                             <TextBlock Text="{DynamicResource CandPosition}" Style="{StaticResource FieldLabel}"/>
-                            <TextBox Style="{StaticResource FieldInput}"
-                                     Text="{Binding Data.DesiredPosition, UpdateSourceTrigger=PropertyChanged}"/>
+                            <ComboBox Style="{StaticResource ThemedComboBox}" Height="36" FontSize="{DynamicResource FS13}" IsEditable="True"
+                                      ItemsSource="{Binding Wishes.Positions}" Text="{Binding Wishes.Position, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Wishes.PositionsHint}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}" TextWrapping="Wrap" Margin="0,4,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </StackPanel>
 
                         <StackPanel>
@@ -256,6 +273,22 @@
                             <TextBox Style="{StaticResource FieldInput}" Margin="0,8,0,0"
                                      Visibility="{Binding IsSpecificLocation, Converter={StaticResource BoolToVis}}"
                                      Text="{Binding Data.LocationDetails, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Margin="0,12,0,0">
+                            <TextBlock Text="{DynamicResource CandAvailableFrom}" Style="{StaticResource FieldLabel}"/>
+                            <Grid Margin="0,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePicker Style="{StaticResource ThemedDatePicker}" FocusVisualStyle="{x:Null}" Height="36" SelectedDate="{Binding Wishes.AvailableFrom}"/>
+                                <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" Command="{Binding Wishes.ClearDateCommand}" Width="36" Height="36" MinHeight="0" Padding="0" Margin="6,0,0,0"
+                                        ToolTip="{DynamicResource CandClearDate}" AutomationProperties.Name="{DynamicResource CandClearDate}"
+                                        Visibility="{Binding Wishes.HasDate, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </Button>
+                            </Grid>
                         </StackPanel>
 
                         <!-- Notes inside work section to balance columns -->

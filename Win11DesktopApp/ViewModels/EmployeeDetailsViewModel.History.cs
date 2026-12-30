@@ -209,14 +209,15 @@ namespace Win11DesktopApp.ViewModels
         // A month paid by two firms counts once; the chart shows the last 12 calendar months.
         private void ApplySalarySummary(IReadOnlyCollection<SalaryHistoryRecord> records)
         {
+            IReadOnlyCollection<CustomSalaryField> columns = records.Any(r => r.CustomFields is not { Count: > 0 }) ? _financeService.GetCustomFields() : Array.Empty<CustomSalaryField>();
             var monthTotals = records
                 .GroupBy(r => (r.Year, r.Month))
                 .OrderBy(g => g.Key.Year)
                 .ThenBy(g => g.Key.Month)
-                .Select(g => g.Sum(r => r.NetSalary))
+                .Select(g => g.Sum(r => r.EarnedWith(columns)))
                 .ToList();
 
-            TotalSalaryEarned = records.Sum(r => r.NetSalary);
+            TotalSalaryEarned = monthTotals.Sum();
             TotalHoursAll = records.Sum(r => r.HoursWorked);
             SalaryMonthCount = monthTotals.Count;
             AverageMonthlySalary = monthTotals.Count == 0 ? 0 : TotalSalaryEarned / monthTotals.Count;

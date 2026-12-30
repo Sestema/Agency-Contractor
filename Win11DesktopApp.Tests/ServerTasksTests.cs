@@ -227,6 +227,39 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task Correction_StaysOpenUntilItIsSaved_AndNeverGoesOverSomebodyElse()
+        {
+            var server = new Fake(Book(Of("a") with { Edits = [new(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), 2, "Olena")] }, Of("theirs", by: 2, canDelete: false), Of("done", done: DateTime.UtcNow)) with { CanCorrect = true });
+            using var client = server.Client();
+            var page = new TasksViewModel(new ServerTasksService(() => client), _ => [], () => { });
+            await page.LoadAsync();
+            TaskRow Row(string id) => page.Items.OfType<TaskRow>().First(row => row.Task.Id == id);
+            Assert.Equal((true, false, false), (Row("a").CanCorrect, Row("theirs").CanCorrect, Row("done").CanCorrect));
+            Assert.Equal(["added", "text"], Row("a").Talk.Select(said => said.Line.Kind));
+            page.CorrectCommand.Execute(Row("theirs"));
+            Assert.False(page.IsCorrecting);
+            page.CorrectCommand.Execute(Row("a"));
+            Assert.Equal(("a", false), (page.Correction, page.CanSaveCorrection));
+            page.Correction = "  ";
+            Assert.False(page.CanSaveCorrection);
+            page.Correction = " mine ";
+            server.Book = Book(Of("a") with { Text = "theirs now" }) with { CanCorrect = true };
+            server.Fails = HttpStatusCode.Conflict;
+            server.FailsOnlyChanges = true;
+            page.CorrectNowCommand.Execute(null);
+            await Until(() => page.HasCorrectionProblem);
+            Assert.Equal((" mine ", true), (page.Correction, page.CanSaveCorrection));
+            server.Fails = null;
+            page.CorrectNowCommand.Execute(null);
+            await Until(() => !page.IsCorrecting);
+            Assert.Equal([("mine", "a"), ("mine", "theirs now")], server.Sent.Select(it => (it.Body.GetProperty("text").GetString()!, it.Body.GetProperty("textWas").GetString()!)));
+            server.Book = Book(Of("a"));
+            await page.LoadAsync();
+            Assert.False(Row("a").CanCorrect); // an older server
+            page.Cleanup();
+        }
+
+        [Fact]
         public async Task NewTask_IsAddedOnce_WhenTheAnswerWasLost()
         {
             var server = new Fake(Book());
@@ -305,6 +338,7 @@ namespace Win11DesktopApp.Tests
             private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
             public int Reads;
             public HttpStatusCode? Fails;
+            public bool FailsOnlyChanges;
             public List<(string Path, JsonElement Body)> Sent { get; } = [];
             public AgencyServerClient Client() => new(new Uri("http://server.test"), this);
 
@@ -315,7 +349,7 @@ namespace Win11DesktopApp.Tests
                 else
                     Sent.Add((request.RequestUri!.AbsolutePath.Replace("/api/tasks", "").TrimStart('/'), request.Content == null ? default : JsonDocument.Parse(await request.Content.ReadAsStringAsync(cancel)).RootElement));
                 var answer = request.Method == HttpMethod.Get ? JsonSerializer.Serialize(Book, Json) : """{"id":"x","undo":"key"}""";
-                return new HttpResponseMessage(Fails ?? HttpStatusCode.OK) { Content = new StringContent(answer, Encoding.UTF8, "application/json") };
+                return new HttpResponseMessage(FailsOnlyChanges && request.Method == HttpMethod.Get ? HttpStatusCode.OK : Fails ?? HttpStatusCode.OK) { Content = new StringContent(answer, Encoding.UTF8, "application/json") };
             }
         }
     }

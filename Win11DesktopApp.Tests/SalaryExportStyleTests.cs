@@ -76,6 +76,20 @@ namespace Win11DesktopApp.Tests
         private static SalaryStyledReport Report(SalaryExportColumnSelection? columns = null)
             => SalaryStyledReport.Build(2026, 10, People(), Fields, Expenses, columns, new SalaryPdfExportLabels(), "Kč", AllStats);
 
+        [Theory]
+        [MemberData(nameof(NewStyles))]
+        public void Pdf_IsMadeForAFirmWithOnePerson(string key)
+        {
+            var path = Path.Combine(_folder, "one.pdf");
+            foreach (var people in new[] { People().Take(1).ToList(), People().Skip(2).ToList() }) // alone, and in the first of two firms
+            {
+                var report = SalaryStyledReport.Build(2026, 10, people, Fields, Expenses, null, new SalaryPdfExportLabels(), "Kč", AllStats);
+                SalaryStyledPdfExportService.GenerateToFile(path, report, SalaryExportStyles.Get(key));
+                var text = PdfText(path);
+                Assert.All(people, one => Assert.Contains(Squeeze(one.FirmName), text));
+            }
+        }
+
         private static string PdfText(string path) => string.Concat(PdfPages(path));
 
         private static List<string> PdfPages(string path)
@@ -277,6 +291,24 @@ namespace Win11DesktopApp.Tests
         [InlineData("")]
         [InlineData("from-the-future")]
         public void UnknownStyle_MeansTheStandardLook(string? key) => Assert.True(SalaryExportStyles.Get(key).IsClassic);
+
+        [Fact]
+        public void ClassicExcel_HasEverybody_TheExpensesAndTheGrandTotal()
+        {
+            var entries = Report().Entries.ToList();
+            var path = Path.Combine(_folder, "classic.xlsx");
+            SalaryClassicExcelExportService.GenerateToFile(
+                path, "10", 2026, 10, entries, Fields, Expenses, new SalaryPdfExportLabels(), "Kč", SalaryExportColumnSelection.All, AllStats);
+
+            using var wb = new XLWorkbook(path);
+            var ws = wb.Worksheet("10");
+            Assert.Equal("10.2026", ws.Cell(1, 1).GetString());
+            var names = ws.Column(2).CellsUsed().Select(c => c.GetString()).ToList();
+            Assert.All(entries, e => Assert.Contains(e.DisplayName, names));
+            var row = ws.Column(1).CellsUsed().Single(c => c.GetString() == "Grand Total").Address.RowNumber;
+            Assert.Equal(entries.SumPayable() + 20000m, ws.Cell(row, 2).GetValue<decimal>());
+            Assert.Equal("#,##0.00 \"Kč\"", ws.Cell(row, 2).Style.NumberFormat.Format);
+        }
 
         [Fact]
         public void Standard_IsTheDefault()

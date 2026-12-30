@@ -141,8 +141,8 @@ namespace Win11DesktopApp.Services
                     }
 
                     // A large firm may be split, but its name is never alone at the bottom of a page.
-                    Block(0, 2);
-                    content.Item().Table(table => Part(table, 2, count));
+                    Block(0, Math.Min(2, count));
+                    if (count > 2) content.Item().Table(table => Part(table, 2, count));
                 }
 
                 content.Item().Table(table =>

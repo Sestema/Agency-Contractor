@@ -76,12 +76,12 @@ namespace Win11DesktopApp.Services
                 .ThenBy(field => field.Name)
                 .ToList();
             var exportEntries = (entries ?? Array.Empty<SalaryEntry>())
-                .OrderBy(entry => entry.FirmName, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(entry => entry.FullName, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(entry => entry.FirmName, SalaryExportOrder.Names)
+                .ThenBy(entry => entry.FullName, SalaryExportOrder.Names)
                 .ToList();
             var exportExpenses = (expenses ?? Array.Empty<FirmExpense>())
-                .OrderBy(expense => expense.FirmName, StringComparer.CurrentCultureIgnoreCase)
-                .ThenBy(expense => expense.Name, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(expense => expense.FirmName, SalaryExportOrder.Names)
+                .ThenBy(expense => expense.Name, SalaryExportOrder.Names)
                 .ToList();
 
             var columnCount = columns.CountVisibleForPdf(orderedFields);
@@ -165,7 +165,7 @@ namespace Win11DesktopApp.Services
 
                             var firmGroups = exportEntries
                                 .GroupBy(entry => entry.FirmName, StringComparer.OrdinalIgnoreCase)
-                                .OrderBy(group => group.Key, StringComparer.CurrentCultureIgnoreCase);
+                                .OrderBy(group => group.Key, SalaryExportOrder.Names);
 
                             var rowIndex = 0;
                             foreach (var group in firmGroups)
@@ -183,7 +183,7 @@ namespace Win11DesktopApp.Services
                                     .FontSize(FirmFontSize)
                                     .FontColor(FirmBandTextColor);
 
-                                foreach (var entry in group.OrderBy(e => e.FullName, StringComparer.CurrentCultureIgnoreCase))
+                                foreach (var entry in group.OrderBy(e => e.FullName, SalaryExportOrder.Names))
                                 {
                                     var bg = entry.IsPaid
                                         ? PaidRowColor

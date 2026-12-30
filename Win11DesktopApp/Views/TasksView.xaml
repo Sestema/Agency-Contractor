@@ -193,6 +193,9 @@
                     <MenuItem Header="{DynamicResource TkMonday}" Command="{Binding PlacementTarget.Tag.MondayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                     <MenuItem Header="{DynamicResource TkOtherDay}" Command="{Binding PlacementTarget.Tag.OtherDayCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}"/>
                 </MenuItem>
+                <MenuItem Header="{DynamicResource TkCorrect}" Command="{Binding PlacementTarget.Tag.CorrectCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}" Visibility="{Binding CanCorrect, Converter={StaticResource BoolToVis}}">
+                    <MenuItem.Icon><TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="14"/></MenuItem.Icon>
+                </MenuItem>
                 <MenuItem Header="{DynamicResource TkHandOver}" Command="{Binding PlacementTarget.Tag.HandOverCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" CommandParameter="{Binding}">
                     <MenuItem.Icon><TextBlock Text="&#xE8FA;" FontFamily="{DynamicResource IconFont}" FontSize="14"/></MenuItem.Icon>
                 </MenuItem>
@@ -511,6 +514,10 @@
                         <StackPanel DockPanel.Dock="Top">
                             <DockPanel>
                                 <Button Style="{StaticResource TaskTick}" Tag="{Binding Chosen.IsDone}" Command="{Binding DoneCommand}" VerticalAlignment="Top" Margin="-5,-3,6,0" ToolTip="{DynamicResource TkDone}" AutomationProperties.Name="{DynamicResource TkDone}"/>
+                                <Button DockPanel.Dock="Right" Command="{Binding CorrectCommand}" Style="{StaticResource BtnGhost}" VerticalAlignment="Top" MinHeight="0" Width="32" Height="32" Padding="0" Margin="6,-4,0,0" Visibility="{Binding Chosen.CanCorrect, Converter={StaticResource BoolToVis}}"
+                                        ToolTip="{DynamicResource TkCorrect}" AutomationProperties.Name="{DynamicResource TkCorrect}">
+                                    <TextBlock Text="&#xE70F;" FontFamily="{DynamicResource IconFont}" FontSize="14"/>
+                                </Button>
                                 <TextBox Text="{Binding Chosen.Text, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource TaskField}" TextWrapping="Wrap" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" MinHeight="26" MaxHeight="112" VerticalScrollBarVisibility="Auto"/>
                             </DockPanel>
                             <StackPanel Orientation="Horizontal" Margin="28,6,0,0">
@@ -739,6 +746,25 @@
                     </StackPanel>
                 </Border>
             </Popup>
+        </Grid>
+
+        <!-- A mistake in the text -->
+        <Grid Visibility="{Binding IsCorrecting, Converter={StaticResource BoolToVis}}" Style="{StaticResource OverlayFadeInGrid}" KeyboardNavigation.TabNavigation="Cycle" IsVisibleChanged="Correction_IsVisibleChanged">
+            <Border Background="{DynamicResource OverlayBrush}"/>
+            <Border Style="{StaticResource ModernDialogCard}" Background="{DynamicResource DialogBackgroundBrush}" CornerRadius="12" Width="500" Padding="20" Margin="20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource TkCorrect}" FontSize="{DynamicResource FS18}" FontWeight="Bold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,12"/>
+                    <Border Style="{StaticResource TaskCard}" Padding="16,14">
+                        <TextBox x:Name="CorrectionText" Text="{Binding Correction, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MaxLength="1000" MinHeight="96" MaxHeight="260" VerticalScrollBarVisibility="Auto"
+                                 Style="{StaticResource TaskField}" FontSize="{DynamicResource FS16}" FontWeight="SemiBold" VerticalContentAlignment="Top" AutomationProperties.Name="{DynamicResource TkCorrect}"/>
+                    </Border>
+                    <TextBlock Text="{Binding CorrectionProblem}" FontSize="{DynamicResource FS13}" Foreground="{DynamicResource ErrorTextBrush}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="120" Margin="0,12,0,0" Visibility="{Binding HasCorrectionProblem, Converter={StaticResource BoolToVis}}"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Command="{Binding CloseCorrectionCommand}" Content="{DynamicResource TkCancel}" Style="{StaticResource BtnSecondary}" Height="38" Margin="0,0,10,0"/>
+                        <Button Command="{Binding CorrectNowCommand}" Content="{DynamicResource TkCorrectSave}" IsEnabled="{Binding CanSaveCorrection}" Style="{StaticResource BtnPrimary}" Height="38" ToolTip="Ctrl+Enter"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
         </Grid>
 
         <!-- To somebody else -->

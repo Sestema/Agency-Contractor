@@ -70,9 +70,9 @@ namespace Win11DesktopApp.Services
         {
             var firms = (entries ?? Enumerable.Empty<SalaryEntry>())
                 .GroupBy(e => e.FirmName ?? string.Empty, StringComparer.OrdinalIgnoreCase)
-                .OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
+                .OrderBy(g => g.Key, SalaryExportOrder.Names)
                 .Select(g => new SalaryReportFirm(
-                    g.Key, g.OrderBy(e => e.FullName, StringComparer.CurrentCultureIgnoreCase).ToList()))
+                    g.Key, g.OrderBy(e => e.FullName, SalaryExportOrder.Names).ToList()))
                 .ToList();
             var all = firms.SelectMany(f => f.Entries).ToList();
 
@@ -86,8 +86,8 @@ namespace Win11DesktopApp.Services
                 Firms = firms,
                 FirmsByGross = firms.OrderByDescending(f => f.Entries.Sum(e => e.GrossSalary)).ToList(),
                 Expenses = (expenses ?? Enumerable.Empty<FirmExpense>())
-                    .OrderBy(e => e.FirmName, StringComparer.CurrentCultureIgnoreCase)
-                    .ThenBy(e => e.Name, StringComparer.CurrentCultureIgnoreCase)
+                    .OrderBy(e => e.FirmName, SalaryExportOrder.Names)
+                    .ThenBy(e => e.Name, SalaryExportOrder.Names)
                     .ToList(),
                 Stats = BuildStats(all, statOptions, labels)
             };

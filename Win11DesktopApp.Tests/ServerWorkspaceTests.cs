@@ -884,14 +884,19 @@ namespace Win11DesktopApp.Tests
 
             // An older server refuses a right it does not know, so it is not shown.
             Assert.DoesNotContain(both.Rights.SelectMany(group => group.Children), right => right.Id == "finance.advance");
-            _server.HasAdvances = true;
+            Assert.DoesNotContain(both.Rights.SelectMany(group => group.Children), right => right.Id == "candidates.delete");
+            _server.HasAdvances = _server.HasCandidateDeletes = true;
             var advances = await NewAsync();
             advances.Roles.First(role => role.Id == "all").IsChosen = true;
             Assert.DoesNotContain("finance.advance", Rights(advances)); // only when the owner ticks it
+            Assert.DoesNotContain("candidates.delete", Rights(advances));
             advances.Roles.First(role => role.Id == "recruiter").IsChosen = true;
             advances.Rights.SelectMany(group => group.Children).First(right => right.Id == "finance.advance").IsChosen = true;
             Assert.Contains("finance.pay", Rights(advances)); // nobody adds to what they do not see
             Assert.DoesNotContain("finance.change", Rights(advances));
+            advances.Rights.SelectMany(group => group.Children).First(right => right.Id == "candidates.see").IsChosen = false;
+            advances.Rights.SelectMany(group => group.Children).First(right => right.Id == "candidates.delete").IsChosen = true;
+            Assert.Contains("candidates.see", Rights(advances));
 
             var phones = new ServerPhonesViewModel(() => client, () => "");
             await phones.RefreshAsync();
@@ -1741,6 +1746,7 @@ namespace Win11DesktopApp.Tests
             public bool HasPhoneFirms { get; set; } = true;
             public bool HasPcs { get; set; }
             public bool HasAdvances { get; set; }
+            public bool HasCandidateDeletes { get; set; }
             public bool HasPasswords;
 
             private (int, object?) Phone(string method, string path, string body)
@@ -1756,7 +1762,7 @@ namespace Win11DesktopApp.Tests
                             id = i + 1, name = (string)person["name"]!, login = (string?)person["login"] ?? "maria", isShared = (bool?)person["isShared"] ?? false, isActive = (bool?)person["isActive"] ?? true, rights = person["rights"], lines = person["lines"], limits = person["limits"], onPhone = person["onPhone"], onPc = person["onPc"],
                             device = "", lastSeen = (DateTime?)null, isOnline = false, phones = 0, codeUntil = until.AddSeconds(-30),
                         }),
-                        folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs, advances = HasAdvances, passwords = HasPasswords,
+                        folders = new[] { new { line = "line-1", name = "Agency" }, new { line = "line-2", name = "Stavba" } }, outside = "", now = DateTime.UtcNow, pcs = HasPcs, advances = HasAdvances, candidateDeletes = HasCandidateDeletes, passwords = HasPasswords,
                     });
                 if (path == "firms")
                     return !HasPhoneFirms ? (404, null) : (200, new object[]

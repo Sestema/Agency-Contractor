@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
+             xmlns:views="clr-namespace:Win11DesktopApp.Views"
              mc:Ignorable="d"
              d:DesignHeight="700" d:DesignWidth="860">
     <UserControl.Resources>
@@ -381,11 +382,24 @@
                             <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandPhone}"/>
                             <TextBox Style="{StaticResource WizInput}" Text="{Binding Data.Phone, UpdateSourceTrigger=PropertyChanged}"/>
 
+                            <!-- Firm; the position comes from it -->
+                            <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandFirm}"/>
+                            <ComboBox Style="{StaticResource WizCombo}" ItemsSource="{Binding Wishes.Firms}" SelectedItem="{Binding Wishes.Firm}"/>
+
                             <!-- Position -->
                             <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandPosition}"/>
                             <ComboBox Style="{StaticResource WizCombo}" IsEditable="True"
-                                      ItemsSource="{Binding KnownPositions}"
-                                      Text="{Binding Data.DesiredPosition, UpdateSourceTrigger=LostFocus}"/>
+                                      ItemsSource="{Binding Wishes.Positions}"
+                                      Text="{Binding Wishes.Position, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="{Binding Wishes.PositionsHint}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource TertiaryForegroundBrush}" TextWrapping="Wrap" Margin="0,-6,0,10">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
 
                             <!-- Location -->
                             <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandLocation}"/>
@@ -398,6 +412,21 @@
                             <TextBox Style="{StaticResource WizInput}"
                                      Visibility="{Binding IsSpecificLocation, Converter={StaticResource BoolToVis}}"
                                      Text="{Binding Data.LocationDetails, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <!-- From which day -->
+                            <TextBlock Text="{DynamicResource CandAvailableFrom}" Style="{StaticResource WizLabel}"/>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <DatePicker Style="{StaticResource ThemedDatePicker}" FocusVisualStyle="{x:Null}" Height="36" SelectedDate="{Binding Wishes.AvailableFrom}"/>
+                                <Button Grid.Column="1" Style="{StaticResource BtnSecondary}" Command="{Binding Wishes.ClearDateCommand}" Width="36" Height="36" MinHeight="0" Padding="0" Margin="6,0,0,0"
+                                        ToolTip="{DynamicResource CandClearDate}" AutomationProperties.Name="{DynamicResource CandClearDate}"
+                                        Visibility="{Binding Wishes.HasDate, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                                </Button>
+                            </Grid>
 
                             <!-- Notes -->
                             <TextBlock Style="{StaticResource WizLabel}" Text="{DynamicResource CandNotes}"/>
@@ -417,8 +446,10 @@
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
+                            <views:CandidatePapersView Grid.Row="2" DataContext="{Binding Papers}" Margin="0,10,0,0"/>
                             <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
                                 <TextBlock Text="&#xE7C3;" FontFamily="{DynamicResource IconFont}" FontSize="14"
                                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>

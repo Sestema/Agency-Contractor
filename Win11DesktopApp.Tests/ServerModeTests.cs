@@ -359,6 +359,70 @@ namespace Win11DesktopApp.Tests
         private static HttpResponseMessage Answer(string text) =>
             new(HttpStatusCode.OK) { Content = new StringContent(text, Encoding.UTF8, "application/json") };
 
+        /// <summary>The server is away for the first <paramref name="breaks"/> questions.</summary>
+        private static (AgencyServerClient Client, Func<int> Asked) Breaking(int breaks, HttpStatusCode? says = null)
+        {
+            var asked = 0;
+            return (new AgencyServerClient(new Uri("http://localhost:8088/"), new StubHandler(_ => ++asked > breaks ? Answer("{\"status\":\"ok\"}")
+                : says is { } status ? new HttpResponseMessage(status) : throw new HttpRequestException("gone"))) { Pauses = [TimeSpan.Zero, TimeSpan.Zero] }, () => asked);
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(504)]
+        [InlineData(530)]
+        public async Task ShortBreak_IsNotSeen_WhenReading(int? status)
+        {
+            var (files, filesAsked) = Breaking(2, (HttpStatusCode?)status);
+            Assert.NotEmpty(files.GetWorkspaceFile("a.txt"));
+            var (lists, listsAsked) = Breaking(2, (HttpStatusCode?)status);
+            Assert.NotNull(await lists.GetAiAsync());
+            Assert.Equal((3, 3), (filesAsked(), listsAsked()));
+        }
+
+        [Theory]
+        [InlineData(null)]
+        [InlineData(504)]
+        public async Task Change_IsNeverSentTwice(int? status)
+        {
+            var (client, asked) = Breaking(1, (HttpStatusCode?)status);
+            Assert.Equal("ServerErrorNoConnection", (await Assert.ThrowsAsync<AgencyServerException>(() => client.GiveAiAsync("k", "m"))).MessageKey);
+            Assert.Equal(1, asked());
+        }
+
+        [Fact]
+        public async Task ServerThatStaysAway_IsAskedOnce_UntilItAnswers()
+        {
+            var (client, asked) = Breaking(4);
+            await Assert.ThrowsAsync<AgencyServerException>(() => client.GetAiAsync());
+            Assert.Equal(3, asked());
+            Assert.Throws<AgencyServerException>(() => client.GetWorkspaceFile("a.txt"));
+            Assert.Equal(4, asked());
+            Assert.NotEmpty(client.GetWorkspaceFile("a.txt")); // it is back
+        }
+
+        [Fact]
+        public async Task RefusalOfTheServer_IsNotAskedAgain()
+        {
+            var (client, asked) = Breaking(9, HttpStatusCode.Forbidden);
+            Assert.Equal("ServerErrorNoRight", Assert.Throws<AgencyServerException>(() => client.GetWorkspaceFile("a.txt")).MessageKey);
+            Assert.Equal("ServerErrorNoRight", (await Assert.ThrowsAsync<AgencyServerException>(() => client.GetAiAsync())).MessageKey);
+            Assert.Equal(2, asked());
+        }
+
+        [Fact]
+        public async Task SignIn_ComesThroughAShortBreak()
+        {
+            var asked = new List<string>();
+            using var client = new AgencyServerClient(new Uri("http://localhost:8088/"), new StubHandler(request =>
+            {
+                asked.Add(request.RequestUri!.AbsolutePath);
+                return asked.Count == 1 ? throw new HttpRequestException("gone") : Answer("{}");
+            })) { Pauses = [TimeSpan.Zero, TimeSpan.Zero] };
+            await client.LoginAsync("a", "b");
+            Assert.Equal(["/api/login", "/api/login", "/api/me"], asked);
+        }
+
         private static AgencyServerClient Client(Func<HttpRequestMessage, HttpResponseMessage> answer) =>
             new(new Uri("http://localhost:8088/"), new StubHandler(answer));
 

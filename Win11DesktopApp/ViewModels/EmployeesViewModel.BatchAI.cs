@@ -246,49 +246,81 @@ namespace Win11DesktopApp.ViewModels
                 AddBatchAIResult(employee.FullName, employee.EmployeeFolder, docName, filePath, "warning", string.Format(GetString("EmpAIWrongDocKindFmt") ?? "AI розпізнав інший тип документа: {0}.", kind));
             }
 
-            CheckBatchDocumentOwnership(employee.FullName, employee.EmployeeFolder, docName, filePath, data, extracted);
+            SetBatchAIAction(employee.FullName, docName, GetString("EmpAIStageCompareIdentity") ?? "Звіряю ім'я, прізвище і дату народження");
+            foreach (var fieldKey in EmployeeAiCheck.FieldsOf(documentType, data))
+                if (fieldKey != "Gender" || EmployeeAiCheck.GenderOf(extracted).Length > 0)
+                    SetBatchAIAction(employee.FullName, docName, string.Format(GetString("EmpAIStageCompareFieldFmt") ?? "Звіряю: {0}", GetBatchFieldName(fieldKey)));
 
-            switch (documentType)
+            foreach (var item in EmployeeAiCheck.Compare(documentType, data, extracted))
+                AddBatchFinding(employee, docName, filePath, item);
+        }
+
+        private string GetBatchFieldName(string fieldKey)
+        {
+            return fieldKey switch
             {
-                case "passport":
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportNumber", data.PassportNumber, GetString("EmpAIFieldPassportNumber") ?? "Номер паспорта/ID");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "RodneCislo", data.HasRodneCisloData ? data.RodneCislo : string.Empty, GetString("DetFieldRodneCislo") ?? "Ідентифікаційний код");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportExpiry", data.PassportExpiry, GetString("PdfFieldValidTo") ?? "Дійсний до");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportAuthority", data.PassportAuthority, GetString("EmpAIFieldPassportAuthority") ?? "Ким виданий паспорт");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportCity", data.PassportCity, GetString("DetFieldBirthCity") ?? "Місто народження");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportCountry", data.PassportCountry, GetString("DetFieldBirthCountry") ?? "Країна народження");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "Citizenship", data.Citizenship, GetString("DetFieldCitizenship") ?? "Громадянство");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "IssuingCountry", data.IssuingCountry, GetString("DetFieldIssuingCountry") ?? "Країна видачі");
-                    if (IsEuIdCardEmployee(data))
-                        AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitName", data.WorkPermitName, GetString("HistFieldWorkPermitName") ?? "Назва документа");
-                    AddBatchGenderCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, data);
-                    break;
-                case "visa":
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "RodneCislo", data.HasRodneCisloData ? data.RodneCislo : string.Empty, GetString("DetFieldRodneCislo") ?? "Ідентифікаційний код");
-                    if (IsEuIdCardEmployee(data))
-                    {
-                        AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportAuthority", data.PassportAuthority, GetString("EmpAIFieldPassportAuthority") ?? "Ким виданий паспорт");
-                        AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportCity", data.PassportCity, GetString("DetFieldBirthCity") ?? "Місто народження");
-                        AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "PassportCountry", data.PassportCountry, GetString("DetFieldBirthCountry") ?? "Країна народження");
-                        AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitName", data.WorkPermitName, GetString("HistFieldWorkPermitName") ?? "Назва документа");
-                    }
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "VisaNumber", data.VisaNumber, GetString("EmpAIFieldVisaNumber") ?? "Номер візи/карти");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "VisaStartDate", data.VisaStartDate, GetString("HistFieldVisaStartDate") ?? "Початок візи");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "VisaExpiry", data.VisaExpiry, GetString("EmpAIFieldVisaEnd") ?? "Кінець візи");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "VisaAuthority", data.VisaAuthority, GetString("EmpAIFieldVisaAuthority") ?? "Орган візи");
-                    break;
-                case "insurance":
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "InsuranceCompanyShort", data.InsuranceCompanyShort, GetString("EmpAIFieldInsuranceShort") ?? "Страхова");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "InsuranceNumber", data.InsuranceNumber, GetString("DetFieldInsNum") ?? "Номер страховки");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "InsuranceExpiry", data.InsuranceExpiry, GetString("EmpAIFieldInsuranceEnd") ?? "Кінець страховки");
-                    break;
-                case "permit":
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitNumber", data.WorkPermitNumber, GetString("DetFieldWpNumber") ?? "Номер дозволу");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitIssueDate", data.WorkPermitIssueDate, GetString("EmpAIFieldPermitStart") ?? "Початок дозволу");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitExpiry", data.WorkPermitExpiry, GetString("EmpAIFieldPermitEnd") ?? "Кінець дозволу");
-                    AddBatchCompare(employee.FullName, employee.EmployeeFolder, docName, filePath, extracted, "WorkPermitAuthority", data.WorkPermitAuthority, GetString("EmpAIFieldPermitAuthority") ?? "Орган дозволу");
-                    break;
+                "FirstName" => GetString("EmpAIFieldFirstName") ?? "Ім'я",
+                "LastName" => GetString("EmpAIFieldLastName") ?? "Прізвище",
+                "BirthDate" => GetString("EmpAIFieldBirthDate") ?? "Дата народження",
+                "PassportNumber" => GetString("EmpAIFieldPassportNumber") ?? "Номер паспорта/ID",
+                "RodneCislo" => GetString("DetFieldRodneCislo") ?? "Ідентифікаційний код",
+                "PassportExpiry" => GetString("PdfFieldValidTo") ?? "Дійсний до",
+                "PassportAuthority" => GetString("EmpAIFieldPassportAuthority") ?? "Ким виданий паспорт",
+                "PassportCity" => GetString("DetFieldBirthCity") ?? "Місто народження",
+                "PassportCountry" => GetString("DetFieldBirthCountry") ?? "Країна народження",
+                "Citizenship" => GetString("DetFieldCitizenship") ?? "Громадянство",
+                "IssuingCountry" => GetString("DetFieldIssuingCountry") ?? "Країна видачі",
+                "WorkPermitName" => GetString("HistFieldWorkPermitName") ?? "Назва документа",
+                "Gender" => GetString("WizGender") ?? "Стать",
+                "VisaNumber" => GetString("EmpAIFieldVisaNumber") ?? "Номер візи/карти",
+                "VisaStartDate" => GetString("HistFieldVisaStartDate") ?? "Початок візи",
+                "VisaExpiry" => GetString("EmpAIFieldVisaEnd") ?? "Кінець візи",
+                "VisaAuthority" => GetString("EmpAIFieldVisaAuthority") ?? "Орган візи",
+                "InsuranceCompanyShort" => GetString("EmpAIFieldInsuranceShort") ?? "Страхова",
+                "InsuranceNumber" => GetString("DetFieldInsNum") ?? "Номер страховки",
+                "InsuranceExpiry" => GetString("EmpAIFieldInsuranceEnd") ?? "Кінець страховки",
+                "WorkPermitNumber" => GetString("DetFieldWpNumber") ?? "Номер дозволу",
+                "WorkPermitIssueDate" => GetString("EmpAIFieldPermitStart") ?? "Початок дозволу",
+                "WorkPermitExpiry" => GetString("EmpAIFieldPermitEnd") ?? "Кінець дозволу",
+                "WorkPermitAuthority" => GetString("EmpAIFieldPermitAuthority") ?? "Орган дозволу",
+                _ => fieldKey
+            };
+        }
+
+        private void AddBatchFinding(EmployeeModels.EmployeeSummary employee, string docName, string documentPath, AiCheckItem item)
+        {
+            var (name, current, suggested) = (GetBatchFieldName(item.Field), item.Current, item.Suggested);
+            if (item.Kind == AiCheckKind.Same)
+                return;
+            if (item.Kind == AiCheckKind.Unsure)
+            {
+                AddBatchAIResult(employee.FullName, employee.EmployeeFolder, docName, documentPath, "warning", string.Format(GetString("EmpAILowConfidenceFmt") ?? "{0}: AI не впевнений у значенні '{1}', пропущено.", name, suggested));
+                return;
             }
+
+            var message = (item.Kind, item.Field) switch
+            {
+                (AiCheckKind.Empty, _) => string.Format(GetString("EmpAIFieldEmptyFoundFmt") ?? "{0}: поле порожнє у профілі, у документі знайдено '{1}'.", name, suggested),
+                (AiCheckKind.Letters, _) => string.Format(GetString("EmpAIFieldDiacriticUpgradeFmt") ?? "{0}: у профілі без гачків '{1}', у документі '{2}'.", name, current, suggested),
+                (AiCheckKind.Similar, "FirstName") => string.Format(GetString("EmpAIFirstNameOcrFmt") ?? "Ім'я схоже на OCR-помилку, перевірте вручну: профіль '{0}', документ '{1}'.", current, suggested),
+                (AiCheckKind.Similar, _) => string.Format(GetString("EmpAILastNameOcrFmt") ?? "Прізвище схоже на OCR-помилку, перевірте вручну: профіль '{0}', документ '{1}'.", current, suggested),
+                (_, "FirstName") => string.Format(GetString("EmpAIFirstNameMismatchFmt") ?? "Ім'я не збігається: профіль '{0}', документ '{1}'.", current, suggested),
+                (_, "LastName") => string.Format(GetString("EmpAILastNameMismatchFmt") ?? "Прізвище не збігається: профіль '{0}', документ '{1}'.", current, suggested),
+                (_, "BirthDate") => string.Format(GetString("EmpAIBirthDateMismatchFmt") ?? "Дата народження не збігається: профіль '{0}', документ '{1}'.", current, suggested),
+                _ => string.Format(GetString("EmpAIFieldMismatchFmt") ?? "{0}: профіль '{1}', документ '{2}'.", name, current, suggested)
+            };
+            AddBatchAIResult(
+                employee.FullName,
+                employee.EmployeeFolder,
+                docName,
+                documentPath,
+                item.Kind is AiCheckKind.Empty or AiCheckKind.Letters ? "missing" : "warning",
+                message,
+                item.Field,
+                name,
+                current,
+                suggested,
+                canApply: item.Kind != AiCheckKind.Similar);
         }
 
         private void SetBatchAIAction(string employeeName, string documentName, string fieldName)
@@ -390,78 +422,15 @@ namespace Win11DesktopApp.ViewModels
             EmployeeModels.EmployeeData data,
             string documentType)
         {
-            return documentType switch
+            var name = documentType switch
             {
-                "passport" => (
-                    GetString("EmpAiCheckPassport") ?? "Паспорт / ID-карта",
-                    string.Equals(data.EmployeeType, "eu_citizen", StringComparison.OrdinalIgnoreCase)
-                        && string.Equals(data.EuDocumentType, "id_card", StringComparison.OrdinalIgnoreCase)
-                            ? "id_card"
-                            : "passport",
-                    ResolveBatchDocumentPath(employeeFolder, data.Files?.Passport)),
-                "visa" => (
-                    GetString("EmpAiCheckVisa") ?? "Віза / карта побиту",
-                    GetBatchVisaDocKey(data),
-                    ResolveBatchDocumentPath(employeeFolder, FirstNonEmpty(data.Files?.Visa, data.Files?.VisaPage2, data.Files?.PassportPage2))),
-                "insurance" => (
-                    GetString("DetDocInsurance") ?? "Страховка",
-                    "insurance",
-                    ResolveBatchDocumentPath(employeeFolder, data.Files?.Insurance)),
-                "permit" => (
-                    GetString("ChkWorkPermit") ?? "Дозвіл на роботу",
-                    "permit",
-                    ResolveBatchDocumentPath(employeeFolder, data.Files?.WorkPermit)),
-                _ => (documentType, documentType, string.Empty)
+                "passport" => GetString("EmpAiCheckPassport") ?? "Паспорт / ID-карта",
+                "visa" => GetString("EmpAiCheckVisa") ?? "Віза / карта побиту",
+                "insurance" => GetString("DetDocInsurance") ?? "Страховка",
+                "permit" => GetString("ChkWorkPermit") ?? "Дозвіл на роботу",
+                _ => documentType
             };
-        }
-
-        private static string GetBatchVisaDocKey(EmployeeModels.EmployeeData data)
-        {
-            if (IsEuIdCardEmployee(data))
-                return "id_card_back";
-
-            return string.Equals(data.VisaDocType, "id_card", StringComparison.OrdinalIgnoreCase)
-                ? "visa2"
-                : "visa";
-        }
-
-        private static bool IsEuIdCardEmployee(EmployeeModels.EmployeeData data)
-        {
-            return string.Equals(data.EmployeeType, "eu_citizen", StringComparison.OrdinalIgnoreCase)
-                && string.Equals(data.EuDocumentType, "id_card", StringComparison.OrdinalIgnoreCase);
-        }
-
-        private void AddBatchGenderCompare(
-            string employeeName,
-            string employeeFolder,
-            string docName,
-            string documentPath,
-            Dictionary<string, string> extracted,
-            EmployeeModels.EmployeeData data)
-        {
-            if (!TryGetBatchValue(extracted, "Sex", out var sex))
-                return;
-
-            var gender = AIScanPrompts.NormalizeScanGender(sex);
-            if (string.IsNullOrEmpty(gender))
-                return;
-
-            var overlay = new Dictionary<string, string>(extracted, StringComparer.OrdinalIgnoreCase)
-            {
-                ["Gender"] = gender
-            };
-            if (extracted.TryGetValue(AIScanPrompts.ConfidencePrefix + "Sex", out var confidence))
-                overlay[AIScanPrompts.ConfidencePrefix + "Gender"] = confidence;
-
-            AddBatchCompare(
-                employeeName,
-                employeeFolder,
-                docName,
-                documentPath,
-                overlay,
-                "Gender",
-                data.Gender,
-                GetString("WizGender") ?? "Стать");
+            return (name, EmployeeAiCheck.PromptKeyOf(documentType, data), ResolveBatchDocumentPath(employeeFolder, EmployeeAiCheck.FileOf(documentType, data)));
         }
 
         private static string ResolveBatchDocumentPath(string employeeFolder, string? storedPath)
@@ -474,159 +443,6 @@ namespace Win11DesktopApp.ViewModels
 
             var combined = Path.Combine(employeeFolder, storedPath);
             return File.Exists(combined) ? combined : storedPath;
-        }
-
-        private static string FirstNonEmpty(params string?[] values)
-        {
-            return values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? string.Empty;
-        }
-
-        private void CheckBatchDocumentOwnership(
-            string employeeName,
-            string employeeFolder,
-            string docName,
-            string documentPath,
-            EmployeeModels.EmployeeData data,
-            Dictionary<string, string> extracted)
-        {
-            SetBatchAIAction(employeeName, docName, GetString("EmpAIStageCompareIdentity") ?? "Звіряю ім'я, прізвище і дату народження");
-            var hasFirst = TryGetBatchValue(extracted, "FirstName", out var firstName);
-            var hasLast = TryGetBatchValue(extracted, "LastName", out var lastName);
-            var swapped = hasFirst
-                && hasLast
-                && BatchNamesMatch(firstName, data.LastName)
-                && BatchNamesMatch(lastName, data.FirstName);
-
-            if (hasFirst && !swapped)
-            {
-                if (!BatchNamesMatch(firstName, data.FirstName))
-                {
-                    var isLikelyOcr = IsLikelyNameOcrSlip(data.FirstName, firstName);
-                    AddBatchAIResult(
-                        employeeName,
-                        employeeFolder,
-                        docName,
-                        documentPath,
-                        "warning",
-                        isLikelyOcr
-                            ? string.Format(GetString("EmpAIFirstNameOcrFmt") ?? "Ім'я схоже на OCR-помилку, перевірте вручну: профіль '{0}', документ '{1}'.", data.FirstName, firstName)
-                            : string.Format(GetString("EmpAIFirstNameMismatchFmt") ?? "Ім'я не збігається: профіль '{0}', документ '{1}'.", data.FirstName, firstName),
-                        "FirstName",
-                        GetString("EmpAIFieldFirstName") ?? "Ім'я",
-                        data.FirstName,
-                        firstName,
-                        canApply: !isLikelyOcr);
-                }
-                else
-                {
-                    TryAddDiacriticUpgrade(
-                        employeeName, employeeFolder, docName, documentPath,
-                        "FirstName", GetString("EmpAIFieldFirstName") ?? "Ім'я", data.FirstName, firstName);
-                }
-            }
-
-            if (hasLast && !swapped)
-            {
-                if (!BatchNamesMatch(lastName, data.LastName))
-                {
-                    var isLikelyOcr = IsLikelyNameOcrSlip(data.LastName, lastName);
-                    AddBatchAIResult(
-                        employeeName,
-                        employeeFolder,
-                        docName,
-                        documentPath,
-                        "warning",
-                        isLikelyOcr
-                            ? string.Format(GetString("EmpAILastNameOcrFmt") ?? "Прізвище схоже на OCR-помилку, перевірте вручну: профіль '{0}', документ '{1}'.", data.LastName, lastName)
-                            : string.Format(GetString("EmpAILastNameMismatchFmt") ?? "Прізвище не збігається: профіль '{0}', документ '{1}'.", data.LastName, lastName),
-                        "LastName",
-                        GetString("EmpAIFieldLastName") ?? "Прізвище",
-                        data.LastName,
-                        lastName,
-                        canApply: !isLikelyOcr);
-                }
-                else
-                {
-                    TryAddDiacriticUpgrade(
-                        employeeName, employeeFolder, docName, documentPath,
-                        "LastName", GetString("EmpAIFieldLastName") ?? "Прізвище", data.LastName, lastName);
-                }
-            }
-
-            if (TryGetBatchValue(extracted, "BirthDate", out var birthDate) && !BatchValuesMatch("BirthDate", data.BirthDate, birthDate))
-                AddBatchAIResult(
-                    employeeName,
-                    employeeFolder,
-                    docName,
-                    documentPath,
-                    "warning",
-                    string.Format(GetString("EmpAIBirthDateMismatchFmt") ?? "Дата народження не збігається: профіль '{0}', документ '{1}'.", data.BirthDate, birthDate),
-                    "BirthDate",
-                    GetString("EmpAIFieldBirthDate") ?? "Дата народження",
-                    data.BirthDate,
-                    birthDate,
-                    canApply: true);
-        }
-
-        private void AddBatchCompare(
-            string employeeName,
-            string employeeFolder,
-            string docName,
-            string documentPath,
-            Dictionary<string, string> extracted,
-            string fieldKey,
-            string currentValue,
-            string displayName)
-        {
-            SetBatchAIAction(employeeName, docName, string.Format(GetString("EmpAIStageCompareFieldFmt") ?? "Звіряю: {0}", displayName));
-
-            if (!TryGetBatchValue(extracted, fieldKey, out var suggested))
-                return;
-
-            if (AIScanPrompts.IsLowConfidenceField(extracted, fieldKey)
-                || AIScanPrompts.IsSuspiciousFieldValue(extracted, fieldKey, suggested, currentValue))
-            {
-                AddBatchAIResult(employeeName, employeeFolder, docName, documentPath, "warning", string.Format(GetString("EmpAILowConfidenceFmt") ?? "{0}: AI не впевнений у значенні '{1}', пропущено.", displayName, suggested));
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(currentValue))
-            {
-                AddBatchAIResult(
-                    employeeName,
-                    employeeFolder,
-                    docName,
-                    documentPath,
-                    "missing",
-                    string.Format(GetString("EmpAIFieldEmptyFoundFmt") ?? "{0}: поле порожнє у профілі, у документі знайдено '{1}'.", displayName, suggested),
-                    fieldKey,
-                    displayName,
-                    currentValue,
-                    suggested,
-                    canApply: true);
-                return;
-            }
-
-            if (BatchValuesMatch(fieldKey, currentValue, suggested))
-            {
-                TryAddDiacriticUpgrade(
-                    employeeName, employeeFolder, docName, documentPath,
-                    fieldKey, displayName, currentValue, suggested);
-                return;
-            }
-
-            AddBatchAIResult(
-                employeeName,
-                employeeFolder,
-                docName,
-                documentPath,
-                "warning",
-                string.Format(GetString("EmpAIFieldMismatchFmt") ?? "{0}: профіль '{1}', документ '{2}'.", displayName, currentValue, suggested),
-                fieldKey,
-                displayName,
-                currentValue,
-                suggested,
-                canApply: true);
         }
 
         private async Task ApplyBatchAISuggestionAsync(BatchAIValidationResultItem item)
@@ -643,7 +459,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 }
 
-                var valueToApply = NormalizeBatchApplyValue(item.FieldKey, item.SuggestedValue);
+                var valueToApply = EmployeeAiCheck.ToSave(item.FieldKey, item.SuggestedValue);
                 if (!SetBatchEmployeeField(data, item.FieldKey, valueToApply))
                 {
                     item.Message = $"{item.Message} {GetString("EmpAIApplyUnsupportedFieldSuffix") ?? "Це поле поки не підтримує автоматичне заповнення."}";
@@ -696,39 +512,6 @@ namespace Win11DesktopApp.ViewModels
                 LoggingService.LogWarning("EmployeesViewModel.OpenBatchAIDocument", ex.Message);
                 item.Message = $"{item.Message} {string.Format(GetString("MsgOpenDocumentFailedFmt") ?? "Не вдалося відкрити документ: {0}", ex.Message)}";
             }
-        }
-
-        private static string NormalizeBatchApplyValue(string fieldKey, string value)
-        {
-            if (string.Equals(fieldKey, "FirstName", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fieldKey, "LastName", StringComparison.OrdinalIgnoreCase))
-                return FormatPersonName(value);
-
-            if (fieldKey.EndsWith("Expiry", StringComparison.OrdinalIgnoreCase)
-                || fieldKey.EndsWith("IssueDate", StringComparison.OrdinalIgnoreCase)
-                || fieldKey.EndsWith("StartDate", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fieldKey, "BirthDate", StringComparison.OrdinalIgnoreCase))
-            {
-                return DateParsingHelper.TryFormatDdMmYyyy(value) ?? value?.Trim() ?? string.Empty;
-            }
-
-            return value?.Trim() ?? string.Empty;
-        }
-
-        private static string FormatPersonName(string value)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-                return string.Empty;
-
-            var textInfo = CultureInfo.InvariantCulture.TextInfo;
-            var normalized = value.Trim().ToLowerInvariant();
-            normalized = string.Join(" ", normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-
-            return string.Join(" ", normalized
-                .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                .Select(part => string.Join("-", part
-                    .Split('-', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(piece => textInfo.ToTitleCase(piece)))));
         }
 
         private static bool SetBatchEmployeeField(EmployeeModels.EmployeeData data, string fieldKey, string value)
@@ -791,186 +574,6 @@ namespace Win11DesktopApp.ViewModels
                 CanApply = canApply
             });
             OnPropertyChanged(nameof(HasBatchAIResults));
-        }
-
-        private static bool TryGetBatchValue(Dictionary<string, string> source, string key, out string value)
-        {
-            if (source.TryGetValue(key, out var raw) && !string.IsNullOrWhiteSpace(raw))
-            {
-                value = raw.Trim();
-                return true;
-            }
-
-            value = string.Empty;
-            return false;
-        }
-
-        private static bool BatchValuesMatch(string fieldKey, string current, string suggested)
-        {
-            if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(suggested))
-                return false;
-
-            if (fieldKey.EndsWith("Expiry", StringComparison.OrdinalIgnoreCase)
-                || fieldKey.EndsWith("IssueDate", StringComparison.OrdinalIgnoreCase)
-                || fieldKey.EndsWith("StartDate", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fieldKey, "BirthDate", StringComparison.OrdinalIgnoreCase))
-            {
-                var currentDate = DateParsingHelper.TryParseDate(current);
-                var suggestedDate = DateParsingHelper.TryParseDate(suggested);
-                if (currentDate != null && suggestedDate != null)
-                    return currentDate.Value.Date == suggestedDate.Value.Date;
-            }
-
-            if (fieldKey.Contains("Number", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fieldKey, "RodneCislo", StringComparison.OrdinalIgnoreCase))
-            {
-                return string.Equals(NormalizeBatchDocumentNumber(current), NormalizeBatchDocumentNumber(suggested), StringComparison.OrdinalIgnoreCase);
-            }
-
-            if (string.Equals(fieldKey, "FirstName", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(fieldKey, "LastName", StringComparison.OrdinalIgnoreCase))
-                return BatchNamesMatch(current, suggested);
-
-            return string.Equals(FoldDiacritics(current), FoldDiacritics(suggested), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private void TryAddDiacriticUpgrade(
-            string employeeName,
-            string employeeFolder,
-            string docName,
-            string documentPath,
-            string fieldKey,
-            string displayName,
-            string currentValue,
-            string suggested)
-        {
-            if (!IsDiacriticUpgrade(currentValue, suggested))
-                return;
-
-            AddBatchAIResult(
-                employeeName,
-                employeeFolder,
-                docName,
-                documentPath,
-                "missing",
-                string.Format(
-                    GetString("EmpAIFieldDiacriticUpgradeFmt")
-                    ?? "{0}: у профілі без гачків '{1}', у документі '{2}'.",
-                    displayName, currentValue, suggested),
-                fieldKey,
-                displayName,
-                currentValue,
-                suggested,
-                canApply: true);
-        }
-
-        private static bool IsDiacriticUpgrade(string current, string suggested)
-        {
-            if (string.IsNullOrWhiteSpace(current) || string.IsNullOrWhiteSpace(suggested))
-                return false;
-
-            if (!string.Equals(FoldDiacritics(current), FoldDiacritics(suggested), StringComparison.OrdinalIgnoreCase))
-                return false;
-
-            return CountDiacriticMarks(suggested) > CountDiacriticMarks(current);
-        }
-
-        private static string FoldDiacritics(string value)
-        {
-            var normalized = value.Trim().Normalize(NormalizationForm.FormD);
-            var builder = new StringBuilder(normalized.Length);
-            foreach (var ch in normalized)
-            {
-                if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark)
-                    builder.Append(ch);
-            }
-
-            return string.Join(" ", builder.ToString().ToUpperInvariant().Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        }
-
-        private static int CountDiacriticMarks(string value)
-        {
-            var normalized = value.Normalize(NormalizationForm.FormD);
-            var count = 0;
-            foreach (var ch in normalized)
-            {
-                if (CharUnicodeInfo.GetUnicodeCategory(ch) == UnicodeCategory.NonSpacingMark)
-                    count++;
-            }
-
-            return count;
-        }
-
-        private static bool BatchNamesMatch(string left, string right)
-        {
-            if (string.IsNullOrWhiteSpace(left) || string.IsNullOrWhiteSpace(right))
-                return true;
-
-            return string.Equals(NormalizeBatchName(left), NormalizeBatchName(right), StringComparison.OrdinalIgnoreCase);
-        }
-
-        private static string NormalizeBatchName(string value)
-        {
-            var normalized = FoldDiacritics(value)
-                .Replace('-', ' ')
-                .Replace('’', '\'')
-                .Replace('`', '\'')
-                .Replace('´', '\'');
-
-            return string.Join(" ", normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries));
-        }
-
-        private static string NormalizeBatchDocumentNumber(string value)
-        {
-            return new string(value.Trim().ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());
-        }
-
-        private static bool IsLikelyNameOcrSlip(string profileValue, string documentValue)
-        {
-            var left = NormalizeBatchName(profileValue).Replace(" ", string.Empty, StringComparison.Ordinal);
-            var right = NormalizeBatchName(documentValue).Replace(" ", string.Empty, StringComparison.Ordinal);
-            if (left.Length < 4 || right.Length < 4)
-                return false;
-
-            // Allow up to a 2-character length gap (e.g. a dropped double letter like "rr" -> "r",
-            // or a missing vowel) in addition to a short edit distance, so common AI/OCR misreads
-            // of longer names surface as a soft "check manually" warning instead of a hard mismatch.
-            if (Math.Abs(left.Length - right.Length) > 2)
-                return false;
-
-            return DamerauLevenshteinDistance(left, right) <= 2;
-        }
-
-        private static int DamerauLevenshteinDistance(string source, string target)
-        {
-            var distances = new int[source.Length + 1, target.Length + 1];
-
-            for (var i = 0; i <= source.Length; i++)
-                distances[i, 0] = i;
-
-            for (var j = 0; j <= target.Length; j++)
-                distances[0, j] = j;
-
-            for (var i = 1; i <= source.Length; i++)
-            {
-                for (var j = 1; j <= target.Length; j++)
-                {
-                    var cost = source[i - 1] == target[j - 1] ? 0 : 1;
-                    distances[i, j] = Math.Min(
-                        Math.Min(distances[i - 1, j] + 1, distances[i, j - 1] + 1),
-                        distances[i - 1, j - 1] + cost);
-
-                    if (i > 1
-                        && j > 1
-                        && source[i - 1] == target[j - 2]
-                        && source[i - 2] == target[j - 1])
-                    {
-                        distances[i, j] = Math.Min(distances[i, j], distances[i - 2, j - 2] + 1);
-                    }
-                }
-            }
-
-            return distances[source.Length, target.Length];
         }
     }
 }

@@ -13,7 +13,7 @@ namespace Win11DesktopApp.Services
 
     /// <summary>Due: "2026-12-31", or empty: then it is for today until it is done. The times are in UTC. Names: of People, in the same order.</summary>
     public sealed record TeamTask(string Id, string Text, string Firm, string PersonId, string Person, string Due, bool IsImportant, bool ForAll, List<int> People, List<string> Names,
-        int By, string ByName, DateTime At, DateTime? DoneAt, string DoneBy, bool CanDelete, List<TaskLine>? Talk = null, int Fresh = 0)
+        int By, string ByName, DateTime At, DateTime? DoneAt, string DoneBy, bool CanDelete, List<TaskLine>? Talk = null, int Fresh = 0, List<TaskEdit>? Edits = null)
     {
         /// <summary>From the oldest.</summary>
         public List<TaskLine> Talk { get; init; } = Talk ?? [];
@@ -31,14 +31,17 @@ namespace Win11DesktopApp.Services
         public DateTime At => DateTimeOffset.FromUnixTimeMilliseconds(N).UtcDateTime;
     }
 
+    /// <summary>When the text of a task was corrected, and by whom.</summary>
+    public sealed record TaskEdit(long N, int By, string Name);
+
     /// <summary>What this login may see of the tasks of the open folder. People: whoever asks is the first one.</summary>
-    public sealed record TaskBook(int Me, bool SeesAll, List<string> Firms, List<TaskPerson> People, List<TeamTask> Tasks, bool CanSay = false);
+    public sealed record TaskBook(int Me, bool SeesAll, List<string> Firms, List<TaskPerson> People, List<TeamTask> Tasks, bool CanSay = false, bool CanCorrect = false);
 
     /// <summary>Id: made with the first try, so that sending it again adds nothing.</summary>
     public sealed record NewTeamTask(string Id, string Text, string Firm, string PersonId, bool ForAll, IReadOnlyList<int> People);
 
-    /// <summary>Only what is said is changed.</summary>
-    public sealed record TeamTaskChange(bool? Done = null, bool? Important = null, string? Due = null, bool? ForAll = null, IReadOnlyList<int>? People = null);
+    /// <summary>Only what is said is changed. TextWas: with Text, what stood there before; when it is another one now, the server says so.</summary>
+    public sealed record TeamTaskChange(bool? Done = null, bool? Important = null, string? Due = null, bool? ForAll = null, IReadOnlyList<int>? People = null, string? Text = null, string? TextWas = null);
 
     public enum TaskFilter { Mine, Given, All }
 
@@ -88,7 +91,7 @@ namespace Win11DesktopApp.Services
         public static List<TaskLine> Feed(TeamTask task)
         {
             static long NumberOf(DateTime time) => new DateTimeOffset(DateTime.SpecifyKind(time, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
-            List<TaskLine> feed = [new(NumberOf(task.At), task.By, task.ByName, "added", string.Empty), .. task.Talk];
+            List<TaskLine> feed = [new(NumberOf(task.At), task.By, task.ByName, "added", string.Empty), .. task.Talk, .. (task.Edits ?? []).Select(edit => new TaskLine(edit.N, edit.By, edit.Name, "text", string.Empty))];
             if (task.DoneAt is { } done && !task.Talk.Any(line => line.Kind == "done"))
                 feed.Add(new(NumberOf(done), 0, task.DoneBy, "done", string.Empty));
             return [.. feed.OrderBy(line => line.N)];

@@ -253,6 +253,19 @@
                                             <TextBlock Text="{Binding FullName}" FontWeight="Bold" FontSize="{DynamicResource FS13}"
                                                        Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,8,0"/>
                                         </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4" Visibility="{Binding HasWish, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Foreground="{DynamicResource AccentBrush}">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource CandidateMetaIcon}">
+                                                        <Setter Property="Text" Value="&#xE787;"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding HasFirm}" Value="True"><Setter Property="Text" Value="&#xE731;"/></DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                            <TextBlock Text="{Binding Wish}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
                                         <WrapPanel Margin="0,0,0,5">
                                             <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
                                                 <TextBlock Text="&#xE821;" Style="{StaticResource CandidateMetaIcon}"/>
@@ -374,6 +387,19 @@
                                         </StackPanel>
                                     </StackPanel>
 
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,3" Visibility="{Binding HasWish, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Foreground="{DynamicResource AccentBrush}">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource CandidateMetaIcon}">
+                                                    <Setter Property="Text" Value="&#xE787;"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasFirm}" Value="True"><Setter Property="Text" Value="&#xE731;"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding Wish}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" MaxWidth="205"/>
+                                    </StackPanel>
                                     <!-- Phone + Location -->
                                     <TextBlock FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}" TextWrapping="Wrap" Margin="0,0,0,2">
                                         <Run Text="&#xE717; " FontFamily="{DynamicResource IconFont}"/>

@@ -817,7 +817,7 @@
     <sys:String x:Key="HistoryValueEmpty">(пусто)</sys:String>
     <sys:String x:Key="EmpDocumentPackageOpenEmployeeTooltip">Открыть профиль сотрудника на вкладке «Пакет документов»</sys:String>
     <sys:String x:Key="DetSalaryTitle">История выплат</sys:String>
-    <sys:String x:Key="DetSalaryTotalNet">Общая выплата</sys:String>
+    <sys:String x:Key="DetSalaryTotalNet">Заработано</sys:String>
     <sys:String x:Key="DetSalaryTotalHours">Общие часы</sys:String>
     <sys:String x:Key="DetSalaryMonthCount">Месяцев</sys:String>
     <sys:String x:Key="DetSalaryAverageMonth">Средняя за месяц</sys:String>
@@ -2533,8 +2533,8 @@
     <sys:String x:Key="CandLastName">Фамилия</sys:String>
     <sys:String x:Key="CandPassportNum">Номер паспорта</sys:String>
     <sys:String x:Key="CandPassportExpiry">Срок действия паспорта</sys:String>
-    <sys:String x:Key="CandPassportCity">Город выдачи</sys:String>
-    <sys:String x:Key="CandPassportCountry">Страна</sys:String>
+    <sys:String x:Key="CandPassportCity">Город рождения</sys:String>
+    <sys:String x:Key="CandPassportCountry">Страна рождения</sys:String>
     <sys:String x:Key="CandPosition">Желаемая позиция</sys:String>
     <sys:String x:Key="CandLocation">Место работы</sys:String>
     <sys:String x:Key="CandAllPositions">Все позиции</sys:String>
@@ -2554,6 +2554,23 @@
     <sys:String x:Key="CandStepCrop">Обрезка фото</sys:String>
     <sys:String x:Key="CandStepData">Данные кандидата</sys:String>
     <sys:String x:Key="CandCroppedPreview">Результат:</sys:String>
+    <sys:String x:Key="CandFirm">Хочет в фирму</sys:String>
+    <sys:String x:Key="CandAny">Неважно</sys:String>
+    <sys:String x:Key="CandAvailableFrom">Может начать с</sys:String>
+    <sys:String x:Key="CandClearDate">Убрать дату</sys:String>
+    <sys:String x:Key="CandFirmPositionsFmt">Позиции фирмы {0}</sys:String>
+    <sys:String x:Key="CandFromFmt">с {0}</sys:String>
+    <sys:String x:Key="CandCanAlready">может уже</sys:String>
+    <sys:String x:Key="CandOtherPapers">Другие документы</sys:String>
+    <sys:String x:Key="CandAddMore">Добавить ещё</sys:String>
+    <sys:String x:Key="CandAddMoreHint">по желанию, только фото</sys:String>
+    <sys:String x:Key="CandPaperPassportPage2">Паспорт, 2 сторона</sys:String>
+    <sys:String x:Key="CandPaperIdCardPage2">ID-карта, 2 сторона</sys:String>
+    <sys:String x:Key="CandPaperVisa">Виза</sys:String>
+    <sys:String x:Key="CandPaperInsurance">Страховка</sys:String>
+    <sys:String x:Key="CandPaperOpen">Открыть</sys:String>
+    <sys:String x:Key="CandPaperEdit">Обрезать и улучшить</sys:String>
+    <sys:String x:Key="CandPaperRemove">Убрать</sys:String>
 
     <!-- AI Chat -->
     <sys:String x:Key="BtnAIAssistant">AI Помощник</sys:String>
@@ -3715,6 +3732,7 @@
     <sys:String x:Key="PhonesDid_phone-restore">Возвращено на работу</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-candidate">Добавлен кандидат</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-candidate">Изменён кандидат</sys:String>
+    <sys:String x:Key="PhonesDid_phone-delete-candidate">Удалён кандидат</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-vacancy">Добавлена вакансия</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-vacancy">Изменена вакансия</sys:String>
     <sys:String x:Key="PhonesDid_phone-vacancy-texts">Сохранены тексты вакансии</sys:String>
@@ -3747,6 +3765,7 @@
     <sys:String x:Key="PhonesRight_finance.costs">Видеть расходы</sys:String>
     <sys:String x:Key="PhonesRight_candidates.see">Видеть всех кандидатов папки</sys:String>
     <sys:String x:Key="PhonesRight_candidates.add">Добавлять и редактировать кандидатов</sys:String>
+    <sys:String x:Key="PhonesRight_candidates.delete">Удалять кандидатов с телефона</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.see">Видеть позиции</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.add">Добавлять и редактировать</sys:String>
     <sys:String x:Key="PhonesRight_ai">Пользоваться ИИ</sys:String>
@@ -3867,6 +3886,11 @@
     <sys:String x:Key="TkWithoutDay">без даты</sys:String>
     <sys:String x:Key="TkNoDay">сегодня, пока не сделано</sys:String>
     <sys:String x:Key="TkDate">Дата</sys:String>
+    <sys:String x:Key="TkCorrect">Исправить текст</sys:String>
+    <sys:String x:Key="TkCorrectSave">Сохранить</sys:String>
+    <sys:String x:Key="TkCorrectChangedFmt">Кто-то только что изменил этот текст: «{0}». Чтобы заменить его своим, сохраните ещё раз.</sys:String>
+    <sys:String x:Key="TkCorrectClosed">Задача уже сделана, поэтому текст не изменён.</sys:String>
+    <sys:String x:Key="TkTalkText">Текст исправлен</sys:String>
     <sys:String x:Key="TkHandOver">Передать другому</sys:String>
     <sys:String x:Key="TkHandOverNow">Передать</sys:String>
     <sys:String x:Key="TkCopy">Скопировать</sys:String>

@@ -143,7 +143,8 @@ namespace Win11DesktopApp.ViewModels
             set => IsAllCzech = !value;
         }
 
-        public ObservableCollection<string> KnownPositions { get; } = new();
+        public CandidateWishes Wishes { get; }
+        public CandidatePapers Papers { get; }
 
         // ===== Commands =====
         public ICommand NextCommand { get; }
@@ -159,15 +160,16 @@ namespace Win11DesktopApp.ViewModels
         public AddCandidateViewModel(
             CandidateService? candidateService = null,
             EmployeeService? employeeService = null,
-            ActivityLogService? activityLogService = null)
+            ActivityLogService? activityLogService = null,
+            System.Collections.Generic.IReadOnlyDictionary<string, System.Collections.Generic.IReadOnlyList<string>>? firms = null)
         {
             _service = candidateService ?? throw new InvalidOperationException("CandidateService is not initialized.");
             _employeeService = employeeService ?? throw new InvalidOperationException("EmployeeService is not initialized.");
             _activityLogService = activityLogService ?? throw new InvalidOperationException("ActivityLogService is not initialized.");
             _tempFolder = _employeeService.CreateTempFolder();
 
-            var positions = _service.GetAllPositions();
-            foreach (var p in positions) KnownPositions.Add(p);
+            Wishes = new CandidateWishes(Data, firms ?? new System.Collections.Generic.Dictionary<string, System.Collections.Generic.IReadOnlyList<string>>(), _service.GetAllPositions());
+            Papers = new CandidatePapers(Data.Files, string.Empty, title => CandidatePapers.PickPicture(_employeeService, _tempFolder, title), path => CandidatePapers.EditPicture(_tempFolder, path));
 
             CropTargets.Add(Res("CropPassport"));
             CropTargets.Add(Res("CropPhoto"));
@@ -239,7 +241,7 @@ namespace Win11DesktopApp.ViewModels
 
             string? photoPath = HasCroppedPhoto ? CroppedPhotoPath : null;
 
-            var folder = _service.SaveNewCandidate(Data, photoPath, passportPath);
+            var folder = _service.SaveNewCandidate(Data, photoPath, passportPath, Papers.Changes());
             if (string.IsNullOrEmpty(folder))
             {
                 AppMessageBox.Show(Res("CandSaveFail"), Res("TitleError"),

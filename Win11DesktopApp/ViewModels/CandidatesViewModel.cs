@@ -192,6 +192,8 @@ namespace Win11DesktopApp.ViewModels
                 var snapshot = await Task.Run(() =>
                 {
                     var all = _service.GetAll();
+                    foreach (var candidate in all)
+                        candidate.Wish = CandidateWishes.Summary(candidate.DesiredFirm, candidate.AvailableFrom, DateTime.Today);
                     var positions = all
                         .Select(c => c.DesiredPosition)
                         .Where(p => !string.IsNullOrEmpty(p))
@@ -260,6 +262,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     if (!(c.FullName?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
                         && !(c.DesiredPosition?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
+                        && !(c.DesiredFirm?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false)
                         && !(c.LocationDetails?.Contains(query, StringComparison.OrdinalIgnoreCase) ?? false))
                         continue;
                 }

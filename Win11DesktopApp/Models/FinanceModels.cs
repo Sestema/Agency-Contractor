@@ -743,6 +743,19 @@ namespace Win11DesktopApp.Models
         public List<CustomFieldSnapshot> CustomFields { get; set; } = new();
 
         public string MonthDisplay => $"{Month:D2}.{Year}";
+
+        /// <summary>
+        /// What the person has earned: the accrued sum and every plus. A minus (advance, transfer, housing, debt of an earlier month)
+        /// only says where the money went. An old payment has only the values: then the columns of today give their signs.
+        /// </summary>
+        public decimal EarnedWith(IReadOnlyCollection<CustomSalaryField> columnsOfToday)
+        {
+            var changes = CustomFields is { Count: > 0 }
+                ? CustomFields.Select(field => field.Operation switch { "Add" or "+" => field.Value, "Subtract" or "-" => -field.Value, _ => 0m })
+                : columnsOfToday.Select(column => CustomValues?.GetValueOrDefault(column.Id) is { } value
+                    ? column.Operation switch { FieldOperation.Add => value, FieldOperation.Subtract => -value, _ => 0m } : 0m);
+            return GrossSalary + changes.Where(change => change > 0).Sum();
+        }
     }
 
     public class CustomFieldSnapshot

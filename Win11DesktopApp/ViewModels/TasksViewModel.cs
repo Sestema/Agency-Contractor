@@ -55,12 +55,13 @@ namespace Win11DesktopApp.ViewModels
             Day = IsDone || day == null || day == today ? string.Empty : day == today.AddDays(1) ? Res("TkTomorrow") : DayText(day.Value, today);
             DateText = day == null ? Res(IsDone ? "TkWithoutDay" : "TkNoDay") : day == today ? Res("TkToday") : day == today.AddDays(1) ? $"{Res("TkTomorrow")}, {DayText(day.Value, today)}" : DayText(day.Value, today);
             CanSay = book.CanSay;
+            CanCorrect = book.CanCorrect && task.CanDelete && !IsDone;
             Talk = [.. TaskRules.Feed(task).Select(line => new TaskSaid(line, line is { IsSaid: true, IsMine: true } ? Res("TkTalkYou") : line.Name, When(line.At, today),
                 line.IsSaid ? line.Text : EventText(line, today), book.People.FirstOrDefault(person => person.Id == line.By)?.Icon ?? string.Empty))];
             var said = task.Talk.Where(line => line.IsSaid).ToList();
             TalkText = task.Fresh > 0 ? string.Format(Res(task.Fresh == 1 ? "TkTalkNewOneFmt" : task.Fresh < 5 ? "TkTalkNewFewFmt" : "TkTalkNewManyFmt"), task.Fresh) : said.Count > 0 ? said.Count.ToString(CultureInfo.InvariantCulture) : string.Empty;
             LastWord = said.Count == 0 ? string.Empty : $"{(said[^1].IsMine ? Res("TkTalkYou") : said[^1].Name.Split(' ')[0])}: {string.Join(' ', said[^1].Text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))}";
-            Stamp = JsonSerializer.Serialize(new { task, Meta, Day, DateText, Talk, TalkText, FaceIcon, FaceName, IsLate, CanSay });
+            Stamp = JsonSerializer.Serialize(new { task, Meta, Day, DateText, Talk, TalkText, FaceIcon, FaceName, IsLate, CanSay, CanCorrect });
         }
 
         public TeamTask Task { get; }
@@ -74,6 +75,8 @@ namespace Win11DesktopApp.ViewModels
         public bool IsLate { get; }
         public bool IsImportant => Task.IsImportant;
         public bool CanDelete => Task.CanDelete;
+        /// <summary>Its text: whoever may delete it, while it is not done.</summary>
+        public bool CanCorrect { get; }
         public bool IsForAll => Task.ForAll;
         public string FaceIcon { get; }
         public string FaceName { get; }
@@ -110,6 +113,7 @@ namespace Win11DesktopApp.ViewModels
                 "for" => string.Format(Res("TkTalkForFmt"), line.Text.Length > 0 ? line.Text : Res("TkToAll")),
                 "done" => Res("TkDone"),
                 "open" => Res("TkTalkOpen"),
+                "text" => Res("TkTalkText"),
                 "important" => Res("TkTalkImportant"),
                 "usual" => Res("TkTalkUsual"),
                 _ => Res("TkTalkAdded"),
@@ -157,6 +161,9 @@ namespace Win11DesktopApp.ViewModels
             HandOverCommand = new RelayCommand(row => OpenHandOver(Of(row)));
             HandOverNowCommand = new AsyncRelayCommand(_ => HandOverAsync(), _ => HandOver != null);
             CloseHandOverCommand = new RelayCommand(_ => HandOver = null);
+            CorrectCommand = new RelayCommand(row => OpenCorrection(Of(row)));
+            CorrectNowCommand = new AsyncRelayCommand(_ => CorrectAsync());
+            CloseCorrectionCommand = new RelayCommand(_ => Correction = null);
             CopyCommand = new RelayCommand(row => Copy(Of(row)));
             WhatsAppCommand = new RelayCommand(row => SendWhatsApp(Of(row)));
             DeleteCommand = new AsyncRelayCommand(row => DeleteAsync(Of(row)));
@@ -185,6 +192,9 @@ namespace Win11DesktopApp.ViewModels
         public ICommand HandOverCommand { get; }
         public ICommand HandOverNowCommand { get; }
         public ICommand CloseHandOverCommand { get; }
+        public ICommand CorrectCommand { get; }
+        public ICommand CorrectNowCommand { get; }
+        public ICommand CloseCorrectionCommand { get; }
         public ICommand CopyCommand { get; }
         public ICommand WhatsAppCommand { get; }
         public ICommand DeleteCommand { get; }
@@ -625,6 +635,69 @@ namespace Win11DesktopApp.ViewModels
                 return;
             HandOver = null;
             await ChangeAsync(row, _ => new TeamTaskChange(ForAll: people.ForAll, People: people.Chosen));
+        }
+
+        // ---- A mistake in the text ----
+
+        private (string Id, string Was) _corrected;
+        private string? _correction;
+        /// <summary>The text while it is being corrected; null: the window is closed.</summary>
+        public string? Correction
+        {
+            get => _correction;
+            set
+            {
+                if (!SetProperty(ref _correction, value))
+                    return;
+                CorrectionProblem = string.Empty;
+                OnPropertyChanged(nameof(IsCorrecting));
+                OnPropertyChanged(nameof(CanSaveCorrection));
+            }
+        }
+        public bool IsCorrecting => Correction != null;
+        public bool CanSaveCorrection => Correction?.Trim() is { Length: > 0 } text && text != _corrected.Was;
+
+        private string _correctionProblem = string.Empty;
+        public string CorrectionProblem { get => _correctionProblem; private set { if (SetProperty(ref _correctionProblem, value)) OnPropertyChanged(nameof(HasCorrectionProblem)); } }
+        public bool HasCorrectionProblem => CorrectionProblem.Length > 0;
+
+        private void OpenCorrection(TaskRow? row)
+        {
+            if (row is not { CanCorrect: true } || !MayWrite())
+                return;
+            _corrected = (row.Task.Id, row.Text);
+            Correction = row.Text;
+        }
+
+        // The window stays open until the server has the text, so that nothing written is lost.
+        private async Task CorrectAsync()
+        {
+            var (id, was) = _corrected;
+            if (!CanSaveCorrection || Correction is not { } written || !_busy.Add(id))
+                return;
+            try
+            {
+                await _tasks.ChangeAsync(id, new TeamTaskChange(Text: written.Trim(), TextWas: was));
+                if (_corrected.Id == id && Correction == written)
+                    Correction = null;
+            }
+            catch (AgencyServerException ex)
+            {
+                if (ex.MessageKey is "ServerErrorChanged" or "ServerErrorNotFound")
+                    await LoadAsync();
+                if (_corrected.Id != id || Correction == null)
+                    return;
+                var now = _tasks.Book?.Tasks.FirstOrDefault(task => task.Id == id);
+                CorrectionProblem = ex.MessageKey == "ServerErrorNotFound" ? ServerWorkspace.Text("TkGone")
+                    : ex.MessageKey != "ServerErrorChanged" ? ServerWorkspace.Text(ex.MessageKey)
+                    : now is not { DoneAt: null } ? ServerWorkspace.Text("TkCorrectClosed") : string.Format(ServerWorkspace.Text("TkCorrectChangedFmt"), now.Text);
+                if (now != null && ex.MessageKey == "ServerErrorChanged")
+                    _corrected = (id, now.Text); // whoever saves once more has seen it
+            }
+            finally
+            {
+                _busy.Remove(id);
+            }
         }
 
         // ---- A new one ----

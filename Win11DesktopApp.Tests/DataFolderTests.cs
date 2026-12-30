@@ -21,7 +21,20 @@ namespace Win11DesktopApp.Tests
         {
             DataFolder.Opened = string.Empty;
             SqliteConnection.ClearAllPools();
-            Directory.Delete(_root, true);
+            for (var i = 0; ; i++)
+            {
+                try
+                {
+                    Directory.Delete(_root, true);
+                    return;
+                }
+                catch (IOException) when (i < 50)
+                {
+                    // A check that nobody waits for any more still reads the database.
+                    System.Threading.Thread.Sleep(50);
+                    SqliteConnection.ClearAllPools();
+                }
+            }
         }
 
         private AppSettingsService Settings(string folder = "")
@@ -202,6 +215,9 @@ namespace Win11DesktopApp.Tests
         {
             command.Execute(null);
             for (var i = 0; i < 300 && window.IsBusy; i++)
+                await Task.Delay(20);
+            // Without the thread of the windows the last words come a moment after IsBusy.
+            for (var i = 0; i < 100 && window is { Error: "", IsNewFolder: false, Session: null }; i++)
                 await Task.Delay(20);
         }
 

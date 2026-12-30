@@ -817,7 +817,7 @@
     <sys:String x:Key="HistoryValueEmpty">(empty)</sys:String>
     <sys:String x:Key="EmpDocumentPackageOpenEmployeeTooltip">Open employee profile on the Document package tab</sys:String>
     <sys:String x:Key="DetSalaryTitle">Payment History</sys:String>
-    <sys:String x:Key="DetSalaryTotalNet">Total paid</sys:String>
+    <sys:String x:Key="DetSalaryTotalNet">Earned</sys:String>
     <sys:String x:Key="DetSalaryTotalHours">Total hours</sys:String>
     <sys:String x:Key="DetSalaryMonthCount">Months</sys:String>
     <sys:String x:Key="DetSalaryAverageMonth">Monthly average</sys:String>
@@ -2533,8 +2533,8 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="CandLastName">Last Name</sys:String>
     <sys:String x:Key="CandPassportNum">Passport Number</sys:String>
     <sys:String x:Key="CandPassportExpiry">Passport Expiry</sys:String>
-    <sys:String x:Key="CandPassportCity">City of Issue</sys:String>
-    <sys:String x:Key="CandPassportCountry">Country</sys:String>
+    <sys:String x:Key="CandPassportCity">City of birth</sys:String>
+    <sys:String x:Key="CandPassportCountry">Country of birth</sys:String>
     <sys:String x:Key="CandPosition">Desired Position</sys:String>
     <sys:String x:Key="CandLocation">Work Location</sys:String>
     <sys:String x:Key="CandAllPositions">All positions</sys:String>
@@ -2554,6 +2554,23 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="CandStepCrop">Crop Photo</sys:String>
     <sys:String x:Key="CandStepData">Candidate Data</sys:String>
     <sys:String x:Key="CandCroppedPreview">Result:</sys:String>
+    <sys:String x:Key="CandFirm">Wants the firm</sys:String>
+    <sys:String x:Key="CandAny">Any</sys:String>
+    <sys:String x:Key="CandAvailableFrom">Can start from</sys:String>
+    <sys:String x:Key="CandClearDate">Remove the date</sys:String>
+    <sys:String x:Key="CandFirmPositionsFmt">Positions of {0}</sys:String>
+    <sys:String x:Key="CandFromFmt">from {0}</sys:String>
+    <sys:String x:Key="CandCanAlready">can start now</sys:String>
+    <sys:String x:Key="CandOtherPapers">Other documents</sys:String>
+    <sys:String x:Key="CandAddMore">Add more</sys:String>
+    <sys:String x:Key="CandAddMoreHint">optional, pictures only</sys:String>
+    <sys:String x:Key="CandPaperPassportPage2">Passport, side 2</sys:String>
+    <sys:String x:Key="CandPaperIdCardPage2">ID card, side 2</sys:String>
+    <sys:String x:Key="CandPaperVisa">Visa</sys:String>
+    <sys:String x:Key="CandPaperInsurance">Insurance</sys:String>
+    <sys:String x:Key="CandPaperOpen">Open</sys:String>
+    <sys:String x:Key="CandPaperEdit">Crop and improve</sys:String>
+    <sys:String x:Key="CandPaperRemove">Remove</sys:String>
 
     <!-- AI Chat -->
     <sys:String x:Key="BtnAIAssistant">AI Assistant</sys:String>
@@ -3715,6 +3732,7 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="PhonesDid_phone-restore">Brought back to work</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-candidate">Added a candidate</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-candidate">Changed a candidate</sys:String>
+    <sys:String x:Key="PhonesDid_phone-delete-candidate">Deleted a candidate</sys:String>
     <sys:String x:Key="PhonesDid_phone-new-vacancy">Added an open position</sys:String>
     <sys:String x:Key="PhonesDid_phone-edit-vacancy">Changed a position</sys:String>
     <sys:String x:Key="PhonesDid_phone-vacancy-texts">Saved the texts of a position</sys:String>
@@ -3747,6 +3765,7 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="PhonesRight_finance.costs">See expenses</sys:String>
     <sys:String x:Key="PhonesRight_candidates.see">See all candidates of the folder</sys:String>
     <sys:String x:Key="PhonesRight_candidates.add">Add and edit candidates</sys:String>
+    <sys:String x:Key="PhonesRight_candidates.delete">Delete candidates from a phone</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.see">See positions</sys:String>
     <sys:String x:Key="PhonesRight_vacancies.add">Add and edit</sys:String>
     <sys:String x:Key="PhonesRight_ai">Use AI</sys:String>
@@ -3867,6 +3886,11 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="TkWithoutDay">no date</sys:String>
     <sys:String x:Key="TkNoDay">today, until it is done</sys:String>
     <sys:String x:Key="TkDate">Date</sys:String>
+    <sys:String x:Key="TkCorrect">Correct the text</sys:String>
+    <sys:String x:Key="TkCorrectSave">Save</sys:String>
+    <sys:String x:Key="TkCorrectChangedFmt">Somebody has just changed this text: “{0}”. To replace it with yours, save again.</sys:String>
+    <sys:String x:Key="TkCorrectClosed">The task is already done, so its text was not changed.</sys:String>
+    <sys:String x:Key="TkTalkText">Text corrected</sys:String>
     <sys:String x:Key="TkHandOver">Hand over</sys:String>
     <sys:String x:Key="TkHandOverNow">Hand over</sys:String>
     <sys:String x:Key="TkCopy">Copy</sys:String>

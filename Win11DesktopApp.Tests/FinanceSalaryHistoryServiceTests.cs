@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Win11DesktopApp.Models;
 using Win11DesktopApp.Services;
 using Xunit;
@@ -12,6 +13,25 @@ namespace Win11DesktopApp.Tests
         private readonly string _testRootPath;
         private readonly CompanyService _companyService;
         private readonly FolderService _folderService;
+
+        [Fact]
+        public void Earned_CountsEveryPlusAndNoMinus()
+        {
+            static SalaryHistoryRecord Record(decimal gross, params (string Operation, decimal Value)[] fields) => new()
+            {
+                GrossSalary = gross, Advance = 1687, NetSalary = 1,
+                CustomFields = fields.Select(field => new CustomFieldSnapshot { Operation = field.Operation, Value = field.Value }).ToList()
+            };
+            var none = Array.Empty<CustomSalaryField>();
+            Assert.Equal(33335m, Record(29725, ("Add", 3610), ("Subtract", 14095)).EarnedWith(none));
+            Assert.Equal(8585m, Record(7975, ("+", 610), ("-", 10272)).EarnedWith(none));
+            Assert.Equal(107m, Record(100, ("Add", -5), ("Subtract", -7), ("Multiply", 2)).EarnedWith(none));
+
+            var old = Record(100); // paid before the signs were kept
+            old.CustomValues = new() { ["a"] = 20, ["s"] = 30, ["gone"] = 40 };
+            CustomSalaryField[] today = { new() { Id = "a", Operation = FieldOperation.Add }, new() { Id = "s", Operation = FieldOperation.Subtract }, new() { Id = "x", Operation = FieldOperation.Add } };
+            Assert.Equal(120m, old.EarnedWith(today));
+        }
 
         public FinanceSalaryHistoryServiceTests()
         {
