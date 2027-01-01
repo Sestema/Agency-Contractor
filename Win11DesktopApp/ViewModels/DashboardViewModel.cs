@@ -41,7 +41,6 @@ namespace Win11DesktopApp.ViewModels
         public int PaidEntries { get; set; }
         public bool IsFullyPaid => PaidEntries > 0 && PaidEntries == TotalEntries;
         public string StatusColor => IsFullyPaid ? "#4CAF50" : PaidEntries > 0 ? "#FF9800" : "#E53935";
-        public string GrossText => $"{TotalGross:N0} CZK";
 
         /// <summary>Hours worked per firm in this month (for the "hours by firm" chart).</summary>
         public Dictionary<string, decimal> HoursByFirm { get; } = new(StringComparer.OrdinalIgnoreCase);
@@ -735,6 +734,11 @@ namespace Win11DesktopApp.ViewModels
         }
 
         private string _salaryTotalText = "";
+        private string CurrencyCode => DisplayCurrency.Normalize(_appSettingsService.Settings.SalaryDisplayCurrency);
+
+        /// <summary>The sign of the folder's currency, with a space before it.</summary>
+        public string CurrencySuffix => " " + DisplayCurrency.SymbolOf(CurrencyCode);
+
         public string SalaryTotalText
         {
             get => _salaryTotalText;
@@ -1004,7 +1008,7 @@ namespace Win11DesktopApp.ViewModels
                 {
                     sb.AppendLine($"\nSalary overview ({SalaryTotalText}):");
                     foreach (var sm in SalaryMonths)
-                        sb.AppendLine($"  - {sm.MonthLabel}: Gross={sm.GrossText}, Net={sm.TotalNet:N0} CZK, Paid={sm.TotalPaid:N0}/{sm.TotalNet:N0} CZK, Workers={sm.TotalEntries}, Fully paid={sm.IsFullyPaid}");
+                        sb.AppendLine($"  - {sm.MonthLabel}: Gross={sm.TotalGross:N0} {CurrencyCode}, Net={sm.TotalNet:N0} {CurrencyCode}, Paid={sm.TotalPaid:N0}/{sm.TotalNet:N0} {CurrencyCode}, Workers={sm.TotalEntries}, Fully paid={sm.IsFullyPaid}");
                 }
 
                 var uiLang = (_appSettingsService.Settings.LanguageCode ?? "uk") switch
@@ -1418,7 +1422,7 @@ Use text section headers like [OVERVIEW], [PROBLEMS], [RECOMMENDATIONS], [RISKS]
                     .ToList();
 
                 result.SalaryTotalText = grandGross > 0
-                    ? $"{Res("DashSalaryTotal")}: {grandGross:N0} CZK"
+                    ? $"{Res("DashSalaryTotal")}: {grandGross:N0} {CurrencyCode}"
                     : "";
             }
             catch (Exception ex)

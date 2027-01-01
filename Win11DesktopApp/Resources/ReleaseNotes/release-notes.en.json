@@ -1,0 +1,10 @@
+{
+  "0.2.35": [
+    "The “Online now” list shows names, and the PC and the phone of a person are listed separately.",
+    "The data of firms and employees is no longer sent to the cloud.",
+    "The currency of the folder is also shown in the employee card and in the statistics.",
+    "When several PCs save invoices at the same time, all of them come into the list.",
+    "The open card of an employee shows by itself what was changed on another PC or phone, and tells when the employee was moved to the archive.",
+    "Finance: “Paid” takes into account an advance just added on another PC or phone, and the payment record no longer disappears when two people press at the same time."
+  ]
+}

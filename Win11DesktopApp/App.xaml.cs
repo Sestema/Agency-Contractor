@@ -48,7 +48,6 @@ namespace Win11DesktopApp
         private static FolderService FolderService => GetRequiredService<FolderService>();
         private static CompanyService CompanyService => GetRequiredService<CompanyService>();
         private static EmployeeService EmployeeService => GetRequiredService<EmployeeService>();
-        private static AdminMirrorSyncService AdminMirrorSyncService => GetRequiredService<AdminMirrorSyncService>();
         private static RecentlyDeletedService RecentlyDeletedService => GetRequiredService<RecentlyDeletedService>();
         private static DocumentLocalizationService DocumentLocalizationService => GetRequiredService<DocumentLocalizationService>();
         private static FinanceService FinanceService => GetRequiredService<FinanceService>();
@@ -459,8 +458,6 @@ namespace Win11DesktopApp
         {
             if (!string.IsNullOrWhiteSpace(state.StartupClientId))
             {
-                if (!IsServerMode && !HasNoData) // without data it would send an empty list of firms
-                    AdminMirrorSyncService.Start(state.StartupClientId);
                 var profileCheckTask = ProfileAuthService.CheckProfileAsync(state.StartupClientId);
                 ProfileCheckResult profileCheck;
                 if (await Task.WhenAny(profileCheckTask, Task.Delay(2000)) == profileCheckTask)
@@ -552,8 +549,6 @@ namespace Win11DesktopApp
                 return true;
             }
 
-            if (!IsServerMode)
-                AdminMirrorSyncService.Start();
             LoggingService.LogWarning("App.ProfileGate",
                 "Client ID unavailable during startup. Continuing without profile gate.");
             logStartupPhase("profile_gate_skipped");
@@ -821,6 +816,7 @@ namespace Win11DesktopApp
             if (session.WrongClock != null)
                 AppMessageBox.Show(string.Format(Res("ServerWrongClockFmt", "{0} → {1}"), DateTime.Now.ToString("dd.MM.yyyy HH:mm"), ServerWorkspace.Today.ToString("dd.MM.yyyy")),
                     "Agency Contractor", MessageBoxButton.OK, MessageBoxImage.Warning);
+            await ServerFinanceSettings.KeepFromServerAsync(AppSettingsService.Settings, () => ServerFinanceSettings.Read(AppSettingsService), TimeSpan.FromSeconds(3));
             await AppSettingsService.SaveSettingsImmediate();
             session.ProblemFound += messageKey => Dispatcher.BeginInvoke(() => ShowServerProblem(session, messageKey));
         }
@@ -867,7 +863,7 @@ namespace Win11DesktopApp
                     ["from_version"] = previousVersion,
                     ["to_version"] = AppSettingsService.CurrentAppVersion
                 });
-                AppUpdateNotificationService.NotifyInstalledUpdate(previousVersion);
+                AppUpdateNotificationService.NotifyInstalledUpdate(previousVersion, AppSettingsService.Settings.LanguageCode);
                 AppSettingsService.PendingUpdateFrom = null;
             }
 
@@ -973,9 +969,7 @@ namespace Win11DesktopApp
             LicenseService.Initialize(AppSettingsService);
             PolicyService.Initialize(AppSettingsService, CurrentProfileService);
             TelemetryService.Initialize(AppSettingsService, CompanyService);
-            CompanyService.InitializeAdminMirrorSyncService(AdminMirrorSyncService);
             CompanyService.InitializeEmployeeService(EmployeeService);
-            AdminMirrorSyncService.InitializeEmployeeService(EmployeeService);
             EmployeeService.InitializeFinanceService(FinanceService);
             CommandService.Initialize(AccessStatusService);
             if (!ServerWorkspace.IsViewOnly && !HasNoData)
@@ -1152,9 +1146,6 @@ namespace Win11DesktopApp
                     StartMark.Remove(); // closed on purpose
                 try { AppStatisticsService.StopSession(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.AppStatisticsService", ex.Message); }
-
-                try { AdminMirrorSyncService.Stop(); }
-                catch (Exception ex) { LoggingService.LogWarning("App.OnExit.AdminMirrorSyncService", ex.Message); }
 
                 try { TelegramBotService.Stop(); }
                 catch (Exception ex) { LoggingService.LogWarning("App.OnExit.TelegramBotService", ex.Message); }

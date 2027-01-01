@@ -2024,6 +2024,8 @@
     <sys:String x:Key="FinAdvanceInvalid">Neplatná částka</sys:String>
     <sys:String x:Key="FinAdvanceNotFound">Zaměstnanec nenalezen</sys:String>
     <sys:String x:Key="FinAdvanceAdded">Záloha {0} → {1}</sys:String>
+    <sys:String x:Key="FinAdvanceChangedBeforePay">Záloha se právě změnila: {0}. Zkontroluj částku k výplatě a stiskni znovu.</sys:String>
+    <sys:String x:Key="FinPaidBeforeAdvance">{0}: mzda byla právě vyplacena na jiném zařízení. Záloha se nezměnila.</sys:String>
     <sys:String x:Key="FinBtnManageColumns">Sloupce</sys:String>
     <sys:String x:Key="FinManageColumnsTitle">Správa sloupců</sys:String>
     <sys:String x:Key="FinManageColumnsDesc">Přidejte, upravte nebo odstraňte vlastní sloupce pro výpočet mzdy.</sys:String>
@@ -2151,6 +2153,10 @@
     <sys:String x:Key="UpdateRestarting">Hotovo, program se restartuje…</sys:String>
     <sys:String x:Key="UpdateAlsoIn">Novinky také ve verzi</sys:String>
     <sys:String x:Key="UpdateNewsFmt">Verze {0}, máte {1}. Klikněte na tlačítko s číslem verze nahoře na hlavní obrazovce.</sys:String>
+    <sys:String x:Key="UpdateInstalledTitle">Program byl aktualizován</sys:String>
+    <sys:String x:Key="UpdateInstalledFmt">Nainstalována verze {0}.</sys:String>
+    <sys:String x:Key="UpdateInstalledFromFmt">Aktualizováno z {0} na {1}.</sys:String>
+    <sys:String x:Key="UpdateInstalledNews">Co je nového:</sys:String>
     <sys:String x:Key="WizDocLabel">Dokument</sys:String>
     <sys:String x:Key="WizKeepAspect">Zachovat poměr stran</sys:String>
     <sys:String x:Key="WizRotateLeft">Otočit doleva</sys:String>
@@ -3477,6 +3483,14 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="AccountsOpenConfirm">Program se zavře a znovu otevře s vybraným účtem. Pokračovat?</sys:String>
     <sys:String x:Key="ServerErrorChanged">Někdo to na serveru už změnil. Vaše změna nebyla uložena, aby nepřepsala cizí. Otevřete to znovu a zopakujte.</sys:String>
     <sys:String x:Key="ServerCardChanged">Někdo tuto kartu na serveru už změnil. Vaše změny nebyly uloženy. Otevřete kartu znovu a zopakujte.</sys:String>
+    <sys:String x:Key="CardNoticeChanged">Kartu právě změnil někdo jiný</sys:String>
+    <sys:String x:Key="CardNoticeChangedText">Tvůj text tu zůstal, ale nepůjde ho uložit.</sys:String>
+    <sys:String x:Key="CardNoticeShow">Zobrazit nové</sys:String>
+    <sys:String x:Key="CardNoticeShowAsk">Zobrazit novou kartu? Co jsi napsal(a) a neuložil(a), zmizí.</sys:String>
+    <sys:String x:Key="CardNoticeArchived">Zaměstnanec byl přesunut do archivu</sys:String>
+    <sys:String x:Key="CardNoticeMoved">Tato karta tu už není: zaměstnanec byl přesunut nebo smazán</sys:String>
+    <sys:String x:Key="CardNoticeGoneText">Tady se dá jen prohlížet.</sys:String>
+    <sys:String x:Key="CardNoticeClose">Zavřít kartu</sys:String>
     <sys:String x:Key="ServerErrorExists">Soubor nebo složka s tímto názvem už na serveru je.</sys:String>
     <sys:String x:Key="ServerErrorFileOpen">Soubor je právě otevřený pro změny, například ve Wordu. Zavřete ho a zkuste to znovu.</sys:String>
     <sys:String x:Key="ServerErrorBadName">Server nepřijímá takový název souboru.</sys:String>

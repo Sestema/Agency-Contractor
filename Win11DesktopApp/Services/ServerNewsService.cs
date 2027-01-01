@@ -12,22 +12,34 @@ namespace Win11DesktopApp.Services
 {
     public sealed record ServerNewsMessage(string Title, string Text, ToastSeverity Severity, string Icon = "");
 
-    /// <summary>Someone who works with the server now: a person with a phone, or another PC.</summary>
-    public sealed record OnlinePerson(string Title, string Place, bool IsPhone, string Icon = "")
+    /// <summary>A phone or a PC that is open now.</summary>
+    public sealed record OnlineDevice(string Text, bool IsPhone);
+
+    /// <summary>Someone who works with the server now, with all the devices of this person.</summary>
+    public sealed record OnlinePerson(string Title, IReadOnlyList<OnlineDevice> Devices, string Icon = "")
     {
-        /// <summary>One line for a person with an own login, also when the phone and the PC are both there.</summary>
+        /// <summary>A person with an own login is there once, also when the phone and the PC are both open. The PCs stand first.</summary>
         internal static IEnumerable<OnlinePerson> FromAll(IEnumerable<ServerNewsPerson> all) => all
             .GroupBy(someone => someone.Person == 0 ? someone.Key : $"person/{someone.Person}")
-            .Select(same => same.Select(From).ToList())
-            .Select(devices => devices[0] with { Place = string.Join(" · ", devices.Select(device => device.Place).Distinct()), IsPhone = devices.All(device => device.IsPhone) });
+            .Select(same => From([.. same]));
 
-        internal static OnlinePerson From(ServerNewsPerson someone) => someone switch
-        {
-            { IsPhone: true } => new(ServerNewsReader.NameOf(someone.Name), ServerNewsReader.Res("OnlinePhone"), true, someone.Icon),
-            // The PCs of the owner share one login: there the name is there only when a person is chosen in the program.
-            { Name.Length: > 0 } => new(someone.Name, string.Format(ServerNewsReader.Res("OnlinePcFmt"), someone.Pc), false, someone.Icon),
-            _ => new(someone.Pc, ServerNewsReader.Res("OnlinePc"), false, someone.Icon),
-        };
+        private static OnlinePerson From(ServerNewsPerson[] same) =>
+            new(TitleOf(same[0]), [.. same.Select(DeviceOf).Distinct().OrderBy(device => device.IsPhone)], same[0].Icon);
+
+        // The PCs of the owner share one login: there the name is there only when a person is chosen in the program.
+        private static string TitleOf(ServerNewsPerson someone) =>
+            someone.IsPhone ? ServerNewsReader.NameOf(someone.Name) : someone.Name.Length > 0 ? someone.Name : someone.Pc;
+
+        private static OnlineDevice DeviceOf(ServerNewsPerson someone) => new(
+            someone.IsPhone ? ServerNewsReader.Res("OnlinePhone")
+            : someone.Name.Length > 0 ? string.Format(ServerNewsReader.Res("OnlinePcFmt"), someone.Pc)
+            : ServerNewsReader.Res("OnlinePc"), someone.IsPhone);
+
+        // A list is compared by what is in it: an answer with the same people changes nothing.
+        public bool Equals(OnlinePerson? other) =>
+            other != null && Title == other.Title && Icon == other.Icon && Devices.SequenceEqual(other.Devices);
+
+        public override int GetHashCode() => HashCode.Combine(Title, Icon, Devices.Count);
     }
 
     /// <summary>
@@ -59,8 +71,8 @@ namespace Win11DesktopApp.Services
         private static readonly TimeSpan Interval = TimeSpan.FromSeconds(15), OnlineIsOld = TimeSpan.FromMinutes(1);
         // After a night without internet there can be many: the rest is only under the bell.
         private const int MostToasts = 3;
-        // More icons do not fit into the button.
-        private const int MostIcons = 3;
+        // More icons and names do not fit into the button.
+        private const int MostInButton = 2;
         private CancellationTokenSource? _stop;
         private DateTime _onlineAt;
 
@@ -73,12 +85,14 @@ namespace Win11DesktopApp.Services
 
         public string OnlineCount => string.Format(ServerNewsReader.Res("OnlineCountFmt"), Online.Count);
 
-        /// <summary>The ones whose icons are in the button.</summary>
-        public IReadOnlyList<OnlinePerson> FirstOnline => [.. Online.Take(MostIcons)];
+        /// <summary>The ones whose icons and names are in the button.</summary>
+        public IReadOnlyList<OnlinePerson> FirstOnline => [.. Online.Take(MostInButton)];
 
-        public bool HasMoreOnline => Online.Count > MostIcons;
+        public string OnlineNames => string.Join(", ", FirstOnline.Select(person => person.Title));
 
-        public string MoreOnline => $"+{Online.Count - MostIcons}";
+        public bool HasMoreOnline => Online.Count > MostInButton;
+
+        public string MoreOnline => $"+{Online.Count - MostInButton}";
 
         // ---- The own icon ----
 

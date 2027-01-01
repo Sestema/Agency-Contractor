@@ -80,17 +80,24 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>Why the server refused the last saving, for the person at the screen; null for another reason.</summary>
+        public string? Refusal { get; private set; }
+
         public bool SaveData(string candidateFolder, CandidateData data)
         {
+            Refusal = null;
             try
             {
-                Directory.CreateDirectory(candidateFolder);
+                // The server makes the folder with the file: an empty one would stay when the card is refused.
+                if (!ServerWorkspace.IsServerPath(candidateFolder))
+                    Directory.CreateDirectory(candidateFolder);
                 var path = Path.Combine(candidateFolder, "candidate.json");
                 SafeFileService.WriteJsonAtomic(path, data, _json);
                 return true;
             }
             catch (Exception ex)
             {
+                Refusal = (ex as ServerRefusedException)?.Message;
                 LoggingService.LogError("CandidateService.SaveData", ex);
                 return false;
             }
@@ -145,6 +152,47 @@ namespace Win11DesktopApp.Services
                     data.Files.Rename(kind, name);
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Puts a new picture into a saved card. When the card cannot be saved (somebody else changed it), the picture is
+        /// not replaced either, and the card in the program is as before.
+        /// </summary>
+        public bool ReplacePicture(string candidateFolder, CandidateData data, bool isPhoto, string source)
+        {
+            var before = isPhoto ? data.Files.Photo : data.Files.Passport;
+            var name = (isPhoto ? "photo" : "passport") + Path.GetExtension(source);
+            var target = Path.Combine(candidateFolder, name);
+            var isNew = !File.Exists(target);
+            void Name(string value)
+            {
+                if (isPhoto)
+                    data.Files.Photo = value;
+                else
+                    data.Files.Passport = value;
+            }
+
+            try
+            {
+                if (isNew)
+                    SafeFileService.CopyFile(source, target); // the card never names a picture that is not there
+                Name(name);
+                if (SaveData(candidateFolder, data))
+                {
+                    if (!isNew)
+                        SafeFileService.CopyFile(source, target);
+                    return true;
+                }
+                Name(before);
+                if (isNew)
+                    SafeFileService.DeleteFile(target);
+            }
+            catch (Exception ex)
+            {
+                Name(before);
+                LoggingService.LogError("CandidateService.ReplacePicture", ex);
+            }
+            return false;
         }
 
         public string SaveNewCandidate(CandidateData data, string? photoPath, string? passportPath, IReadOnlyDictionary<string, string>? papers = null)

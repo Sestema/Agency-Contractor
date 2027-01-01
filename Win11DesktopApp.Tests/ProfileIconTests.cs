@@ -36,19 +36,21 @@ namespace Win11DesktopApp.Tests
         });
 
         [Fact]
-        public void Online_HasTheIcons_ThreeInTheButtonAndTheRestAsANumber()
+        public void Online_HasTheIconsAndNames_TwoInTheButtonAndTheRestAsANumber()
         {
             var service = new ServerNewsService(null!, null!);
-            service.SetOnline([Person(1, "fox"), Person(2, ""), Person(3, "owl")]);
-            Assert.Equal(["fox", "", "owl"], service.FirstOnline.Select(person => person.Icon));
-            Assert.False(service.HasMoreOnline);
+            service.SetOnline([Person(1, "fox")]);
+            Assert.Equal(("P1", false), (service.OnlineNames, service.HasMoreOnline));
+            service.SetOnline([Person(1, "fox"), Person(2, "")]);
+            Assert.Equal(["fox", ""], service.FirstOnline.Select(person => person.Icon));
+            Assert.Equal(("P1, P2", false), (service.OnlineNames, service.HasMoreOnline));
 
             var changes = 0;
             service.PropertyChanged += (_, _) => changes++;
-            service.SetOnline([Person(1, "cat"), Person(2, ""), Person(3, "owl")]);
+            service.SetOnline([Person(1, "cat"), Person(2, "")]);
             Assert.Equal(1, changes); // somebody chose another one
             service.SetOnline([.. Enumerable.Range(1, 7).Select(number => Person(number, "fox"))]);
-            Assert.Equal((3, true, "+4"), (service.FirstOnline.Count, service.HasMoreOnline, service.MoreOnline));
+            Assert.Equal((2, "P1, P2", true, "+5"), (service.FirstOnline.Count, service.OnlineNames, service.HasMoreOnline, service.MoreOnline));
 
             static ServerNewsPerson Person(int number, string icon) => new($"phone/{number}", $"P{number}", "", true, number, icon);
         }

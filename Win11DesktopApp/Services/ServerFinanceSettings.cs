@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data.Common;
+using System.Threading.Tasks;
 using Npgsql;
 
 namespace Win11DesktopApp.Services
@@ -21,6 +22,29 @@ namespace Win11DesktopApp.Services
         {
             using var connection = PostgresConnectionFactory.OpenConnection(settings);
             return Read(connection);
+        }
+
+        internal void Keep(AppSettingsService.AppSettings settings)
+        {
+            settings.SalaryDisplayCurrency = DisplayCurrency.Normalize(Currency);
+            settings.SalaryHoursCustomPrecision = ExactHours;
+        }
+
+        /// <summary>
+        /// Right after the sign-in: a card can be opened before the finance. Never stops the start:
+        /// without an answer the last known ones stay.
+        /// </summary>
+        internal static async Task KeepFromServerAsync(AppSettingsService.AppSettings settings, Func<ServerFinanceSettings?> read, TimeSpan most)
+        {
+            try
+            {
+                if (await Task.Run(read).WaitAsync(most) is { } server)
+                    server.Keep(settings);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("ServerFinanceSettings.KeepFromServer", ex.Message);
+            }
         }
 
         internal void Save(AppSettingsService settings)

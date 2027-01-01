@@ -13,6 +13,9 @@ namespace Win11DesktopApp.Services
     public sealed class ExpenseChangedElsewhereException(bool deleted)
         : InvalidOperationException(ServerWorkspace.Text(deleted ? "FinExpenseDeletedElsewhere" : "FinExpenseChangedElsewhere"));
 
+    /// <summary>An advance was added or deleted elsewhere while the person was being paid here.</summary>
+    public sealed class AdvanceChangedElsewhereException(string message) : InvalidOperationException(message);
+
     public sealed class PostgresFinanceMonthPaymentsStorage : IFinanceMonthPaymentsStorage
     {
         private readonly AppSettingsService _settingsService;
@@ -129,13 +132,14 @@ ORDER BY firm_name, name;";
         public void SaveMonthPayments(int year, int month, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
             => ReplaceRows(year, month, null, entries, expenses);
 
-        public void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries)
+        public void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries, Action? lastCheck = null)
         {
             if (entries == null || entries.Count == 0)
                 return;
 
             WriteEntries(entries, (connection, transaction) =>
             {
+                lastCheck?.Invoke();
                 var rowId = GetNextRowId(connection, transaction, year, month);
                 foreach (var entry in entries)
                 {
@@ -200,6 +204,31 @@ ORDER BY firm_name, name;";
             using var command = new NpgsqlCommand("SELECT pg_advisory_xact_lock(hashtextextended('salary-entries', 0));", connection, transaction);
             command.ExecuteNonQuery();
             return transaction;
+        }
+
+        public IDisposable HoldWrites()
+        {
+            EnsureInitialized();
+            var connection = OpenConnection();
+            try
+            {
+                return new HeldWrites(connection, BeginSalaryWrite(connection));
+            }
+            catch
+            {
+                connection.Dispose();
+                throw;
+            }
+        }
+
+        private sealed class HeldWrites(NpgsqlConnection connection, NpgsqlTransaction transaction) : IDisposable
+        {
+            // The transaction itself writes nothing: ending it only lets the others go on.
+            public void Dispose()
+            {
+                using (connection)
+                    transaction.Dispose();
+            }
         }
 
         public int RemoveEmployeeSalaryEntries(string? employeeId, string? originalFolder, string? deletedFolder)

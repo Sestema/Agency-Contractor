@@ -289,10 +289,12 @@ namespace Win11DesktopApp.Tests
             Assert.True(service.HasOnline);
             Assert.Equal(1, changes);
             Assert.Equal(["OFFICE", "Petr", "Olena"], service.Online.Select(someone => someone.Title));
-            Assert.Equal([false, false, true], service.Online.Select(someone => someone.IsPhone));
+            Assert.Equal([new OnlineDevice("OnlinePc", false), new("OnlinePcFmt", false), new("OnlinePhone", true)], service.Online.Select(someone => Assert.Single(someone.Devices)));
+            service.SetOnline([.. people, new("phone/4", "Ivan", "", true)]);
+            Assert.Equal(2, changes);
             service.SetOnline([]);
             Assert.False(service.HasOnline);
-            Assert.Equal(2, changes);
+            Assert.Equal(3, changes);
         }
 
         [Fact]
@@ -301,8 +303,15 @@ namespace Win11DesktopApp.Tests
             var service = new ServerNewsService(null!, null!);
             service.SetOnline([new("phone/2", "Olena", "", true, 2), new("pc/home/2", "Olena", "HOME", false, 2), new("phone/3", "Petr", "", true, 3), new("pc/office", "", "OFFICE", false)]);
             Assert.Equal(["Olena", "Petr", "OFFICE"], service.Online.Select(someone => someone.Title));
-            Assert.Equal([false, true, false], service.Online.Select(someone => someone.IsPhone));
-            Assert.Equal("OnlinePhone · OnlinePcFmt", service.Online[0].Place);
+            // Every device has its own line, the PC first.
+            Assert.Equal([new OnlineDevice("OnlinePcFmt", false), new("OnlinePhone", true)], service.Online[0].Devices);
+            Assert.Equal(new OnlineDevice("OnlinePhone", true), Assert.Single(service.Online[1].Devices));
+
+            var changes = 0;
+            service.PropertyChanged += (_, _) => changes++;
+            service.SetOnline([new("phone/2", "Olena", "", true, 2), new("phone/3", "Petr", "", true, 3), new("pc/office", "", "OFFICE", false)]);
+            Assert.Equal(1, changes); // she closed only the PC
+            Assert.Equal(new OnlineDevice("OnlinePhone", true), Assert.Single(service.Online[0].Devices));
         }
 
         [Fact]

@@ -26,8 +26,6 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<FolderService>(),
                 sp.GetRequiredService<TagCatalogService>()));
             services.AddSingleton<StarterTemplateCatalogService>();
-            services.AddSingleton(sp => new AdminMirrorSyncService(
-                sp.GetRequiredService<CompanyService>()));
             services.AddSingleton(sp => new EmployeeService(
                 sp.GetRequiredService<AppSettingsService>(),
                 sp.GetRequiredService<TagCatalogService>(),
@@ -35,7 +33,6 @@ namespace Win11DesktopApp.DependencyInjection
                 sp.GetRequiredService<LocalDbService>(),
                 Index(sp),
                 sp.GetRequiredService<CurrentProfileService>(),
-                sp.GetRequiredService<AdminMirrorSyncService>(),
                 companyService: sp.GetRequiredService<CompanyService>(),
                 storageFactory: sp.GetRequiredService<AppDataStorageFactory>()));
             services.AddSingleton(sp => new RecentlyDeletedService(

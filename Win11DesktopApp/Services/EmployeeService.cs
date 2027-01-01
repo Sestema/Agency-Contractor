@@ -52,7 +52,6 @@ namespace Win11DesktopApp.Services
         private readonly IEmployeeHistoryStorage? _employeeHistoryStorage;
         private readonly EmployeeIndexDbService? _employeeIndexDbService;
         private readonly CurrentProfileService _currentProfileService;
-        private readonly AdminMirrorSyncService? _adminMirrorSyncService;
         private FinanceService? _financeService;
         private readonly CompanyService? _companyService;
         private bool _useLocalDbArchiveLog;
@@ -84,7 +83,6 @@ namespace Win11DesktopApp.Services
             LocalDbService? localDbService = null,
             EmployeeIndexDbService? employeeIndexDbService = null,
             CurrentProfileService? currentProfileService = null,
-            AdminMirrorSyncService? adminMirrorSyncService = null,
             FinanceService? financeService = null,
             CompanyService? companyService = null,
             AppDataStorageFactory? storageFactory = null)
@@ -99,7 +97,6 @@ namespace Win11DesktopApp.Services
                 ?? (_localDbService == null ? null : new SqliteEmployeeHistoryStorage(_localDbService));
             _employeeIndexDbService = employeeIndexDbService;
             _currentProfileService = currentProfileService ?? throw new InvalidOperationException("CurrentProfileService is not initialized.");
-            _adminMirrorSyncService = adminMirrorSyncService;
             _financeService = financeService;
             _companyService = companyService;
             _useLocalDbArchiveLog = _archiveLogStorage != null;
@@ -790,7 +787,7 @@ namespace Win11DesktopApp.Services
             var currentFirm = currentFirmName?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(currentFirm))
             {
-                currentFirm = _adminMirrorSyncService?.InferFirmNameFromEmployeeFolder(employeeFolder)
+                currentFirm = _companyService?.InferFirmNameFromEmployeeFolder(employeeFolder)
                     ?? ResolveFirmNameForHistory(employeeFolder);
             }
 
@@ -1079,7 +1076,10 @@ namespace Win11DesktopApp.Services
 
             try
             {
-                Directory.CreateDirectory(employeeFolder);
+                // The server makes the folder together with the file. Made here, an empty one would stay in the old
+                // place of a person whom another PC has just moved to the archive: the card itself is refused then.
+                if (!ServerWorkspace.IsServerPath(employeeFolder))
+                    Directory.CreateDirectory(employeeFolder);
                 if (string.IsNullOrWhiteSpace(data.UniqueId))
                     data.UniqueId = Guid.NewGuid().ToString();
                 var jsonPath = Path.Combine(employeeFolder, "employee.json");
@@ -1091,9 +1091,8 @@ namespace Win11DesktopApp.Services
                 if (data.IsArchived && !string.IsNullOrWhiteSpace(data.ArchivedFromFirm))
                     firmName = data.ArchivedFromFirm;
                 else
-                    firmName = _adminMirrorSyncService?.InferFirmNameFromEmployeeFolder(employeeFolder)
+                    firmName = _companyService?.InferFirmNameFromEmployeeFolder(employeeFolder)
                         ?? ResolveFirmNameForHistory(employeeFolder);
-                _adminMirrorSyncService?.EnqueueEmployeeUpsert(firmName, employeeFolder, data);
                 UpsertEmployeeIndex(employeeFolder, data, firmName);
                 return true;
             }
@@ -1275,12 +1274,10 @@ namespace Win11DesktopApp.Services
             {
                 var data = LoadEmployeeData(employeeFolder);
                 var employeeId = data?.UniqueId ?? string.Empty;
-                var firmName = _adminMirrorSyncService?.InferFirmNameFromEmployeeFolder(employeeFolder);
                 if (Directory.Exists(employeeFolder))
                 {
                     Directory.Delete(employeeFolder, true);
                 }
-                _adminMirrorSyncService?.EnqueueEmployeeDelete(firmName, data);
                 DeleteEmployeeIndex(employeeId);
                 LoggingService.LogInfo("EmployeeService", $"Employee deleted: {employeeFolder}");
                 return true;
@@ -2511,7 +2508,7 @@ namespace Win11DesktopApp.Services
                 if (data.IsArchived && !string.IsNullOrWhiteSpace(data.ArchivedFromFirm))
                     firmName = data.ArchivedFromFirm;
                 else
-                    firmName = _adminMirrorSyncService?.InferFirmNameFromEmployeeFolder(employeeFolder) ?? ResolveFirmNameForHistory(employeeFolder);
+                    firmName = _companyService?.InferFirmNameFromEmployeeFolder(employeeFolder) ?? ResolveFirmNameForHistory(employeeFolder);
             }
 
             InvalidateEmployeeListCache(firmName);
@@ -3098,7 +3095,6 @@ namespace Win11DesktopApp.Services
                 });
 
                 LoggingService.LogInfo("EmployeeService", $"Employee restored to {newFirmName}: {destFolder}");
-                _adminMirrorSyncService?.EnqueueEmployeeUpsert(newFirmName, destFolder, restoredData);
                 if (restoredData != null)
                     UpsertEmployeeIndex(destFolder, restoredData, newFirmName);
                 _financeService?.CleanupGhostFolders();
@@ -3182,7 +3178,6 @@ namespace Win11DesktopApp.Services
                 });
 
                 var restoredData = LoadEmployeeData(restoredFolder);
-                _adminMirrorSyncService?.EnqueueEmployeeUpsert(target.FirmName, restoredFolder, restoredData);
                 if (restoredData != null)
                     UpsertEmployeeIndex(restoredFolder, restoredData, target.FirmName);
                 return new UndoArchiveResult
@@ -3341,7 +3336,6 @@ namespace Win11DesktopApp.Services
                 ScheduleDeferredCleanupRetry(currentFolder, "EmployeeService.MoveEmployeeToFirmAsync");
             }
 
-            _adminMirrorSyncService?.EnqueueEmployeeUpsert(targetFirm, destFolder, data);
             UpsertEmployeeIndex(destFolder, data, targetFirm);
             InvalidateEmployeeListCache();
             _financeService?.CleanupGhostFolders();
@@ -3736,7 +3730,6 @@ namespace Win11DesktopApp.Services
                 });
 
                 LoggingService.LogInfo("EmployeeService", $"Employee archived: {employeeName} from {firmName}");
-                _adminMirrorSyncService?.EnqueueEmployeeUpsert(firmName, destFolder, verifyData);
                 if (verifyData != null)
                     UpsertEmployeeIndex(destFolder, verifyData, firmName);
                 _financeService?.CleanupGhostFolders();
@@ -3921,7 +3914,6 @@ namespace Win11DesktopApp.Services
                 });
 
                 LoggingService.LogInfo("EmployeeService", $"Employee archived from Recently Deleted: {employeeName} from {firmName}");
-                _adminMirrorSyncService?.EnqueueEmployeeUpsert(firmName, destFolder, verifyData);
                 if (verifyData != null)
                     UpsertEmployeeIndex(destFolder, verifyData, firmName);
                 return new ArchiveEmployeeResult
@@ -4739,6 +4731,18 @@ namespace Win11DesktopApp.Services
             }
 
             return null;
+        }
+
+        /// <summary>Where the person from this folder is in the archive now; null when not there.</summary>
+        internal string? FindInArchive(string employeeFolder, string? uniqueId)
+        {
+            var archive = _folderService.GetArchiveFolder();
+            if (string.IsNullOrEmpty(archive) || string.IsNullOrWhiteSpace(uniqueId))
+                return null;
+            var usual = Path.Combine(archive, Path.GetFileName(employeeFolder));
+            return Directory.Exists(usual) && string.Equals(ReadEmployeeUniqueId(usual), uniqueId, StringComparison.OrdinalIgnoreCase)
+                ? usual
+                : FindEmployeeFolderByUniqueId(archive, uniqueId);
         }
 
         private static string ResolveArchiveDestinationFolder(string archiveFolder, string folderName, string? uniqueId)

@@ -357,7 +357,7 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Style="{StaticResource ChartBigNumber}">
-                    <Run Text="{Binding DataContext.PayoutsTotalText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"/><Run Text=" Kč" FontSize="{DynamicResource FS11}" FontWeight="Normal" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                    <Run Text="{Binding DataContext.PayoutsTotalText, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"/><Run Text="{Binding DataContext.CurrencySuffix, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}" FontSize="{DynamicResource FS11}" FontWeight="Normal" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
                 </TextBlock>
                 <TextBlock Grid.Row="1" Style="{StaticResource ChartSmallText}" Text="{Binding DataContext.PayoutsSubText, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                 <controls:MonthBarsChart Grid.Row="2" MinHeight="50" Margin="0,6,0,0" OutlineMode="True"

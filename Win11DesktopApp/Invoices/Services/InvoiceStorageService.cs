@@ -10,7 +10,7 @@ public sealed class InvoiceStorageService
 {
     private const string ModuleFolderName = "Faktury";
     private const string DefaultModuleLanguage = "uk";
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    internal static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
@@ -259,39 +259,75 @@ public sealed class InvoiceStorageService
         var jsonPath = GetDocumentJsonPath(document);
         SafeFileService.WriteJsonAtomic(jsonPath, document, JsonOptions);
 
-        var summaries = GetSummaries().ToList();
-        var relativeJsonPath = Path.GetRelativePath(_basePath, jsonPath);
-        var relativePdfPath = GetRelativePdfPath(document);
-        var summary = summaries.FirstOrDefault(entry => string.Equals(entry.Id, document.Id, StringComparison.OrdinalIgnoreCase));
-        if (summary == null)
+        ChangeSummaries(summaries =>
         {
-            summary = new InvoiceDocumentSummary { Id = document.Id };
-            summaries.Add(summary);
-        }
+            var summary = summaries.FirstOrDefault(entry => string.Equals(entry.Id, document.Id, StringComparison.OrdinalIgnoreCase));
+            if (summary == null)
+            {
+                summary = new InvoiceDocumentSummary { Id = document.Id };
+                summaries.Add(summary);
+            }
 
-        summary.Type = document.Type;
-        summary.Status = document.Status;
-        summary.Number = document.Number;
-        summary.SupplierName = document.Supplier.Name;
-        summary.CustomerName = document.Customer.Name;
-        summary.Language = document.Language;
-        summary.Currency = document.Currency;
-        summary.TotalAmount = document.TotalAmount;
-        summary.IssueDate = document.IssueDate;
-        summary.DueDate = document.DueDate;
-        summary.UpdatedAtUtc = document.UpdatedAtUtc;
-        summary.RelativeJsonPath = relativeJsonPath;
-        summary.RelativePdfPath = relativePdfPath;
-
-        SafeFileService.WriteJsonAtomic(_indexFilePath, summaries.OrderByDescending(static entry => entry.UpdatedAtUtc).ToList(), JsonOptions);
+            summary.Type = document.Type;
+            summary.Status = document.Status;
+            summary.Number = document.Number;
+            summary.SupplierName = document.Supplier.Name;
+            summary.CustomerName = document.Customer.Name;
+            summary.Language = document.Language;
+            summary.Currency = document.Currency;
+            summary.TotalAmount = document.TotalAmount;
+            summary.IssueDate = document.IssueDate;
+            summary.DueDate = document.DueDate;
+            summary.UpdatedAtUtc = document.UpdatedAtUtc;
+            summary.RelativeJsonPath = Path.GetRelativePath(_basePath, jsonPath);
+            summary.RelativePdfPath = GetRelativePdfPath(document);
+        });
         SaveKnownTags(document.Tags);
     }
+
+    /// <summary>
+    /// A list common to everybody. When another PC has just changed it, the change is made again in the fresh list,
+    /// so both stay. Only for the lists: an invoice itself that somebody else changed is still refused.
+    /// </summary>
+    private static void Retry(Action change)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                change();
+                return;
+            }
+            catch (ServerChangedException) when (attempt < 5)
+            {
+            }
+        }
+    }
+
+    private void ChangeSummaries(Action<List<InvoiceDocumentSummary>> change) => Retry(() =>
+    {
+        var summaries = GetSummaries().ToList();
+        change(summaries);
+        SafeFileService.WriteJsonAtomic(_indexFilePath, summaries.OrderByDescending(static entry => entry.UpdatedAtUtc).ToList(), JsonOptions);
+    });
+
+    private void ChangeTrash(Action<List<InvoiceTrashEntry>> change) => Retry(() =>
+    {
+        var entries = SafeFileService.ReadJsonOrDefault(_trashIndexFilePath, new List<InvoiceTrashEntry>(), JsonOptions);
+        change(entries);
+        SafeFileService.WriteJsonAtomic(_trashIndexFilePath, entries, JsonOptions);
+    });
 
     public void RepairSummaryParties(string id, string supplierName, string customerName)
     {
         if (string.IsNullOrWhiteSpace(id))
             return;
 
+        Retry(() => RepairSummaryPartiesOnce(id, supplierName, customerName));
+    }
+
+    private void RepairSummaryPartiesOnce(string id, string supplierName, string customerName)
+    {
         var summaries = GetSummaries().ToList();
         var summary = summaries.FirstOrDefault(entry => string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase));
         if (summary == null)
@@ -362,9 +398,12 @@ public sealed class InvoiceStorageService
 
     public void SaveModuleLanguage(string languageCode)
     {
-        var settings = GetSettings();
-        settings.Language = NormalizeLanguage(languageCode);
-        SafeFileService.WriteJsonAtomic(_settingsFilePath, settings, JsonOptions);
+        Retry(() =>
+        {
+            var settings = GetSettings();
+            settings.Language = NormalizeLanguage(languageCode);
+            SafeFileService.WriteJsonAtomic(_settingsFilePath, settings, JsonOptions);
+        });
     }
 
     public bool IsPendingDocument(string id)
@@ -401,18 +440,14 @@ public sealed class InvoiceStorageService
             SafeFileService.MoveFile(sourcePdfPath, trashPdfPath);
         }
 
-        var trashEntries = SafeFileService.ReadJsonOrDefault(_trashIndexFilePath, new List<InvoiceTrashEntry>(), JsonOptions);
-        trashEntries.Add(new InvoiceTrashEntry
+        ChangeTrash(entries => entries.Add(new InvoiceTrashEntry
         {
             Id = summary.Id,
             OriginalJsonRelativePath = summary.RelativeJsonPath,
             OriginalPdfRelativePath = summary.RelativePdfPath,
             DeletedAtUtc = DateTime.UtcNow
-        });
-        SafeFileService.WriteJsonAtomic(_trashIndexFilePath, trashEntries, JsonOptions);
-
-        summaries.Remove(summary);
-        SafeFileService.WriteJsonAtomic(_indexFilePath, summaries, JsonOptions);
+        }));
+        ChangeSummaries(list => list.RemoveAll(entry => string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)));
 
         if (!string.IsNullOrWhiteSpace(trashJsonPath))
         {
@@ -447,14 +482,14 @@ public sealed class InvoiceStorageService
         var restoredDocument = SafeFileService.ReadJsonOrDefault<InvoiceDocument?>(restoredJsonPath, null, JsonOptions);
         if (restoredDocument != null)
         {
-            var summaries = GetSummaries().ToList();
-            summaries.RemoveAll(summary => string.Equals(summary.Id, entry.Id, StringComparison.OrdinalIgnoreCase));
-            summaries.Add(BuildSummaryFromDocument(restoredDocument, entry.OriginalJsonRelativePath, entry.OriginalPdfRelativePath, meta));
-            SafeFileService.WriteJsonAtomic(_indexFilePath, summaries.OrderByDescending(static item => item.UpdatedAtUtc).ToList(), JsonOptions);
+            ChangeSummaries(summaries =>
+            {
+                summaries.RemoveAll(summary => string.Equals(summary.Id, entry.Id, StringComparison.OrdinalIgnoreCase));
+                summaries.Add(BuildSummaryFromDocument(restoredDocument, entry.OriginalJsonRelativePath, entry.OriginalPdfRelativePath, meta));
+            });
         }
 
-        trashEntries.RemoveAll(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase));
-        SafeFileService.WriteJsonAtomic(_trashIndexFilePath, trashEntries, JsonOptions);
+        ChangeTrash(entries => entries.RemoveAll(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase)));
         SafeFileService.DeleteFile(GetTrashMetaPath(id));
         return true;
     }
@@ -475,8 +510,7 @@ public sealed class InvoiceStorageService
         if (!string.IsNullOrWhiteSpace(pdfPath))
             SafeFileService.DeleteFile(pdfPath);
 
-        summaries.Remove(summary);
-        SafeFileService.WriteJsonAtomic(_indexFilePath, summaries.OrderByDescending(static entry => entry.UpdatedAtUtc).ToList(), JsonOptions);
+        ChangeSummaries(list => list.RemoveAll(entry => string.Equals(entry.Id, id, StringComparison.OrdinalIgnoreCase)));
         return true;
     }
 
@@ -491,8 +525,7 @@ public sealed class InvoiceStorageService
         SafeFileService.DeleteFile(GetTrashPdfPath(entry));
         SafeFileService.DeleteFile(GetTrashMetaPath(id));
 
-        trashEntries.RemoveAll(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase));
-        SafeFileService.WriteJsonAtomic(_trashIndexFilePath, trashEntries, JsonOptions);
+        ChangeTrash(entries => entries.RemoveAll(item => string.Equals(item.Id, id, StringComparison.OrdinalIgnoreCase)));
         return true;
     }
 
@@ -556,6 +589,13 @@ public sealed class InvoiceStorageService
 
     private string GetNextDocumentNumber(InvoiceDocumentType type, int year)
     {
+        string result = default!;
+        Retry(() => result = GetNextDocumentNumberOnce(type, year));
+        return result;
+    }
+
+    private string GetNextDocumentNumberOnce(InvoiceDocumentType type, int year)
+    {
         if (type == InvoiceDocumentType.Invoice)
             return $"{year}001";
 
@@ -571,6 +611,7 @@ public sealed class InvoiceStorageService
         }
 
         sequence.LastValue++;
+        numbering.LastChange = Guid.NewGuid().ToString("N");
         SafeFileService.WriteJsonAtomic(_numberingFilePath, numbering, JsonOptions);
 
         var prefix = type switch
@@ -588,6 +629,13 @@ public sealed class InvoiceStorageService
     }
 
     private string GetNextInvoiceNumber(InvoiceDocument document, bool persistSequence)
+    {
+        string result = default!;
+        Retry(() => result = GetNextInvoiceNumberOnce(document, persistSequence));
+        return result;
+    }
+
+    private string GetNextInvoiceNumberOnce(InvoiceDocument document, bool persistSequence)
     {
         var year = document.IssueDate.Year;
         var firmKey = GetFirmKey(document);
@@ -613,6 +661,7 @@ public sealed class InvoiceStorageService
         if (persistSequence)
         {
             sequence.LastValue = nextValue;
+            numbering.LastChange = Guid.NewGuid().ToString("N");
             SafeFileService.WriteJsonAtomic(_numberingFilePath, numbering, JsonOptions);
         }
 
@@ -620,6 +669,11 @@ public sealed class InvoiceStorageService
     }
 
     private void SyncInvoiceSequence(InvoiceDocument document)
+    {
+        Retry(() => SyncInvoiceSequenceOnce(document));
+    }
+
+    private void SyncInvoiceSequenceOnce(InvoiceDocument document)
     {
         if (document.Type != InvoiceDocumentType.Invoice)
             return;
@@ -644,6 +698,7 @@ public sealed class InvoiceStorageService
                 LastValue = sequenceValue
             };
             numbering.Sequences.Add(sequence);
+            numbering.LastChange = Guid.NewGuid().ToString("N");
             SafeFileService.WriteJsonAtomic(_numberingFilePath, numbering, JsonOptions);
             return;
         }
@@ -652,6 +707,7 @@ public sealed class InvoiceStorageService
             return;
 
         sequence.LastValue = sequenceValue;
+        numbering.LastChange = Guid.NewGuid().ToString("N");
         SafeFileService.WriteJsonAtomic(_numberingFilePath, numbering, JsonOptions);
     }
 
@@ -783,6 +839,11 @@ public sealed class InvoiceStorageService
 
     private void SaveKnownTags(IEnumerable<string> tags)
     {
+        Retry(() => SaveKnownTagsOnce(tags));
+    }
+
+    private void SaveKnownTagsOnce(IEnumerable<string> tags)
+    {
         var existing = SafeFileService.ReadJsonOrDefault(_tagsCatalogFilePath, new List<string>(), JsonOptions);
         var merged = existing
             .Concat(tags)
@@ -801,6 +862,11 @@ public sealed class InvoiceStorageService
     }
 
     private void SaveOrUpdatePartyCatalog(string catalogPath, InvoiceParty party, bool isSupplier, InvoiceDocument document)
+    {
+        Retry(() => SaveOrUpdatePartyCatalogOnce(catalogPath, party, isSupplier, document));
+    }
+
+    private void SaveOrUpdatePartyCatalogOnce(string catalogPath, InvoiceParty party, bool isSupplier, InvoiceDocument document)
     {
         if (!HasMeaningfulPartyData(party))
             return;

@@ -534,7 +534,7 @@ namespace Win11DesktopApp.ViewModels
         private readonly CurrentProfileService? _currentProfileService;
         private readonly ProfileAuthService? _profileAuthService;
         private readonly RecentlyDeletedService? _recentlyDeletedService;
-        private readonly string _employeeFolder;
+        private string _employeeFolder;
         private readonly string _expectedEmployeeId;
         private readonly string _firmName;
         private readonly DateTime? _financeContextMonth;
@@ -911,13 +911,15 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        public string HeaderSubtitle => IsArchiveMode
+        public string HeaderSubtitle => Notice == CardNotice.Moved
+            ? _firmName
+            : ShowArchiveModeChip
             ? $"{_firmName} · {Res("BtnArchive") ?? "Архів"}"
             : IsReadOnlyMode
                 ? $"{_firmName} · {Res("BtnRecentlyDeleted") ?? "Недавно видалені"}"
                 : _firmName;
 
-        public bool ShowArchiveModeChip => IsArchiveMode;
+        public bool ShowArchiveModeChip => IsArchiveMode || Notice == CardNotice.Archived;
 
         private string _passportFilePath = string.Empty;
         public string PassportFilePath
@@ -1567,6 +1569,9 @@ namespace Win11DesktopApp.ViewModels
         }
 
         private decimal _totalSalaryEarned;
+        /// <summary>The sign of the folder's currency, with a space before it.</summary>
+        public string CurrencySuffix => " " + DisplayCurrency.SymbolOf(_appSettingsService.Settings.SalaryDisplayCurrency);
+
         public decimal TotalSalaryEarned
         {
             get => _totalSalaryEarned;
@@ -2103,7 +2108,7 @@ namespace Win11DesktopApp.ViewModels
                 TabIndex = 4;
             });
             BeginProfileNoteEditCommand = new RelayCommand(_ => BeginProfileNoteEdit(), _ => CanEditProfileNote);
-            SaveProfileNoteCommand = new AsyncRelayCommand(_ => SaveProfileNoteAsync(), _ => CanEditProfileNote);
+            SaveProfileNoteCommand = new AsyncRelayCommand(_ => SaveProfileNoteAsync(), _ => CanEditProfileNote && !IsGone);
             EditDocumentPackageCommand = new RelayCommand(_ => BeginDocumentPackageEdit());
             SaveDocumentPackageCommand = new RelayCommand(_ => SaveDocumentPackageEdit());
             CancelDocumentPackageEditCommand = new RelayCommand(_ => CancelDocumentPackageEdit());
@@ -2116,7 +2121,7 @@ namespace Win11DesktopApp.ViewModels
 
                 IsEditMode = true;
             }, _ => !IsReadOnlyMode && !IsArchiveMode);
-            SaveProfileCommand = new AsyncRelayCommand(_ => SaveProfileAsync(), _ => !IsReadOnlyMode);
+            SaveProfileCommand = new AsyncRelayCommand(_ => SaveProfileAsync(), _ => !IsReadOnlyMode && !IsGone);
             CancelEditCommand = new RelayCommand(o => CancelEdit(), _ => !IsReadOnlyMode);
             ToggleDocumentProfileEditorCommand = new RelayCommand(o => IsDocumentProfileEditorOpen = !IsDocumentProfileEditorOpen, _ => IsEditMode && !IsReadOnlyMode);
 
@@ -2312,6 +2317,7 @@ namespace Win11DesktopApp.ViewModels
 
             if (_profileUnavailable)
                 ScheduleProfileClose();
+            StartWatchingOthers();
         }
 
         private void SetBusyState(bool isBusy, string? message = null)
@@ -2908,6 +2914,12 @@ namespace Win11DesktopApp.ViewModels
                 var tempFile = window.ResultFilePath;
                 try
                 {
+                    if (await WhyNotToWriteAsync() is { } reason)
+                    {
+                        StatusMessage = reason;
+                        ToastService.Instance.Error(reason);
+                        return;
+                    }
                     var fileChanged = !editCurrent || window.FileChanged;
                     if (fileChanged)
                     {
@@ -3301,6 +3313,12 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
+                if (await WhyNotToWriteAsync() is { } reason)
+                {
+                    StatusMessage = reason;
+                    ToastService.Instance.Error(reason);
+                    return;
+                }
                 SaveReplacedPhoto(dialog.FileName);
                 _employeeService.SaveEmployeeData(_employeeFolder, Data);
                 await _employeeService.AddHistoryEntry(_employeeFolder, Data.UniqueId, new EmployeeHistoryEntry
@@ -5767,7 +5785,7 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                 NewCustomDocFilePath = window.ResultPath;
         }
 
-        private async Task ConfirmAddCustomDocAsync()
+        internal async Task ConfirmAddCustomDocAsync()
         {
             if (!PolicyService.EnsureWriteAllowed("Додати підписаний документ"))
                 return;
@@ -5807,6 +5825,12 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             if (string.IsNullOrWhiteSpace(NewCustomDocFilePath) || !File.Exists(NewCustomDocFilePath))
             {
                 AddCustomDocError = Res("MsgCustomDocFileMissing") ?? "Please select a file.";
+                return;
+            }
+
+            if (await MayAddCustomDocAsync() is { } reason)
+            {
+                AddCustomDocError = reason;
                 return;
             }
 
@@ -5863,6 +5887,12 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
 
         private async Task SaveEditedCustomDocAsync(CustomSignedDocument doc)
         {
+            if (await WhyNotToWriteAsync() is { } reason)
+            {
+                AddCustomDocError = reason;
+                return;
+            }
+
             var previousName = doc.Name;
             var previousSign = doc.SignDate;
             var previousExpiry = doc.ExpiryDate;

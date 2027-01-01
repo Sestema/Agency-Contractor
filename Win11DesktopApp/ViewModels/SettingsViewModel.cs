@@ -1355,7 +1355,7 @@ namespace Win11DesktopApp.ViewModels
             MoveFirmCommand = new RelayCommand(_ =>
             {
                 if (firmTransferService != null)
-                    new Views.FirmTransferWindow(firmTransferService, RootFolderPath) { Owner = Application.Current?.MainWindow }.ShowDialog();
+                    new Views.FirmTransferWindow(firmTransferService, RootFolderPath, DisplayCurrency.SymbolOf(_appSettingsService.Settings.SalaryDisplayCurrency)) { Owner = Application.Current?.MainWindow }.ShowDialog();
             }, _ => firmTransferService != null);
             _navigationService = navigationService ?? throw new InvalidOperationException("NavigationService is not initialized.");
             _appSettingsService = appSettingsService ?? throw new InvalidOperationException("AppSettingsService is not initialized.");

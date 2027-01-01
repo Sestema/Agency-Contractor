@@ -442,6 +442,15 @@ namespace Win11DesktopApp.Tests
             Assert.Equal(2, Directory.GetFiles(Path.Combine(folder, "CustomDocs")).Length);
         }
 
+        [Fact]
+        public void Card_ShowsTheCurrencyOfTheFolder()
+        {
+            var (details, _) = OpenDetails("Jan", "Novak", _ => { });
+            Assert.Equal(" Kč", details.CurrencySuffix);
+            _appSettingsService.Settings.SalaryDisplayCurrency = "EUR";
+            Assert.Equal(" €", details.CurrencySuffix);
+        }
+
         private (EmployeeDetailsViewModel Details, string Folder) OpenDetails(string firstName, string lastName, Action<EmployeeData> change)
         {
             var folder = CreateEmployee("TestFirm", firstName, lastName, "2026-03-01", uniqueId: "emp-replace-1");

@@ -400,10 +400,20 @@ namespace Win11DesktopApp.Services
         public bool UpsertSalaryEntries(int year, int month, List<SalaryEntry> entries)
             => UpsertSalaryEntriesCore(year, month, entries);
 
-        public Task<bool> UpsertSalaryEntriesAsync(int year, int month, List<SalaryEntry> entries, CancellationToken cancellationToken = default)
-            => Task.Run(() => UpsertSalaryEntriesCore(year, month, entries), cancellationToken);
+        public Task<bool> UpsertSalaryEntriesAsync(int year, int month, List<SalaryEntry> entries, CancellationToken cancellationToken = default, Action? lastCheck = null)
+            => Task.Run(() => UpsertSalaryEntriesCore(year, month, entries, lastCheck), cancellationToken);
 
-        private bool UpsertSalaryEntriesCore(int year, int month, List<SalaryEntry> entries)
+        /// <summary>See <see cref="IFinanceMonthPaymentsStorage.HoldWrites"/>.</summary>
+        internal IDisposable? HoldWrites() => _monthPaymentsStorage?.HoldWrites();
+
+        /// <summary>The saved rows of the month as they are now, past the cache. Fails loudly.</summary>
+        internal List<SalaryEntry> ReadSavedEntries(int year, int month)
+        {
+            EnsureSalaryDbConfigured();
+            return _monthPaymentsStorage!.MonthDbExists(year, month) ? _monthPaymentsStorage.LoadMonthPayments(year, month).entries : [];
+        }
+
+        private bool UpsertSalaryEntriesCore(int year, int month, List<SalaryEntry> entries, Action? lastCheck = null)
         {
             _clearLastSaveRecoveryPath();
 
@@ -422,9 +432,9 @@ namespace Win11DesktopApp.Services
             try
             {
                 UseCurrentFirmNames(entries);
-                _monthPaymentsStorage.UpsertSalaryEntries(year, month, entries);
+                _monthPaymentsStorage.UpsertSalaryEntries(year, month, entries, lastCheck);
             }
-            catch (InvalidOperationException ex) when (ex.Message.Contains("вже змінено", StringComparison.OrdinalIgnoreCase))
+            catch (InvalidOperationException ex) when (ex is AdvanceChangedElsewhereException || ex.Message.Contains("вже змінено", StringComparison.OrdinalIgnoreCase))
             {
                 LoggingService.LogWarning("FinanceMonthPaymentsService.UpsertSalaryEntries.Conflict", ex.Message);
                 _setSalaryConflictMessage(ex.Message);

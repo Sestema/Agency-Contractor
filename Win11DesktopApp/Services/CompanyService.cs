@@ -24,7 +24,6 @@ namespace Win11DesktopApp.Services
         private readonly SyncEventService? _syncEventService;
         private readonly FirmFinanceRenameService? _firmFinanceRenameService;
         private readonly VacancyService? _vacancyService;
-        private AdminMirrorSyncService? _adminMirrorSyncService;
         private EmployeeService? _employeeService;
         private EmployerCompany? _selectedCompany;
 
@@ -193,9 +192,14 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        internal void InitializeAdminMirrorSyncService(AdminMirrorSyncService adminMirrorSyncService)
+        internal string? InferFirmNameFromEmployeeFolder(string employeeFolder)
         {
-            _adminMirrorSyncService = adminMirrorSyncService ?? throw new InvalidOperationException("AdminMirrorSyncService is not initialized.");
+            if (string.IsNullOrWhiteSpace(employeeFolder) || !Directory.Exists(employeeFolder))
+                return null;
+
+            var companyFolderName = Directory.GetParent(employeeFolder)?.Parent?.Name;
+            return companyFolderName == null ? null : Companies.ToList().FirstOrDefault(company =>
+                string.Equals(FolderService.NormalizeFolderName(company.Name), companyFolderName, StringComparison.OrdinalIgnoreCase))?.Name;
         }
 
         internal void InitializeEmployeeService(EmployeeService employeeService)
@@ -280,7 +284,6 @@ namespace Win11DesktopApp.Services
             _tagCatalogService.AddTagsForCompany(employer, agency);
             _folderService.EnsureCompanyStructure(employer.Name);
             await _persistenceService.SaveCompaniesAsync(_companies);
-            _adminMirrorSyncService?.EnqueueEmployerUpsert(employer);
             _syncEventService?.PublishCompanyChanged("added", employer.Name);
             LoggingService.LogInfo("CompanyService", $"Company added: {employer.Name}");
             VisibilityChanged?.Invoke();
@@ -377,7 +380,6 @@ namespace Win11DesktopApp.Services
                 else
                     _tagCatalogService.AddTagsForEmployerOnly(company);
 
-                _adminMirrorSyncService?.EnqueueEmployerUpsert(company);
                 _syncEventService?.PublishCompanyChanged("updated", newName);
                 LoggingService.LogInfo("CompanyService", $"Company updated: {newName} (was: {oldName})");
                 SelectedCompanyChanged?.Invoke(_selectedCompany);
@@ -532,7 +534,6 @@ namespace Win11DesktopApp.Services
                 {
                     LoggingService.LogWarning("CompanyService.DeleteCompany", $"Company deleted, but folder cleanup failed for {company.Name}.");
                 }
-                _adminMirrorSyncService?.EnqueueEmployerDelete(company);
                 _syncEventService?.PublishCompanyChanged("deleted", company.Name);
                 LoggingService.LogInfo("CompanyService", $"Company deleted: {company.Name}");
                 VisibilityChanged?.Invoke();

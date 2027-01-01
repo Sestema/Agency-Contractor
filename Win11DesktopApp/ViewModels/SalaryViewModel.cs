@@ -376,9 +376,7 @@ namespace Win11DesktopApp.ViewModels
 
         private void ShowFinanceSettings(ServerFinanceSettings wanted)
         {
-            var settings = _appSettingsService.Settings;
-            settings.SalaryDisplayCurrency = NormalizeDisplayCurrency(wanted.Currency);
-            settings.SalaryHoursCustomPrecision = wanted.ExactHours;
+            wanted.Keep(_appSettingsService.Settings);
             _appSettingsService.SaveSettings();
             SalaryEntry.UseCustomHoursFormat = wanted.ExactHours;
             foreach (var entry in Entries)
@@ -437,11 +435,11 @@ namespace Win11DesktopApp.ViewModels
 
         public string SalaryDisplayCurrency
         {
-            get => NormalizeDisplayCurrency(_appSettingsService.Settings.SalaryDisplayCurrency);
+            get => DisplayCurrency.Normalize(_appSettingsService.Settings.SalaryDisplayCurrency);
             set
             {
-                var code = NormalizeDisplayCurrency(value);
-                if (string.Equals(NormalizeDisplayCurrency(_appSettingsService.Settings.SalaryDisplayCurrency), code, StringComparison.OrdinalIgnoreCase))
+                var code = DisplayCurrency.Normalize(value);
+                if (string.Equals(DisplayCurrency.Normalize(_appSettingsService.Settings.SalaryDisplayCurrency), code, StringComparison.OrdinalIgnoreCase))
                     return;
                 var before = FinanceSettings;
                 ShowFinanceSettings(before with { Currency = code });
@@ -449,7 +447,7 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        public string CurrencySymbol => ResolveCurrencySymbol(SalaryDisplayCurrency);
+        public string CurrencySymbol => DisplayCurrency.SymbolOf(SalaryDisplayCurrency);
 
         public string CurrencySuffix => " " + CurrencySymbol;
 
@@ -475,31 +473,6 @@ namespace Win11DesktopApp.ViewModels
         {
             get => SalaryDisplayCurrency == "PLN";
             set { if (value) SalaryDisplayCurrency = "PLN"; }
-        }
-
-        private static string NormalizeDisplayCurrency(string? value)
-        {
-            var text = (value ?? string.Empty).Trim();
-            if (text.Equals("EUR", StringComparison.OrdinalIgnoreCase) || text == "€")
-                return "EUR";
-            if (text.Equals("USD", StringComparison.OrdinalIgnoreCase) || text == "$")
-                return "USD";
-            if (text.Equals("PLN", StringComparison.OrdinalIgnoreCase)
-                || text.Equals("zł", StringComparison.OrdinalIgnoreCase)
-                || text.Equals("zl", StringComparison.OrdinalIgnoreCase))
-                return "PLN";
-            return "CZK";
-        }
-
-        public static string ResolveCurrencySymbol(string? currencyCode)
-        {
-            return NormalizeDisplayCurrency(currencyCode) switch
-            {
-                "EUR" => "€",
-                "USD" => "$",
-                "PLN" => "zł",
-                _ => "Kč"
-            };
         }
 
         private string FormatAmountWithCurrency(decimal amount)
@@ -2223,7 +2196,7 @@ namespace Win11DesktopApp.ViewModels
         private async Task<bool> SaveReportAsync(bool forceSaveAllEntries)
             => await SaveReportAsync(forceSaveAllEntries, publishSyncEvent: true);
 
-        private async Task<bool> SaveReportAsync(bool forceSaveAllEntries, bool publishSyncEvent)
+        private async Task<bool> SaveReportAsync(bool forceSaveAllEntries, bool publishSyncEvent, Action? lastCheck = null)
         {
             // Ensure header totals match committed cell values before any post-save consumers read them.
             RecalcTotals();
@@ -2334,7 +2307,7 @@ namespace Win11DesktopApp.ViewModels
 
                 StatusMessage = L("FinSalarySaving") ?? "Збереження…";
                 var saveSucceeded = useEntryUpsert
-                    ? await _financeService.UpsertSalaryEntriesAsync(saveYear, saveMonth, entriesForSave).ConfigureAwait(true)
+                    ? await _financeService.UpsertSalaryEntriesAsync(saveYear, saveMonth, entriesForSave, lastCheck: lastCheck).ConfigureAwait(true)
                     : isFirmScopedSave
                         ? await _financeService.SaveFirmPaymentsAsync(saveYear, saveMonth, firmFilterForSave, entriesForSave, expensesForSave).ConfigureAwait(true)
                         : await _financeService.SaveAllFirmPaymentsAsync(saveYear, saveMonth, entriesForSave, expensesForSave).ConfigureAwait(true);
@@ -2668,7 +2641,6 @@ namespace Win11DesktopApp.ViewModels
             target.EmployeeFolder = source.EmployeeFolder;
             target.FullName = source.FullName;
             target.FirmName = source.FirmName;
-            target.UpdatedAt = source.UpdatedAt;
             target.HoursWorked = source.HoursWorked;
             target.HourlyRate = source.HourlyRate;
             target.Advance = source.Advance;
@@ -2681,6 +2653,8 @@ namespace Win11DesktopApp.ViewModels
                 StringComparer.OrdinalIgnoreCase);
             target.FieldDefinitions = ActiveCustomFields.ToList();
             target.RecalcNet();
+            // Last: a save running right now may take the new version only together with the new values.
+            target.UpdatedAt = source.UpdatedAt;
         }
 
         /// <summary>
@@ -3280,7 +3254,9 @@ namespace Win11DesktopApp.ViewModels
                 Note = AdvanceNote,
                 AddedBy = _activityLogService.CurrentActorName
             };
-            _financeService.AddAdvance(advance);
+            if (!ChangeAdvance(target, () => _financeService.AddAdvance(advance)))
+                return;
+            TellAdvanceChanged(target.FullName, target.FirmName);
 
             _activityLogService.Log("AdvanceAdded", "Advance", target.FirmName, target.FullName,
                 $"Аванс {FormatAmountWithCurrency(amount)} → {target.FullName} ({target.FirmName})",
@@ -3461,7 +3437,10 @@ namespace Win11DesktopApp.ViewModels
                     return;
             }
 
-            _financeService.RemoveAdvance(advanceId);
+            var shown = Entries.FirstOrDefault(entry => entry.FullName == employeeName && entry.FirmName == firmName);
+            if (!ChangeAdvance(shown, () => _financeService.RemoveAdvance(advanceId)))
+                return;
+            TellAdvanceChanged(employeeName, firmName);
             RefreshAdvanceSums();
             if (!string.IsNullOrEmpty(employeeName))
                 _activityLogService.Log("AdvanceDeleted", "Advance", firmName, employeeName,
@@ -4041,14 +4020,22 @@ namespace Win11DesktopApp.ViewModels
             await _paidPersistGate.WaitAsync().ConfigureAwait(true);
             var year = _selectedYear;
             var month = _selectedMonth;
-            var writtenFolders = new List<(string Folder, string FirmName)>();
+            var writtenFolders = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)>();
             var saved = false;
             try
             {
+                var (advancesAsShown, lastCheck) = await AreAdvancesAsShownAsync(visibleEntries, year, month).ConfigureAwait(true);
+                if (!advancesAsShown)
+                {
+                    ShowPaidPersistFailed();
+                    RecalcTotals();
+                    return;
+                }
+
                 SetPaidFlags(visibleEntries, paid: true, trackChanges: true);
 
                 var fields = ActiveCustomFields.ToList();
-                var historyJobs = new List<(string Folder, string FirmName, SalaryHistoryRecord Record)>(visibleEntries.Count);
+                var historyJobs = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord Record, SalaryHistoryRecord? Previous)>(visibleEntries.Count);
                 foreach (var entry in visibleEntries)
                 {
                     if (string.IsNullOrEmpty(entry.EmployeeFolder))
@@ -4056,17 +4043,18 @@ namespace Win11DesktopApp.ViewModels
 
                     var folder = _financeService.ResolveEmployeeFolder(entry.EmployeeFolder, entry.EmployeeId);
                     var record = _financeService.BuildHistoryRecord(entry, year, month, fields);
-                    historyJobs.Add((folder, entry.FirmName, record));
+                    var previous = TryGetSalaryHistoryRecord(entry.EmployeeFolder, entry.EmployeeId, entry.FirmName, year, month);
+                    historyJobs.Add((folder, entry.EmployeeId, entry.FirmName, record, previous));
                 }
 
                 var written = await Task.Run(() =>
                 {
-                    var succeeded = new List<(string Folder, string FirmName)>();
-                    foreach (var (folder, firmName, record) in historyJobs)
+                    var succeeded = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)>();
+                    foreach (var (folder, employeeId, firmName, record, previous) in historyJobs)
                     {
                         if (!_financeService.TrySaveSalaryHistoryRecord(folder, record))
                             return (ok: false, succeeded);
-                        succeeded.Add((folder, firmName));
+                        succeeded.Add((folder, employeeId, firmName, previous));
                     }
 
                     return (ok: true, succeeded);
@@ -4075,7 +4063,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (!written.ok)
                 {
-                    await CompensatePaidHistoryAsync(writtenFolders, year, month).ConfigureAwait(true);
+                    await SettleHistoryAsync(writtenFolders, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: false, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4083,9 +4071,9 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 RecalcTotals();
-                if (!await SaveReportAsync().ConfigureAwait(true))
+                if (!await SaveReportAsync(forceSaveAllEntries: false, publishSyncEvent: true, lastCheck).ConfigureAwait(true))
                 {
-                    await CompensatePaidHistoryAsync(writtenFolders, year, month).ConfigureAwait(true);
+                    await SettleHistoryAsync(writtenFolders, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: false, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4093,6 +4081,7 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 saved = true;
+                await SettleHistoryAsync(writtenFolders, year, month, saved: true).ConfigureAwait(true);
                 var firmNames = visibleEntries.Select(e => e.FirmName).Distinct().ToList();
                 _activityLogService.Log("MonthPaid", "Salary", string.Join(", ", firmNames), "",
                     $"Позначено оплачено: {MonthDisplay} ({visibleEntries.Count} працівників)");
@@ -4102,7 +4091,7 @@ namespace Win11DesktopApp.ViewModels
                 LoggingService.LogError("SalaryViewModel.MarkAllPaidAsync", ex);
                 if (!saved)
                 {
-                    await CompensatePaidHistoryAsync(writtenFolders, year, month).ConfigureAwait(true);
+                    await SettleHistoryAsync(writtenFolders, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: false, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4132,13 +4121,13 @@ namespace Win11DesktopApp.ViewModels
             }
 
             await _paidPersistGate.WaitAsync().ConfigureAwait(true);
-            var removedRows = new List<(string Folder, SalaryHistoryRecord? Previous)>();
+            var removedRows = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)>();
             var saved = false;
+            var year = _selectedYear;
+            var month = _selectedMonth;
             try
             {
-                var year = _selectedYear;
-                var month = _selectedMonth;
-                var removeJobs = new List<(string Folder, string FirmName, SalaryHistoryRecord? Previous)>(visibleEntries.Count);
+                var removeJobs = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)>(visibleEntries.Count);
                 foreach (var entry in visibleEntries)
                 {
                     if (string.IsNullOrEmpty(entry.EmployeeFolder))
@@ -4146,19 +4135,19 @@ namespace Win11DesktopApp.ViewModels
 
                     var folder = _financeService.ResolveEmployeeFolder(entry.EmployeeFolder, entry.EmployeeId);
                     var previous = TryGetSalaryHistoryRecord(entry.EmployeeFolder, entry.EmployeeId, entry.FirmName, year, month);
-                    removeJobs.Add((folder, entry.FirmName, previous));
+                    removeJobs.Add((folder, entry.EmployeeId, entry.FirmName, previous));
                 }
 
                 SetPaidFlags(visibleEntries, paid: false, trackChanges: true);
 
                 var removed = await Task.Run(() =>
                 {
-                    var succeeded = new List<(string Folder, SalaryHistoryRecord? Previous)>();
-                    foreach (var (folder, firmName, previous) in removeJobs)
+                    var succeeded = new List<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)>();
+                    foreach (var (folder, employeeId, firmName, previous) in removeJobs)
                     {
                         if (!_financeService.TryRemoveSalaryHistoryRecord(folder, year, month, firmName))
                             return (ok: false, succeeded);
-                        succeeded.Add((folder, previous));
+                        succeeded.Add((folder, employeeId, firmName, previous));
                     }
 
                     return (ok: true, succeeded);
@@ -4167,7 +4156,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (!removed.ok)
                 {
-                    await RestoreRemovedHistoryAsync(removedRows).ConfigureAwait(true);
+                    await SettleHistoryAsync(removedRows, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: true, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4177,7 +4166,7 @@ namespace Win11DesktopApp.ViewModels
                 RecalcTotals();
                 if (!await SaveReportAsync().ConfigureAwait(true))
                 {
-                    await RestoreRemovedHistoryAsync(removedRows).ConfigureAwait(true);
+                    await SettleHistoryAsync(removedRows, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: true, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4185,13 +4174,14 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 saved = true;
+                await SettleHistoryAsync(removedRows, year, month, saved: true).ConfigureAwait(true);
             }
             catch (Exception ex)
             {
                 LoggingService.LogError("SalaryViewModel.MarkAllUnpaidAsync", ex);
                 if (!saved)
                 {
-                    await RestoreRemovedHistoryAsync(removedRows).ConfigureAwait(true);
+                    await SettleHistoryAsync(removedRows, year, month, saved: false).ConfigureAwait(true);
                     SetPaidFlags(visibleEntries, paid: true, trackChanges: false);
                     ShowPaidPersistFailed();
                     RecalcTotals();
@@ -4277,6 +4267,14 @@ namespace Win11DesktopApp.ViewModels
             string? folder = null;
             SalaryHistoryRecord? previousHistory = null;
 
+            Action? lastCheck = null;
+            if (desiredPaid)
+            {
+                (var advancesAsShown, lastCheck) = await AreAdvancesAsShownAsync([entry], year, month).ConfigureAwait(true);
+                if (!advancesAsShown)
+                    return false;
+            }
+
             if (!string.IsNullOrEmpty(entry.EmployeeFolder))
             {
                 folder = _financeService.ResolveEmployeeFolder(entry.EmployeeFolder, entry.EmployeeId);
@@ -4299,65 +4297,44 @@ namespace Win11DesktopApp.ViewModels
                 historyWritten = true;
             }
 
+            var saved = false;
             try
             {
                 RecalcTotals();
-                if (await SaveReportAsync().ConfigureAwait(true))
-                    return true;
+                saved = await SaveReportAsync(forceSaveAllEntries: false, publishSyncEvent: true, lastCheck).ConfigureAwait(true);
             }
-            catch
+            finally
             {
                 if (historyWritten && !string.IsNullOrEmpty(folder))
-                    CompensateSingleHistory(desiredPaid, folder, year, month, firmName, previousHistory);
-                throw;
+                    await SettleHistoryAsync([(folder, entry.EmployeeId, firmName, previousHistory)], year, month, saved).ConfigureAwait(true);
             }
 
-            if (historyWritten && !string.IsNullOrEmpty(folder))
-                CompensateSingleHistory(desiredPaid, folder, year, month, firmName, previousHistory);
-
-            return false;
+            return saved;
         }
 
-        private async Task CompensatePaidHistoryAsync(
-            IReadOnlyList<(string Folder, string FirmName)> written,
-            int year,
-            int month)
+        /// <summary>
+        /// The history follows the saved month. After a good save only the server needs it: there somebody else may have been
+        /// paying at the same time.
+        /// </summary>
+        private async Task SettleHistoryAsync(
+            IReadOnlyList<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)> people,
+            int year, int month, bool saved)
         {
-            await Task.Run(() =>
-            {
-                foreach (var (folder, firmName) in written)
-                    _financeService.TryRemoveSalaryHistoryRecord(folder, year, month, firmName);
-            }).ConfigureAwait(true);
-        }
+            if (people.Count == 0 || (saved && !ReadsAdvancesBeforePaying))
+                return;
 
-        private async Task RestoreRemovedHistoryAsync(IReadOnlyList<(string Folder, SalaryHistoryRecord? Previous)> removed)
-        {
+            var fields = ActiveCustomFields.ToList();
             await Task.Run(() =>
             {
-                foreach (var (folder, previous) in removed)
+                try
                 {
-                    if (previous != null)
-                        _financeService.TrySaveSalaryHistoryRecord(folder, previous);
+                    _financeService.SettlePaidHistory(people, year, month, fields, saved);
+                }
+                catch (Exception ex)
+                {
+                    LoggingService.LogError("SalaryViewModel.SettleHistory", ex);
                 }
             }).ConfigureAwait(true);
-        }
-
-        private void CompensateSingleHistory(
-            bool desiredPaid,
-            string folder,
-            int year,
-            int month,
-            string firmName,
-            SalaryHistoryRecord? previousHistory)
-        {
-            if (desiredPaid)
-            {
-                _financeService.TryRemoveSalaryHistoryRecord(folder, year, month, firmName);
-                return;
-            }
-
-            if (previousHistory != null)
-                _financeService.TrySaveSalaryHistoryRecord(folder, previousHistory);
         }
 
         private void SetPaidFlags(IReadOnlyList<SalaryEntry> entries, bool paid, bool trackChanges)
@@ -4420,6 +4397,16 @@ namespace Win11DesktopApp.ViewModels
 
         private void ShowPaidPersistFailed()
         {
+            if (_paidRefusal is { } refusal)
+            {
+                _paidRefusal = null;
+                StatusMessage = refusal;
+                ToastService.Instance.Warning(refusal);
+                return;
+            }
+
+            if (ReadsAdvancesBeforePaying)
+                RefreshAdvanceSums();
             StatusMessage = !string.IsNullOrWhiteSpace(_financeService.LastSalaryConflictMessage)
                 ? _financeService.LastSalaryConflictMessage
                 : (L("FinSalaryPaidPersistFailed")

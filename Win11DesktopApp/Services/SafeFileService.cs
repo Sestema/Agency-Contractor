@@ -34,6 +34,9 @@ namespace Win11DesktopApp.Services
         // the last reading says nothing about how old the card on the screen is.
         private static readonly ConditionalWeakTable<object, ServerEntry> ReadFrom = new();
 
+        /// <summary>The version of the server file this object was read from or saved to. Null with a folder.</summary>
+        internal static ServerEntry? VersionOf(object value) => ReadFrom.TryGetValue(value, out var version) ? version : null;
+
         public static T? ReadJson<T>(string path, JsonSerializerOptions? options = null, Encoding? encoding = null)
         {
             var json = ReadAllText(path, encoding);

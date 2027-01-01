@@ -2024,6 +2024,8 @@
     <sys:String x:Key="FinAdvanceInvalid">Invalid amount</sys:String>
     <sys:String x:Key="FinAdvanceNotFound">Employee not found</sys:String>
     <sys:String x:Key="FinAdvanceAdded">Advance {0} → {1}</sys:String>
+    <sys:String x:Key="FinAdvanceChangedBeforePay">The advance has just changed: {0}. Check the sum to pay and press again.</sys:String>
+    <sys:String x:Key="FinPaidBeforeAdvance">{0} has just been paid on another device. The advance was not changed.</sys:String>
     <sys:String x:Key="FinBtnManageColumns">Columns</sys:String>
     <sys:String x:Key="FinManageColumnsTitle">Manage Columns</sys:String>
     <sys:String x:Key="FinManageColumnsDesc">Add, edit or remove custom columns for salary calculation.</sys:String>
@@ -2151,6 +2153,10 @@
     <sys:String x:Key="UpdateRestarting">Done, the program is restarting…</sys:String>
     <sys:String x:Key="UpdateAlsoIn">Also new in</sys:String>
     <sys:String x:Key="UpdateNewsFmt">Version {0}, you have {1}. Press the button with the version number at the top of the main screen.</sys:String>
+    <sys:String x:Key="UpdateInstalledTitle">The program was updated</sys:String>
+    <sys:String x:Key="UpdateInstalledFmt">Version {0} is installed.</sys:String>
+    <sys:String x:Key="UpdateInstalledFromFmt">Updated from {0} to {1}.</sys:String>
+    <sys:String x:Key="UpdateInstalledNews">What is new:</sys:String>
     <sys:String x:Key="WizDocLabel">Document</sys:String>
     <sys:String x:Key="WizKeepAspect">Keep aspect ratio</sys:String>
     <sys:String x:Key="WizRotateLeft">Rotate left</sys:String>
@@ -3477,6 +3483,14 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="AccountsOpenConfirm">The program will close and open again with the chosen account. Continue?</sys:String>
     <sys:String x:Key="ServerErrorChanged">Somebody has already changed this on the server. Your change was not saved, so theirs is not lost. Open it again and repeat.</sys:String>
     <sys:String x:Key="ServerCardChanged">Somebody has already changed this card on the server. Your changes were not saved. Open the card again and repeat.</sys:String>
+    <sys:String x:Key="CardNoticeChanged">Somebody else has just changed this card</sys:String>
+    <sys:String x:Key="CardNoticeChangedText">Your text is still here, but it cannot be saved over the change.</sys:String>
+    <sys:String x:Key="CardNoticeShow">Show the new one</sys:String>
+    <sys:String x:Key="CardNoticeShowAsk">Show the new card? What you have typed and not saved will be gone.</sys:String>
+    <sys:String x:Key="CardNoticeArchived">The employee was moved to the archive</sys:String>
+    <sys:String x:Key="CardNoticeMoved">This card is no longer here: the employee was moved or deleted</sys:String>
+    <sys:String x:Key="CardNoticeGoneText">You can only look here.</sys:String>
+    <sys:String x:Key="CardNoticeClose">Close the card</sys:String>
     <sys:String x:Key="ServerErrorExists">The server already has a file or folder with this name.</sys:String>
     <sys:String x:Key="ServerErrorFileOpen">This file is open for changes now, for example in Word. Close it and try again.</sys:String>
     <sys:String x:Key="ServerErrorBadName">The server does not accept this file name.</sys:String>

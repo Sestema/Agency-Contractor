@@ -28,7 +28,10 @@ namespace Win11DesktopApp.Services
         (List<SalaryEntry> entries, List<FirmExpense> expenses) LoadMonthPayments(int year, int month);
         List<FirmExpense> LoadFirmExpensesOnly(int year, int month);
         void SaveMonthPayments(int year, int month, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses);
-        void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries);
+        /// <param name="lastCheck">Runs right before writing, when nobody else can write salaries or advances. It throws to refuse.</param>
+        void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries, Action? lastCheck = null);
+        /// <summary>Until it is disposed no other PC writes salary rows, or advances that are checked. Null in a folder: it cannot do that.</summary>
+        IDisposable? HoldWrites() => null;
         void ReplaceFirmPaymentsForFirm(int year, int month, string firmName, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses);
         void UpsertFirmExpense(int year, int month, FirmExpense expense);
         /// <summary>Refused (<see cref="ExpenseChangedElsewhereException"/>) when it is no longer what was seen. A folder does not check it.</summary>
@@ -117,6 +120,10 @@ namespace Win11DesktopApp.Services
         List<List<SalaryHistoryRecord>> GetSalaryHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people)
             => people.Select(person => GetSalaryHistory(person.employeeId, person.employeeFolder)).ToList();
 
+        /// <summary>The same for one month.</summary>
+        List<List<SalaryHistoryRecord>> GetMonthHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people, int year, int month)
+            => GetSalaryHistoryMany(people).Select(all => all.Where(record => record.Year == year && record.Month == month).ToList()).ToList();
+
         int RemoveDuplicateSalaryHistoryRecords();
     }
 
@@ -168,8 +175,11 @@ namespace Win11DesktopApp.Services
         public void SaveMonthPayments(int year, int month, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
             => _salaryDbService.SaveMonthPayments(year, month, entries, expenses);
 
-        public void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries)
-            => _salaryDbService.SaveMonthPayments(year, month, entries, Array.Empty<FirmExpense>());
+        public void UpsertSalaryEntries(int year, int month, IReadOnlyList<SalaryEntry> entries, Action? lastCheck = null)
+        {
+            lastCheck?.Invoke();
+            _salaryDbService.SaveMonthPayments(year, month, entries, Array.Empty<FirmExpense>());
+        }
 
         public void ReplaceFirmPaymentsForFirm(int year, int month, string firmName, IReadOnlyList<SalaryEntry> entries, IReadOnlyList<FirmExpense> expenses)
         {

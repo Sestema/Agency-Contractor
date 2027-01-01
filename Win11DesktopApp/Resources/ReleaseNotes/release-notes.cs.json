@@ -1,0 +1,10 @@
+{
+  "0.2.35": [
+    "V seznamu „Nyní online“ jsou vidět jména a počítač i telefon jsou uvedeny zvlášť.",
+    "Údaje o firmách a zaměstnancích se už neposílají do cloudu.",
+    "Měna složky se zobrazuje také v kartě zaměstnance a ve statistikách.",
+    "Když více počítačů ukládá faktury současně, všechny se objeví v seznamu.",
+    "Otevřená karta zaměstnance sama ukáže, co se změnilo na jiném počítači nebo telefonu, a upozorní, když byl zaměstnanec přesunut do archivu.",
+    "Finance: „Vyplaceno“ počítá i se zálohou, kterou někdo právě přidal na jiném počítači nebo telefonu, a záznam o výplatě nezmizí, když dva lidé stisknou zároveň."
+  ]
+}

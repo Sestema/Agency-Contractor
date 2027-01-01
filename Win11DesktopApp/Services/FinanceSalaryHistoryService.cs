@@ -108,6 +108,11 @@ namespace Win11DesktopApp.Services
             }
         }
 
+        /// <summary>What is written now about these people and this month. Fails loudly.</summary>
+        internal List<List<SalaryHistoryRecord>> ReadMonthHistory(IReadOnlyList<(string employeeId, string employeeFolder)> people, int year, int month)
+            => _salaryHistoryStorage?.GetMonthHistoryMany(people, year, month)
+               ?? people.Select(person => LoadSalaryHistory(person.employeeFolder).Where(record => record.Year == year && record.Month == month).ToList()).ToList();
+
         public int DeleteSalaryHistoryForEmployee(string? employeeId, string? originalFolder, string? deletedFolder)
         {
             if (_salaryHistoryStorage == null)

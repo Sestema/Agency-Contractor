@@ -317,6 +317,12 @@ public sealed class InvoiceModuleSettings
 
 public sealed class InvoiceNumberingSettings
 {
+    /// <summary>
+    /// New with every number taken. Without it two PCs that take the same next number would write the same file,
+    /// and the second would believe that the number is its own.
+    /// </summary>
+    public string LastChange { get; set; } = string.Empty;
+
     public List<InvoiceSequenceCounter> Sequences { get; set; } = new();
 }
 

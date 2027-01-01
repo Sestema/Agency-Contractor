@@ -229,8 +229,8 @@ namespace Win11DesktopApp.Services
         public bool UpsertSalaryEntries(int year, int month, List<SalaryEntry> entries)
             => MonthPaymentsService.UpsertSalaryEntries(year, month, entries);
 
-        public Task<bool> UpsertSalaryEntriesAsync(int year, int month, List<SalaryEntry> entries, CancellationToken cancellationToken = default)
-            => MonthPaymentsService.UpsertSalaryEntriesAsync(year, month, entries, cancellationToken);
+        public Task<bool> UpsertSalaryEntriesAsync(int year, int month, List<SalaryEntry> entries, CancellationToken cancellationToken = default, Action? lastCheck = null)
+            => MonthPaymentsService.UpsertSalaryEntriesAsync(year, month, entries, cancellationToken, lastCheck);
 
         public bool SaveFirmPayments(int year, int month, string firmName, List<SalaryEntry> entries, List<FirmExpense> expenses)
             => MonthPaymentsService.SaveFirmPayments(year, month, firmName, entries, expenses);
@@ -281,6 +281,75 @@ namespace Win11DesktopApp.Services
 
         public bool TryRemoveSalaryHistoryRecord(string employeeFolder, int year, int month, string firmName)
             => SalaryHistoryService.TryRemoveSalaryHistoryRecord(employeeFolder, year, month, _companyService.ResolveCurrentName(firmName));
+
+        /// <summary>
+        /// Adds or deletes an advance of somebody who is not paid on the screen. False, and nothing is changed, when another PC
+        /// has paid the person a moment ago: the paid sum would no longer be right.
+        /// </summary>
+        public bool TryChangeAdvance(SalaryEntry shown, int year, int month, Action change)
+        {
+            using var held = MonthPaymentsService.HoldWrites();
+            if (FindSaved(MonthPaymentsService.ReadSavedEntries(year, month), shown.EmployeeId, shown.EmployeeFolder, shown.FirmName)?.IsPaid == true)
+                return false;
+            change();
+            return true;
+        }
+
+        /// <summary>
+        /// After paying, or after a refusal: the record in the history follows the saved row of the month, whoever has saved it.
+        /// Two PCs may pay the same person in the same moment; each of them ends here, so the last one leaves it right.
+        /// </summary>
+        /// <param name="people">Previous: the record that was there before this PC wrote its own.</param>
+        public void SettlePaidHistory(
+            IReadOnlyList<(string Folder, string EmployeeId, string FirmName, SalaryHistoryRecord? Previous)> people,
+            int year, int month, List<CustomSalaryField> fields, bool saved)
+        {
+            using var held = MonthPaymentsService.HoldWrites();
+            var rows = MonthPaymentsService.ReadSavedEntries(year, month);
+            var history = SalaryHistoryService.ReadMonthHistory(people.Select(person => (person.EmployeeId ?? string.Empty, person.Folder)).ToList(), year, month);
+            for (var i = 0; i < people.Count; i++)
+            {
+                var (folder, employeeId, firmName, previous) = people[i];
+                var row = FindSaved(rows, employeeId, folder, firmName);
+                var written = history[i].Where(record => IsSameFirm(record.FirmName, firmName)).ToList();
+                if (row == null)
+                {
+                    // Nobody has saved this person: as it was before.
+                    if (!saved && previous != null)
+                        TrySaveSalaryHistoryRecord(folder, previous);
+                    else if (!saved && written.Count > 0)
+                        TryRemoveSalaryHistoryRecord(folder, year, month, firmName);
+                }
+                else if (!row.IsPaid)
+                {
+                    if (written.Count > 0)
+                        TryRemoveSalaryHistoryRecord(folder, year, month, firmName);
+                }
+                else if (!saved && previous != null && SaysTheSame(previous, row))
+                {
+                    TrySaveSalaryHistoryRecord(folder, previous);
+                }
+                else if (!written.Any(record => SaysTheSame(record, row)))
+                {
+                    var record = BuildHistoryRecord(row, year, month, fields);
+                    record.NetSalary = row.SavedNetSalary; // a row just read does not know the signs of the columns
+                    TrySaveSalaryHistoryRecord(folder, record);
+                }
+            }
+        }
+
+        private static bool SaysTheSame(SalaryHistoryRecord record, SalaryEntry row)
+            => record.NetSalary == row.SavedNetSalary && record.Advance == row.Advance && record.HoursWorked == row.HoursWorked && record.HourlyRate == row.HourlyRate;
+
+        private bool IsSameFirm(string? one, string? other)
+            => string.Equals(_companyService.ResolveCurrentName(one).Trim(), _companyService.ResolveCurrentName(other).Trim(), StringComparison.OrdinalIgnoreCase);
+
+        private SalaryEntry? FindSaved(List<SalaryEntry> rows, string? employeeId, string? folder, string firmName)
+            => rows.Where(row => IsSameFirm(row.FirmName, firmName)
+                    && ((!string.IsNullOrWhiteSpace(employeeId) && string.Equals(row.EmployeeId, employeeId, StringComparison.OrdinalIgnoreCase))
+                        || (!string.IsNullOrWhiteSpace(folder) && string.Equals(row.EmployeeFolder, folder, StringComparison.OrdinalIgnoreCase))))
+                .OrderByDescending(row => row.UpdatedAt, StringComparer.Ordinal)
+                .FirstOrDefault();
 
         public List<SalaryHistoryRecord> LoadSalaryHistory(string employeeFolder)
             => SalaryHistoryService.LoadSalaryHistory(employeeFolder);

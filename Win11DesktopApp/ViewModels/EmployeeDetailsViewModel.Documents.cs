@@ -110,6 +110,11 @@ namespace Win11DesktopApp.ViewModels
             try
             {
                 IsGenerating = true;
+                if (await WhyNotToWriteAsync(alsoOld: true) is { } reason)
+                {
+                    GenerateStatusMessage = reason;
+                    return;
+                }
                 GenerateStatusMessage = Res("MsgGenerating");
                 var wasGenerated = false;
 

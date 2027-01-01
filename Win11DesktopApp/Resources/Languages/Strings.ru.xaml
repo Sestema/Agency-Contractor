@@ -2024,6 +2024,8 @@
     <sys:String x:Key="FinAdvanceInvalid">Неверная сумма</sys:String>
     <sys:String x:Key="FinAdvanceNotFound">Сотрудник не найден</sys:String>
     <sys:String x:Key="FinAdvanceAdded">Аванс {0} → {1}</sys:String>
+    <sys:String x:Key="FinAdvanceChangedBeforePay">Аванс только что изменился: {0}. Проверь сумму к выплате и нажми ещё раз.</sys:String>
+    <sys:String x:Key="FinPaidBeforeAdvance">{0}: зарплату только что выплатили на другом устройстве. Аванс не изменён.</sys:String>
     <sys:String x:Key="FinBtnManageColumns">Столбцы</sys:String>
     <sys:String x:Key="FinManageColumnsTitle">Управление столбцами</sys:String>
     <sys:String x:Key="FinManageColumnsDesc">Добавляйте, редактируйте или удаляйте столбцы для расчёта зарплаты.</sys:String>
@@ -2151,6 +2153,10 @@
     <sys:String x:Key="UpdateRestarting">Готово, программа перезапускается…</sys:String>
     <sys:String x:Key="UpdateAlsoIn">Также новое в</sys:String>
     <sys:String x:Key="UpdateNewsFmt">Версия {0}, у вас {1}. Нажмите кнопку с номером версии вверху главного экрана.</sys:String>
+    <sys:String x:Key="UpdateInstalledTitle">Программа обновлена</sys:String>
+    <sys:String x:Key="UpdateInstalledFmt">Установлена версия {0}.</sys:String>
+    <sys:String x:Key="UpdateInstalledFromFmt">Обновлено с {0} до {1}.</sys:String>
+    <sys:String x:Key="UpdateInstalledNews">Что нового:</sys:String>
     <sys:String x:Key="WizDocLabel">Документ</sys:String>
     <sys:String x:Key="WizKeepAspect">Сохранять пропорции</sys:String>
     <sys:String x:Key="WizRotateLeft">Повернуть влево</sys:String>
@@ -3477,6 +3483,14 @@
     <sys:String x:Key="AccountsOpenConfirm">Программа закроется и откроется снова с выбранным аккаунтом. Продолжить?</sys:String>
     <sys:String x:Key="ServerErrorChanged">Кто-то уже изменил это на сервере. Ваше изменение не сохранено, чтобы не стереть чужое. Откройте ещё раз и повторите.</sys:String>
     <sys:String x:Key="ServerCardChanged">Кто-то уже изменил эту карточку на сервере. Ваши изменения не сохранены. Откройте карточку ещё раз и повторите.</sys:String>
+    <sys:String x:Key="CardNoticeChanged">Карточку только что изменил кто-то другой</sys:String>
+    <sys:String x:Key="CardNoticeChangedText">Твой текст ещё здесь, но сохранить его поверх не получится.</sys:String>
+    <sys:String x:Key="CardNoticeShow">Показать новое</sys:String>
+    <sys:String x:Key="CardNoticeShowAsk">Показать новую карточку? То, что ты вписал и не сохранил, исчезнет.</sys:String>
+    <sys:String x:Key="CardNoticeArchived">Работник переведён в архив</sys:String>
+    <sys:String x:Key="CardNoticeMoved">Этой карточки здесь уже нет: работника перенесли или удалили</sys:String>
+    <sys:String x:Key="CardNoticeGoneText">Здесь можно только смотреть.</sys:String>
+    <sys:String x:Key="CardNoticeClose">Закрыть карточку</sys:String>
     <sys:String x:Key="ServerErrorExists">Файл или папка с таким именем уже есть на сервере.</sys:String>
     <sys:String x:Key="ServerErrorFileOpen">Файл сейчас открыт для изменений, например в Word. Закройте его и попробуйте ещё раз.</sys:String>
     <sys:String x:Key="ServerErrorBadName">Сервер не принимает такое имя файла.</sys:String>

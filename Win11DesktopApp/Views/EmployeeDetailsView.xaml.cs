@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 using Win11DesktopApp.ViewModels;
 
 namespace Win11DesktopApp.Views
@@ -13,7 +15,18 @@ namespace Win11DesktopApp.Views
             PreviewKeyDown += EmployeeDetailsView_PreviewKeyDown;
             Loaded += (_, _) => Focus();
             Focusable = true;
+            DataContextChanged += (_, e) =>
+            {
+                if (e.OldValue is EmployeeDetailsViewModel old)
+                    old.ShownAnew -= MarkNew;
+                if (e.NewValue is EmployeeDetailsViewModel card)
+                    card.ShownAnew += MarkNew;
+            };
         }
+
+        // After the new values are on the screen.
+        private void MarkNew(IReadOnlySet<string> fields) =>
+            Dispatcher.BeginInvoke(() => ChangedMark.Show(this, fields), DispatcherPriority.Loaded);
 
         private void EmployeeDetailsView_PreviewKeyDown(object sender, KeyEventArgs e)
         {

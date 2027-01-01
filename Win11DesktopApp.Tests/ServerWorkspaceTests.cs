@@ -14,6 +14,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using DocumentFormat.OpenXml.Packaging;
 using Npgsql;
+using Win11DesktopApp.Invoices.Models;
+using Win11DesktopApp.Invoices.Services;
 using Win11DesktopApp.Services;
 using Win11DesktopApp.ViewModels;
 using Xunit;
@@ -430,6 +432,274 @@ namespace Win11DesktopApp.Tests
             // The server saved it, but its answer was lost: the same content again is not a conflict.
             _server.Put("card.json", "same"u8.ToArray());
             WorkspaceFile.WriteAllText(file, "same");
+        }
+
+        [Fact]
+        public async Task Invoice_ComesIntoTheList_AlsoWhenAnotherPcHasJustChangedIt()
+        {
+            var root = await OpenWritableAsync();
+            var settings = Settings(out var directory);
+            settings.Settings.RootFolderPath = root;
+            InvoiceStorageService Pc() => new(new FolderService(settings), settings);
+            InvoiceDocument Invoice(string id, string number) => new() { Id = id, Number = number, Type = InvoiceDocumentType.Invoice, IssueDate = new DateTime(2027, 1, 1) };
+            static byte[] Json<T>(T value) => JsonSerializer.SerializeToUtf8Bytes(value, InvoiceStorageService.JsonOptions);
+            const string list = "Faktury/Data/index.json", numbers = "Faktury/Data/numbering.json";
+
+            var storage = Pc();
+            storage.SaveDocument(Invoice("a", "2027001"));
+            storage.SaveDocument(Invoice("b", "2027002"));
+
+            // This program does not know it yet: another PC has deleted "a" and made "theirs" with the next number.
+            var theirs = storage.GetSummaries().Where(entry => entry.Id == "b").Append(new() { Id = "theirs", Number = "2027003", Type = InvoiceDocumentType.Invoice }).ToList();
+            var counters = JsonSerializer.Deserialize<InvoiceNumberingSettings>(_server.Files[numbers], InvoiceStorageService.JsonOptions)!;
+            counters.Sequences.Single().LastValue = 3;
+            _server.Put(list, Json(theirs));
+            _server.Put(numbers, Json(counters));
+
+            var mine = Invoice("mine", "");
+            mine.Number = storage.AssignNextInvoiceNumber(mine);
+            Assert.Equal("2027004", mine.Number);
+            storage.SaveDocument(mine);
+            Assert.Equal(["b", "mine", "theirs"], storage.GetSummaries().Select(entry => entry.Id).Order());
+
+            // The bin and the way back, each time after a change of somebody else.
+            _server.Put(list, [.. _server.Files[list], (byte)' ']);
+            Assert.True(storage.MoveToTrash("mine"));
+            Assert.Equal(["b", "theirs"], storage.GetSummaries().Select(entry => entry.Id).Order());
+            _server.Put(list, [.. _server.Files[list], (byte)' ']);
+            Assert.True(storage.RestoreFromTrash("mine"));
+            Assert.Equal(["b", "mine", "theirs"], storage.GetSummaries().Select(entry => entry.Id).Order());
+
+            // The same invoice, changed by somebody else meanwhile, is still refused.
+            var open = storage.LoadDocument("mine")!;
+            var file = _server.Files.Keys.Single(key => key.StartsWith("Faktury/Documents/") && key.EndsWith("/mine.json"));
+            _server.Put(file, Json(Invoice("mine", "changed by others")));
+            Assert.Throws<ServerChangedException>(() => storage.SaveDocument(open));
+            Assert.Contains("changed by others", Text(file));
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Fact]
+        public async Task CardOfSomebodyMovedMeanwhile_IsRefused_AndLeavesNoEmptyFolder()
+        {
+            var root = await OpenWritableAsync();
+            var settings = Settings(out var directory);
+            settings.Settings.RootFolderPath = root;
+            var folders = new FolderService(settings);
+            var employees = new EmployeeService(settings, new TagCatalogService(new DocumentLocalizationService()), folders, currentProfileService: new CurrentProfileService());
+            var candidates = new CandidateService(folders);
+            _server.Put("Firma/Test One/employee.json", """{"UniqueId":"1","FirstName":"Test","LastName":"One"}"""u8.ToArray());
+            _server.Put("Candidates/Test Two/candidate.json", """{"FirstName":"Test"}"""u8.ToArray());
+            await ServerWorkspace.Files.RefreshAsync();
+            var (one, two) = (Path.Combine(root, "Firma", "Test One"), Path.Combine(root, "Candidates", "Test Two"));
+            var employee = employees.LoadEmployeeData(one)!;
+            var candidate = candidates.LoadData(two)!;
+            Assert.True(employees.SaveEmployeeData(one, employee, false));
+            Assert.True(candidates.SaveData(two, candidate));
+
+            _server.Files.Clear(); // both are elsewhere now
+            await ServerWorkspace.Files.RefreshAsync();
+            Assert.False(employees.SaveEmployeeData(one, employee, false));
+            Assert.False(candidates.SaveData(two, candidate));
+            Assert.False(_server.HasFolder("Firma/Test One") || _server.HasFolder("Candidates/Test Two"));
+            Assert.Empty(_server.Files);
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        [Theory]
+        [InlineData(".jpg")]
+        [InlineData(".png")] // a new name beside the old picture
+        public async Task PictureOfACandidate_IsNotReplaced_WhenTheCardIsRefused(string extension)
+        {
+            var root = await OpenWritableAsync();
+            var settings = Settings(out var directory);
+            settings.Settings.RootFolderPath = root;
+            var candidates = new CandidateService(new FolderService(settings));
+            _server.Put("Candidates/Test/candidate.json", """{"FirstName":"Test","Files":{"Photo":"photo.jpg"}}"""u8.ToArray());
+            _server.Put("Candidates/Test/photo.jpg", [1]);
+            await ServerWorkspace.Files.RefreshAsync();
+            var folder = Path.Combine(root, "Candidates", "Test");
+            var picture = Path.Combine(directory, "new" + extension);
+            System.IO.File.WriteAllBytes(picture, [2, 2]);
+            var card = candidates.LoadData(folder)!;
+
+            _server.Put("Candidates/Test/candidate.json", """{"FirstName":"Theirs","Files":{"Photo":"photo.jpg"}}"""u8.ToArray());
+            Assert.False(candidates.ReplacePicture(folder, card, isPhoto: true, picture));
+            Assert.NotNull(candidates.Refusal);
+            Assert.Equal("photo.jpg", card.Files.Photo);
+            Assert.Equal([1], _server.Files["Candidates/Test/photo.jpg"]);
+            Assert.Equal(2, _server.Files.Count);
+            Assert.Contains("Theirs", Text("Candidates/Test/candidate.json"));
+
+            card = candidates.LoadData(folder)!;
+            Assert.True(candidates.ReplacePicture(folder, card, isPhoto: true, picture));
+            Assert.Null(candidates.Refusal);
+            Assert.Equal("photo" + extension, card.Files.Photo);
+            Assert.Equal([2, 2], _server.Files["Candidates/Test/photo" + extension]);
+            System.IO.Directory.Delete(directory, true);
+        }
+
+        private async Task<(EmployeeDetailsViewModel Card, string Folder, string Trash)> OpenCardAsync()
+        {
+            var root = await OpenWritableAsync();
+            var settings = Settings(out var directory);
+            settings.Settings.RootFolderPath = root;
+            var folders = new FolderService(settings);
+            var (languages, profile, ai) = (new DocumentLocalizationService(), new CurrentProfileService(), new GeminiApiService());
+            var tags = new TagCatalogService(languages);
+            var employees = new EmployeeService(settings, tags, folders, currentProfileService: profile);
+            var companies = new CompanyService(tags, settings, new PersistenceService(settings, folders), folders);
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"111","AddressLocal":{"City":"Lviv"}}""");
+            await ServerWorkspace.Files.RefreshAsync();
+            var folder = Path.Combine(root, "Firma", "Employees", "Test One");
+            var card = new EmployeeDetailsViewModel("Firma", folder, employees, employeeId: "u1", geminiApiService: ai,
+                financeService: new FinanceService(folders, companyService: companies), appSettingsService: settings,
+                activityLogService: new ActivityLogService(folders, currentProfileService: profile), companyService: companies,
+                documentLocalizationService: languages, templateService: new TemplateService(settings, folders, tags),
+                documentGenerationService: new DocumentGenerationService(), tagCatalogService: tags,
+                aiWindowFactory: new AiWindowFactory(ai, employees), appStatisticsService: new AppStatisticsService(folders));
+            return (card, folder, directory);
+        }
+
+        private void PutCard(string folder, string json) => _server.Put(folder + "/employee.json", Encoding.UTF8.GetBytes(json));
+
+        private static async Task OthersSeenAsync(EmployeeDetailsViewModel card)
+        {
+            await ServerWorkspace.Files.RefreshAsync();
+            card.LookForOthers();
+        }
+
+        [Fact]
+        public async Task OpenCard_ShowsByItselfWhatSomebodyElseChanged()
+        {
+            var (card, folder, trash) = await OpenCardAsync();
+            var shown = new List<string>();
+            card.ShownAnew += fields => shown.AddRange(fields);
+            card.TabIndex = 1;
+
+            // Nothing new, and an own saving: the screen stays as it is.
+            card.LookForOthers();
+            card.Data.Phone = "112";
+            card.SaveProfileCommand.Execute(null);
+            await OthersSeenAsync(card);
+            Assert.Empty(shown);
+            Assert.Equal(CardNotice.None, card.Notice);
+            Assert.Contains("112", Text("Firma/Employees/Test One/employee.json"));
+
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"222","AddressLocal":{"City":"Kyiv"}}""");
+            await OthersSeenAsync(card);
+            Assert.Equal("222", card.Data.Phone);
+            Assert.Contains("Data.Phone", shown);
+            Assert.Contains("Data.AddressLocal.City", shown);
+            Assert.DoesNotContain("Data.LastName", shown);
+            Assert.Equal((CardNotice.None, 1), (card.Notice, card.TabIndex));
+
+            // A window over the card: it waits.
+            card.IsAddCustomDocOpen = true;
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"333"}""");
+            await OthersSeenAsync(card);
+            Assert.Equal("222", card.Data.Phone);
+            card.IsAddCustomDocOpen = false;
+            card.LookForOthers();
+            Assert.Equal("333", card.Data.Phone);
+            System.IO.Directory.Delete(trash, true);
+        }
+
+        [Fact]
+        public async Task WhatIsBeingTyped_StaysUntilTheNewCardIsAskedFor()
+        {
+            var (card, _, trash) = await OpenCardAsync();
+            card.IsEditMode = true;
+            card.Data.Phone = "mine";
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"222"}""");
+            await OthersSeenAsync(card);
+            Assert.Equal((CardNotice.Changed, "mine", true), (card.Notice, card.Data.Phone, card.IsEditMode));
+
+            card.SaveProfileCommand.Execute(null); // refused, theirs stays
+            Assert.Contains("222", Text("Firma/Employees/Test One/employee.json"));
+
+            card.CancelEditCommand.Execute(null);
+            card.LookForOthers();
+            Assert.Equal((CardNotice.None, "222", false), (card.Notice, card.Data.Phone, card.IsEditMode));
+            System.IO.Directory.Delete(trash, true);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task CardOfSomebodyInTheArchive_CanOnlyBeLookedAt_UntilThePersonIsBack(bool typing)
+        {
+            var (card, folder, trash) = await OpenCardAsync();
+            var archive = ServerWorkspace.Files.FullPath(new ServerEntry(ArchiveName(folder), -1, default));
+            var inArchive = ArchiveName(folder) + "/Test One";
+            const string archived = """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"111","EndDate":"01.01.2027","IsArchived":true,"Status":"Dismissed"}""";
+
+            // The PC of the owner marks the card first and then copies: nothing happens on the screen yet.
+            PutCard("Firma/Employees/Test One", archived);
+            await OthersSeenAsync(card);
+            Assert.Equal((CardNotice.None, ""), (card.Notice, card.Data.EndDate ?? ""));
+
+            card.IsEditMode = typing;
+            _server.Files.TryRemove("Firma/Employees/Test One/employee.json", out _);
+            PutCard(inArchive, archived);
+            await OthersSeenAsync(card);
+            Assert.Equal(CardNotice.Archived, card.Notice);
+            Assert.Equal(!typing, card.IsReadOnlyMode);
+            Assert.False(card.SaveProfileCommand.CanExecute(null));
+            Assert.Equal(typing ? folder : Path.Combine(archive, "Test One"), card.EmployeeFolderPath);
+            Assert.NotNull(typing ? await card.WhyNotToWriteAsync() : "");
+
+            // Undone on the phone.
+            _server.Files.TryRemove(inArchive + "/employee.json", out _);
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"444"}""");
+            card.IsEditMode = false;
+            await OthersSeenAsync(card);
+            Assert.Equal((CardNotice.None, "444", false, folder), (card.Notice, card.Data.Phone, card.IsReadOnlyMode, card.EmployeeFolderPath));
+            System.IO.Directory.Delete(trash, true);
+
+            static string ArchiveName(string folder) => Path.GetFileName(new FolderService(Root(folder)).GetArchiveFolder());
+            static AppSettingsService Root(string folder)
+            {
+                var settings = Settings(out _);
+                settings.Settings.RootFolderPath = Path.GetFullPath(Path.Combine(folder, "..", "..", ".."));
+                return settings;
+            }
+        }
+
+        [Fact]
+        public async Task Document_IsNotWritten_ForSomebodyWhoIsGone_OrWithoutTheServer()
+        {
+            var (card, _, trash) = await OpenCardAsync();
+            var file = Path.Combine(trash, "paper.pdf");
+            System.IO.File.WriteAllText(file, "paper");
+            async Task AddAsync(string name)
+            {
+                (card.IsAddCustomDocOpen, card.NewCustomDocName, card.NewCustomDocSignDate, card.NewCustomDocExpiryDate, card.NewCustomDocFilePath) = (true, name, "01.01.2027", "", file);
+                await card.ConfirmAddCustomDocAsync();
+            }
+
+            // Somebody changed the phone number meanwhile: both stay.
+            PutCard("Firma/Employees/Test One", """{"UniqueId":"u1","FirstName":"Test","LastName":"One","Phone":"222"}""");
+            await AddAsync("First");
+            Assert.Equal("", card.AddCustomDocError);
+            var saved = Text("Firma/Employees/Test One/employee.json")!;
+            Assert.Contains("222", saved);
+            Assert.Contains("First", saved);
+            Assert.Single(_server.Files.Keys, key => key.Contains("/CustomDocs/"));
+
+            var before = _server.Files.Count;
+            _server.Gateway = 502;
+            await AddAsync("Second");
+            _server.Gateway = 0;
+            Assert.NotEqual("", card.AddCustomDocError);
+            Assert.Equal(before, _server.Files.Count);
+
+            _server.Files.Clear();
+            await AddAsync("Third");
+            Assert.NotEqual("", card.AddCustomDocError);
+            Assert.Empty(_server.Files);
+            Assert.Single(card.Data.CustomDocuments);
+            System.IO.Directory.Delete(trash, true);
         }
 
         [Fact]
@@ -1713,6 +1983,8 @@ namespace Win11DesktopApp.Tests
             public string? Locked { get; set; }
             private readonly ConcurrentDictionary<string, DateTime> _times = new();
             private readonly ConcurrentDictionary<string, bool> _folders = new(); // made on their own
+            /// <summary>Somebody asked for this folder itself, without a file.</summary>
+            public bool HasFolder(string path) => _folders.ContainsKey(path);
             public DateTime TimeOf(string name) => _times.GetValueOrDefault(name, Time);
 
             /// <summary>Somebody else saves the file.</summary>

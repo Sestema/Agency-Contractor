@@ -167,11 +167,7 @@ namespace Win11DesktopApp.ViewModels
         {
             if (!_service.SaveData(_folder, Data, Papers.Changes()))
             {
-                AppMessageBox.Show(
-                    Application.Current?.TryFindResource("MsgSaveFail") as string ?? "Failed to save.",
-                    Application.Current?.TryFindResource("TitleError") as string ?? "Error",
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error);
+                ShowSaveFailure();
                 return;
             }
 
@@ -179,6 +175,12 @@ namespace Win11DesktopApp.ViewModels
                 FullName, $"Оновлено кандидата: {FullName}");
             Close();
         }
+
+        private void ShowSaveFailure() => AppMessageBox.Show(
+            _service.Refusal ?? Application.Current?.TryFindResource("MsgSaveFail") as string ?? "Failed to save.",
+            Application.Current?.TryFindResource("TitleError") as string ?? "Error",
+            MessageBoxButton.OK,
+            MessageBoxImage.Error);
 
         private async Task PerformDeleteAsync()
         {
@@ -208,12 +210,12 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                var ext = Path.GetExtension(dlg.FileName);
-                var dest = Path.Combine(_folder, $"photo{ext}");
-                SafeFileService.CopyFile(dlg.FileName, dest);
-                Data.Files.Photo = $"photo{ext}";
-                _service.SaveData(_folder, Data);
-                PhotoImage = LoadBitmap(dest);
+                if (!_service.ReplacePicture(_folder, Data, isPhoto: true, dlg.FileName))
+                {
+                    ShowSaveFailure();
+                    return;
+                }
+                PhotoImage = LoadBitmap(Path.Combine(_folder, Data.Files.Photo));
             }
             catch (Exception ex)
             {
@@ -232,12 +234,12 @@ namespace Win11DesktopApp.ViewModels
 
             try
             {
-                var ext = Path.GetExtension(dlg.FileName);
-                var dest = Path.Combine(_folder, $"passport{ext}");
-                SafeFileService.CopyFile(dlg.FileName, dest);
-                Data.Files.Passport = $"passport{ext}";
-                _service.SaveData(_folder, Data);
-                PassportPreviewPath = dest;
+                if (!_service.ReplacePicture(_folder, Data, isPhoto: false, dlg.FileName))
+                {
+                    ShowSaveFailure();
+                    return;
+                }
+                PassportPreviewPath = Path.Combine(_folder, Data.Files.Passport);
             }
             catch (Exception ex)
             {

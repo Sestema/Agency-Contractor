@@ -25,16 +25,18 @@ namespace Win11DesktopApp.Views
         private readonly FirmTransferService _service;
         private readonly IReadOnlyList<WorkspaceItem> _workspaces;
         private readonly string _targetName;
+        private readonly string _currencySymbol;
 
         private List<EmployerCompany> _firms = new();
         private FirmTransferPlan? _plan;
         private int _reading;
         private bool _isMoving;
 
-        public FirmTransferWindow(FirmTransferService service, string targetRoot)
+        public FirmTransferWindow(FirmTransferService service, string targetRoot, string currencySymbol)
         {
             InitializeComponent();
             _service = service;
+            _currencySymbol = currencySymbol;
             _workspaces = service.GetSources();
             _targetName = AppSettingsService.SafeWorkspaceDisplayName(targetRoot);
             TargetText.Text = string.Format(L("FirmMoveHintFmt"), _targetName);
@@ -152,7 +154,7 @@ namespace Win11DesktopApp.Views
                 Month = $"{month.Month:D2}.{month.Year}",
                 People = string.Format(L("FirmMovePeopleCountFmt"), month.People),
                 Hours = string.Format(L("FirmMoveHoursFmt"), SalaryViewModel.FormatHours(month.Hours)),
-                Net = SalaryViewModel.FormatMoneyWhole(month.Net) + " Kč"
+                Net = SalaryViewModel.FormatMoneyWhole(month.Net) + " " + _currencySymbol
             }).ToList();
         }
 

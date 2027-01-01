@@ -278,6 +278,7 @@
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>  <!-- Header -->
+                    <RowDefinition Height="Auto"/>  <!-- What somebody else did meanwhile -->
                     <RowDefinition Height="*"/>     <!-- Content -->
                 </Grid.RowDefinitions>
 
@@ -344,8 +345,28 @@
                     </Grid>
                 </Border>
 
+                <Border Grid.Row="1" Margin="18,0,18,8" Padding="14,8" CornerRadius="8" BorderThickness="1"
+                        Background="{DynamicResource WarningChipBackgroundBrush}"
+                        BorderBrush="{DynamicResource WarningChipBorderBrush}"
+                        Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Command="{Binding NoticeCommand}" Style="{StaticResource SidebarSecondaryButton}"
+                                Margin="14,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding NoticeButton}" FontSize="{DynamicResource FS12}"/>
+                        </Button>
+                        <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS16}"
+                                   Foreground="{DynamicResource WarningChipForegroundBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding NoticeTitle}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource WarningChipForegroundBrush}" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding NoticeText}" FontSize="{DynamicResource FS12}"
+                                       Foreground="{DynamicResource ForegroundBrush}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
                 <!-- ===== BODY ===== -->
-                <Grid Grid.Row="1" Margin="0">
+                <Grid Grid.Row="2" Margin="0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="292"/>
                         <ColumnDefinition Width="*"/>
@@ -2508,7 +2529,7 @@
                                                                                Foreground="{DynamicResource WarningTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center">
                                                                         <Run Text="{Binding CarriedDebt, StringFormat='{}{0:N0}', Mode=OneWay}"/>
-                                                                        <Run Text=" Kč"/>
+                                                                        <Run Text="{Binding DataContext.CurrencySuffix, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"/>
                                                                     </TextBlock>
                                                                 </StackPanel>
                                                             </Border>
@@ -2524,7 +2545,7 @@
                                                                                Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                                                     <TextBlock FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorTextBrush}" VerticalAlignment="Center">
                                                                         <Run Text="{Binding MonthBalance, StringFormat='{}{0:N0}', Mode=OneWay}"/>
-                                                                        <Run Text=" Kč"/>
+                                                                        <Run Text="{Binding DataContext.CurrencySuffix, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"/>
                                                                     </TextBlock>
                                                                 </StackPanel>
                                                             </Border>
@@ -2596,7 +2617,7 @@
                                                                                         </Style>
                                                                                     </TextBlock.Style>
                                                                                     <Run Text="{Binding Amount, StringFormat='{}{0:N0}', Mode=OneWay}"/>
-                                                                                    <Run Text=" Kč"/>
+                                                                                    <Run Text="{Binding DataContext.CurrencySuffix, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay}"/>
                                                                                 </TextBlock>
 
                                                                                 <!-- Deducted / Not deducted badge -->

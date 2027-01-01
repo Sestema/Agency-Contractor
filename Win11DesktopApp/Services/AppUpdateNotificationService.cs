@@ -12,7 +12,6 @@ namespace Win11DesktopApp.Services;
 
 public sealed class AppUpdateNotificationService : INotifyPropertyChanged
 {
-    private const string ReleaseNotesFileName = "release-notes.uk.json";
     private static readonly TimeSpan
         FirstCheck = TimeSpan.FromSeconds(4),
         NextCheck = TimeSpan.FromHours(4),
@@ -28,16 +27,16 @@ public sealed class AppUpdateNotificationService : INotifyPropertyChanged
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    public void NotifyInstalledUpdate(string? fromVersion)
+    public void NotifyInstalledUpdate(string? fromVersion, string? language)
     {
-        var currentVersion = AppSettingsService.CurrentAppVersion;
-        var notes = GetReleaseNotes(currentVersion);
-        var versionText = string.IsNullOrWhiteSpace(fromVersion)
-            ? $"Встановлено версію v{currentVersion}."
-            : $"Оновлено з v{fromVersion} до v{currentVersion}.";
-        var message = BuildMessage(versionText, notes);
-
-        _notificationService.Success("Програму оновлено", message, showToast: true);
+        var version = AppSettingsService.CurrentAppVersion;
+        var lead = string.IsNullOrWhiteSpace(fromVersion)
+            ? string.Format(ServerWorkspace.Text("UpdateInstalledFmt"), version)
+            : string.Format(ServerWorkspace.Text("UpdateInstalledFromFmt"), fromVersion, version);
+        var folder = Path.Combine(AppContext.BaseDirectory, "Resources", "ReleaseNotes");
+        var notes = ReadInstalledNotes(folder, version, language);
+        var message = notes.Count == 0 ? lead : $"{lead}\n{ServerWorkspace.Text("UpdateInstalledNews")}\n- {string.Join("\n- ", notes)}";
+        _notificationService.Success(ServerWorkspace.Text("UpdateInstalledTitle"), message, showToast: true);
     }
 
     /// <summary>The newer version that waits, null when there is none.</summary>
@@ -96,43 +95,25 @@ public sealed class AppUpdateNotificationService : INotifyPropertyChanged
             showToast: false);
     }
 
-    private static IReadOnlyList<string> GetReleaseNotes(string version)
+    /// <summary>What is new in this version in this language, or in Ukrainian when it was not written in this one.</summary>
+    internal static IReadOnlyList<string> ReadInstalledNotes(string folder, string version, string? language)
     {
-        try
+        version = version.Trim().TrimStart('v', 'V');
+        foreach (var name in new[] { language, "uk" })
         {
-            var path = Path.Combine(AppContext.BaseDirectory, "Resources", "ReleaseNotes", ReleaseNotesFileName);
-            if (!File.Exists(path))
-                return Array.Empty<string>();
-
-            var json = File.ReadAllText(path);
-            var notes = JsonSerializer.Deserialize<Dictionary<string, string[]>>(json);
-            if (notes == null)
-                return Array.Empty<string>();
-
-            return notes.TryGetValue(NormalizeVersion(version), out var currentNotes)
-                ? currentNotes.Where(note => !string.IsNullOrWhiteSpace(note)).ToArray()
-                : Array.Empty<string>();
+            try
+            {
+                var path = Path.Combine(folder, $"release-notes.{name}.json");
+                if (File.Exists(path)
+                    && JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(path))?.GetValueOrDefault(version) is { } notes
+                    && notes.Where(note => !string.IsNullOrWhiteSpace(note)).ToArray() is { Length: > 0 } written)
+                    return written;
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogWarning("AppUpdateNotificationService.ReadInstalledNotes", ex.Message);
+            }
         }
-        catch (Exception ex)
-        {
-            LoggingService.LogWarning("AppUpdateNotificationService.GetReleaseNotes", ex.Message);
-            return Array.Empty<string>();
-        }
-    }
-
-    private static string BuildMessage(string lead, IReadOnlyList<string> notes)
-    {
-        if (notes.Count == 0)
-            return lead;
-
-        return $"{lead}\nЩо нового:\n- {string.Join("\n- ", notes)}";
-    }
-
-    private static string NormalizeVersion(string version)
-    {
-        var normalized = version.Trim();
-        return normalized.StartsWith("v", StringComparison.OrdinalIgnoreCase)
-            ? normalized[1..]
-            : normalized;
+        return [];
     }
 }

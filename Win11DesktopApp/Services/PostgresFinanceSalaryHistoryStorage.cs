@@ -118,6 +118,37 @@ ORDER BY year DESC, month DESC, paid_at DESC, id DESC;";
             return result;
         }
 
+        public List<List<SalaryHistoryRecord>> GetMonthHistoryMany(IReadOnlyList<(string employeeId, string employeeFolder)> people, int year, int month)
+        {
+            EnsureInitialized();
+            var rows = new List<(string Id, string Folder, SalaryHistoryRecord Record)>();
+            using (var connection = OpenConnection())
+            using (var command = connection.CreateCommand())
+            {
+                command.CommandText = @"
+SELECT id, paid_at, year, month, firm_name, full_name, hours_worked, hourly_rate, gross_salary,
+       advance, net_salary, note, custom_values_json, custom_fields_json, COALESCE(employee_id, ''), employee_folder
+FROM app.salary_history
+WHERE year = @year AND month = @month
+ORDER BY paid_at DESC, id DESC;";
+                command.Parameters.AddWithValue("year", year);
+                command.Parameters.AddWithValue("month", month);
+                using var reader = command.ExecuteReader();
+                while (reader.Read())
+                    rows.Add((reader.GetString(14), reader.GetString(15), ReadSalaryHistoryRecord(reader)));
+            }
+
+            var result = new List<List<SalaryHistoryRecord>>(people.Count);
+            foreach (var (employeeId, employeeFolder) in people)
+            {
+                var folder = ToPortablePath(employeeFolder);
+                result.Add(rows.FindAll(row => (!string.IsNullOrEmpty(employeeId) && string.Equals(row.Id, employeeId, StringComparison.OrdinalIgnoreCase))
+                        || string.Equals(row.Folder, folder, StringComparison.OrdinalIgnoreCase))
+                    .ConvertAll(row => row.Record));
+            }
+            return result;
+        }
+
         public int RemoveDuplicateSalaryHistoryRecords()
         {
             EnsureInitialized();

@@ -36,6 +36,73 @@ namespace Win11DesktopApp.ViewModels
         /// <summary>Ids of the expenses that somebody else has just changed.</summary>
         public event Action<IReadOnlyCollection<string>>? ExpensesRefreshed;
 
+        /// <summary>Only the server has several people paying at the same time. A test may switch it on with a folder.</summary>
+        internal bool ReadsAdvancesBeforePaying { get; set; } = ServerWorkspace.IsActive;
+        private string? _paidRefusal;
+
+        /// <summary>
+        /// Right before paying: an advance added elsewhere a moment ago must be taken off. When there is one, the new sum is shown
+        /// and nothing is paid; the next press pays it.
+        /// </summary>
+        private async Task<(bool AsShown, Action? LastCheck)> AreAdvancesAsShownAsync(IReadOnlyList<SalaryEntry> entries, int year, int month)
+        {
+            _paidRefusal = null;
+            if (!ReadsAdvancesBeforePaying)
+                return (true, null);
+
+            // Read before the sums on the screen: an advance that comes in between is then noticed, not missed.
+            var monthKey = $"{year:D4}-{month:D2}";
+            var requests = entries.Select(entry => (requestKey: KeyOfEntry(entry), employeeId: entry.EmployeeId, employeeFolder: entry.EmployeeFolder, firmName: entry.FirmName)).Distinct().ToList();
+            var seen = await Task.Run(() => _financeService.GetTotalAdvancesForEmployeeFirms(requests, monthKey)).ConfigureAwait(true);
+            var shown = entries.Select(entry => entry.Advance).ToList();
+            await ApplyAdvanceSumsToEntriesAsync(entries, year, month).ConfigureAwait(true);
+            var changed = entries.Where((entry, i) => entry.Advance != shown[i]).ToList();
+            var text = L("FinAdvanceChangedBeforePay") ?? "The advance has just changed: {0}. Check the sum and press again.";
+            if (changed.Count == 0)
+            {
+                // The same once more in the moment of writing, when nobody can add one in between.
+                var people = entries.GroupBy(KeyOfEntry).ToDictionary(group => group.Key, group => group.First().DisplayName);
+                return (true, () =>
+                {
+                    var now = _financeService.GetTotalAdvancesForEmployeeFirms(requests, monthKey);
+                    var other = requests.Where(request => now.GetValueOrDefault(request.requestKey) != seen.GetValueOrDefault(request.requestKey)).ToList();
+                    if (other.Count > 0)
+                        throw new AdvanceChangedElsewhereException(string.Format(text, string.Join(", ", other.Take(3).Select(request => people[request.requestKey]))));
+                });
+            }
+
+            foreach (var entry in changed)
+                _dirtySalaryEntryKeys.Add(KeyOfEntry(entry));
+            IsDirty = true;
+            var names = string.Join(", ", changed.Take(3).Select(entry => entry.DisplayName)) + (changed.Count > 3 ? $" +{changed.Count - 3}" : string.Empty);
+            _paidRefusal = string.Format(text, names);
+            return (false, null);
+        }
+
+        /// <summary>False when somebody else has just paid the person and this screen does not show it yet: then nothing is changed.</summary>
+        private bool ChangeAdvance(SalaryEntry? shown, Action change)
+        {
+            if (!ReadsAdvancesBeforePaying || shown == null || shown.IsPaid)
+            {
+                change();
+                return true;
+            }
+            if (_financeService.TryChangeAdvance(shown, _selectedYear, _selectedMonth, change))
+                return true;
+
+            StatusMessage = string.Format(L("FinPaidBeforeAdvance") ?? "{0} has just been paid on another device. The advance was not changed.", shown.DisplayName);
+            ToastService.Instance.Warning(StatusMessage);
+            AskForRowRefresh(rows: true);
+            return false;
+        }
+
+        /// <summary>The others see a new or deleted advance without waiting until the month is saved here.</summary>
+        private void TellAdvanceChanged(string employeeName, string firmName)
+        {
+            if (ServerWorkspace.IsActive)
+                _syncEventService.PublishSalaryEntryChanged(_selectedYear, _selectedMonth, new SalaryEntry { FullName = employeeName, FirmName = firmName });
+        }
+
         private void AskForRowRefresh(bool rows)
         {
             var dispatcher = Application.Current?.Dispatcher;

@@ -365,7 +365,8 @@
                                 Command="{Binding ToggleOnlineListCommand}"
                                 Style="{StaticResource ToolbarWorkspacePillButton}"
                                 Background="{DynamicResource SuccessLightBrush}"
-                                ToolTip="{DynamicResource OnlineTitle}">
+                                ToolTip="{DynamicResource OnlineTitle}"
+                                AutomationProperties.Name="{Binding ServerNews.OnlineCount}">
                             <StackPanel Orientation="Horizontal">
                                 <ItemsControl ItemsSource="{Binding ServerNews.FirstOnline}" Focusable="False" VerticalAlignment="Center">
                                     <ItemsControl.ItemsPanel>
@@ -382,17 +383,18 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <Border Height="30" MinWidth="30" CornerRadius="15" Padding="5,0" Background="{DynamicResource SuccessTextBrush}"
-                                        BorderBrush="{DynamicResource ContentBackgroundBrush}" BorderThickness="2"
-                                        Visibility="{Binding ServerNews.HasMoreOnline, Converter={StaticResource BoolToVis}}">
-                                    <TextBlock Text="{Binding ServerNews.MoreOnline}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
-                                               Foreground="{DynamicResource ContentBackgroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Margin="16,0,0,0" Text="{Binding ServerNews.OnlineCount}"
+                                <TextBlock Margin="16,0,0,0" Text="{Binding ServerNews.OnlineNames}"
+                                           MaxWidth="180" TextTrimming="CharacterEllipsis"
                                            FontSize="{DynamicResource FS12}"
                                            FontWeight="SemiBold"
                                            Foreground="{DynamicResource SuccessTextBrush}"
                                            VerticalAlignment="Center"/>
+                                <TextBlock Margin="5,0,0,0" Text="{Binding ServerNews.MoreOnline}"
+                                           FontSize="{DynamicResource FS12}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource SuccessTextBrush}"
+                                           VerticalAlignment="Center"
+                                           Visibility="{Binding ServerNews.HasMoreOnline, Converter={StaticResource BoolToVis}}"/>
                             </StackPanel>
                         </Button>
                         <Popup IsOpen="{Binding IsOnlineListOpen}"
@@ -415,24 +417,42 @@
                                         <ItemsControl ItemsSource="{Binding ServerNews.Online}" Focusable="False">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
+                                                    <StackPanel>
+                                                    <Border Height="1" Margin="2,5" Background="{DynamicResource CardBorderBrush}"/>
                                                     <DockPanel Margin="2,5">
-                                                        <Grid DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,12,0">
-                                                            <controls:ProfileAvatar Icon="{Binding Icon}" Person="{Binding Title}"/>
-                                                            <Ellipse Width="11" Height="11" HorizontalAlignment="Right" VerticalAlignment="Bottom"
-                                                                     Fill="{DynamicResource SuccessBrush}"
-                                                                     Stroke="{DynamicResource ContentBackgroundBrush}" StrokeThickness="2"/>
-                                                        </Grid>
+                                                        <controls:ProfileAvatar DockPanel.Dock="Left" Width="40" Height="40" Margin="0,0,12,0" VerticalAlignment="Top"
+                                                                                Icon="{Binding Icon}" Person="{Binding Title}"/>
                                                         <StackPanel VerticalAlignment="Center">
                                                             <TextBlock Text="{Binding Title}" ToolTip="{Binding Title}"
                                                                        FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
                                                                        Foreground="{DynamicResource ForegroundBrush}"
                                                                        TextTrimming="CharacterEllipsis"/>
-                                                            <TextBlock Text="{Binding Place}"
-                                                                       FontSize="{DynamicResource FS11}"
-                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                                                       TextTrimming="CharacterEllipsis"/>
+                                                            <ItemsControl ItemsSource="{Binding Devices}" Focusable="False">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <DockPanel Margin="0,4,0,0">
+                                                                            <TextBlock x:Name="DeviceIcon" DockPanel.Dock="Left" Width="22" Text="&#xE977;"
+                                                                                       FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
+                                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                                       VerticalAlignment="Center"/>
+                                                                            <Ellipse DockPanel.Dock="Right" Width="8" Height="8" Margin="8,0,4,0"
+                                                                                     Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center"/>
+                                                                            <TextBlock Text="{Binding Text}" ToolTip="{Binding Text}"
+                                                                                       FontSize="{DynamicResource FS12}"
+                                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                                        </DockPanel>
+                                                                        <DataTemplate.Triggers>
+                                                                            <DataTrigger Binding="{Binding IsPhone}" Value="True">
+                                                                                <Setter TargetName="DeviceIcon" Property="Text" Value="&#xE8EA;"/>
+                                                                            </DataTrigger>
+                                                                        </DataTemplate.Triggers>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
                                                         </StackPanel>
                                                     </DockPanel>
+                                                    </StackPanel>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
