@@ -6,6 +6,76 @@ namespace Win11DesktopApp.Tests
 {
     public sealed class AIScanPromptsTests
     {
+        [Theory]
+        [InlineData("7105081280", "710508/1280")]
+        [InlineData("710508 1280", "710508/1280")]
+        [InlineData("710508/1280", "710508/1280")]
+        [InlineData("7105081283", null)] // the check digit is wrong
+        [InlineData("7113081280", null)] // there is no such month
+        [InlineData("001521795", null)] // the number of a card
+        [InlineData("20001009-08996", "20001009-08996")]
+        [InlineData("81081509314", "81081509314")]
+        public void BirthNumber_ShouldBeWrittenWithTheSlash(string printed, string? expected)
+        {
+            foreach (var docKey in new[] { "passport", "passport2", "visa", "visa2", "id_card", "id_card_back" })
+            {
+                var cleaned = AIScanPrompts.ValidateAndCleanParsedFields(docKey, new Dictionary<string, string> { ["RodneCislo"] = printed });
+                Assert.Equal(expected, cleaned.GetValueOrDefault("RodneCislo"));
+            }
+        }
+
+        [Theory]
+        [InlineData("710508/1280", "08.05.1971", false)]
+        [InlineData("710508/1280", "09.05.1971", true)]
+        [InlineData("855602/1441", "02.06.1985", false)]
+        [InlineData("20001009-08996", "01.01.1990", false)]
+        [InlineData("710508/1280", "", false)]
+        [InlineData("", "08.05.1971", false)]
+        public void BirthNumber_ShouldBeComparedWithTheBirthDate(string number, string date, bool isOther) =>
+            Assert.Equal(isOther, AIScanPrompts.IsOfAnotherBirthDate(number, date));
+
+        [Theory]
+        [InlineData("passport2")]
+        [InlineData("visa")]
+        [InlineData("visa2")]
+        public void SecondPageAndVisa_ShouldFillTheBirthNumberOnlyWhenItIsEmpty(string docKey)
+        {
+            Assert.Contains("RodneCislo", AIScanPrompts.GetPrompt(docKey));
+            var read = AIScanPrompts.ValidateAndCleanParsedFields(docKey, new Dictionary<string, string> { ["RodneCislo"] = "7105081280" });
+
+            var empty = new Win11DesktopApp.EmployeeModels.EmployeeData();
+            new EmployeeScanFiller(empty, false).Apply(docKey, read, 8);
+            Assert.Equal("710508/1280", empty.RodneCislo);
+            Assert.True(empty.HasRodneCisloData);
+
+            var filled = new Win11DesktopApp.EmployeeModels.EmployeeData { RodneCislo = "881102/8963" };
+            new EmployeeScanFiller(filled, false).Apply(docKey, read, 8);
+            Assert.Equal("881102/8963", filled.RodneCislo);
+        }
+
+        [Theory]
+        [InlineData("Hungarian", "Hungary")]
+        [InlineData("SLOVAK", "Slovakia")]
+        [InlineData("Ukrainian", "Ukraine")]
+        [InlineData("Moldovan", "Moldova")]
+        public void Citizenship_ShouldBeACountry(string read, string expected) =>
+            Assert.Equal(expected, AIScanPrompts.ValidateAndCleanParsedFields("passport", new Dictionary<string, string> { ["Citizenship"] = read })["Citizenship"]);
+
+        [Fact]
+        public void IdCardBack_ShouldTakeTheIssueDateOfAResidenceCard()
+        {
+            Assert.Contains("VisaStartDate = the date on that same line DATUM VYDÁNÍ", AIScanPrompts.GetPrompt("id_card_back"));
+
+            var cleaned = AIScanPrompts.ValidateAndCleanParsedFields("id_card_back", new Dictionary<string, string>
+            {
+                [AIScanPrompts.DocumentKindKey] = "residence_permit",
+                [AIScanPrompts.SourcePrefix + "VisaStartDate"] = "DATUM VYDÁNÍ - MÍSTO VYDÁNÍ",
+                ["VisaStartDate"] = "03.08.2023"
+            });
+
+            Assert.Equal("03.08.2023", cleaned["VisaStartDate"]);
+        }
+
         [Fact]
         public void ValidateAndCleanParsedFields_ShouldRemoveVisaStartDate_WhenItMatchesBirthDate()
         {

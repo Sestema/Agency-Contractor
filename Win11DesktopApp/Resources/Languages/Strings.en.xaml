@@ -2142,6 +2142,15 @@
     <sys:String x:Key="UpdateLatest">You have the latest version</sys:String>
     <sys:String x:Key="UpdateDownloading">Downloading...</sys:String>
     <sys:String x:Key="UpdateError">Update error</sys:String>
+    <sys:String x:Key="UpdateWindowTitle">Program update</sys:String>
+    <sys:String x:Key="UpdateTitleFmt">New version {0}</sys:String>
+    <sys:String x:Key="UpdateCurrentFmt">You have {0}</sys:String>
+    <sys:String x:Key="UpdateSaveFirst">The program will restart. Save your unfinished work first.</sys:String>
+    <sys:String x:Key="UpdateLater">Later</sys:String>
+    <sys:String x:Key="UpdateNow">Update now</sys:String>
+    <sys:String x:Key="UpdateRestarting">Done, the program is restarting…</sys:String>
+    <sys:String x:Key="UpdateAlsoIn">Also new in</sys:String>
+    <sys:String x:Key="UpdateNewsFmt">Version {0}, you have {1}. Press the button with the version number at the top of the main screen.</sys:String>
     <sys:String x:Key="WizDocLabel">Document</sys:String>
     <sys:String x:Key="WizKeepAspect">Keep aspect ratio</sys:String>
     <sys:String x:Key="WizRotateLeft">Rotate left</sys:String>
@@ -3416,6 +3425,13 @@ The company folder on disk will be deleted together with all its contents.</sys:
     <sys:String x:Key="ServerErrorOwnerOnly">For now only the owner can sign in to the program.</sys:String>
     <sys:String x:Key="ServerViewOnlyError">The server is view-only for now. The change was not saved.</sys:String>
     <sys:String x:Key="ServerViewOnlyFmt">“{0}” is not available yet. The server is view-only.</sys:String>
+    <sys:String x:Key="ServerOldProgramError">This version of the program is too old for the server, so you can only view. The change was not saved. Update the program.</sys:String>
+    <sys:String x:Key="ServerOldProgramFmt">This version of the program is too old for the server, so you can only view. Version {0} or newer is needed: update the program in the settings.</sys:String>
+    <sys:String x:Key="OldProgramsTitle">Old versions of the program can only view</sys:String>
+    <sys:String x:Key="OldProgramsHintFmt">A program older than {0} can erase newer data when it saves a card. The change applies from the next sign-in and interrupts nobody’s work.</sys:String>
+    <sys:String x:Key="OldProgramsPcsFmt">Still an old version: {0}.</sys:String>
+    <sys:String x:Key="OldProgramsNoneFmt">No old versions: in the last {0} days all computers have {1} or newer.</sys:String>
+    <sys:String x:Key="OldProgramsAskFmt" xml:space="preserve">These computers still have an old version:&#10;{0}.&#10;&#10;After their next sign-in they can only view until the program is updated. Turn on?</sys:String>
     <sys:String x:Key="ServerLostTitle">No connection to the server</sys:String>
     <sys:String x:Key="ServerLostHint">The program keeps trying to reconnect. Everything saved is on the server.</sys:String>
     <sys:String x:Key="ServerErrorTooBig">The file is too big. Over the internet up to 100 MB can be sent at once.</sys:String>

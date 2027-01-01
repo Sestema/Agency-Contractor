@@ -14,7 +14,7 @@ namespace Win11DesktopApp.Views
                 if (!IsVisible || DataContext is not DataSourceViewModel viewModel)
                     return;
                 viewModel.FillAccounts();
-                await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync(), viewModel.Errors.RefreshAsync());
+                await System.Threading.Tasks.Task.WhenAll(viewModel.Folders.RefreshAsync(), viewModel.RefreshPcsAsync(), viewModel.Errors.RefreshAsync(), viewModel.OldPrograms.RefreshAsync());
             };
             PasswordInput.IsVisibleChanged += (_, _) => PasswordInput.Clear();
         }

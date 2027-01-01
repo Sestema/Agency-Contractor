@@ -336,6 +336,29 @@
                 
                 <!-- Right: Settings -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <!-- A newer version waits -->
+                    <Button Margin="0,0,8,0"
+                            Command="{Binding OpenUpdateCommand}"
+                            Style="{StaticResource ToolbarWorkspacePillButton}"
+                            Background="{DynamicResource AccentLightBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}"
+                            ToolTip="{DynamicResource UpdateAvailable}"
+                            AutomationProperties.Name="{DynamicResource UpdateAvailable}"
+                            Visibility="{Binding Updates.HasUpdate, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE896;"
+                                       FontFamily="{DynamicResource IconFont}"
+                                       FontSize="{DynamicResource FS14}"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,8,0"/>
+                            <TextBlock Text="{Binding Updates.AvailableVersion}"
+                                       FontSize="{DynamicResource FS12}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <!-- Who else works with the server now: phones and other PCs -->
                     <Grid Margin="0,0,8,0" Visibility="{Binding ServerNews.HasOnline, Converter={StaticResource BoolToVis}}">
                         <Button x:Name="OnlineButton"

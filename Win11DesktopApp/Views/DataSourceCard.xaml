@@ -501,6 +501,27 @@
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
+                    <StackPanel Margin="0,14,0,0" Visibility="{Binding OldPrograms.IsAvailable, Converter={StaticResource BoolToVis}}">
+                        <CheckBox IsChecked="{Binding OldPrograms.IsOn, Mode=OneWay}" Command="{Binding OldPrograms.SwitchCommand}"
+                                  Content="{DynamicResource OldProgramsTitle}" Style="{StaticResource SettingsCheckBox}"/>
+                        <TextBlock Text="{Binding OldPrograms.Hint}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="28,4,0,0"
+                                   Foreground="{DynamicResource SecondaryForegroundBrush}"/>
+                        <TextBlock Text="{Binding OldPrograms.PcsText}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="28,6,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding OldPrograms.HasOld}" Value="True">
+                                            <Setter Property="Foreground" Value="{DynamicResource WarningTextBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock Text="{Binding OldPrograms.Status}" FontSize="{DynamicResource FS12}" TextWrapping="Wrap" Margin="28,6,0,0" AutomationProperties.LiveSetting="Polite"
+                                   Foreground="{DynamicResource ErrorTextBrush}"
+                                   Visibility="{Binding OldPrograms.Status, Converter={StaticResource StringNullOrEmptyToVisibilityConverter}}"/>
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

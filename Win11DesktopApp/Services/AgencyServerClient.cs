@@ -17,8 +17,11 @@ namespace Win11DesktopApp.Services
 {
     public sealed record ServerUser(string Login, string Role, bool CanSeeDocuments, bool CanDownload, bool CanUpload, bool CanSeeSalaries, bool IsOwner);
     public sealed record ServerDatabase(string Database, string User, string Password, string? Channel = null);
-    /// <summary>Channel: where the open programs tell each other what has changed. Person: null for the owner.</summary>
-    public sealed record ServerWorkspaceInfo(string Name, bool CanWrite, ServerDatabase Db, string? Id = null, ServerPerson? Person = null, bool Tasks = false);
+    /// <summary>Channel: where the open programs tell each other what has changed. Person: null for the owner. NeedsVersion: this program is too old for the server and may only look.</summary>
+    public sealed record ServerWorkspaceInfo(string Name, bool CanWrite, ServerDatabase Db, string? Id = null, ServerPerson? Person = null, bool Tasks = false, string? NeedsVersion = null);
+    /// <summary>Whether programs that are too old may only look, and which PCs still have such a one.</summary>
+    public sealed record ServerOldPrograms(bool IsOn, string Needed, int Days, System.Collections.Generic.List<ServerOldPc> Pcs);
+    public sealed record ServerOldPc(string Name, string Version, DateTime SeenAt);
     /// <summary>One agency on the server, with its own files and database. Users: who else works there now.</summary>
     public sealed record ServerFolder(string Id, string Name, int Firms, int People, bool IsFirst, IReadOnlyList<string>? Users = null);
     public sealed record ServerTrashedFolder(string Id, string Name, int Firms, int People, DateTime DeletedAt, DateTime UntilAt, int Backups = 0, bool BeforeRestore = false);
@@ -83,8 +86,9 @@ namespace Win11DesktopApp.Services
         private static readonly TimeSpan BackupTime = TimeSpan.FromMinutes(30); // the server copies the whole folder before it answers
         private const string FolderHeader = "X-Folder";
         private const string PcHeader = "X-Pc";
+        private const string VersionHeader = "X-Version";
         private const string PersonHeader = "X-Person";
-        private const string NewsPath = "api/news", IconPath = "api/icon", ErrorsPath = "api/errors", TasksPath = "api/tasks";
+        private const string NewsPath = "api/news", IconPath = "api/icon", ErrorsPath = "api/errors", TasksPath = "api/tasks", OldProgramsPath = "api/old-programs";
         private string _person = string.Empty;
         private const string UserAgent = "AgencyContractor"; // Cloudflare may refuse a program that does not say its name
         private static readonly TimeSpan LookTime = TimeSpan.FromSeconds(4);
@@ -131,6 +135,7 @@ namespace Win11DesktopApp.Services
                 Timeout = Timeout.InfiniteTimeSpan, // set for every request below
             };
             _http.DefaultRequestHeaders.Add(PcHeader, Uri.EscapeDataString(Environment.MachineName));
+            _http.DefaultRequestHeaders.Add(VersionHeader, Uri.EscapeDataString(AppSettingsService.CurrentAppVersion));
             _http.DefaultRequestHeaders.Add("User-Agent", UserAgent);
         }
 
@@ -417,6 +422,26 @@ namespace Win11DesktopApp.Services
             {
                 return null;
             }
+        }
+
+        /// <summary>Only for the owner. Null: an older server.</summary>
+        public async Task<ServerOldPrograms?> GetOldProgramsAsync()
+        {
+            try
+            {
+                return await GetAsync<ServerOldPrograms>(OldProgramsPath, CancellationToken.None).ConfigureAwait(false);
+            }
+            catch (AgencyServerException ex) when (ex.MessageKey == "ServerErrorNotFound")
+            {
+                return null;
+            }
+        }
+
+        public async Task<ServerOldPrograms> SetOldProgramsAsync(bool isOn)
+        {
+            using var content = JsonContent.Create(new { isOn }, options: Json);
+            using var response = await SendAsync(HttpMethod.Post, OldProgramsPath, content, isLogin: false, CancellationToken.None).ConfigureAwait(false);
+            return Parse<ServerOldPrograms>(await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false));
         }
 
         public Task SeeErrorsAsync(IReadOnlyList<long> ids) => PostErrorsAsync("/seen", ids);

@@ -47,12 +47,34 @@ namespace Win11DesktopApp.Services
             return documentType switch
             {
                 "passport" => data.Files?.Passport ?? string.Empty,
-                "visa" => FirstNonEmpty(data.Files?.Visa, data.Files?.VisaPage2, data.Files?.PassportPage2),
+                "visa" => VisaKindOf(data) switch
+                {
+                    "Visa" => data.Files?.Visa ?? string.Empty,
+                    "VisaPage2" => data.Files?.VisaPage2 ?? string.Empty,
+                    "PassportPage2" => data.Files?.PassportPage2 ?? string.Empty,
+                    _ => string.Empty
+                },
                 "insurance" => data.Files?.Insurance ?? string.Empty,
                 "permit" => data.Files?.WorkPermit ?? string.Empty,
                 _ => string.Empty
             };
         }
+
+        /// <summary>
+        /// Which file is read for the visa fields. Without a visa it is the second side of the passport or of the ID card, as the card shows it:
+        /// a file that is still written down as the visa is then an old one. Empty: there is none.
+        /// </summary>
+        private static string VisaKindOf(EmployeeData data)
+        {
+            (string Kind, string? File)[] files = data.HasVisaDocument()
+                ? new[] { ("Visa", data.Files?.Visa), ("VisaPage2", data.Files?.VisaPage2), ("PassportPage2", data.Files?.PassportPage2) }
+                : new[] { ("PassportPage2", data.Files?.PassportPage2), ("Visa", data.Files?.Visa), ("VisaPage2", data.Files?.VisaPage2) };
+            return files.FirstOrDefault(item => !string.IsNullOrWhiteSpace(item.File)).Kind ?? string.Empty;
+        }
+
+        /// <summary>As what the card shows the file of the visa fields: the second side may be written down as the visa.</summary>
+        public static string ShownVisaKind(EmployeeData data) =>
+            VisaKindOf(data) is var kind && kind == "Visa" && !data.HasVisaDocument() ? "PassportPage2" : kind;
 
         /// <summary>What is compared, besides the names and the birth date that every document may have.</summary>
         public static string[] FieldsOf(string documentType, EmployeeData data)
@@ -63,7 +85,8 @@ namespace Win11DesktopApp.Services
                     .Concat(IsEuIdCard(data) ? new[] { "WorkPermitName" } : Array.Empty<string>()).Append("Gender").ToArray(),
                 "visa" => new[] { "RodneCislo" }
                     .Concat(IsEuIdCard(data) ? new[] { "PassportAuthority", "PassportCity", "PassportCountry", "WorkPermitName" } : Array.Empty<string>())
-                    .Concat(new[] { "VisaNumber", "VisaStartDate", "VisaExpiry", "VisaAuthority" }).ToArray(),
+                    .Concat(new[] { "VisaNumber", "VisaStartDate", "VisaExpiry", "VisaAuthority" })
+                    .Concat(!IsEuIdCard(data) && ShownVisaKind(data) == "PassportPage2" ? new[] { "WorkPermitName", "PassportCity", "PassportCountry" } : Array.Empty<string>()).ToArray(),
                 "insurance" => new[] { "InsuranceCompanyShort", "InsuranceNumber", "InsuranceExpiry" },
                 "permit" => new[] { "WorkPermitNumber", "WorkPermitIssueDate", "WorkPermitExpiry", "WorkPermitAuthority" },
                 _ => Array.Empty<string>()
@@ -152,25 +175,38 @@ namespace Win11DesktopApp.Services
 
             void AddField(IReadOnlyDictionary<string, string> values, string field)
             {
-                if (!TryGet(values, field, out var suggested))
-                    return;
                 var current = CurrentOf(data, field);
-                Add(AIScanPrompts.IsLowConfidenceField(values, field) || AIScanPrompts.IsSuspiciousFieldValue(values, field, suggested, current) ? AiCheckKind.Unsure
+                // The back of an ID card says once who issued it; the card has it in two places.
+                var source = field == "VisaAuthority" && documentType == "visa" && IsEuIdCard(data) && string.IsNullOrWhiteSpace(current) && !TryGet(values, field, out _)
+                    ? "PassportAuthority" : field;
+                if (!TryGet(values, source, out var suggested))
+                    return;
+                if (field == "RodneCislo" && IsNumberOfAnotherCountry(current, suggested))
+                    return;
+                Add(AIScanPrompts.IsLowConfidenceField(values, source) || AIScanPrompts.IsSuspiciousFieldValue(values, source, suggested, current) ? AiCheckKind.Unsure
                     : string.IsNullOrWhiteSpace(current) ? AiCheckKind.Empty
                     : !ValuesMatch(field, current, suggested) ? AiCheckKind.Different
                     : IsDiacriticUpgrade(current, suggested) ? AiCheckKind.Letters : AiCheckKind.Same, field, suggested);
             }
         }
 
-        private static string FirstNonEmpty(params string?[] values)
+        /// <summary>
+        /// The number of the own country ("20001009-08996", PESEL, CNP: eleven digits and more) beside a Czech birth number (nine or ten). A person may
+        /// have both, and the card keeps one: that is no mistake.
+        /// </summary>
+        public static bool IsNumberOfAnotherCountry(string? current, string? suggested)
         {
-            return values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? string.Empty;
+            var (one, other) = ((current ?? string.Empty).Count(char.IsDigit), (suggested ?? string.Empty).Count(char.IsDigit));
+            return one is 9 or 10 && other >= 11 || other is 9 or 10 && one >= 11;
         }
 
         private static string VisaPromptKey(EmployeeData data)
         {
             if (IsEuIdCard(data))
                 return "id_card_back";
+
+            if (ShownVisaKind(data) == "PassportPage2")
+                return "passport2";
 
             return string.Equals(data.VisaDocType, "id_card", StringComparison.OrdinalIgnoreCase)
                 ? "visa2"
@@ -255,7 +291,34 @@ namespace Win11DesktopApp.Services
                 || string.Equals(fieldKey, "LastName", StringComparison.OrdinalIgnoreCase))
                 return NamesMatch(current, suggested);
 
-            return string.Equals(FoldDiacritics(current), FoldDiacritics(suggested), StringComparison.OrdinalIgnoreCase);
+            if (string.Equals(FoldDiacritics(current), FoldDiacritics(suggested), StringComparison.OrdinalIgnoreCase))
+                return true;
+
+            return (string.Equals(fieldKey, "PassportCountry", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(fieldKey, "Citizenship", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(fieldKey, "IssuingCountry", StringComparison.OrdinalIgnoreCase))
+                && CountryOf(current) is { Length: > 0 } country && country == CountryOf(suggested);
+        }
+
+        /// <summary>One name for a country, whatever language or code it is written in; empty when it is not known.</summary>
+        private static string CountryOf(string value)
+        {
+            var letters = string.Concat(FoldDiacritics(value).Where(char.IsLetter));
+            if (AIScanPrompts.TryNormalizeKnownCountry(letters, out var known))
+                return known;
+
+            return letters switch
+            {
+                "UKRAJINA" or "UKRAJINSKA" or "UKRAJINSKE" or "УКРАІНА" or "УКРАИНА" => "Ukraine",
+                "CESKO" or "CESKA" or "CESKE" or "CR" or "ЧЕХІЯ" or "ЧЕХИЯ" => "Czech Republic",
+                "RUMUNSKO" or "RUMUNSKA" or "RUMUNSKE" or "РУМУНІЯ" or "РУМЫНИЯ" => "Romania",
+                "SLOVENSKO" or "SLOVENSKA" or "SLOVENSKE" or "SLOVENSKAREPUBLIKA" or "СЛОВАЧЧИНА" or "СЛОВАКИЯ" => "Slovakia",
+                "POLSKO" or "ПОЛЬЩА" or "ПОЛЬША" => "Poland",
+                "NEMECKO" or "NEMECKA" or "NEMECKE" or "НІМЕЧЧИНА" or "ГЕРМАНИЯ" => "Germany",
+                "MADARSKO" or "MADARSKA" or "MADARSKE" or "MAGYARORSZAG" or "УГОРЩИНА" or "ВЕНГРИЯ" => "Hungary",
+                "MOLDAVSKO" or "MOLDAVSKA" or "MOLDAVSKE" or "REPUBLICAMOLDOVA" or "МОЛДОВА" => "Moldova",
+                _ => string.Empty
+            };
         }
 
         private static bool IsDiacriticUpgrade(string current, string suggested)
@@ -269,9 +332,34 @@ namespace Win11DesktopApp.Services
             return CountDiacriticMarks(suggested) > CountDiacriticMarks(current);
         }
 
+        // The server runs without the tables of Windows that take the marks off the letters: there Normalize changes nothing,
+        // and "MV ČR" and "MV CR" were two different values. These are the letters of the documents that are read.
+        private const string MarkedLetters = "ÁÀÂÄÃÅĀĂĄÇĆČĈĊĎÉÈÊËĒĔĖĘĚĜĞĠĢĤÍÌÎÏĨĪĬĮĴĶĹĻĽŃÑŅŇÓÒÔÖÕŌŎŐŔŖŘŚŜŞŠȘŢŤȚÚÙÛÜŨŪŬŮŰŲŴÝŶŸŹŻŽЙЇЁЎЃЌ",
+            BareLetters = "AAAAAAAAACCCCCDEEEEEEEEEGGGGHIIIIIIIIJKLLLNNNNOOOOOOOORRRSSSSSTTTUUUUUUUUUUWYYYZZZИІЕУГК";
+
+        /// <summary>Every mark stands as a character of its own after its letter.</summary>
+        internal static string Decompose(string value, bool hasTables)
+        {
+            var normalized = hasTables ? value.Normalize(NormalizationForm.FormD) : value;
+            var builder = new StringBuilder(normalized.Length + 8);
+            foreach (var ch in normalized)
+            {
+                var upper = char.ToUpperInvariant(ch);
+                var at = MarkedLetters.IndexOf(upper);
+                if (at < 0)
+                    builder.Append(ch);
+                else
+                    builder.Append(ch == upper ? BareLetters[at] : char.ToLowerInvariant(BareLetters[at])).Append('\u0301');
+            }
+
+            return builder.ToString();
+        }
+
+        private static readonly bool HasTables = "\u010C".Normalize(NormalizationForm.FormD).Length > 1;
+
         private static string FoldDiacritics(string value)
         {
-            var normalized = value.Trim().Normalize(NormalizationForm.FormD);
+            var normalized = Decompose(value.Trim(), HasTables);
             var builder = new StringBuilder(normalized.Length);
             foreach (var ch in normalized)
             {
@@ -284,7 +372,7 @@ namespace Win11DesktopApp.Services
 
         private static int CountDiacriticMarks(string value)
         {
-            var normalized = value.Normalize(NormalizationForm.FormD);
+            var normalized = Decompose(value, HasTables);
             var count = 0;
             foreach (var ch in normalized)
             {

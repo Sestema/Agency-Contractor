@@ -82,7 +82,7 @@ A colorful sticker with ""Číslo víza"", ""Druh víza"", hologram, MRZ code at
 - BirthDate: holder's birth date in DD.MM.YYYY if clearly visible
 - PassportNumber: passport/travel document number ONLY from the field labeled ""Číslo cestovního dokladu"", ""Passport No"", ""Cestovní doklad"", or similar. It is usually letters+digits like FP181622. NEVER use the 9-digit visa number as PassportNumber. NEVER use the large top visa number or MRZ visa serial as PassportNumber.
 - VisaNumber: 9-digit visa number near ""Číslo víza""
-- VisaAuthority: if a clear issuing authority is visible, extract it. If you can clearly read ""MV ČR OAMP"" anywhere on the visa or related authority text, return exactly ""MV ČR OAMP"". Otherwise leave empty.
+- VisaAuthority: the issuing authority or place of issue, printed next to ""VYDÁNO V"", ""Issued in"", ""Issued at"", ""Vydal"" or ""Místo vydání"". Return it as printed, without the date. If you can clearly read ""MV ČR OAMP"" anywhere on the visa or related authority text, return exactly ""MV ČR OAMP"". If neither is visible, leave empty.
 - VisaType: FULL code with slashes like D/DO/667, D/DO/668, D/DO/669, D/DO/767-769, D/DO/867-869, D/VS/91, D/SD/91. NOT just ""D"".
 - VisaStartDate: ONLY the date from the label ""Platí od"", ""Valid from"", ""Od"", or ""From"". On Czech visa stickers there are usually two dates together: first is VisaStartDate, second is VisaExpiry. NEVER use MRZ dates, birth date, passport expiry, document number dates, or unrelated right-side service dates as VisaStartDate.
 - VisaExpiry: ONLY the ""Platí do"", ""Valid until"", ""Do"", or ""To"" date in DD.MM.YYYY.
@@ -110,9 +110,10 @@ Also extract if clearly visible:
 - Sex: M or F
 - Citizenship: nationality/citizenship of the holder
 - IssuingCountry: country that issued this visa/residence document
+- RodneCislo: the holder's RODNÉ ČÍSLO (Czech birth number) if it is clearly printed on THIS document, next to the label RODNÉ ČÍSLO or, on a residence card, in POZNÁMKY. Return it as YYMMDD/XXXX. It may be printed without the slash: 7105081280 means 710508/1280. For women 50 is added to the month. NEVER take it from the MRZ, the document number, the visa number or the CAN. If it is not printed or unclear, leave it empty.
 
 Return ONLY valid JSON, no other text:
-{""FirstName"":"""",""LastName"":"""",""BirthDate"":"""",""Sex"":"""",""PassportNumber"":"""",""VisaNumber"":"""",""VisaAuthority"":"""",""VisaType"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""WorkPermitName"":"""",""Citizenship"":"""",""IssuingCountry"":""""}",
+{""FirstName"":"""",""LastName"":"""",""BirthDate"":"""",""Sex"":"""",""PassportNumber"":"""",""VisaNumber"":"""",""VisaAuthority"":"""",""VisaType"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""WorkPermitName"":"""",""Citizenship"":"""",""IssuingCountry"":"""",""RodneCislo"":""""}",
 
                 "permit" => @"Read this Czech work permit document (Povolení k zaměstnání / ROZHODNUTÍ). CRITICAL: Latin letters only, NEVER Cyrillic. Czech labels and authorities keep diacritics (á č ď é ě í ň ó ř š ť ú ů ý ž). Keep ČR, číslo, Přechodný, pojištěnce as printed. Never strip hooks: MV ČR OAMP must stay MV ČR OAMP, not MV CR OAMP. Read ALL pages of the document.
 
@@ -261,11 +262,12 @@ If this is the SECOND SIDE of a Czech residence ID card, extract these fields:
 - VisaAuthority: issuing authority / place of issue from fields like 'DATUM VYDÁNÍ - MÍSTO VYDÁNÍ'. Example: 'MV ČR PLZEŇ'.
 - PassportCity: birth city from fields like 'MÍSTO NAROZENÍ'. If the value contains city + country like 'DIBROVA UKR', return ONLY the city part 'DIBROVA'.
 - PassportCountry: birth country from the same birth-place line. If the country is shown as a code like 'UKR', return the normalized Latin country name like 'Ukraine'.
+- RodneCislo: the holder's RODNÉ ČÍSLO (Czech birth number) if it is clearly printed on THIS document, next to the label RODNÉ ČÍSLO or, on a residence card, in POZNÁMKY. Return it as YYMMDD/XXXX. It may be printed without the slash: 7105081280 means 710508/1280. For women 50 is added to the month. NEVER take it from the MRZ, the document number, the visa number or the CAN. If it is not printed or unclear, leave it empty.
 
 If this is NOT that document type, still extract the fields that are clearly visible and leave the others empty.
 
 Return ONLY valid JSON, no other text:
-{""WorkPermitName"":"""",""VisaNumber"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""VisaAuthority"":"""",""PassportCity"":"""",""PassportCountry"":""""}",
+{""WorkPermitName"":"""",""VisaNumber"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""VisaAuthority"":"""",""PassportCity"":"""",""PassportCountry"":"""",""RodneCislo"":""""}",
 
                 "id_card_back" => @"Read ONLY the BACK / SECOND SIDE of this EU national ID card. CRITICAL: Latin letters only, NEVER Cyrillic. Czech labels and authorities keep diacritics (á č ď é ě í ň ó ř š ť ú ů ý ž). Polish names and places keep Polish letters (ą ć ę ł ń ó ś ź ż). Keep ČR, číslo, Přechodný, pojištěnce as printed. Never strip hooks: MV ČR OAMP must stay MV ČR OAMP, not MV CR OAMP.
 
@@ -309,6 +311,8 @@ CZECH RESIDENCE CARD BACK (the reverse of Karta trvalého pobytu or Karta přech
 - CardKind = czech_residence. Never return ceska_obcanka.
 - Leave WorkPermitName empty when this side does not print DRUH POVOLENÍ or DRUH POBYTU. MV ČR and an MRZ that starts with IRCZE mean a residence card, not which status it is. Do not guess Trvalý pobyt. If this side does print the status, PŘECHODNÝ POBYT means exactly Přechodný pobyt and TRVALÝ POBYT means exactly Trvalý pobyt.
 - PassportAuthority = the issuing office on DATUM VYDÁNÍ - MÍSTO VYDÁNÍ, example MV ČR PLZEŇ.
+- VisaStartDate = the date on that same line DATUM VYDÁNÍ - MÍSTO VYDÁNÍ, in DD.MM.YYYY. 03 08 2023 MV ČR PLZEŇ means 03.08.2023.
+- VisaExpiry stays empty when this side does not print PLATNOST DO. That date is on the front.
 - PassportCity = MÍSTO NAROZENÍ, the town only. DIBROVA UKR means Dibrova.
 - PassportCountry = the country code on that birth line. UKR means Ukraine.
 - Leave AddressStreet, AddressNumber and AddressCity empty.
@@ -339,11 +343,12 @@ If this is the BACK SIDE of a residence or ID-style document, extract these fiel
 - FirstName: holder first name if clearly visible
 - LastName: holder last name if clearly visible
 - BirthDate: holder birth date in DD.MM.YYYY if clearly visible
+- RodneCislo: the holder's RODNÉ ČÍSLO (Czech birth number) if it is clearly printed on THIS document, next to the label RODNÉ ČÍSLO or, on a residence card, in POZNÁMKY. Return it as YYMMDD/XXXX. It may be printed without the slash: 7105081280 means 710508/1280. For women 50 is added to the month. NEVER take it from the MRZ, the document number, the visa number or the CAN. If it is not printed or unclear, leave it empty.
 
 If this is not that document type, still extract the clearly visible fields and leave the rest empty.
 
 Return ONLY valid JSON, no other text:
-{""FirstName"":"""",""LastName"":"""",""BirthDate"":"""",""VisaNumber"":"""",""VisaAuthority"":"""",""VisaType"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""WorkPermitName"":""""}",
+{""FirstName"":"""",""LastName"":"""",""BirthDate"":"""",""VisaNumber"":"""",""VisaAuthority"":"""",""VisaType"":"""",""VisaStartDate"":"""",""VisaExpiry"":"""",""WorkPermitName"":"""",""RodneCislo"":""""}",
 
                 _ => "Describe what you see in this document image."
             };
@@ -391,6 +396,8 @@ Use confidence 0.0-1.0. If a value is unclear, leave it empty or use confidence 
             IReadOnlyDictionary<string, string>? currentValues = null)
         {
             var cleaned = new Dictionary<string, string>(parsed, StringComparer.OrdinalIgnoreCase);
+            if (cleaned.TryGetValue("RodneCislo", out var birthNumber) && WithSlash(birthNumber) is { } withSlash)
+                cleaned["RodneCislo"] = withSlash;
 
             foreach (var key in parsed.Keys.Where(key => !key.StartsWith("__", StringComparison.OrdinalIgnoreCase)).ToList())
             {
@@ -425,7 +432,9 @@ Use confidence 0.0-1.0. If a value is unclear, leave it empty or use confidence 
             {
                 "passport" => kind is "passport" or "eu_id_card_front" or "id_card_front",
                 "id_card" => kind is "eu_id_card_front" or "id_card_front" or "residence_permit",
-                "passport2" => kind is "passport_page2" or "eu_id_card_back" or "id_card_back" or "residence_permit",
+                "passport2" => kind is "passport_page2" or "eu_id_card_back" or "id_card_back" or "residence_permit"
+                    // The page is a part of a passport, and the AI may say so. The first page has no status of residence.
+                    || kind == "passport" && parsed.TryGetValue("WorkPermitName", out var status) && !string.IsNullOrWhiteSpace(status),
                 "id_card_back" => kind is "eu_id_card_back" or "id_card_back" or "residence_permit",
                 "visa" => kind is "visa_sticker" or "visa" or "residence_permit",
                 "visa2" => kind is "visa_sticker" or "visa" or "residence_permit" or "eu_id_card_back" or "id_card_back",
@@ -483,6 +492,40 @@ Use confidence 0.0-1.0. If a value is unclear, leave it empty or use confidence 
             return false;
         }
 
+        /// <summary>
+        /// A Czech or Slovak birth number that a document prints without the slash ("7105081280"), as "710508/1280". Null when it is not one: ten
+        /// digits may be anything, so the date and the check digit have to be right.
+        /// </summary>
+        public static string? WithSlash(string? value)
+        {
+            var digits = Regex.Replace(value ?? string.Empty, @"\s+", string.Empty);
+            if (!Regex.IsMatch(digits, @"^[0-9]{10}$") || BirthOf(digits) == null)
+                return null;
+
+            // Until 1985 a remainder of 10 was written as 0.
+            var remainder = long.Parse(digits[..9], System.Globalization.CultureInfo.InvariantCulture) % 11 % 10;
+            return remainder == digits[9] - '0' ? digits[..6] + "/" + digits[6..] : null;
+        }
+
+        /// <summary>The number says another birth date. Of other numbers than the Czech and Slovak ones it knows nothing.</summary>
+        public static bool IsOfAnotherBirthDate(string? birthNumber, string? birthDate)
+        {
+            var number = Regex.Replace(birthNumber ?? string.Empty, @"\s+", string.Empty);
+            return Regex.IsMatch(number, @"^[0-9]{6}/[0-9]{3,4}$")
+                && DateParsingHelper.TryParseDate(birthDate ?? string.Empty) is { } date
+                && BirthOf(number.Replace("/", string.Empty)) != date.Date;
+        }
+
+        /// <summary>Women have 50 more in the month; since 2004 also 20 more when the numbers of a day ran out. Nine digits: before 1954.</summary>
+        private static DateTime? BirthOf(string digits)
+        {
+            var (year, month, day) = (int.Parse(digits[..2]), int.Parse(digits[2..4]), int.Parse(digits[4..6]));
+            year += digits.Length == 9 || year >= 54 ? 1900 : 2000;
+            month = month > 50 ? month - 50 : month;
+            month = month > 20 && year >= 2004 ? month - 20 : month;
+            return month is >= 1 and <= 12 && day >= 1 && day <= DateTime.DaysInMonth(year, month) ? new DateTime(year, month, day) : null;
+        }
+
         private static bool IsSuspiciousRodneCisloValue(string value)
         {
             var trimmed = (value ?? string.Empty).Trim();
@@ -494,6 +537,9 @@ Use confidence 0.0-1.0. If a value is unclear, leave it empty or use confidence 
                 return false;
 
             if (Regex.IsMatch(compact, @"^\d{6}/\d{3,4}$"))
+                return false;
+
+            if (WithSlash(compact) != null)
                 return false;
 
             if (Regex.IsMatch(compact, @"^\d{13}$"))
@@ -820,18 +866,26 @@ Use confidence 0.0-1.0. If a value is unclear, leave it empty or use confidence 
             return TryNormalizeKnownCountry(NormalizeComparableText(value), out _);
         }
 
-        private static bool TryNormalizeKnownCountry(string comparable, out string normalized)
+        internal static bool TryNormalizeKnownCountry(string comparable, out string normalized)
         {
             normalized = comparable switch
             {
                 "UKR" or "UA" or "UKRAINE" or "UKRAINA" or "UKRAINIAN" or "UKRAINEUKR" => "Ukraine",
                 "CZE" or "CZ" or "CZECH" or "CZECHIA" or "CZECHREPUBLIC" or "CESKAREPUBLIKA" => "Czech Republic",
                 "ROU" or "RO" or "ROMANIA" or "ROMANIAN" or "ROMANA" or "ROUMANIE" => "Romania",
-                "SVK" or "SK" or "SLOVAKIA" or "SLOVAKREPUBLIC" => "Slovakia",
+                "SVK" or "SK" or "SLOVAKIA" or "SLOVAKREPUBLIC" or "SLOVAK" or "SLOVAKIAN" => "Slovakia",
                 "POL" or "PL" or "POLAND" or "POLSKA" or "POLSKIE" or "POLSKI" or "POLISH" or "RZECZPOSPOLITAPOLSKA" => "Poland",
-                "DEU" or "DE" or "GERMANY" or "DEUTSCHLAND" => "Germany",
-                "HUN" or "HU" or "HUNGARY" => "Hungary",
-                "MDA" or "MD" or "MOLDOVA" => "Moldova",
+                "DEU" or "DE" or "GERMANY" or "DEUTSCHLAND" or "GERMAN" or "DEUTSCH" => "Germany",
+                "HUN" or "HU" or "HUNGARY" or "HUNGARIAN" or "MAGYAR" => "Hungary",
+                "MDA" or "MD" or "MOLDOVA" or "MOLDOVAN" => "Moldova",
+                "BULGARIA" or "BULGARIAN" => "Bulgaria",
+                "CROATIA" or "CROATIAN" => "Croatia",
+                "SERBIA" or "SERBIAN" => "Serbia",
+                "LATVIA" or "LATVIAN" => "Latvia",
+                "LITHUANIA" or "LITHUANIAN" => "Lithuania",
+                "BELARUS" or "BELARUSIAN" => "Belarus",
+                "GEORGIA" or "GEORGIAN" => "Georgia",
+                "VIETNAM" or "VIETNAMESE" => "Vietnam",
                 _ => string.Empty
             };
 

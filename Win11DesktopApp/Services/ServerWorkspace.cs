@@ -33,6 +33,8 @@ namespace Win11DesktopApp.Services
         /// <summary>Null for the owner and for a folder: then nothing is closed.</summary>
         public static ServerPerson? Person => Current?.Person;
         public static bool IsViewOnly => Current is { CanWrite: false };
+        /// <summary>The version the server wants, when this program is too old to change anything there.</summary>
+        public static string? NeedsVersion => IsViewOnly ? Current?.NeedsVersion : null;
         public static ServerFiles Files => (Current ?? throw new IOException(Text("ServerErrorNoConnection"))).Files;
 
         /// <summary>Today for a date the program fills in itself. On a PC with a wrong date it is the day of the server.</summary>
@@ -176,6 +178,7 @@ namespace Win11DesktopApp.Services
         public string Root { get; }
         public ServerFiles Files { get; }
         public bool CanWrite => _info.CanWrite;
+        internal string? NeedsVersion => _info.NeedsVersion;
         /// <summary>Empty when the server is older than the transfer of data.</summary>
         public string ServerId => _info.Id ?? string.Empty;
         internal AgencyServerClient Client => _client;

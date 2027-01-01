@@ -471,6 +471,67 @@ namespace Win11DesktopApp.Tests
         }
 
         [Fact]
+        public async Task AProgramThatIsTooOld_OnlyLooks_AndSaysWhy()
+        {
+            await OpenAsync();
+            Assert.Equal(AppSettingsService.CurrentAppVersion, _server.LastVersion); // the server decides by it
+            Assert.True(ServerWorkspace.IsViewOnly && ServerWorkspace.NeedsVersion == null); // an older server gives no reason
+            ServerWorkspace.Close();
+
+            _server.NeedsVersion = "9.9.9";
+            _server.Files["Firma/a.json"] = [1];
+            var session = await OpenAsync();
+            Assert.Equal("9.9.9", ServerWorkspace.NeedsVersion);
+            var file = Path.Combine(session.Root, "Firma", "a.json");
+            Assert.Equal([1], WorkspaceFile.ReadAllBytes(file));
+            Assert.Throws<ServerViewOnlyException>(() => WorkspaceFile.WriteAllText(file, "1"));
+            Assert.Empty(_server.Writes);
+            ServerWorkspace.Close();
+
+            _server.NeedsVersion = "";
+            _server.CanWrite = true;
+            await OpenAsync();
+            Assert.True(!ServerWorkspace.IsViewOnly && ServerWorkspace.NeedsVersion == null);
+        }
+
+        [Fact]
+        public async Task OldPrograms_AreStoppedOnlyAfterAQuestion()
+        {
+            using var client = new AgencyServerClient(_server.Address);
+            await client.LoginAsync("owner", "x");
+            var (answer, asked) = (false, 0);
+            var form = new OldProgramsViewModel(() => client, _ => { asked++; return answer; });
+            async Task Switch()
+            {
+                form.SwitchCommand.Execute(null);
+                for (var i = 0; i < 300 && form.IsBusy; i++)
+                    await Task.Delay(10);
+                await Task.Delay(50);
+                for (var i = 0; i < 300 && form.IsBusy; i++)
+                    await Task.Delay(10);
+            }
+
+            await form.RefreshAsync(); // an older server
+            Assert.True(!form.IsAvailable && form.Status == "" && !form.SwitchCommand.CanExecute(null));
+
+            (_server.OldOnlyLook, _server.OldPcs) = (false, ["PC-1", "PC-2"]);
+            await form.RefreshAsync();
+            Assert.True(form.IsAvailable && !form.IsOn && form.HasOld);
+            await Switch();
+            Assert.True(asked == 1 && !form.IsOn && _server.OldOnlyLook == false); // "no"
+            answer = true;
+            await Switch();
+            Assert.True(asked == 2 && form.IsOn && _server.OldOnlyLook == true);
+            await Switch(); // off again: nobody loses anything
+            Assert.True(asked == 2 && !form.IsOn && _server.OldOnlyLook == false);
+
+            _server.OldPcs = [];
+            await Switch();
+            Assert.True(asked == 2 && form.IsOn && !form.HasOld); // nobody would be stopped
+            Assert.False(new OldProgramsViewModel(() => null).IsAvailable);
+        }
+
+        [Fact]
         public async Task TheAiForThePhones_IsGivenAndTakenBack()
         {
             using var client = new AgencyServerClient(_server.Address);
@@ -1668,6 +1729,10 @@ namespace Win11DesktopApp.Tests
 
             /// <summary>The newest first. Without any the server is an older one.</summary>
             public bool HasAi;
+            /// <summary>Null: an older server.</summary>
+            public bool? OldOnlyLook;
+            public List<string> OldPcs = [];
+            public string NeedsVersion = "", LastVersion = "";
             /// <summary>The person part of the workspace; empty for the owner.</summary>
             public string PersonJson = "";
             public (int Status, string Text) AiAnswer = (200, "{}");
@@ -1866,6 +1931,7 @@ namespace Win11DesktopApp.Tests
                     else if (path == "/api/login")
                     {
                         Interlocked.Increment(ref Logins);
+                        LastVersion = request.Headers["X-Version"] ?? "";
                         using var reader = new StreamReader(request.InputStream);
                         if ((await reader.ReadToEndAsync()).Contains("wrong"))
                         {
@@ -1882,6 +1948,15 @@ namespace Win11DesktopApp.Tests
                         using var reader = new StreamReader(request.InputStream);
                         AiQuestions.Add((request.Url!.Query, await reader.ReadToEndAsync()));
                         Finish(context, AiAnswer.Status, Encoding.UTF8.GetBytes(AiAnswer.Text));
+                    }
+                    else if (path == "/api/old-programs" && OldOnlyLook == null)
+                        Finish(context, 404, []);
+                    else if (path == "/api/old-programs")
+                    {
+                        using var reader = new StreamReader(request.InputStream);
+                        if (request.HttpMethod == "POST")
+                            OldOnlyLook = (bool)JsonNode.Parse(await reader.ReadToEndAsync())!["isOn"]!;
+                        Finish(context, 200, JsonSerializer.SerializeToUtf8Bytes(new { isOn = OldOnlyLook, needed = "0.2.34", days = 30, pcs = OldPcs.Select(name => new { name, version = "0.2.33", seenAt = DateTime.UtcNow }) }));
                     }
                     else if (path == "/api/ai" && !HasAi)
                         Finish(context, 404, []);
@@ -1927,7 +2002,7 @@ namespace Win11DesktopApp.Tests
                     else if (Folders is { } known && !known.ContainsKey(request.Headers["X-Folder"] ?? ""))
                         Finish(context, 410, []);
                     else if (path == "/api/workspace" && (LastFolder = request.Headers["X-Folder"]) != "?")
-                        Finish(context, 200, Encoding.UTF8.GetBytes("""{"name":"Test server","id":"server-1","canWrite":false,"db":{"database":"agency_app","user":"agency_program","password":"p"}}""".Replace("false", CanWrite ? "true" : "false").Replace("\"db\":", PersonJson + "\"db\":")));
+                        Finish(context, 200, Encoding.UTF8.GetBytes("""{"name":"Test server","id":"server-1","canWrite":false,"db":{"database":"agency_app","user":"agency_program","password":"p"}}""".Replace("false", CanWrite ? "true" : "false").Replace("\"db\":", PersonJson + (NeedsVersion.Length > 0 ? $"\"needsVersion\":\"{NeedsVersion}\"," : "") + "\"db\":")));
                     else if (path.StartsWith("/api/workspace/backups"))
                     {
                         LastFolder = request.Headers["X-Folder"];

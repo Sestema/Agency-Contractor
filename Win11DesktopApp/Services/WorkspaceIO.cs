@@ -13,7 +13,7 @@ namespace Win11DesktopApp.Services
     public abstract class ServerRefusedException(string messageKey, Exception? inner = null) : IOException(ServerWorkspace.Text(messageKey), inner);
 
     /// <summary>Thrown on any attempt to change server files while the server is view-only.</summary>
-    public sealed class ServerViewOnlyException() : ServerRefusedException("ServerViewOnlyError");
+    public sealed class ServerViewOnlyException() : ServerRefusedException(ServerWorkspace.NeedsVersion != null ? "ServerOldProgramError" : "ServerViewOnlyError");
 
     /// <summary>Somebody else saved the file after this program had read it. Nothing was overwritten.</summary>
     public sealed class ServerChangedException(Exception? inner = null) : ServerRefusedException("ServerErrorChanged", inner);

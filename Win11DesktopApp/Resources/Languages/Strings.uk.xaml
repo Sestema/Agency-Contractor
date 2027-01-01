@@ -2144,6 +2144,15 @@
     <sys:String x:Key="UpdateLatest">У вас остання версія</sys:String>
     <sys:String x:Key="UpdateDownloading">Завантаження...</sys:String>
     <sys:String x:Key="UpdateError">Помилка оновлення</sys:String>
+    <sys:String x:Key="UpdateWindowTitle">Оновлення програми</sys:String>
+    <sys:String x:Key="UpdateTitleFmt">Нова версія {0}</sys:String>
+    <sys:String x:Key="UpdateCurrentFmt">У вас {0}</sys:String>
+    <sys:String x:Key="UpdateSaveFirst">Програма перезапуститься. Спершу збережіть незавершене.</sys:String>
+    <sys:String x:Key="UpdateLater">Пізніше</sys:String>
+    <sys:String x:Key="UpdateNow">Оновити зараз</sys:String>
+    <sys:String x:Key="UpdateRestarting">Готово, програма перезапускається…</sys:String>
+    <sys:String x:Key="UpdateAlsoIn">Також нове у</sys:String>
+    <sys:String x:Key="UpdateNewsFmt">Версія {0}, у вас {1}. Натисніть кнопку з номером версії вгорі головного екрана.</sys:String>
     <sys:String x:Key="WizDocLabel">Документ</sys:String>
     <sys:String x:Key="WizKeepAspect">Зберігати пропорції</sys:String>
     <sys:String x:Key="WizRotateLeft">Повернути вліво</sys:String>
@@ -3418,6 +3427,13 @@
     <sys:String x:Key="ServerErrorOwnerOnly">Поки що в програму може зайти лише власник.</sys:String>
     <sys:String x:Key="ServerViewOnlyError">На сервері поки лише перегляд. Зміни не збережено.</sys:String>
     <sys:String x:Key="ServerViewOnlyFmt">Дія «{0}» поки недоступна. На сервері лише перегляд.</sys:String>
+    <sys:String x:Key="ServerOldProgramError">Версія програми застаріла для сервера, тому можна лише дивитися. Зміни не збережено. Оновіть програму.</sys:String>
+    <sys:String x:Key="ServerOldProgramFmt">Ця версія програми застаріла для сервера, тому можна лише дивитися. Потрібна {0} або новіша: оновіть програму в налаштуваннях.</sys:String>
+    <sys:String x:Key="OldProgramsTitle">Старі версії програми можуть лише дивитися</sys:String>
+    <sys:String x:Key="OldProgramsHintFmt">Програма, старіша за {0}, може стерти нові дані, коли зберігає картку. Зміна діє з наступного входу, роботу нікому не перерве.</sys:String>
+    <sys:String x:Key="OldProgramsPcsFmt">Ще стара версія: {0}.</sys:String>
+    <sys:String x:Key="OldProgramsNoneFmt">Старих версій немає: за останні {0} днів усі комп’ютери мають {1} або новішу.</sys:String>
+    <sys:String x:Key="OldProgramsAskFmt" xml:space="preserve">Ці комп’ютери ще мають стару версію:&#10;{0}.&#10;&#10;Після наступного входу вони зможуть лише дивитися, доки не оновлять програму. Увімкнути?</sys:String>
     <sys:String x:Key="ServerLostTitle">Немає зв’язку із сервером</sys:String>
     <sys:String x:Key="ServerLostHint">Програма сама пробує підключитися знову. Усе збережене лежить на сервері.</sys:String>
     <sys:String x:Key="ServerErrorTooBig">Файл завеликий. Через інтернет можна передати до 100 МБ за раз.</sys:String>

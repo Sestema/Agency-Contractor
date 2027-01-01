@@ -877,7 +877,7 @@ namespace Win11DesktopApp
                     Res("PolicyTrialExpired", "Пробний період завершився. Програма працює лише в режимі перегляду до активації в AdminPanel."));
             }
 
-            RunBackgroundTask("App.UpdateNotificationCheck", AppUpdateNotificationService.CheckForAvailableUpdateAsync, BackgroundTaskToken);
+            RunBackgroundTask("App.UpdateNotificationCheck", AppUpdateNotificationService.WatchForUpdatesAsync, BackgroundTaskToken);
 
             // The rest repairs, cleans or shares the folder of this PC. The server looks after its files itself.
             if (IsServerMode)
@@ -887,6 +887,10 @@ namespace Win11DesktopApp
                     ConnectedClientsService.Start();
                     ServerNewsService.PropertyChanged += KeepFaceOfAccount;
                     ServerNewsService.Start();
+                }
+                else if (ServerWorkspace.NeedsVersion is { } version)
+                {
+                    ToastService.Instance.Warning(string.Format(Res("ServerOldProgramFmt", "Для змін на сервері потрібна версія {0} або новіша. Оновіть програму в налаштуваннях."), version));
                 }
                 return;
             }

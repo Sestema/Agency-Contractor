@@ -4,7 +4,7 @@
 
 **Systém pro správu zaměstnanců, dokumentů, mezd a evidence pro personální agentury**
 
-**Poslední stabilní verze:** `0.2.33`  
+**Poslední stabilní verze:** `0.2.34`  
 **Stáhnout:** [GitHub Releases](https://github.com/Sestema/Agency-Contractor/releases/latest)
 
 Agency Contractor je profesionální desktopová WPF aplikace pro personální a pracovní agentury. Automatizuje celý pracovní cyklus: evidenci zaměstnanců, dokumenty, firmy, agentury, generování smluv, mzdy, reporty, faktury, AI asistenta, Telegram bota a práci více počítačů s jednou společnou databází.

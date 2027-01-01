@@ -2918,7 +2918,14 @@ namespace Win11DesktopApp.ViewModels
                         }
                     }
 
+                    var oldIssuer = Data.PassportAuthority;
                     var changes = ApplyNewFieldValues(window.NewValues);
+                    if (type == "passport_page2" && IsEuIdCardEmployee)
+                    {
+                        var oldVisaIssuer = Data.VisaAuthority;
+                        if (EmployeeScanFiller.TakeIssuerOfBack(Data, oldIssuer))
+                            changes.Add($"VisaAuthority: {oldVisaIssuer} → {Data.VisaAuthority}");
+                    }
                     if (!fileChanged && changes.Count == 0)
                         return;
 
@@ -4791,6 +4798,10 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
         {
             bool PreferBack(string fieldKey)
             {
+                // On the second page of a passport and on a residence card the Czech birth number is printed, in the passport it often is not.
+                if (fieldKey == "RodneCislo" && !IsEuIdCardEmployee)
+                    return !TryGetNonEmpty(passportData, fieldKey, out _) && TryGetNonEmpty(visaData, fieldKey, out _);
+
                 if (!IsEuIdCardEmployee || !TryGetNonEmpty(visaData, fieldKey, out var backValue))
                     return false;
 
@@ -5086,6 +5097,9 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             var current = currentValue?.Trim() ?? string.Empty;
             var suggested = suggestedValue?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(suggested))
+                return;
+
+            if (fieldKey == "RodneCislo" && EmployeeAiCheck.IsNumberOfAnotherCountry(current, suggested))
                 return;
 
             if (IsUnreliableAiSuggestion(fieldKey, suggested, current, sourceDocument, extracted))

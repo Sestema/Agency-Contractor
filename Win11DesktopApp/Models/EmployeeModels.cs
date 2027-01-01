@@ -105,12 +105,18 @@ namespace Win11DesktopApp.EmployeeModels
         public bool HasPassportPage2WithoutVisa()
         {
             var profile = DocumentProfileType ?? string.Empty;
-            var hasVisa = profile.Length > 0
-                ? profile.Contains("visa", StringComparison.Ordinal)
-                : EmployeeType is not ("eu_citizen" or "passport_only");
-            return !hasVisa
+            return !HasVisaDocument()
                 && (profile.Contains("page2", StringComparison.Ordinal) || !string.IsNullOrWhiteSpace(Files?.PassportPage2))
                 && !string.Equals(EuDocumentType, "id_card", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>The documents of this person include a visa. Without one the visa fields belong to the second side of the passport or of the ID card.</summary>
+        public bool HasVisaDocument()
+        {
+            var profile = DocumentProfileType ?? string.Empty;
+            return profile.Length > 0
+                ? profile.Contains("visa", StringComparison.Ordinal)
+                : EmployeeType is not ("eu_citizen" or "passport_only");
         }
 
         public string UniqueId { get; set; } = string.Empty;

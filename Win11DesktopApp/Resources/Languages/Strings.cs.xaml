@@ -2142,6 +2142,15 @@
     <sys:String x:Key="UpdateLatest">Máte nejnovější verzi</sys:String>
     <sys:String x:Key="UpdateDownloading">Stahování...</sys:String>
     <sys:String x:Key="UpdateError">Chyba aktualizace</sys:String>
+    <sys:String x:Key="UpdateWindowTitle">Aktualizace programu</sys:String>
+    <sys:String x:Key="UpdateTitleFmt">Nová verze {0}</sys:String>
+    <sys:String x:Key="UpdateCurrentFmt">Máte {0}</sys:String>
+    <sys:String x:Key="UpdateSaveFirst">Program se restartuje. Nejdřív uložte rozdělanou práci.</sys:String>
+    <sys:String x:Key="UpdateLater">Později</sys:String>
+    <sys:String x:Key="UpdateNow">Aktualizovat</sys:String>
+    <sys:String x:Key="UpdateRestarting">Hotovo, program se restartuje…</sys:String>
+    <sys:String x:Key="UpdateAlsoIn">Novinky také ve verzi</sys:String>
+    <sys:String x:Key="UpdateNewsFmt">Verze {0}, máte {1}. Klikněte na tlačítko s číslem verze nahoře na hlavní obrazovce.</sys:String>
     <sys:String x:Key="WizDocLabel">Dokument</sys:String>
     <sys:String x:Key="WizKeepAspect">Zachovat poměr stran</sys:String>
     <sys:String x:Key="WizRotateLeft">Otočit doleva</sys:String>
@@ -3416,6 +3425,13 @@ Složka firmy na disku bude smazána včetně celého jejího obsahu.</sys:Strin
     <sys:String x:Key="ServerErrorOwnerOnly">Zatím se do programu může přihlásit jen vlastník.</sys:String>
     <sys:String x:Key="ServerViewOnlyError">Server je zatím jen pro čtení. Změna nebyla uložena.</sys:String>
     <sys:String x:Key="ServerViewOnlyFmt">Akce „{0}“ zatím není dostupná. Server je jen pro čtení.</sys:String>
+    <sys:String x:Key="ServerOldProgramError">Verze programu je pro server zastaralá, proto lze jen prohlížet. Změna nebyla uložena. Aktualizujte program.</sys:String>
+    <sys:String x:Key="ServerOldProgramFmt">Tato verze programu je pro server zastaralá, proto lze jen prohlížet. Je potřeba {0} nebo novější: aktualizujte program v nastavení.</sys:String>
+    <sys:String x:Key="OldProgramsTitle">Staré verze programu mohou jen prohlížet</sys:String>
+    <sys:String x:Key="OldProgramsHintFmt">Program starší než {0} může při uložení karty smazat nové údaje. Změna platí od příštího přihlášení, nikomu nepřeruší práci.</sys:String>
+    <sys:String x:Key="OldProgramsPcsFmt">Ještě stará verze: {0}.</sys:String>
+    <sys:String x:Key="OldProgramsNoneFmt">Žádné staré verze: za posledních {0} dní mají všechny počítače {1} nebo novější.</sys:String>
+    <sys:String x:Key="OldProgramsAskFmt" xml:space="preserve">Tyto počítače mají ještě starou verzi:&#10;{0}.&#10;&#10;Po příštím přihlášení budou moci jen prohlížet, dokud program neaktualizují. Zapnout?</sys:String>
     <sys:String x:Key="ServerLostTitle">Chybí spojení se serverem</sys:String>
     <sys:String x:Key="ServerLostHint">Program se sám zkouší znovu připojit. Vše uložené je na serveru.</sys:String>
     <sys:String x:Key="ServerErrorTooBig">Soubor je příliš velký. Přes internet lze přenést nejvýše 100 MB najednou.</sys:String>

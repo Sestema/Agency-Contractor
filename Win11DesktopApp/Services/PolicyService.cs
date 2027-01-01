@@ -186,6 +186,12 @@ namespace Win11DesktopApp.Services
             if (!IsReadOnlyMode)
                 return true;
 
+            if (ServerWorkspace.NeedsVersion is { } version)
+            {
+                ToastService.Instance.Warning(string.Format(Res("ServerOldProgramFmt", "Для змін на сервері потрібна версія {0} або новіша. Оновіть програму в налаштуваннях."), version));
+                return false;
+            }
+
             var message = string.Format(
                 ServerWorkspace.IsViewOnly
                     ? Res("ServerViewOnlyFmt", "Дія «{0}» поки недоступна. На сервері лише перегляд.")

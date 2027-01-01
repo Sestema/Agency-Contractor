@@ -529,6 +529,13 @@ namespace Win11DesktopApp.Services
                 }
             }
 
+            // Of a second page or a visa: the number that is there already stays.
+            void SetBirthNumberWhenEmpty()
+            {
+                if (string.IsNullOrWhiteSpace(Card.RodneCislo))
+                    Set("RodneCislo", v => { Card.RodneCislo = v; Card.HasRodneCisloData = true; });
+            }
+
             switch (docKey)
             {
                 case "passport":
@@ -607,6 +614,7 @@ namespace Win11DesktopApp.Services
                     break;
 
                 case "visa":
+                    SetBirthNumberWhenEmpty();
                     Set("Sex", v => Card.Gender = NormalizeGender(v));
                     Set("VisaNumber", v => Card.VisaNumber = v);
                     Set("VisaAuthority", v => Card.VisaAuthority = v);
@@ -626,6 +634,7 @@ namespace Win11DesktopApp.Services
                     break;
 
                 case "passport2":
+                    SetBirthNumberWhenEmpty();
                     if (sourceStepIndex == 4 || sourceStepIndex == 8)
                     {
                         Set("VisaNumber", v => Card.VisaNumber = v);
@@ -668,6 +677,7 @@ namespace Win11DesktopApp.Services
                     if (sourceStepIndex == 4 || sourceStepIndex == 8)
                     {
                         Set("VisaNumber", v => Card.VisaNumber = v);
+                        Set("PassportAuthority", v => Card.VisaAuthority = v);
                         Set("PassportNumber", v =>
                         {
                             if (string.IsNullOrWhiteSpace(Card.PassportNumber))
@@ -683,6 +693,7 @@ namespace Win11DesktopApp.Services
                     break;
 
                 case "visa2":
+                    SetBirthNumberWhenEmpty();
                     if (sourceStepIndex == 4 || sourceStepIndex == 8)
                     {
                         Set("VisaNumber", v => Card.VisaNumber = v);
@@ -697,6 +708,19 @@ namespace Win11DesktopApp.Services
                     }
                     break;
             }
+        }
+
+        /// <summary>
+        /// A new back of an ID card: who issued it stands also where the visa is, but the form asks for it once. What a person has written there
+        /// differently stays. "was": the issuer before the change.
+        /// </summary>
+        public static bool TakeIssuerOfBack(EmployeeData card, string? was)
+        {
+            var (visa, issuer) = ((card.VisaAuthority ?? string.Empty).Trim(), (card.PassportAuthority ?? string.Empty).Trim());
+            if (issuer.Length == 0 || visa == issuer || visa.Length > 0 && visa != (was ?? string.Empty).Trim())
+                return false;
+            card.VisaAuthority = issuer;
+            return true;
         }
 
         public void NormalizeInsuranceCompanyFields()

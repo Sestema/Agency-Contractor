@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using System.Threading.Tasks;
 using Velopack;
 using Velopack.Sources;
@@ -11,6 +12,9 @@ namespace Win11DesktopApp.Services
 
         private static UpdateManager? _mgr;
         private static string _managerChannel = "stable";
+
+        /// <summary>What a check found, null when this is the newest version. Comes from any thread.</summary>
+        public static event Action<UpdateInfo?>? Checked;
 
         public static UpdateManager GetManager(string? channel = null)
         {
@@ -39,6 +43,7 @@ namespace Win11DesktopApp.Services
                 var mgr = GetManager(channel);
                 var result = await mgr.CheckForUpdatesAsync();
                 if (result != null) LoggingService.LogInfo("UpdateService", $"Update available: {result.TargetFullRelease.Version}");
+                Checked?.Invoke(result);
                 return result;
             }
             catch (Exception ex)
@@ -48,13 +53,19 @@ namespace Win11DesktopApp.Services
             }
         }
 
-        public static async Task<string?> DownloadAndApplyAsync(UpdateInfo updateInfo, Action<int>? progressCallback = null, string? channel = null)
+        public static async Task<string?> DownloadAndApplyAsync(UpdateInfo updateInfo, Action<int>? progressCallback = null, string? channel = null,
+            CancellationToken cancellationToken = default)
         {
             try
             {
                 var mgr = GetManager(channel);
-                await mgr.DownloadUpdatesAsync(updateInfo, progress: progressCallback);
+                await mgr.DownloadUpdatesAsync(updateInfo, progressCallback, cancellationToken);
+                cancellationToken.ThrowIfCancellationRequested();
                 mgr.ApplyUpdatesAndRestart(updateInfo);
+                return null;
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
                 return null;
             }
             catch (Exception ex)

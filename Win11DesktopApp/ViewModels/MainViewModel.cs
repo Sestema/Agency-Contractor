@@ -329,6 +329,9 @@ namespace Win11DesktopApp.ViewModels
         /// <summary>Who else works with the server now.</summary>
         public ServerNewsService ServerNews { get; }
 
+        public AppUpdateNotificationService Updates { get; }
+        public ICommand OpenUpdateCommand { get; }
+
         private bool _isOnlineListOpen;
         public bool IsOnlineListOpen
         {
@@ -679,9 +682,12 @@ namespace Win11DesktopApp.ViewModels
             WorkspaceSwitchService workspaceSwitchService,
             VacancyService vacancyService,
             ServerNewsService serverNews,
-            ServerTasksService tasks)
+            ServerTasksService tasks,
+            AppUpdateNotificationService updates)
         {
             _tasks = tasks ?? throw new ArgumentNullException(nameof(tasks));
+            Updates = updates ?? throw new ArgumentNullException(nameof(updates));
+            OpenUpdateCommand = new RelayCommand(_ => OpenUpdate());
             ServerNews = serverNews ?? throw new ArgumentNullException(nameof(serverNews));
             _vacancyService = vacancyService ?? throw new ArgumentNullException(nameof(vacancyService));
             _navigationService = navigationService ?? throw new ArgumentNullException(nameof(navigationService));
@@ -873,6 +879,17 @@ namespace Win11DesktopApp.ViewModels
         private void OnNotificationsCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
         {
             OnPropertyChanged(nameof(HasNotifications));
+        }
+
+        private void OpenUpdate()
+        {
+            if (Updates.Available is not { } update)
+                return;
+
+            new Views.UpdateWindow(new UpdateViewModel(update, AppSettingsService.CurrentAppVersion, _appSettingsService.Settings.LanguageCode))
+            {
+                Owner = Application.Current?.MainWindow
+            }.ShowDialog();
         }
 
         private void ToggleNotifications()

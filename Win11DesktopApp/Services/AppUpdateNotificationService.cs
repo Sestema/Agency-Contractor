@@ -1,23 +1,32 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Velopack;
 
 namespace Win11DesktopApp.Services;
 
-public sealed class AppUpdateNotificationService
+public sealed class AppUpdateNotificationService : INotifyPropertyChanged
 {
     private const string ReleaseNotesFileName = "release-notes.uk.json";
+    private static readonly TimeSpan
+        FirstCheck = TimeSpan.FromSeconds(4),
+        NextCheck = TimeSpan.FromHours(4),
+        CheckAfterFailure = TimeSpan.FromMinutes(15);
     private readonly AppNotificationService _notificationService;
     private string? _lastAvailableVersionNotified;
 
     public AppUpdateNotificationService(AppNotificationService notificationService)
     {
         _notificationService = notificationService;
+        UpdateService.Checked += Take;
     }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 
     public void NotifyInstalledUpdate(string? fromVersion)
     {
@@ -31,40 +40,60 @@ public sealed class AppUpdateNotificationService
         _notificationService.Success("Програму оновлено", message, showToast: true);
     }
 
-    public async Task CheckForAvailableUpdateAsync(CancellationToken cancellationToken)
+    /// <summary>The newer version that waits, null when there is none.</summary>
+    public UpdateInfo? Available { get; private set; }
+
+    public bool HasUpdate => Available != null;
+
+    public string AvailableVersion => Available?.TargetFullRelease.Version?.ToString() ?? string.Empty;
+
+    /// <summary>Checks soon after the start and then again and again: many leave the program open all day.</summary>
+    public async Task WatchForUpdatesAsync(CancellationToken cancellationToken)
     {
         try
         {
-            await Task.Delay(TimeSpan.FromSeconds(4), cancellationToken).ConfigureAwait(false);
-
-            var update = await UpdateService.CheckForUpdatesAsync(PolicyService.CurrentPolicy.UpdateChannel).ConfigureAwait(false);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (update == null)
-                return;
-
-            var targetVersion = update.TargetFullRelease.Version?.ToString() ?? string.Empty;
-            if (string.IsNullOrWhiteSpace(targetVersion))
-                return;
-
-            if (string.Equals(_lastAvailableVersionNotified, targetVersion, StringComparison.OrdinalIgnoreCase))
-                return;
-
-            _lastAvailableVersionNotified = targetVersion;
-            var notes = GetReleaseNotes(targetVersion);
-            var message = BuildMessage(
-                $"Доступна нова версія v{targetVersion}. Поточна версія: v{AppSettingsService.CurrentAppVersion}. Відкрийте Налаштування -> Оновлення, щоб встановити її.",
-                notes);
-
-            _notificationService.Info("Доступна нова версія програми", message, showToast: false);
+            await Task.Delay(FirstCheck, cancellationToken).ConfigureAwait(false);
+            while (true)
+            {
+                var isChecked = await CheckAsync().ConfigureAwait(false);
+                await Task.Delay(isChecked ? NextCheck : CheckAfterFailure, cancellationToken).ConfigureAwait(false);
+            }
         }
         catch (OperationCanceledException)
         {
         }
-        catch (Exception ex)
+    }
+
+    private static async Task<bool> CheckAsync()
+    {
+        try
         {
-            LoggingService.LogWarning("AppUpdateNotificationService.CheckForAvailableUpdate", ex.Message);
+            await UpdateService.CheckForUpdatesAsync(PolicyService.CurrentPolicy.UpdateChannel).ConfigureAwait(false);
+            return true;
         }
+        catch (Exception)
+        {
+            // Without internet: UpdateService has written it to the log.
+            return false;
+        }
+    }
+
+    // Also after a check by hand in the settings.
+    internal void Take(UpdateInfo? update)
+    {
+        Available = update;
+        foreach (var name in new[] { nameof(Available), nameof(HasUpdate), nameof(AvailableVersion) })
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+        var version = AvailableVersion;
+        if (version.Length == 0 || string.Equals(_lastAvailableVersionNotified, version, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        _lastAvailableVersionNotified = version;
+        _notificationService.Info(
+            ServerWorkspace.Text("UpdateAvailable"),
+            string.Format(ServerWorkspace.Text("UpdateNewsFmt"), version, AppSettingsService.CurrentAppVersion),
+            showToast: false);
     }
 
     private static IReadOnlyList<string> GetReleaseNotes(string version)

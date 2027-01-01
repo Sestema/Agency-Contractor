@@ -37,6 +37,30 @@ namespace Win11DesktopApp.Tests
             Assert.Equal("VZP", card.InsuranceCompanyShort);
         }
 
+        [Theory]
+        [InlineData(8, "MV ČR PLZEŇ")]
+        [InlineData(4, "MV ČR PLZEŇ")]
+        [InlineData(2, "")]
+        public void BackOfAnIdCard_SaysWhoIssuedIt_AlsoForTheSecondSide(int step, string expected)
+        {
+            var card = Fill("id_card_back", new() { ["PassportAuthority"] = "MV ČR PLZEŇ", ["CardKind"] = "czech_residence" }, step);
+
+            Assert.Equal(("MV ČR PLZEŇ", expected), (card.PassportAuthority, card.VisaAuthority));
+        }
+
+        [Theory] // the issuer before, the one of the visa, the new one; the visa after it
+        [InlineData("", "", "MV ČR PLZEŇ", "MV ČR PLZEŇ")]
+        [InlineData("MV ČR BRNO", "MV ČR BRNO", "MV ČR PLZEŇ", "MV ČR PLZEŇ")]
+        [InlineData("MV ČR BRNO", "OAMP Praha", "MV ČR PLZEŇ", "OAMP Praha")]
+        [InlineData("MV ČR BRNO", "MV ČR BRNO", "", "MV ČR BRNO")]
+        public void NewBackOfAnIdCard_KeepsAnotherIssuerOfAPerson(string was, string visa, string now, string expected)
+        {
+            var card = new EmployeeData { PassportAuthority = now, VisaAuthority = visa };
+
+            Assert.Equal(visa != expected, EmployeeScanFiller.TakeIssuerOfBack(card, was));
+            Assert.Equal(expected, card.VisaAuthority);
+        }
+
         [Fact]
         public void EmptyAnswer_LeavesWhatIsThere()
         {

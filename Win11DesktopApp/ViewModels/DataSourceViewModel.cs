@@ -50,6 +50,7 @@ namespace Win11DesktopApp.ViewModels
             Folders = new ServerFoldersViewModel(settingsService, workspaceSwitchService);
             Phones = new ServerPhonesViewModel(() => ServerWorkspace.Current?.Client, () => settingsService.Settings.ServerAddress, outside: () => settingsService.Settings.ServerOutsideAddress, ai: ai);
             Errors = new ServerErrorsViewModel(() => ServerWorkspace.Current?.Client);
+            OldPrograms = new OldProgramsViewModel(() => ServerWorkspace.Current?.Client);
 
             ChooseFolderCommand = new RelayCommand(_ => IsServerChosen = false, _ => !IsBusy);
             ChooseServerCommand = new RelayCommand(_ => IsServerChosen = true, _ => !IsBusy);
@@ -92,6 +93,9 @@ namespace Win11DesktopApp.ViewModels
 
         /// <summary>What went wrong in the programs of all people.</summary>
         public ServerErrorsViewModel Errors { get; }
+
+        /// <summary>Whether programs that are too old may only look.</summary>
+        public OldProgramsViewModel OldPrograms { get; }
 
         public ObservableCollection<ConnectedPc> ConnectedPcs { get; } = [];
         public string PcsStatus { get => _pcsStatus; private set => SetProperty(ref _pcsStatus, value); }
