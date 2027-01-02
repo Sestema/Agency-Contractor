@@ -1451,7 +1451,7 @@ namespace Win11DesktopApp.ViewModels
             return result == MessageBoxResult.Yes;
         }
 
-        private bool HasUnsavedData()
+        internal bool HasUnsavedData()
         {
             if (StepIndex > 0) return true;
             if (!string.IsNullOrWhiteSpace(PassportPreviewPath) || !string.IsNullOrWhiteSpace(VisaPreviewPath) ||

@@ -41,6 +41,8 @@ namespace Win11DesktopApp.EmployeeModels
         public string CustomDocumentId { get; set; } = string.Empty;
         public string CustomDocumentFileName { get; set; } = string.Empty;
         public bool IsCustomDocument { get; set; }
+        /// <summary>One of the agency's own signed documents, not a passport, visa, insurance or permit.</summary>
+        public bool IsSigned { get; set; }
     }
 
     /// <summary>
@@ -65,6 +67,8 @@ namespace Win11DesktopApp.EmployeeModels
         }
 
         public int IssueCount => Issues.Count;
+        public int ExpiredCount => Issues.Count(i => i.Severity == "Expired" || i.Severity == "Critical");
+        public int WarningCount => Issues.Count(i => i.Severity == "Warning");
 
         public string Initials
         {
@@ -85,6 +89,8 @@ namespace Win11DesktopApp.EmployeeModels
             PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(Issues)));
             PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(IssueCount)));
             PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(WorstSeverity)));
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(ExpiredCount)));
+            PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(nameof(WarningCount)));
         }
     }
 

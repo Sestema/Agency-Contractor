@@ -14,21 +14,14 @@ namespace Win11DesktopApp.Views
 
         private void Thumb_DragDelta(object sender, DragDeltaEventArgs e)
         {
-            if (MainBorder != null)
-            {
-                double newWidth = MainBorder.ActualWidth + e.HorizontalChange;
-                double newHeight = MainBorder.ActualHeight + e.VerticalChange;
+            double newWidth = SizeBox.ActualWidth + e.HorizontalChange;
+            double newHeight = SizeBox.ActualHeight + e.VerticalChange;
 
-                if (newWidth >= MainBorder.MinWidth && newWidth <= MainBorder.MaxWidth)
-                {
-                    MainBorder.Width = newWidth;
-                }
+            if (newWidth >= 500 && newWidth <= 1200)
+                SizeBox.UsualWidth = newWidth;
 
-                if (newHeight >= MainBorder.MinHeight && newHeight <= MainBorder.MaxHeight)
-                {
-                    MainBorder.Height = newHeight;
-                }
-            }
+            if (newHeight >= 400 && newHeight <= 900)
+                SizeBox.UsualHeight = newHeight;
         }
     }
 }

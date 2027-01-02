@@ -475,6 +475,13 @@
     <sys:String x:Key="DlgYes">Так</sys:String>
     <sys:String x:Key="DlgNo">Ні</sys:String>
     <sys:String x:Key="DlgOk">OK</sys:String>
+    <sys:String x:Key="CloseAskTitle">Незбережені зміни</sys:String>
+    <sys:String x:Key="CloseAskSalaryFmt">У «Фінансах» є незбережені зміни за {0}.</sys:String>
+    <sys:String x:Key="CloseAskNewEmployee">Новий працівник ще не збережений. Якщо закрити програму, усе введене зникне.</sys:String>
+    <sys:String x:Key="CloseSave">Зберегти й закрити</sys:String>
+    <sys:String x:Key="CloseDiscard">Закрити без збереження</sys:String>
+    <sys:String x:Key="CloseStay">Залишитись</sys:String>
+    <sys:String x:Key="CloseNotSaved">Не вдалося зберегти, тому програма не закрилася.</sys:String>
     <sys:String x:Key="DlgCopy">Копіювати</sys:String>
     <sys:String x:Key="DlgCopied">Скопійовано</sys:String>
     <sys:String x:Key="BtnSave">Зберегти</sys:String>
@@ -583,13 +590,16 @@
     <sys:String x:Key="EmpStatDocumentPackageTooltip">Натисніть, щоб побачити готовність пакета документів по працівниках</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogTitle">Пакет документів</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogSubtitle">Готовність галочок пакета по працівниках поточної фірми</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColName">Прізвище Ім'я</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColStatus">Статус</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColPresence">Наявність</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColScanned">Відсканований</sys:String>
-    <sys:String x:Key="EmpDocumentPackageStatusOk">Все ок</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingPresence">наявність</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingScanned">насканований</sys:String>
+    <sys:String x:Key="EmpPackageOriginal">Оригінал</sys:String>
+    <sys:String x:Key="EmpPackageScan">Скан</sys:String>
+    <sys:String x:Key="EmpPackageNothingYet">Ще нічого немає</sys:String>
+    <sys:String x:Key="EmpPackageAllReady">Усе готово</sys:String>
+    <sys:String x:Key="EmpPackageMissingFmt">Бракує: {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingOriginalsFmt">оригіналів {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingScansFmt">сканів {0}</sys:String>
+    <sys:String x:Key="EmpPackageOpenProfile">Відкрити профіль</sys:String>
+    <sys:String x:Key="EmpPackagePeopleDoneFmt">Готові повністю: {0} з {1}</sys:String>
+    <sys:String x:Key="EmpPackageDoneFmt">Готово {0} з {1}</sys:String>
     <sys:String x:Key="EmpSortLabel">Сортувати:</sys:String>
     <sys:String x:Key="EmpSortName">Ім'я</sys:String>
     <sys:String x:Key="EmpSortDate">Дата початку</sys:String>
@@ -601,6 +611,12 @@
     <sys:String x:Key="ViewTiles">Плитки</sys:String>
     <sys:String x:Key="ViewIcons">Піктограми</sys:String>
     <sys:String x:Key="EmpSelectAll">Обрати всіх</sys:String>
+    <sys:String x:Key="EmpPickChosen">обрано</sys:String>
+    <sys:String x:Key="EmpPickHint">Натисніть на потрібних людей</sys:String>
+    <sys:String x:Key="EmpDeselectAll">Зняти всіх</sys:String>
+    <sys:String x:Key="EmpGenerateDocument">Згенерувати документ</sys:String>
+    <sys:String x:Key="EmpPickTooltip">Один клік — обрати або зняти. Подвійний клік — відкрити картку.</sys:String>
+    <sys:String x:Key="EmpPickOneFirm">Документи готуються для однієї фірми. Відкрийте потрібну фірму.</sys:String>
     <sys:String x:Key="EmpGenerate">Згенерувати</sys:String>
     <sys:String x:Key="EmpBadgePassport">Паспорт</sys:String>
     <sys:String x:Key="EmpBadgeVisa">Віза</sys:String>
@@ -662,7 +678,6 @@
     <sys:String x:Key="DetTooltipEditDoc">Редагувати поточний документ</sys:String>
     <sys:String x:Key="DetCustomDocPreviousFirmHint">Додано, коли працівник працював у цій фірмі.</sys:String>
     <sys:String x:Key="DetCustomDocUnknownFirm">Попередні фірми</sys:String>
-    <sys:String x:Key="DetCustomDocCurrentPeriod">Поточний період</sys:String>
     <sys:String x:Key="DetCustomDocPeriodFrom">з {0}</sys:String>
     <sys:String x:Key="DetCustomDocPeriodCount">Документів: {0}</sys:String>
     <sys:String x:Key="DetCustomDocFieldName">Назва документа</sys:String>
@@ -724,7 +739,12 @@
     <sys:String x:Key="DetBtnHideDoc">Сховати</sys:String>
     <sys:String x:Key="DetBtnShowDoc">Показати</sys:String>
     <sys:String x:Key="DetCustomDocClosed">Завершено</sys:String>
+    <sys:String x:Key="DetCustomDocOverFmt">Вже не дійсні в цій фірмі: {0}</sys:String>
+    <sys:String x:Key="DetCustomDocExpired">Закінчився</sys:String>
+    <sys:String x:Key="DetCustomDocExpiredOnFmt">Закінчився {0}</sys:String>
     <sys:String x:Key="DetBtnRestoreValidity">Відновити дійсність</sys:String>
+    <sys:String x:Key="DetBtnFinishDoc">Завершити</sys:String>
+    <sys:String x:Key="DetBtnReopenDoc">Відновити</sys:String>
     <sys:String x:Key="DetHiddenDocsSection">Приховані документи</sys:String>
     <sys:String x:Key="DetCustomDocEmpty">Власних документів ще немає.</sys:String>
     <sys:String x:Key="MsgCustomDocNameRequired">Введіть назву документа.</sys:String>
@@ -890,6 +910,7 @@
     <sys:String x:Key="ProbNoIgnored">Немає ігнорованих проблем</sys:String>
     <sys:String x:Key="ProbNoIgnoredDesc">Тут з'являться документи, які ви приховали кнопкою «Ігнорувати».</sys:String>
     <sys:String x:Key="ProbAllOk">Всі документи в порядку!</sys:String>
+    <sys:String x:Key="ProbTabOk">У цій вкладці все в порядку</sys:String>
     <sys:String x:Key="ProbAllOkDesc">Немає прострочених або документів що скоро закінчуються.</sys:String>
     <sys:String x:Key="ProbTitle">Проблеми — всі фірми</sys:String>
     <sys:String x:Key="ProbExportPdf">Експорт PDF</sys:String>
@@ -897,7 +918,11 @@
     <sys:String x:Key="ProbUntil">до </sys:String>
     <sys:String x:Key="ProbRestoreTooltip">Повернути проблему</sys:String>
     <sys:String x:Key="ProbRestore">Відновити</sys:String>
-    <sys:String x:Key="ProbIssueCount">Проблем: </sys:String>
+    <sys:String x:Key="ProbTabMain">Основні документи</sys:String>
+    <sys:String x:Key="ProbTabSigned">Підписані документи</sys:String>
+    <sys:String x:Key="ProbPersonExpired" xml:space="preserve"> прострочено</sys:String>
+    <sys:String x:Key="ProbPersonWarning" xml:space="preserve"> скоро</sys:String>
+    <sys:String x:Key="ProbOpenDocTooltip">Відкрити документ</sys:String>
     <sys:String x:Key="ProbOpenTooltip">Відкрити працівника</sys:String>
     <sys:String x:Key="ProbOpen">Відкрити</sys:String>
     <sys:String x:Key="ProbIgnoreTooltip">Ігнорувати на вибраний термін</sys:String>

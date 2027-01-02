@@ -78,7 +78,7 @@ namespace Win11DesktopApp.ViewModels
                 return;
             }
 
-            BatchAICheckOnlySelected = IsSelectionMode && Employees.Any(e => e.IsSelected);
+            BatchAICheckOnlySelected = IsSelectionMode && HasSelection;
             BatchAIProgressCurrent = 0;
             BatchAIProgressTotal = 0;
             ClearBatchAIAction();
@@ -104,7 +104,7 @@ namespace Win11DesktopApp.ViewModels
             }
 
             var employeesToCheck = BatchAICheckOnlySelected
-                ? Employees.Where(e => e.IsSelected).ToList()
+                ? SelectedEmployees()
                 : Employees.ToList();
 
             if (employeesToCheck.Count == 0)

@@ -1,4 +1,15 @@
 {
+  "0.2.36": [
+    "Po výměně dokladu nebo fotky je v kartě hned vidět nový obrázek.",
+    "Před zavřením se program zeptá na neuložené změny ve Financích a na rozepsaného nového zaměstnance.",
+    "Program méně zatěžuje počítač: ukazatele načítání už neběží, když nejsou vidět.",
+    "Na kartách zaměstnanců je vidět celé telefonní číslo, doklad, který brzy končí, má čistě žlutou barvu a stav „Aktivní“ se už nepíše u každého.",
+    "Okno „Balíček dokumentů“ je přehlednější: vlevo lidé, vpravo dokumenty vybraného člověka a první jsou ti, kterým něco chybí.",
+    "V kartě zaměstnance má každá firma vlastní rámeček dokumentů: nahoře platné, níže zvlášť ty, které už neplatí. Staré dokumenty zůstávají pro historii. Tlačítka „Ukončit“ a „Obnovit“ jsou nyní přímo v kartě.",
+    "Zaměstnanci → Vybrat: osobu vybere kliknutí kamkoli na kartu, tlačítka jsou na panelu dole a výběr se při hledání neztratí.",
+    "Karta zaměstnance, „Nový zaměstnanec“ a „Přidat firmu“ se přizpůsobí malé obrazovce a už nejsou oříznuté. Tlačítka nahoře v „Zaměstnancích“ jsou v rámečcích s barevnými ikonami.",
+    "Stránka „Problémy“ má dvě karty: „Hlavní doklady“ (pas, vízum, pojištění, povolení) a „Podepsané dokumenty“. Každý člověk má vlastní rámeček a pod jménem rovné řádky svých dokumentů. Kliknutím na dokument se otevře."
+  ],
   "0.2.35": [
     "V seznamu „Nyní online“ jsou vidět jména a počítač i telefon jsou uvedeny zvlášť.",
     "Údaje o firmách a zaměstnancích se už neposílají do cloudu.",

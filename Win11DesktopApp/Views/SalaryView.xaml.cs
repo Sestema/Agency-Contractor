@@ -86,7 +86,7 @@ namespace Win11DesktopApp.Views
             CommitPendingGridEdits();
         }
 
-        private void CommitPendingGridEdits()
+        internal void CommitPendingGridEdits()
         {
             if (SalaryGrid == null)
                 return;

@@ -475,6 +475,13 @@
     <sys:String x:Key="DlgYes">Ano</sys:String>
     <sys:String x:Key="DlgNo">Ne</sys:String>
     <sys:String x:Key="DlgOk">OK</sys:String>
+    <sys:String x:Key="CloseAskTitle">Neuložené změny</sys:String>
+    <sys:String x:Key="CloseAskSalaryFmt">Ve Financích jsou neuložené změny za {0}.</sys:String>
+    <sys:String x:Key="CloseAskNewEmployee">Nový zaměstnanec ještě není uložen. Když program zavřete, vše zadané zmizí.</sys:String>
+    <sys:String x:Key="CloseSave">Uložit a zavřít</sys:String>
+    <sys:String x:Key="CloseDiscard">Zavřít bez uložení</sys:String>
+    <sys:String x:Key="CloseStay">Zůstat</sys:String>
+    <sys:String x:Key="CloseNotSaved">Uložení se nezdařilo, proto se program nezavřel.</sys:String>
     <sys:String x:Key="DlgCopy">Kopírovat</sys:String>
     <sys:String x:Key="DlgCopied">Zkopírováno</sys:String>
     <sys:String x:Key="BtnSave">Uložit</sys:String>
@@ -583,13 +590,16 @@
     <sys:String x:Key="EmpStatDocumentPackageTooltip">Klikněte pro přehled dokončení balíčku dokumentů u zaměstnanců</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogTitle">Balíček dokumentů</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogSubtitle">Stav zaškrtnutí balíčku u zaměstnanců aktuální firmy</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColName">Příjmení Jméno</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColStatus">Stav</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColPresence">Přítomnost</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColScanned">Naskenováno</sys:String>
-    <sys:String x:Key="EmpDocumentPackageStatusOk">Vše v pořádku</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingPresence">přítomnost</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingScanned">naskenováno</sys:String>
+    <sys:String x:Key="EmpPackageOriginal">Originál</sys:String>
+    <sys:String x:Key="EmpPackageScan">Sken</sys:String>
+    <sys:String x:Key="EmpPackageNothingYet">Zatím nic</sys:String>
+    <sys:String x:Key="EmpPackageAllReady">Vše hotovo</sys:String>
+    <sys:String x:Key="EmpPackageMissingFmt">Chybí: {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingOriginalsFmt">originály {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingScansFmt">skeny {0}</sys:String>
+    <sys:String x:Key="EmpPackageOpenProfile">Otevřít profil</sys:String>
+    <sys:String x:Key="EmpPackagePeopleDoneFmt">Úplně hotovo: {0} z {1}</sys:String>
+    <sys:String x:Key="EmpPackageDoneFmt">Hotovo {0} z {1}</sys:String>
     <sys:String x:Key="EmpSortLabel">Řadit:</sys:String>
     <sys:String x:Key="EmpSortName">Jméno</sys:String>
     <sys:String x:Key="EmpSortDate">Datum nástupu</sys:String>
@@ -601,6 +611,12 @@
     <sys:String x:Key="ViewTiles">Dlaždice</sys:String>
     <sys:String x:Key="ViewIcons">Ikony</sys:String>
     <sys:String x:Key="EmpSelectAll">Vybrat vše</sys:String>
+    <sys:String x:Key="EmpPickChosen">vybráno</sys:String>
+    <sys:String x:Key="EmpPickHint">Klikněte na požadované lidi</sys:String>
+    <sys:String x:Key="EmpDeselectAll">Zrušit výběr všech</sys:String>
+    <sys:String x:Key="EmpGenerateDocument">Vygenerovat dokument</sys:String>
+    <sys:String x:Key="EmpPickTooltip">Jedno kliknutí vybere nebo zruší výběr. Dvojklik otevře kartu.</sys:String>
+    <sys:String x:Key="EmpPickOneFirm">Dokumenty se připravují pro jednu firmu. Otevřete požadovanou firmu.</sys:String>
     <sys:String x:Key="EmpGenerate">Generovat</sys:String>
     <sys:String x:Key="EmpBadgePassport">Pas</sys:String>
     <sys:String x:Key="EmpBadgeVisa">Vízum</sys:String>
@@ -662,7 +678,6 @@
     <sys:String x:Key="DetTooltipEditDoc">Upravit aktuální dokument</sys:String>
     <sys:String x:Key="DetCustomDocPreviousFirmHint">Přidáno, když zaměstnanec pracoval v této firmě.</sys:String>
     <sys:String x:Key="DetCustomDocUnknownFirm">Předchozí firmy</sys:String>
-    <sys:String x:Key="DetCustomDocCurrentPeriod">Aktuální období</sys:String>
     <sys:String x:Key="DetCustomDocPeriodFrom">od {0}</sys:String>
     <sys:String x:Key="DetCustomDocPeriodCount">Dokumentů: {0}</sys:String>
     <sys:String x:Key="DetCustomDocFieldName">Název dokumentu</sys:String>
@@ -720,7 +735,12 @@
     <sys:String x:Key="DetCustomDocExpires">Platí do:</sys:String>
     <sys:String x:Key="DetCustomDocNoExpiry">Bez expirace</sys:String>
     <sys:String x:Key="DetCustomDocClosed">Ukončeno</sys:String>
+    <sys:String x:Key="DetCustomDocOverFmt">Už neplatné v této firmě: {0}</sys:String>
+    <sys:String x:Key="DetCustomDocExpired">Skončil</sys:String>
+    <sys:String x:Key="DetCustomDocExpiredOnFmt">Skončil {0}</sys:String>
     <sys:String x:Key="DetBtnRestoreValidity">Obnovit platnost</sys:String>
+    <sys:String x:Key="DetBtnFinishDoc">Ukončit</sys:String>
+    <sys:String x:Key="DetBtnReopenDoc">Obnovit</sys:String>
     <sys:String x:Key="DetBtnDeleteDoc">Smazat</sys:String>
     <sys:String x:Key="DetBtnOpenCustomDocFolder">Otevřít složku</sys:String>
     <sys:String x:Key="DetBtnHideDoc">Skrýt</sys:String>
@@ -890,6 +910,7 @@
     <sys:String x:Key="ProbNoIgnored">Žádné ignorované problémy</sys:String>
     <sys:String x:Key="ProbNoIgnoredDesc">Zde se zobrazí dokumenty skryté tlačítkem „Ignorovat“.</sys:String>
     <sys:String x:Key="ProbAllOk">Všechny dokumenty jsou v pořádku!</sys:String>
+    <sys:String x:Key="ProbTabOk">Na této kartě je vše v pořádku</sys:String>
     <sys:String x:Key="ProbAllOkDesc">Žádné prošlé nebo brzy expirující dokumenty.</sys:String>
     <sys:String x:Key="ProbTitle">Problémy — všechny firmy</sys:String>
     <sys:String x:Key="ProbExportPdf">Export PDF</sys:String>
@@ -897,7 +918,11 @@
     <sys:String x:Key="ProbUntil">do </sys:String>
     <sys:String x:Key="ProbRestoreTooltip">Obnovit problém</sys:String>
     <sys:String x:Key="ProbRestore">Obnovit</sys:String>
-    <sys:String x:Key="ProbIssueCount">Problémů: </sys:String>
+    <sys:String x:Key="ProbTabMain">Hlavní doklady</sys:String>
+    <sys:String x:Key="ProbTabSigned">Podepsané dokumenty</sys:String>
+    <sys:String x:Key="ProbPersonExpired" xml:space="preserve"> po platnosti</sys:String>
+    <sys:String x:Key="ProbPersonWarning" xml:space="preserve"> brzy končí</sys:String>
+    <sys:String x:Key="ProbOpenDocTooltip">Otevřít dokument</sys:String>
     <sys:String x:Key="ProbOpenTooltip">Otevřít zaměstnance</sys:String>
     <sys:String x:Key="ProbOpen">Otevřít</sys:String>
     <sys:String x:Key="ProbIgnoreTooltip">Ignorovat na vybranou dobu</sys:String>

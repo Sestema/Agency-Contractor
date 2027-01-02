@@ -6,6 +6,7 @@
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
              xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
              mc:Ignorable="d"
              d:DesignHeight="720" d:DesignWidth="920">
     <UserControl.Resources>
@@ -15,8 +16,8 @@
         <Geometry x:Key="GeomWizSave">M7.8 14.2L3.5 9.9L5 8.4L7.8 11.2L15 4L16.5 5.5L7.8 14.2Z</Geometry>
     </UserControl.Resources>
 
-    <Viewbox StretchDirection="DownOnly" Stretch="Uniform">
-    <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" Width="920" Height="720"
+    <h:FitBox UsualWidth="920" UsualHeight="720" NarrowBelow="900" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12"
             Effect="{DynamicResource CardShadow}">
         <Grid Margin="28,24">
             <Grid.RowDefinitions>
@@ -145,5 +146,5 @@
             </Grid>
         </Grid>
     </Border>
-    </Viewbox>
+    </h:FitBox>
 </UserControl>

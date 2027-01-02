@@ -42,6 +42,9 @@ namespace Win11DesktopApp.ViewModels
         public ICommand FilterWarningCommand { get; }
         public ICommand FilterIgnoredCommand { get; }
         public ICommand ClearFiltersCommand { get; }
+        public ICommand ShowMainTabCommand { get; }
+        public ICommand OpenDocumentCommand { get; }
+        public ICommand ShowSignedTabCommand { get; }
         public ICommand SetOneColumnCommand { get; }
         public ICommand SetTwoColumnsCommand { get; }
 
@@ -180,6 +183,34 @@ namespace Win11DesktopApp.ViewModels
         public bool IsFilterWarning => ActiveFilter == "Warning";
         public bool IsFilterIgnored => ActiveFilter == "Ignored";
 
+        /// <summary>The second tab: the agency's own signed documents. The first one holds passport, visa, insurance and permit.</summary>
+        private bool _isSignedTab;
+        public bool IsSignedTab
+        {
+            get => _isSignedTab;
+            set
+            {
+                if (!SetProperty(ref _isSignedTab, value))
+                    return;
+                CountTab();
+                ApplyFilter();
+            }
+        }
+
+        private int _mainTabCount;
+        public int MainTabCount
+        {
+            get => _mainTabCount;
+            set => SetProperty(ref _mainTabCount, value);
+        }
+
+        private int _signedTabCount;
+        public int SignedTabCount
+        {
+            get => _signedTabCount;
+            set => SetProperty(ref _signedTabCount, value);
+        }
+
         private void ToggleFilter(string filter) => ActiveFilter = ActiveFilter == filter ? "All" : filter;
 
         private string _allFirmsLabel = "";
@@ -228,6 +259,14 @@ namespace Win11DesktopApp.ViewModels
         {
             get => _isAllClear;
             set => SetProperty(ref _isAllClear, value);
+        }
+
+        private string _allClearTitle = "";
+        /// <summary>"All is fine" may be said for everything only when the other tab is empty too.</summary>
+        public string AllClearTitle
+        {
+            get => _allClearTitle;
+            set => SetProperty(ref _allClearTitle, value);
         }
 
         private bool _isFilteredEmpty;
@@ -374,6 +413,13 @@ namespace Win11DesktopApp.ViewModels
             FilterExpiredCommand = new RelayCommand(o => ToggleFilter("Expired"));
             FilterWarningCommand = new RelayCommand(o => ToggleFilter("Warning"));
             FilterIgnoredCommand = new RelayCommand(o => ToggleFilter("Ignored"));
+            OpenDocumentCommand = new RelayCommand(o =>
+            {
+                if (o is DocumentExpiryInfo info)
+                    OpenDocument(info);
+            });
+            ShowMainTabCommand = new RelayCommand(o => IsSignedTab = false);
+            ShowSignedTabCommand = new RelayCommand(o => IsSignedTab = true);
             SetOneColumnCommand = new RelayCommand(o => SetViewMode("One"));
             SetTwoColumnsCommand = new RelayCommand(o => SetViewMode("Two"));
             ClearFiltersCommand = new RelayCommand(o =>
@@ -439,6 +485,55 @@ namespace Win11DesktopApp.ViewModels
                 contextMenu.PlacementTarget = target;
 
             contextMenu.IsOpen = true;
+        }
+
+        /// <summary>Opens the file itself, the same one as the employee card does.</summary>
+        private void OpenDocument(DocumentExpiryInfo info)
+        {
+            try
+            {
+                // Read again: the file may have been replaced since the list was made.
+                var path = FileOf(info, _employeeService.LoadEmployeeData(info.EmployeeFolder));
+                if (path.Length == 0 || !File.Exists(path))
+                {
+                    LoggingService.LogWarning("ProblemsViewModel.OpenDocument", $"File not found for {info.EmployeeFolder}: {info.DocumentType}");
+                    ToastService.Instance.Warning(ResF("MsgDocumentFileNotFoundFmt", info.DocumentTypeDisplay));
+                    return;
+                }
+
+                ServerExplorer.OpenFile(path);
+            }
+            catch (Exception ex)
+            {
+                LoggingService.LogError("ProblemsViewModel.OpenDocument", ex);
+                ToastService.Instance.Warning(ResF("MsgOpenDocumentFailedFmt", ex.Message));
+            }
+        }
+
+        internal static string FileOf(DocumentExpiryInfo info, EmployeeData? data)
+        {
+            if (data == null)
+                return string.Empty;
+
+            if (info.IsSigned)
+            {
+                var doc = EmployeeService.FindCustomDocument(data.CustomDocuments ?? new List<CustomSignedDocument>(),
+                    info.CustomDocumentId, info.DocumentType, info.ExpiryDateStr, info.CustomDocumentFileName);
+                return string.IsNullOrWhiteSpace(doc?.FileName)
+                    ? string.Empty
+                    : Path.Combine(info.EmployeeFolder, "CustomDocs", doc.FileName);
+            }
+
+            var files = data.Files ?? new EmployeeFiles();
+            var name = info.DocumentType switch
+            {
+                DocKeyPassport => files.Passport,
+                DocKeyVisa => info.IsPassportPage2 || string.IsNullOrWhiteSpace(files.Visa) ? files.PassportPage2 : files.Visa,
+                DocKeyInsurance => files.Insurance,
+                DocKeyWorkPermit => files.WorkPermit,
+                _ => string.Empty
+            };
+            return string.IsNullOrWhiteSpace(name) ? string.Empty : Path.Combine(info.EmployeeFolder, name);
         }
 
         private void CloseCustomDocumentValidity(DocumentExpiryInfo info)
@@ -594,11 +689,7 @@ namespace Win11DesktopApp.ViewModels
                         IgnoredGroups = ignoredGroups,
                         IgnoredProblems = ignoredProblems.OrderBy(p => p.EmployeeName).ToList(),
                         ActiveProblemCount = activeProblems.Count,
-                        GroupCount = groups.Count,
-                        ExpiredCount = activeProblems.Count(p => p.Severity == "Expired" || p.Severity == "Critical"),
-                        ExpiredPeople = groups.Count(g => g.Issues.Any(i => i.Severity == "Expired" || i.Severity == "Critical")),
-                        WarningCount = activeProblems.Count(p => p.Severity == "Warning"),
-                        WarningPeople = groups.Count(g => g.Issues.Any(i => i.Severity == "Warning"))
+                        GroupCount = groups.Count
                     };
                 }, token);
 
@@ -611,11 +702,7 @@ namespace Win11DesktopApp.ViewModels
                 RebuildFirmOptions();
                 TotalProblems = snapshot.ActiveProblemCount;
                 TotalPeople = snapshot.GroupCount;
-                ExpiredCount = snapshot.ExpiredCount;
-                ExpiredPeople = snapshot.ExpiredPeople;
-                WarningCount = snapshot.WarningCount;
-                WarningPeople = snapshot.WarningPeople;
-                IgnoredCount = snapshot.IgnoredProblems.Count;
+                CountTab();
                 var firmsWithProblems = _allGroups.Select(g => g.FirmName).Distinct(StringComparer.Ordinal).Count();
                 Subtitle = ResF("ProbSubtitle", TotalProblems, TotalPeople, firmsWithProblems, DateTime.Now.ToString("HH:mm"));
                 ApplyFilter();
@@ -636,6 +723,22 @@ namespace Win11DesktopApp.ViewModels
                 loadCts.Dispose();
             }
         }
+
+        /// <summary>The numbers on the filter buttons belong to the open tab.</summary>
+        private void CountTab()
+        {
+            var issues = _allGroups.SelectMany(g => g.Issues).Where(i => i.IsSigned == _isSignedTab).ToList();
+            var expired = issues.Where(IsExpired).ToList();
+            var warning = issues.Where(i => i.Severity == "Warning").ToList();
+
+            ExpiredCount = expired.Count;
+            ExpiredPeople = expired.Select(i => i.EmployeeFolder).Distinct(StringComparer.Ordinal).Count();
+            WarningCount = warning.Count;
+            WarningPeople = warning.Select(i => i.EmployeeFolder).Distinct(StringComparer.Ordinal).Count();
+            IgnoredCount = _ignoredProblems.Count(i => i.IsSigned == _isSignedTab);
+        }
+
+        private static bool IsExpired(DocumentExpiryInfo issue) => issue.Severity == "Expired" || issue.Severity == "Critical";
 
         private static IEnumerable<EmployeeProblemGroup> GroupByEmployee(IEnumerable<DocumentExpiryInfo> problems) =>
             problems
@@ -681,51 +784,68 @@ namespace Win11DesktopApp.ViewModels
 
         private void ApplyFilter()
         {
-            var query = (_searchQuery ?? string.Empty).Trim();
-            var hasQuery = query.Length > 0;
-            var firmActive = !string.IsNullOrEmpty(_selectedFirm) && _selectedFirm != _allFirmsLabel;
-
             var showIgnored = _activeFilter == "Ignored";
-            IEnumerable<EmployeeProblemGroup> baseGroups = showIgnored ? _ignoredGroups : _allGroups;
+            var mine = FilteredGroups(_isSignedTab);
+            var other = FilteredGroups(!_isSignedTab);
 
-            if (firmActive)
-                baseGroups = baseGroups.Where(g => string.Equals(g.FirmName, _selectedFirm, StringComparison.Ordinal));
+            SyncProblemGroups(mine);
 
-            if (hasQuery)
-            {
-                baseGroups = baseGroups.Where(g =>
-                    (g.EmployeeName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-                    || (g.FirmName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
-                    || g.Issues.Any(i => i.DocumentTypeDisplay?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0));
-            }
+            // The numbers on the tabs follow the search, so it shows in which tab the person is.
+            var mineCount = mine.Sum(t => t.Issues.Count);
+            var otherCount = other.Sum(t => t.Issues.Count);
+            MainTabCount = _isSignedTab ? otherCount : mineCount;
+            SignedTabCount = _isSignedTab ? mineCount : otherCount;
 
-            // Work out what should be on screen without building any group objects: the severity
-            // filters only narrow each employee's issue list, so a source group plus the issues
-            // that survive the filter is all the information the sync below needs.
+            HasProblems = mine.Count > 0;
+            IsAllClear = !showIgnored && ExpiredCount + WarningCount == 0;
+            AllClearTitle = Res(_allGroups.Count == 0 ? "ProbAllOk" : "ProbTabOk") ?? "";
+            IsIgnoredEmpty = showIgnored && IgnoredCount == 0;
+            IsFilteredEmpty = mine.Count == 0 && !IsAllClear && !IsIgnoredEmpty;
+        }
+
+        /// <summary>
+        /// Works out what should be shown without building any group objects: the tab and the
+        /// severity filters only narrow each employee's issue list, so a source group plus the
+        /// issues that survive is all the sync below needs. Without a tab it gives both.
+        /// </summary>
+        private List<(EmployeeProblemGroup Source, List<DocumentExpiryInfo> Issues)> FilteredGroups(bool? signed) =>
+            FilterGroups(_activeFilter == "Ignored" ? _ignoredGroups : _allGroups, signed, _activeFilter,
+                _selectedFirm == _allFirmsLabel ? string.Empty : _selectedFirm, _searchQuery);
+
+        internal static List<(EmployeeProblemGroup Source, List<DocumentExpiryInfo> Issues)> FilterGroups(
+            IEnumerable<EmployeeProblemGroup> groups, bool? signed, string filter, string? firm, string? search)
+        {
+            var query = (search ?? string.Empty).Trim();
+            var hasQuery = query.Length > 0;
+            var firmActive = !string.IsNullOrEmpty(firm);
             var targets = new List<(EmployeeProblemGroup Source, List<DocumentExpiryInfo> Issues)>();
 
-            foreach (var g in baseGroups)
+            foreach (var g in groups)
             {
-                List<DocumentExpiryInfo> issues;
+                if (firmActive && !string.Equals(g.FirmName, firm, StringComparison.Ordinal))
+                    continue;
 
-                if (_activeFilter == "Expired")
-                    issues = g.Issues.Where(i => i.Severity == "Expired" || i.Severity == "Critical").ToList();
-                else if (_activeFilter == "Warning")
-                    issues = g.Issues.Where(i => i.Severity == "Warning").ToList();
-                else
-                    issues = g.Issues.ToList();
+                var issues = g.Issues.Where(i => signed == null || i.IsSigned == signed).ToList();
 
-                if (issues.Count == 0) continue;
+                if (hasQuery
+                    && !(g.EmployeeName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    && !(g.FirmName?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+                    && !issues.Any(i => i.DocumentTypeDisplay?.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0))
+                    continue;
 
-                targets.Add((g, issues));
+                if (filter == "Expired")
+                    issues = issues.Where(IsExpired).ToList();
+                else if (filter == "Warning")
+                    issues = issues.Where(i => i.Severity == "Warning").ToList();
+
+                if (issues.Count > 0)
+                    targets.Add((g, issues));
             }
 
-            SyncProblemGroups(targets);
-
-            HasProblems = targets.Count > 0;
-            IsAllClear = !showIgnored && _allGroups.Count == 0;
-            IsIgnoredEmpty = showIgnored && _ignoredGroups.Count == 0;
-            IsFilteredEmpty = targets.Count == 0 && !IsAllClear && !IsIgnoredEmpty;
+            // The groups come ordered by their most urgent document; within one tab that may be another one.
+            return filter == "Ignored" || signed == null
+                ? targets
+                : targets.OrderBy(t => t.Source.Issues.Where(i => i.IsSigned == signed).Min(i => i.DaysRemaining)).ToList();
         }
 
         /// <summary>
@@ -831,6 +951,7 @@ namespace Win11DesktopApp.ViewModels
                 Severity = severity,
                 CustomDocumentId = customDocumentId ?? string.Empty,
                 CustomDocumentFileName = customDocumentFileName ?? string.Empty,
+                IsSigned = customDocumentId != null || customDocumentFileName != null,
                 IsCustomDocument = !string.IsNullOrWhiteSpace(customDocumentId) || !string.IsNullOrWhiteSpace(customDocumentFileName)
             };
 
@@ -965,10 +1086,6 @@ namespace Win11DesktopApp.ViewModels
             public List<DocumentExpiryInfo> IgnoredProblems { get; init; } = new();
             public int ActiveProblemCount { get; init; }
             public int GroupCount { get; init; }
-            public int ExpiredCount { get; init; }
-            public int ExpiredPeople { get; init; }
-            public int WarningCount { get; init; }
-            public int WarningPeople { get; init; }
         }
 
         private bool EnsureExportPathReady(string? filePath)
@@ -1016,25 +1133,31 @@ namespace Win11DesktopApp.ViewModels
                     ? DocRes("ProbPdfTitle") ?? "Problems — report"
                     : $"{DocRes("ProbPdfTitle") ?? "Problems — report"} - {exportFilterLabel}";
 
-                static bool IsExpiredSeverity(DocumentExpiryInfo issue) =>
-                    issue.Severity == "Expired" || issue.Severity == "Critical";
-
                 // In the ignored view the cards on screen are the ignored documents themselves,
                 // so they go to the ignored section and the active list stays empty.
+                // The report holds both tabs, one block per person.
                 var showIgnored = ActiveFilter == "Ignored";
-                var exportGroups = showIgnored ? new List<EmployeeProblemGroup>() : ProblemGroups.ToList();
+                var shown = FilteredGroups(signed: null);
+                var exportGroups = showIgnored ? new List<EmployeeProblemGroup>() : shown.Select(t => new EmployeeProblemGroup
+                {
+                    UniqueId = t.Source.UniqueId,
+                    EmployeeName = t.Source.EmployeeName,
+                    EmployeeFolder = t.Source.EmployeeFolder,
+                    FirmName = t.Source.FirmName,
+                    Issues = new ObservableCollection<DocumentExpiryInfo>(t.Issues)
+                }).ToList();
                 var exportIgnored = ActiveFilter switch
                 {
-                    "Expired" => _ignoredProblems.Where(IsExpiredSeverity).ToList(),
+                    "Expired" => _ignoredProblems.Where(IsExpired).ToList(),
                     "Warning" => _ignoredProblems.Where(i => i.Severity == "Warning").ToList(),
-                    "Ignored" => ProblemGroups.SelectMany(g => g.Issues).ToList(),
+                    "Ignored" => shown.SelectMany(t => t.Issues).ToList(),
                     _ => _ignoredProblems.ToList()
                 };
 
                 var exportTotalPeople = exportGroups.Count;
                 var exportTotalProblems = exportGroups.Sum(g => g.Issues.Count);
-                var exportExpiredCount = exportGroups.Sum(g => g.Issues.Count(IsExpiredSeverity));
-                var exportExpiredPeople = exportGroups.Count(g => g.Issues.Any(IsExpiredSeverity));
+                var exportExpiredCount = exportGroups.Sum(g => g.Issues.Count(IsExpired));
+                var exportExpiredPeople = exportGroups.Count(g => g.Issues.Any(IsExpired));
                 var exportWarningCount = exportGroups.Sum(g => g.Issues.Count(i => i.Severity == "Warning"));
                 var exportWarningPeople = exportGroups.Count(g => g.Issues.Any(i => i.Severity == "Warning"));
                 var exportIgnoredCount = exportIgnored.Count;

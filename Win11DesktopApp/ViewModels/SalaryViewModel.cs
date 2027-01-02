@@ -1486,6 +1486,15 @@ namespace Win11DesktopApp.ViewModels
                    || EntriesHaveSnapshotChanges(Entries);
         }
 
+        /// <summary>
+        /// Only what a person has typed and may save: a row counted anew because of an advance from elsewhere is not worth a question,
+        /// it is counted again at the next opening.
+        /// </summary>
+        public bool HasTypedChanges =>
+            CanEditSalaryModule && !IsLoading && EntriesHaveSnapshotChanges(Entries) && CanEditSalaryEntriesSilently(BuildChangedEntriesForSave());
+
+        public string MonthName => new DateTime(_selectedYear, _selectedMonth, 1).ToString("MMMM yyyy", GetPickerCulture());
+
         public bool CanPersistUnsavedSalaryChanges => CanEditSalaryModule;
 
         public Task<bool> PersistUnsavedSalaryChangesAsync() => SaveReportAsync();

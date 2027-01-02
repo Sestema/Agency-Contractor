@@ -127,6 +127,7 @@
     <SolidColorBrush x:Key="EmployeeDocWarningCardBorderBrush" Color="#F0ECE1"/>
     <SolidColorBrush x:Key="EmployeeDocWarningTileBrush" Color="#F8F3E2"/>
     <SolidColorBrush x:Key="EmployeeDocWarningForegroundBrush" Color="#8A6315"/>
+    <SolidColorBrush x:Key="EmployeeDocWarningSegmentBrush" Color="#FFF3C4"/>
     <SolidColorBrush x:Key="EmployeeDocSuccessBackgroundBrush" Color="#F8FDFC"/>
     <SolidColorBrush x:Key="EmployeeDocSuccessCardBorderBrush" Color="#E0F0EA"/>
     <SolidColorBrush x:Key="EmployeeDocSuccessTileBrush" Color="#DCF4E6"/>

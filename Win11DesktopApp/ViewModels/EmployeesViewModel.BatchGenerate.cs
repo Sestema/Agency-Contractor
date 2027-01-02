@@ -27,7 +27,7 @@ namespace Win11DesktopApp.ViewModels
             if (!PolicyService.EnsureWriteAllowed("Пакетна генерація документів"))
                 return;
             if (_company == null) return;
-            var selected = Employees.Where(e => e.IsSelected).ToList();
+            var selected = SelectedEmployees();
             if (selected.Count == 0) return;
 
             BatchStatusMessage = string.Format(Res("MsgSelectedCount"), selected.Count);
@@ -80,7 +80,7 @@ namespace Win11DesktopApp.ViewModels
                 if (!string.IsNullOrWhiteSpace(outputFolder))
                     Directory.CreateDirectory(outputFolder);
 
-                var selected = Employees.Where(e => e.IsSelected).ToList();
+                var selected = SelectedEmployees();
                 var companyName = _company.Name;
                 int success = 0;
                 int fail = 0;

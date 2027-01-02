@@ -656,7 +656,9 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource PageBackgroundBrush}" Margin="24,16">
+    <!-- The background reaches the edges, only the content is inset. -->
+    <Border Background="{DynamicResource PageBackgroundBrush}">
+    <Grid Margin="24,16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -992,7 +994,7 @@
 
         <!-- Loading Overlay -->
         <Grid Grid.RowSpan="3" Visibility="{Binding IsPageLoadingVisible, Converter={StaticResource BoolToVis}}">
-            <Border Background="{DynamicResource OverlayBrush}" CornerRadius="12"/>
+            <Border Background="{DynamicResource OverlayBrush}" Margin="-24,-16"/>
             <controls:LoadingState Text="{DynamicResource DashLoading}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Grid>
 
@@ -1146,8 +1148,8 @@
         </Grid>
 
         <!-- AI Report Overlay -->
-        <Grid Visibility="{Binding IsAIReportOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="{DynamicResource OverlayBrush}">
+        <Grid Grid.RowSpan="3" Visibility="{Binding IsAIReportOpen, Converter={StaticResource BoolToVis}}">
+            <Border Background="{DynamicResource OverlayBrush}" Margin="-24,-16">
                 <Border.InputBindings>
                     <MouseBinding MouseAction="LeftClick" Command="{Binding CloseAIReportCommand}"/>
                 </Border.InputBindings>
@@ -1193,4 +1195,5 @@
             </Border>
         </Grid>
     </Grid>
+    </Border>
 </UserControl>

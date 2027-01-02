@@ -41,13 +41,28 @@ namespace Win11DesktopApp.ViewModels
         public bool ShowScanned { get; init; }
         public bool IsPresent { get; init; }
         public bool IsScanned { get; init; }
-        public string PresenceLabel { get; init; } = string.Empty;
-        public string ScannedLabel { get; init; } = string.Empty;
-
-        public string PresenceIcon => IsPresent ? "✓" : "✗";
-        public string ScannedIcon => IsScanned ? "✓" : "✗";
         public bool IsComplete =>
             (!ShowPresence || IsPresent) && (!ShowScanned || IsScanned);
+
+        /// <summary>Something is there, but not everything the firm asks for.</summary>
+        public bool IsPartial => !IsComplete && ((ShowPresence && IsPresent) || (ShowScanned && IsScanned));
+
+        /// <summary>The state in words, under the name of the document.</summary>
+        public string StateText { get; init; } = string.Empty;
+
+        /// <summary>Resource key of <see cref="StateText"/>.</summary>
+        internal static string StateKey(bool needsOriginal, bool needsScan, bool original, bool scan) => (needsOriginal, needsScan) switch
+        {
+            (true, true) => (original, scan) switch
+            {
+                (true, true) => "DetPackageStatusAllDone",
+                (true, false) => "DetPackageStatusNoScan",
+                (false, true) => "DetPackageStatusNoOriginal",
+                _ => "DetPackageStatusMissing"
+            },
+            (false, true) => scan ? "DetPackageStatusScanned" : "DetPackageStatusNoScan",
+            _ => original ? "DetPackageStatusPresent" : "DetPackageStatusMissing"
+        };
     }
 
     /// <summary>One employee row in the document-package completion dialog.</summary>
@@ -57,13 +72,36 @@ namespace Win11DesktopApp.ViewModels
         public string FirmName { get; init; } = string.Empty;
         public string UniqueId { get; init; } = string.Empty;
         public bool IsComplete { get; init; }
-        public string OkText { get; init; } = string.Empty;
+        public string Initials { get; init; } = string.Empty;
         public int CompletedCount { get; init; }
         public int RequiredCount { get; init; }
         public string ProgressText { get; init; } = string.Empty;
+        public int MissingCount => RequiredCount - CompletedCount;
+        public bool IsStarted => CompletedCount > 0 && !IsComplete;
+        public string PercentText => RequiredCount == 0 ? string.Empty : $"{(int)Math.Floor(100.0 * CompletedCount / RequiredCount)}%";
+        public string? PhotoPath { get; init; }
+        /// <summary>Under the name in the list: nothing yet, done 3 of 8, all ready.</summary>
+        public string StateText { get; init; } = string.Empty;
+        /// <summary>What the chosen person still misses, with the firm when people of all firms are shown.</summary>
+        public string SummaryText { get; init; } = string.Empty;
         public IReadOnlyList<DocumentPackageDocStatusItem> Documents { get; init; }
             = Array.Empty<DocumentPackageDocStatusItem>();
         public string EmployeeFolder { get; init; } = string.Empty;
+
+        /// <summary>People who still miss something come first, each group by name.</summary>
+        internal static List<DocumentPackageStatRow> InOrder(IEnumerable<DocumentPackageStatRow> rows) => rows
+            .OrderBy(r => r.IsComplete)
+            .ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        /// <summary>The same person after the list was read again, otherwise the first one.</summary>
+        internal static DocumentPackageStatRow? Same(IReadOnlyList<DocumentPackageStatRow> rows, DocumentPackageStatRow? chosen) =>
+            (chosen == null ? null : rows.FirstOrDefault(r =>
+                (!string.IsNullOrWhiteSpace(chosen.UniqueId)
+                 && string.Equals(r.UniqueId, chosen.UniqueId, StringComparison.OrdinalIgnoreCase))
+                || (!string.IsNullOrWhiteSpace(chosen.EmployeeFolder)
+                    && string.Equals(r.EmployeeFolder, chosen.EmployeeFolder, StringComparison.OrdinalIgnoreCase))))
+            ?? rows.FirstOrDefault();
     }
 
     public partial class EmployeesViewModel : ViewModelBase, ICleanable
@@ -253,8 +291,23 @@ namespace Win11DesktopApp.ViewModels
         public ObservableCollection<DocumentPackageStatRow> DocumentPackageStatRows
         {
             get => _documentPackageStatRows;
-            set => SetProperty(ref _documentPackageStatRows, value);
+            set
+            {
+                if (SetProperty(ref _documentPackageStatRows, value))
+                    OnPropertyChanged(nameof(DocumentPackagePeopleText));
+            }
         }
+
+        private DocumentPackageStatRow? _selectedDocumentPackageRow;
+        public DocumentPackageStatRow? SelectedDocumentPackageRow
+        {
+            get => _selectedDocumentPackageRow;
+            set => SetProperty(ref _selectedDocumentPackageRow, value);
+        }
+
+        public string DocumentPackagePeopleText => string.Format(
+            GetString("EmpPackagePeopleDoneFmt") ?? "{0} / {1}",
+            DocumentPackageStatRows.Count(r => r.IsComplete), DocumentPackageStatRows.Count) + $" · {DocumentPackagePercentText}";
 
         private string _statFilter = "all";
         public string StatFilter
@@ -282,7 +335,68 @@ namespace Win11DesktopApp.ViewModels
         public int SelectedCount
         {
             get => _selectedCount;
-            set => SetProperty(ref _selectedCount, value);
+            set
+            {
+                if (!SetProperty(ref _selectedCount, value))
+                    return;
+                OnPropertyChanged(nameof(HasSelection));
+                System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            }
+        }
+
+        public bool HasSelection => SelectedCount > 0;
+
+        /// <summary>Says why documents cannot be made while all companies are shown together.</summary>
+        public string? GenerateHint => _company == null ? Res("EmpPickOneFirm") : null;
+
+        private bool _areAllSelected;
+        /// <summary>Everybody on the screen is chosen, so the same button now clears the choice.</summary>
+        public bool AreAllSelected
+        {
+            get => _areAllSelected;
+            private set => SetProperty(ref _areAllSelected, value);
+        }
+
+        /// <summary>
+        /// Everybody chosen, also those a search or a filter hides at the moment: the number
+        /// on the panel and the people a document is made for must always be the same.
+        /// </summary>
+        private List<EmployeeModels.EmployeeSummary> SelectedEmployees()
+            => _allEmployees.Where(e => e.IsSelected).ToList();
+
+        private void ClearSelection()
+        {
+            foreach (var employee in _allEmployees)
+                employee.IsSelected = false;
+            UpdateSelectedCount();
+        }
+
+        /// <summary>A click on a card, a row or a tile in the selection mode.</summary>
+        public void ToggleEmployeeSelection(EmployeeModels.EmployeeSummary employee)
+        {
+            employee.IsSelected = !employee.IsSelected;
+            UpdateSelectedCount();
+        }
+
+        /// <summary>A new list from the disk or the server keeps the people chosen before it.</summary>
+        private void SetAllEmployees(List<EmployeeModels.EmployeeSummary> employees)
+        {
+            OnPropertyChanged(nameof(GenerateHint));
+            var chosen = IsSelectionMode ? SelectedEmployees() : new List<EmployeeModels.EmployeeSummary>();
+            _allEmployees = employees;
+            if (chosen.Count > 0)
+            {
+                var ids = chosen.Select(e => e.UniqueId).Where(id => !string.IsNullOrWhiteSpace(id)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                var folders = chosen.Select(e => e.EmployeeFolder).Where(f => !string.IsNullOrWhiteSpace(f)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var employee in employees)
+                {
+                    if (string.IsNullOrWhiteSpace(employee.UniqueId)
+                            ? folders.Contains(employee.EmployeeFolder ?? string.Empty)
+                            : ids.Contains(employee.UniqueId))
+                        employee.IsSelected = true;
+                }
+            }
+            UpdateSelectedCount();
         }
 
         // Batch generate dialog
@@ -838,26 +952,28 @@ namespace Win11DesktopApp.ViewModels
             {
                 IsSelectionMode = !IsSelectionMode;
                 if (!IsSelectionMode)
-                {
-                    foreach (var e in Employees) e.IsSelected = false;
-                    SelectedCount = 0;
-                }
+                    ClearSelection();
             });
 
             SelectAllCommand = new RelayCommand(o =>
             {
+                if (AreAllSelected)
+                {
+                    ClearSelection();
+                    return;
+                }
+
                 foreach (var e in Employees) e.IsSelected = true;
-                SelectedCount = Employees.Count;
+                UpdateSelectedCount();
             });
 
             DeselectAllCommand = new RelayCommand(o =>
             {
-                foreach (var e in Employees) e.IsSelected = false;
-                SelectedCount = 0;
+                ClearSelection();
                 IsSelectionMode = false;
             });
 
-            BatchGenerateCommand = new RelayCommand(o => OpenBatchGenerate(), o => Employees.Any(e => e.IsSelected));
+            BatchGenerateCommand = new RelayCommand(o => OpenBatchGenerate(), o => HasSelection && _company != null);
             CloseBatchGenerateCommand = new RelayCommand(o => CloseBatchGenerate());
             BatchGenerateFromTemplateCommand = new AsyncRelayCommand(o => BatchGenerateAsync(o as TemplateEntry));
             BatchGenerateToFolderCommand = new AsyncRelayCommand(o => BatchGenerateToFolderAsync(o as TemplateEntry));
@@ -957,7 +1073,7 @@ namespace Win11DesktopApp.ViewModels
                     if (generation != _loadGeneration)
                         return;
 
-                    _allEmployees = allResult.Employees;
+                    SetAllEmployees(allResult.Employees);
                     _lastStatus = allResult.Status;
                     IsError = allResult.Status == "LoadError";
                     if (generation != _loadGeneration)
@@ -980,7 +1096,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (_company == null)
                 {
-                    _allEmployees = new List<EmployeeModels.EmployeeSummary>();
+                    SetAllEmployees(new List<EmployeeModels.EmployeeSummary>());
                     Employees = new ObservableCollection<EmployeeModels.EmployeeSummary>();
                     HasEmployees = false;
                     HasVisibleEmployees = false;
@@ -991,7 +1107,7 @@ namespace Win11DesktopApp.ViewModels
 
                 if (!PolicyService.CanAccessCompany(_company))
                 {
-                    _allEmployees = new List<EmployeeModels.EmployeeSummary>();
+                    SetAllEmployees(new List<EmployeeModels.EmployeeSummary>());
                     Employees = new ObservableCollection<EmployeeModels.EmployeeSummary>();
                     HasEmployees = false;
                     HasVisibleEmployees = false;
@@ -1005,7 +1121,7 @@ namespace Win11DesktopApp.ViewModels
                 if (generation != _loadGeneration || !string.Equals(_company?.Name, companyName, StringComparison.OrdinalIgnoreCase))
                     return;
 
-                _allEmployees = result.Employees;
+                SetAllEmployees(result.Employees);
                 _lastStatus = result.Status;
                 IsError = result.Status == "LoadError";
                 var listReady = await RebuildEmployeeListAsync();
@@ -1026,7 +1142,7 @@ namespace Win11DesktopApp.ViewModels
                     return;
 
                 LoggingService.LogError("EmployeesViewModel.LoadEmployeesAsync", ex);
-                _allEmployees = new List<EmployeeModels.EmployeeSummary>();
+                SetAllEmployees(new List<EmployeeModels.EmployeeSummary>());
                 Employees = new ObservableCollection<EmployeeModels.EmployeeSummary>();
                 HasEmployees = false;
                 HasVisibleEmployees = false;
@@ -1160,6 +1276,7 @@ namespace Win11DesktopApp.ViewModels
             if (token.IsCancellationRequested)
                 return false;
 
+            UpdateSelectedCount();
             NotifyActiveViewEmployeesChanged();
             ScheduleThumbnailPreload(list);
             return true;
@@ -1468,7 +1585,7 @@ namespace Win11DesktopApp.ViewModels
             if (!IsSelectionMode)
                 return new List<EmployeeBulkUpdateTarget>();
 
-            return Employees
+            return _allEmployees
                 .Where(employee => employee.IsSelected
                     && !string.IsNullOrWhiteSpace(employee.EmployeeFolder)
                     && !string.Equals(employee.UniqueId, current.UniqueId, StringComparison.OrdinalIgnoreCase))
@@ -1649,7 +1766,9 @@ namespace Win11DesktopApp.ViewModels
 
             HasDocumentPackageStat = result.HasPackage;
             DocumentPackagePercent = result.Percent;
+            var chosen = SelectedDocumentPackageRow;
             DocumentPackageStatRows = new ObservableCollection<DocumentPackageStatRow>(result.Rows);
+            SelectedDocumentPackageRow = DocumentPackageStatRow.Same(result.Rows, chosen);
         }
 
         private void CloseDocumentPackageDialog()
@@ -1663,6 +1782,7 @@ namespace Win11DesktopApp.ViewModels
             await RefreshDocumentPackageStatsAsync();
             if (!HasDocumentPackageStat)
                 return;
+            SelectedDocumentPackageRow = DocumentPackageStatRows.FirstOrDefault();
             IsDocumentPackageDialogOpen = true;
         }
 
@@ -1700,13 +1820,7 @@ namespace Win11DesktopApp.ViewModels
             var totalRequired = 0;
             var totalCompleted = 0;
 
-            var okText = GetString("EmpDocumentPackageStatusOk") ?? "Все ок";
-            var presenceLabel = GetString("EmpDocumentPackageMissingPresence")
-                ?? GetString("LabelTrackPresence")
-                ?? "наявність";
-            var scannedLabel = GetString("EmpDocumentPackageMissingScanned")
-                ?? GetString("LabelTrackScanned")
-                ?? "насканований";
+            var doneFormat = GetString("EmpPackageDoneFmt") ?? "{0} / {1}";
 
             foreach (var employee in employees)
             {
@@ -1779,8 +1893,8 @@ namespace Win11DesktopApp.ViewModels
                         ShowScanned = template.TrackScanned,
                         IsPresent = isPresent,
                         IsScanned = isScanned,
-                        PresenceLabel = presenceLabel,
-                        ScannedLabel = scannedLabel
+                        StateText = GetString(DocumentPackageDocStatusItem.StateKey(
+                            template.TrackPresence, template.TrackScanned, isPresent, isScanned)) ?? string.Empty
                     });
                 }
 
@@ -1788,31 +1902,50 @@ namespace Win11DesktopApp.ViewModels
                     continue;
 
                 var isComplete = employeeCompleted == employeeRequired && documents.All(d => d.IsComplete);
+                var missing = MissingPackageText(documents);
                 rows.Add(new DocumentPackageStatRow
                 {
                     DisplayName = FormatEmployeeDisplayName(employee),
                     FirmName = firmName,
                     UniqueId = employee.UniqueId ?? string.Empty,
                     IsComplete = isComplete,
-                    OkText = okText,
+                    Initials = employee.Initials,
                     CompletedCount = employeeCompleted,
                     RequiredCount = employeeRequired,
                     ProgressText = $"{employeeCompleted}/{employeeRequired}",
+                    PhotoPath = employee.HasPhoto && !string.IsNullOrWhiteSpace(employee.PhotoPath) ? employee.PhotoPath : null,
+                    StateText = isComplete ? missing
+                        : employeeCompleted == 0 ? GetString("EmpPackageNothingYet") ?? "0"
+                        : string.Format(doneFormat, employeeCompleted, employeeRequired),
+                    SummaryText = _company == null ? $"{firmName} · {missing}" : missing,
                     Documents = documents,
                     EmployeeFolder = employee.EmployeeFolder ?? string.Empty
                 });
             }
 
-            rows = rows
-                .OrderByDescending(r => r.IsComplete)
-                .ThenBy(r => r.DisplayName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
+            rows = DocumentPackageStatRow.InOrder(rows);
 
             if (totalRequired == 0)
                 return (false, 0, rows);
 
             var percent = (int)Math.Round(100.0 * totalCompleted / totalRequired);
             return (true, percent, rows);
+        }
+
+        /// <summary>"Missing: originals 2, scans 3", or that all is ready.</summary>
+        private string MissingPackageText(IReadOnlyCollection<DocumentPackageDocStatusItem> documents)
+        {
+            var originals = documents.Count(d => d.ShowPresence && !d.IsPresent);
+            var scans = documents.Count(d => d.ShowScanned && !d.IsScanned);
+            var parts = new List<string>();
+            if (originals > 0)
+                parts.Add(string.Format(GetString("EmpPackageMissingOriginalsFmt") ?? "{0}", originals));
+            if (scans > 0)
+                parts.Add(string.Format(GetString("EmpPackageMissingScansFmt") ?? "{0}", scans));
+
+            return parts.Count == 0
+                ? GetString("EmpPackageAllReady") ?? string.Empty
+                : string.Format(GetString("EmpPackageMissingFmt") ?? "{0}", string.Join(", ", parts));
         }
 
         private List<RequiredDocumentTemplate> GetFirmDocumentPackageTemplates(string firmName)
@@ -1876,7 +2009,8 @@ namespace Win11DesktopApp.ViewModels
 
         public void UpdateSelectedCount()
         {
-            SelectedCount = Employees.Count(e => e.IsSelected);
+            SelectedCount = _allEmployees.Count(e => e.IsSelected);
+            AreAllSelected = Employees.Count > 0 && Employees.All(e => e.IsSelected);
 
             // Keep the "only selected" AI-check option in sync if the user (de)selects
             // employees while the batch AI dialog options are still on screen (i.e. before

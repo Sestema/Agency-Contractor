@@ -74,6 +74,16 @@ namespace Win11DesktopApp.Converters
             => Binding.DoNothing;
     }
 
+    /// <summary>Hides the usual "active" status on a tile, so that only the other ones catch the eye.</summary>
+    public class StatusNoticeVisibilityConverter : IValueConverter
+    {
+        public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
+            => StatusHelper.Normalize(value?.ToString()) == StatusHelper.Active ? Visibility.Collapsed : Visibility.Visible;
+
+        public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+            => Binding.DoNothing;
+    }
+
     /// <summary>
     /// Unified status converter. Parameter: "Foreground" (default), "Background" or "Border" (a softer foreground).
     /// </summary>

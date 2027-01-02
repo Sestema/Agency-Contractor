@@ -141,6 +141,16 @@ namespace Win11DesktopApp.Converters
                     return Brushes.Transparent;
 
                 var color = (Application.Current?.TryFindResource($"EmployeeDoc{tier}ForegroundBrush") as SolidColorBrush)?.Color ?? Colors.Transparent;
+                // A see-through tint of the dark yellow text looks dirty, so a warning has its own clean yellow.
+                if (tier == "Warning" && Application.Current?.TryFindResource("EmployeeDocWarningSegmentBrush") is SolidColorBrush yellow)
+                {
+                    if (kind == "Segment")
+                        return yellow;
+                    var stronger = new SolidColorBrush(yellow.Color + (color - yellow.Color) * (kind == "SegmentHover" ? 0.12f : 0.22f));
+                    stronger.Freeze();
+                    return stronger;
+                }
+
                 var tint = new SolidColorBrush(color) { Opacity = opacity };
                 tint.Freeze();
                 return tint;

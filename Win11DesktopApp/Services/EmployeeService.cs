@@ -1215,7 +1215,7 @@ namespace Win11DesktopApp.Services
             return current;
         }
 
-        private static CustomSignedDocument? FindCustomDocument(
+        internal static CustomSignedDocument? FindCustomDocument(
             List<CustomSignedDocument> docs,
             string customDocumentId,
             string documentName,

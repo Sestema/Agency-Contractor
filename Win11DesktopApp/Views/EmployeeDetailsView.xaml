@@ -159,12 +159,30 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Margin="0,0,8,0" VerticalAlignment="Center">
                         <WrapPanel>
-                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="0,0,8,0"
                                        FontSize="{DynamicResource FS13}"
-                                       Foreground="{DynamicResource ForegroundBrush}"
                                        TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center"/>
-                            <Border Margin="8,0,0,0" CornerRadius="6" Padding="6,1"
+                                       VerticalAlignment="Center">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsOver}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Border CornerRadius="6" Padding="6,1"
+                                    VerticalAlignment="Center"
+                                    Background="{DynamicResource ErrorChipBackgroundBrush}"
+                                    Visibility="{Binding IsExpired, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{DynamicResource DetCustomDocExpired}"
+                                           FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
+                            </Border>
+                            <Border CornerRadius="6" Padding="6,1"
                                     VerticalAlignment="Center"
                                     Background="{DynamicResource SuccessChipBackgroundBrush}"
                                     Visibility="{Binding IsFinished, Converter={StaticResource BoolToVis}}">
@@ -190,6 +208,28 @@
                         </WrapPanel>
                     </StackPanel>
                     <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                        <Button Style="{StaticResource DocCardBtn}" Margin="0,0,4,0" MinWidth="120"
+                                Command="{Binding DataContext.FinishCustomDocCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Visibility="{Binding CanFinish, Converter={StaticResource BoolToVis}}"
+                                ToolTip="{DynamicResource ProbCloseValidity}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE930;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
+                                           Foreground="{DynamicResource SuccessTextBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DetBtnFinishDoc}" Foreground="{DynamicResource SuccessTextBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource DocCardBtn}" Margin="0,0,4,0" MinWidth="120"
+                                Command="{Binding DataContext.RestoreCustomDocValidityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}"
+                                Visibility="{Binding CanReopen, Converter={StaticResource BoolToVis}}"
+                                ToolTip="{DynamicResource DetBtnRestoreValidity}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE777;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"
+                                           Foreground="{DynamicResource AccentDarkBrush}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="{DynamicResource DetBtnReopenDoc}" Foreground="{DynamicResource AccentDarkBrush}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
                         <Button Style="{StaticResource DocCardIconBtn}" Margin="0,0,4,0"
                                 Command="{Binding DataContext.OpenCustomDocCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                 CommandParameter="{Binding}"
@@ -207,13 +247,6 @@
                                 CommandParameter="{Binding}"
                                 ToolTip="{DynamicResource DetBtnHideDoc}">
                             <TextBlock Text="&#xED1A;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"/>
-                        </Button>
-                        <Button Style="{StaticResource DocCardIconBtn}" Margin="0,0,4,0"
-                                Command="{Binding DataContext.RestoreCustomDocValidityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                CommandParameter="{Binding}"
-                                Visibility="{Binding CanReopen, Converter={StaticResource BoolToVis}}"
-                                ToolTip="{DynamicResource DetBtnRestoreValidity}">
-                            <TextBlock Text="&#xE777;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS13}"/>
                         </Button>
                         <Button Style="{StaticResource DocCardIconBtn}" Margin="0"
                                 Command="{Binding DataContext.DeleteCustomDocCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -268,10 +301,10 @@
 
     <Grid ClipToBounds="False">
         <!-- Main Card -->
+        <h:FitBox UsualWidth="1120" UsualHeight="760" NarrowBelow="900"
+                  Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Border x:Name="MainCard"
-                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12"
-                Width="1120" Height="760"
-                Margin="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="22" ShadowDepth="3" Opacity="0.1"/>
             </Border.Effect>
@@ -851,7 +884,7 @@
 
                         <!-- Tab Buttons -->
                         <Border Grid.Row="0" Padding="0" Margin="18,-2,18,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorderBrush}">
-                            <StackPanel Orientation="Horizontal">
+                            <WrapPanel>
                                 <Button Command="{Binding ShowDocumentsCommand}" Margin="0,0,4,0">
                                     <Button.Content>
                                         <StackPanel Orientation="Horizontal">
@@ -944,7 +977,7 @@
                                         </Style>
                                     </Button.Style>
                                 </Button>
-                            </StackPanel>
+                            </WrapPanel>
                         </Border>
 
                         <!-- Tab Content -->
@@ -968,7 +1001,15 @@
                                             </StackPanel>
                                         </Button>
                                     </Grid>
-                                    <primitives:UniformGrid Columns="2" Margin="0,0,0,4">
+                                    <primitives:UniformGrid Margin="0,0,0,4">
+                                        <primitives:UniformGrid.Style>
+                                            <Style TargetType="primitives:UniformGrid">
+                                                <Setter Property="Columns" Value="2"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=h:FitBox}}" Value="True"><Setter Property="Columns" Value="1"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </primitives:UniformGrid.Style>
                                         <!-- Passport -->
                                         <Border Style="{StaticResource DetailsDocumentCard}"
                                                 BorderThickness="1.5"
@@ -1421,28 +1462,24 @@
                                         <ItemsControl ItemsSource="{Binding CustomDocumentSections}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <StackPanel Margin="0,0,0,8">
-                                                        <StackPanel Margin="0,0,0,8"
+                                                    <Border Margin="0,0,0,10" Padding="14,12,14,6" CornerRadius="12"
+                                                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1.5">
+                                                    <StackPanel>
+                                                        <StackPanel Margin="0,0,0,10"
                                                                     Visibility="{Binding ShowHeader, Converter={StaticResource BoolToVis}}">
-                                                            <TextBlock Text="{Binding HeaderText}"
-                                                                       FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
-                                                                       Foreground="{DynamicResource ForegroundBrush}"
-                                                                       TextWrapping="Wrap"/>
+                                                            <WrapPanel>
+                                                                <TextBlock Text="{Binding HeaderText}" Margin="0,0,10,0"
+                                                                           FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource ForegroundBrush}"
+                                                                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                                <TextBlock Text="{Binding RangeText}" FontSize="{DynamicResource FS12}"
+                                                                           Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
+                                                            </WrapPanel>
                                                             <TextBlock Text="{Binding HintText}"
                                                                        FontSize="{DynamicResource FS11}"
                                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                        TextWrapping="Wrap" Margin="0,2,0,0"
                                                                        Visibility="{Binding ShowHint, Converter={StaticResource BoolToVis}}"/>
-                                                        </StackPanel>
-                                                        <!-- Newest work period: plain heading -->
-                                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6"
-                                                                    Visibility="{Binding ShowPeriodHeader, Converter={StaticResource BoolToVis}}">
-                                                            <TextBlock Text="{Binding PeriodTitle}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
-                                                                       Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding PeriodRangeText}" FontSize="{DynamicResource FS11}" Margin="8,0,0,0"
-                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
-                                                            <TextBlock Text="{Binding PeriodCountText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold" Margin="10,0,0,0"
-                                                                       Foreground="{DynamicResource AccentDarkBrush}" VerticalAlignment="Center"/>
                                                         </StackPanel>
 
                                                         <!-- Older work periods: click to open -->
@@ -1467,11 +1504,11 @@
                                                                     <ColumnDefinition Width="Auto"/>
                                                                 </Grid.ColumnDefinitions>
                                                                 <StackPanel Orientation="Horizontal">
-                                                                    <TextBlock Text="{Binding PeriodTitle}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                                                    <TextBlock Text="{Binding HeaderText}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
                                                                                Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
-                                                                    <TextBlock Text="{Binding PeriodRangeText}" FontSize="{DynamicResource FS11}" Margin="8,0,0,0"
+                                                                    <TextBlock Text="{Binding RangeText}" FontSize="{DynamicResource FS11}" Margin="8,0,0,0"
                                                                                Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
-                                                                    <TextBlock Text="{Binding PeriodCountText}" FontSize="{DynamicResource FS11}" Margin="10,0,0,0"
+                                                                    <TextBlock Text="{Binding CountText}" FontSize="{DynamicResource FS11}" Margin="10,0,0,0"
                                                                                Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center"/>
                                                                 </StackPanel>
                                                                 <TextBlock Grid.Column="1" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
@@ -1490,10 +1527,25 @@
                                                             </Grid>
                                                         </Button>
 
-                                                        <ItemsControl ItemsSource="{Binding Documents}"
-                                                                      ItemTemplate="{StaticResource CustomSignedDocumentCardTemplate}"
-                                                                      Visibility="{Binding ShowDocuments, Converter={StaticResource BoolToVis}}"/>
+                                                        <StackPanel Visibility="{Binding ShowDocuments, Converter={StaticResource BoolToVis}}">
+                                                            <TextBlock Text="{DynamicResource DetCustomDocEmpty}" FontSize="{DynamicResource FS12}" Margin="0,0,0,8"
+                                                                       Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                                       Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVis}}"/>
+                                                            <ItemsControl ItemsSource="{Binding ValidDocuments}" Focusable="False"
+                                                                          ItemTemplate="{StaticResource CustomSignedDocumentCardTemplate}"/>
+                                                            <!-- Finished or past the term: kept as history -->
+                                                            <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="10" Padding="12,10,12,4" Margin="0,2,0,8"
+                                                                    Visibility="{Binding HasOver, Converter={StaticResource BoolToVis}}">
+                                                                <StackPanel>
+                                                                    <TextBlock Text="{Binding OverTitle}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                                                               Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,0,8"/>
+                                                                    <ItemsControl ItemsSource="{Binding OverDocuments}" Focusable="False"
+                                                                                  ItemTemplate="{StaticResource CustomSignedDocumentCardTemplate}"/>
+                                                                </StackPanel>
+                                                            </Border>
+                                                        </StackPanel>
                                                     </StackPanel>
+                                                    </Border>
                                                 </DataTemplate>
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
@@ -1636,9 +1688,20 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
 
                                         <!-- ===== LEFT COLUMN ===== -->
-                                        <StackPanel Grid.Column="0">
+                                        <StackPanel>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=h:FitBox}}" Value="True"><Setter Property="Grid.ColumnSpan" Value="3"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
                                             <!-- Personal -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                 <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource SuccessLightBrush}">
@@ -2006,8 +2069,16 @@
                                             </StackPanel>
                                         </StackPanel>
 
-                                        <!-- ===== RIGHT COLUMN ===== -->
-                                        <StackPanel Grid.Column="2">
+                                        <!-- ===== RIGHT COLUMN ===== (under the left one in a narrow window) -->
+                                        <StackPanel>
+                                            <StackPanel.Style>
+                                                <Style TargetType="StackPanel">
+                                                    <Setter Property="Grid.Column" Value="2"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsNarrow, RelativeSource={RelativeSource AncestorType=h:FitBox}}" Value="True"><Setter Property="Grid.Column" Value="0"/><Setter Property="Grid.ColumnSpan" Value="3"/><Setter Property="Grid.Row" Value="1"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </StackPanel.Style>
                                             <!-- Address local -->
                                             <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                                 <Border Style="{StaticResource SectionHeaderIconBadge}" Background="{DynamicResource PurpleLightBrush}">
@@ -2817,11 +2888,20 @@
                                                                                     </Border>
 
                                                                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
-                                                                                        <TextBlock Text="{Binding Name}"
-                                                                                                   FontSize="{DynamicResource FS12}"
-                                                                                                   FontWeight="SemiBold"
-                                                                                                   Foreground="{DynamicResource ForegroundBrush}"
-                                                                                                   TextTrimming="CharacterEllipsis"/>
+                                                                                        <WrapPanel>
+                                                                                            <TextBlock Text="{Binding Name}"
+                                                                                                       FontSize="{DynamicResource FS12}"
+                                                                                                       FontWeight="SemiBold"
+                                                                                                       Foreground="{DynamicResource ForegroundBrush}"
+                                                                                                       TextTrimming="CharacterEllipsis"
+                                                                                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                                                            <Border CornerRadius="6" Padding="6,1" VerticalAlignment="Center"
+                                                                                                    Background="{DynamicResource ErrorChipBackgroundBrush}"
+                                                                                                    Visibility="{Binding OverText, Converter={StaticResource StringToVis}}">
+                                                                                                <TextBlock Text="{Binding OverText}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                                                                           Foreground="{DynamicResource ErrorChipForegroundBrush}"/>
+                                                                                            </Border>
+                                                                                        </WrapPanel>
                                                                                         <TextBlock Text="{Binding StatusText}"
                                                                                                    FontSize="{DynamicResource FS11}"
                                                                                                    Margin="0,1,0,0">
@@ -2900,6 +2980,7 @@
 
             </Grid>
         </Border>
+        </h:FitBox>
 
         <Grid Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
             <Border Background="{DynamicResource OverlayBrush}"/>
@@ -3523,23 +3604,32 @@
                                 </LinearGradientBrush>
                             </Border.BorderBrush>
                             <Border.RenderTransform>
-                                <RotateTransform x:Name="AIValRingSpin" Angle="0"/>
+                                <RotateTransform/>
                             </Border.RenderTransform>
-                            <Border.Triggers>
-                                <EventTrigger RoutedEvent="FrameworkElement.Loaded">
-                                    <BeginStoryboard>
-                                        <Storyboard RepeatBehavior="Forever">
-                                            <DoubleAnimation Storyboard.TargetName="AIValRingSpin"
-                                                             Storyboard.TargetProperty="Angle"
-                                                             From="0" To="360" Duration="0:0:1.2">
-                                                <DoubleAnimation.EasingFunction>
-                                                    <SineEase EasingMode="EaseInOut"/>
-                                                </DoubleAnimation.EasingFunction>
-                                            </DoubleAnimation>
-                                        </Storyboard>
-                                    </BeginStoryboard>
-                                </EventTrigger>
-                            </Border.Triggers>
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <!-- Turns only while it is seen. -->
+                                        <Trigger Property="IsVisible" Value="True">
+                                            <Trigger.EnterActions>
+                                                <BeginStoryboard x:Name="AIValRingAnim">
+                                                    <Storyboard RepeatBehavior="Forever">
+                                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(RotateTransform.Angle)"
+                                                                         From="0" To="360" Duration="0:0:1.2">
+                                                            <DoubleAnimation.EasingFunction>
+                                                                <SineEase EasingMode="EaseInOut"/>
+                                                            </DoubleAnimation.EasingFunction>
+                                                        </DoubleAnimation>
+                                                    </Storyboard>
+                                                </BeginStoryboard>
+                                            </Trigger.EnterActions>
+                                            <Trigger.ExitActions>
+                                                <StopStoryboard BeginStoryboardName="AIValRingAnim"/>
+                                            </Trigger.ExitActions>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                         </Border>
                         <Button Command="{Binding CloseAIValidationCommand}"
                                 Width="44" Height="44" Cursor="Hand" FontWeight="SemiBold"

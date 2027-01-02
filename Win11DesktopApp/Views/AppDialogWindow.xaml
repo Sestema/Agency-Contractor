@@ -58,6 +58,9 @@
                 </Button>
                 <Button x:Name="PrimaryButton" DockPanel.Dock="Right" Style="{StaticResource BtnPrimary}"
                         MinWidth="88" Click="Primary_Click"/>
+                <!-- Only for the question with three answers, see AskBeforeClosing. -->
+                <Button x:Name="ThirdButton" DockPanel.Dock="Right" Style="{StaticResource BtnSecondary}"
+                        MinWidth="88" Margin="0,0,8,0" Click="Third_Click" Visibility="Collapsed"/>
                 <Button x:Name="SecondaryButton" DockPanel.Dock="Right" Style="{StaticResource BtnSecondary}"
                         MinWidth="88" Margin="0,0,8,0" Click="Secondary_Click" Visibility="Collapsed"/>
             </DockPanel>

@@ -83,6 +83,16 @@ namespace Win11DesktopApp.Views
                 return;
             }
 
+            if (e.Key == Key.Escape
+                && DataContext is EmployeesViewModel { IsSelectionMode: true, IsEmployeeDetailsOpen: false,
+                    IsBatchGenerateOpen: false, IsBatchAIValidationOpen: false, IsDocumentPackageDialogOpen: false } selecting
+                && _openEmployeeCardPopup?.IsOpen != true)
+            {
+                selecting.DeselectAllCommand.Execute(null);
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control)
             {
                 EmployeeSearchBox.Focus();
@@ -268,11 +278,25 @@ namespace Win11DesktopApp.Views
 
         private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
+            if (DataContext is EmployeesViewModel { IsSelectionMode: true })
+                return;
+
             if (sender is DataGrid dg && dg.SelectedItem is EmployeeModels.EmployeeSummary emp
                 && DataContext is EmployeesViewModel vm && vm.OpenEmployeeCommand.CanExecute(emp))
             {
                 vm.OpenEmployeeCommand.Execute(emp);
             }
+        }
+
+        /// <summary>
+        /// The search stands in the middle of the window while both sides can be equally wide.
+        /// In a narrow window that would leave no room for it, so the left side takes only what it needs.
+        /// </summary>
+        private void HeaderTopRow_SizeChanged(object sender, SizeChangedEventArgs e)
+        {
+            const double roomForSearch = 260;
+            var fits = HeaderTopRow.ActualWidth >= HeaderActions.ActualWidth * 2 + roomForSearch;
+            HeaderLeftColumn.SharedSizeGroup = fits ? "EmpHeaderSide" : null;
         }
 
         private void TilesItemsControl_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -295,8 +319,45 @@ namespace Win11DesktopApp.Views
             e.Handled = true;
         }
 
+        // The number of clicks is known only when the button goes down.
+        private bool _isSecondClick;
+
+        /// <summary>
+        /// In the selection mode one click anywhere on a person chooses them. Two quick clicks
+        /// leave the choice as it was and open the card, as changing several people at once needs it.
+        /// </summary>
+        private bool ClickInSelectionMode(EmployeeModels.EmployeeSummary employee)
+        {
+            if (DataContext is not EmployeesViewModel { IsSelectionMode: true } vm)
+                return false;
+
+            vm.ToggleEmployeeSelection(employee);
+            if (_isSecondClick && vm.OpenEmployeeCommand.CanExecute(employee))
+                vm.OpenEmployeeCommand.Execute(employee);
+            return true;
+        }
+
+        private void EmployeeTableRow_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+        {
+            if (sender is DataGridRow { Item: EmployeeModels.EmployeeSummary employee }
+                && FindParent<System.Windows.Controls.Primitives.ButtonBase>(e.OriginalSource as DependencyObject) == null)
+                ClickInSelectionMode(employee);
+        }
+
+        private void EmployeeTableRow_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+        {
+            // The table must not mark its own rows beside the chosen people.
+            if (DataContext is EmployeesViewModel { IsSelectionMode: true }
+                && FindParent<System.Windows.Controls.Primitives.ButtonBase>(e.OriginalSource as DependencyObject) == null)
+            {
+                EmployeeTableGrid.UnselectAll();
+                e.Handled = true;
+            }
+        }
+
         private void EmployeeView_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
+            _isSecondClick = e.ClickCount == 2;
             if (_openEmployeeCardPopup?.IsOpen != true)
                 return;
 
@@ -325,6 +386,12 @@ namespace Win11DesktopApp.Views
                 || _openEmployeeCardPopup?.IsOpen == true)
                 return;
 
+            if (element.DataContext is EmployeeModels.EmployeeSummary chosen && ClickInSelectionMode(chosen))
+            {
+                e.Handled = true;
+                return;
+            }
+
             if (element.DataContext is EmployeeModels.EmployeeSummary emp
                 && DataContext is EmployeesViewModel vm
                 && vm.OpenEmployeeCommand.CanExecute(emp))
@@ -350,6 +417,10 @@ namespace Win11DesktopApp.Views
 
         private void EmployeeDocumentButton_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
+            // The whole card chooses the person, so the click goes on to the card.
+            if (DataContext is EmployeesViewModel { IsSelectionMode: true })
+                return;
+
             if (sender is FrameworkElement element
                 && element.DataContext is EmployeeModels.EmployeeSummary employee
                 && element.Tag is string documentType
@@ -484,7 +555,8 @@ namespace Win11DesktopApp.Views
                 if (child is T match)
                     return match;
 
-                child = VisualTreeHelper.GetParent(child);
+                // A piece of text (Run) is not in the visual tree.
+                child = child is Visual ? VisualTreeHelper.GetParent(child) : LogicalTreeHelper.GetParent(child);
             }
 
             return null;

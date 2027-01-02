@@ -30,8 +30,15 @@ namespace Win11DesktopApp.EmployeeModels
         /// <summary>Closed, of the archive, or of work that is over (CustomDocumentValidity). Only for the screen.</summary>
         [System.Text.Json.Serialization.JsonIgnore]
         public bool IsFinished { get; set; }
+        /// <summary>The term has passed, but nobody has closed it. Only for the screen.</summary>
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool IsExpired { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool IsOver => IsFinished || IsExpired;
         [System.Text.Json.Serialization.JsonIgnore]
         public bool CanReopen { get; set; }
+        [System.Text.Json.Serialization.JsonIgnore]
+        public bool CanFinish { get; set; }
     }
 
     /// <summary>

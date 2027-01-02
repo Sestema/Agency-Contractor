@@ -32,6 +32,24 @@ namespace Win11DesktopApp.Services
                 .Any(entry => DateParsingHelper.TryParseDate(entry.EndDate) is { } end && signed.Date < end.Date);
         }
 
+        /// <summary>The last day of the term has passed; on that day itself the document is still valid.</summary>
+        public static bool IsExpired(CustomSignedDocument document, DateTime today) =>
+            DateParsingHelper.TryParseDate(document.ExpiryDate) is { } end && end.Date < today.Date;
+
+        /// <summary>
+        /// The newest document with this name when none of them is valid any more: then a new one has to be signed.
+        /// Null when a valid one is there, or none has this name.
+        /// </summary>
+        public static CustomSignedDocument? OverWithoutNew(IEnumerable<CustomSignedDocument> documents, string name)
+        {
+            var same = documents
+                .Where(document => string.Equals(document.Name?.Trim(), name.Trim(), StringComparison.CurrentCultureIgnoreCase))
+                .ToList();
+            return same.Any(document => !document.IsOver)
+                ? null
+                : same.MaxBy(document => DateParsingHelper.TryParseDate(document.ExpiryDate) ?? DateParsingHelper.TryParseDate(document.SignDate) ?? DateTime.MinValue);
+        }
+
         /// <summary>The person comes back from the archive. Not for an undo: there everything stays as it was.</summary>
         public static void CloseAll(EmployeeData data)
         {

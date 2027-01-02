@@ -655,8 +655,10 @@
                 <Setter Property="RadiusY" Value="4"/>
                 <Setter Property="Opacity" Value="0.5"/>
                 <Style.Triggers>
-                    <EventTrigger RoutedEvent="Loaded">
-                        <BeginStoryboard>
+                    <!-- Blinks only while it is seen. -->
+                    <Trigger Property="IsVisible" Value="True">
+                        <Trigger.EnterActions>
+                        <BeginStoryboard x:Name="SkeletonAnim">
                             <Storyboard RepeatBehavior="Forever" AutoReverse="True">
                                 <DoubleAnimation Storyboard.TargetProperty="Opacity"
                                                  From="0.3" To="0.7" Duration="0:0:0.8">
@@ -666,7 +668,11 @@
                                 </DoubleAnimation>
                             </Storyboard>
                         </BeginStoryboard>
-                    </EventTrigger>
+                        </Trigger.EnterActions>
+                        <Trigger.ExitActions>
+                            <StopStoryboard BeginStoryboardName="SkeletonAnim"/>
+                        </Trigger.ExitActions>
+                    </Trigger>
                 </Style.Triggers>
             </Style>
 
@@ -1444,7 +1450,14 @@
                                 <Trigger Property="IsIndeterminate" Value="True">
                                     <Setter TargetName="PART_Indicator" Property="Visibility" Value="Collapsed"/>
                                     <Setter TargetName="Runner" Property="Visibility" Value="Visible"/>
-                                    <Trigger.EnterActions>
+                                </Trigger>
+                                <!-- Runs only while it is seen: an unseen animation would keep the PC busy. -->
+                                <MultiTrigger>
+                                    <MultiTrigger.Conditions>
+                                        <Condition Property="IsIndeterminate" Value="True"/>
+                                        <Condition Property="IsVisible" Value="True"/>
+                                    </MultiTrigger.Conditions>
+                                    <MultiTrigger.EnterActions>
                                         <BeginStoryboard x:Name="RunnerAnim">
                                             <Storyboard RepeatBehavior="Forever">
                                                 <DoubleAnimation Storyboard.TargetName="Runner"
@@ -1452,11 +1465,11 @@
                                                                  From="-0.65" To="0.65" Duration="0:0:1.4"/>
                                             </Storyboard>
                                         </BeginStoryboard>
-                                    </Trigger.EnterActions>
-                                    <Trigger.ExitActions>
+                                    </MultiTrigger.EnterActions>
+                                    <MultiTrigger.ExitActions>
                                         <StopStoryboard BeginStoryboardName="RunnerAnim"/>
-                                    </Trigger.ExitActions>
-                                </Trigger>
+                                    </MultiTrigger.ExitActions>
+                                </MultiTrigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Setter.Value>

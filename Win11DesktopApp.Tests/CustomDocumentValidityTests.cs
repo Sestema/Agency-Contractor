@@ -129,5 +129,26 @@ namespace Win11DesktopApp.Tests
             Assert.Equal([false, true], undone.CustomDocuments.Select(item => item.IsClosed));
             Assert.Equal(In(3), undone.IgnoredDocuments["Smlouva"]);
         }
+
+        [Theory]
+        [InlineData("31.12.2026", "31.12.2026", false)]
+        [InlineData("31.12.2026", "01.01.2027", true)]
+        [InlineData("", "01.01.2027", false)]
+        public void TermIsOver_OnlyAfterItsLastDay(string expiry, string today, bool expected) =>
+            Assert.Equal(expected, CustomDocumentValidity.IsExpired(
+                new CustomSignedDocument { ExpiryDate = expiry },
+                System.DateTime.ParseExact(today, "dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture)));
+
+        [Fact]
+        public void PackageAsksForANewDocument_UntilAValidOneWithTheSameNameIsThere()
+        {
+            var old = new CustomSignedDocument { Name = "Pokyn", ExpiryDate = "31.12.2025", IsFinished = true };
+            var expired = new CustomSignedDocument { Name = "pokyn ", ExpiryDate = "31.12.2026", IsExpired = true };
+            var fresh = new CustomSignedDocument { Name = "Pokyn", ExpiryDate = "31.12.2027" };
+
+            Assert.Same(expired, CustomDocumentValidity.OverWithoutNew([old, expired], "Pokyn"));
+            Assert.Null(CustomDocumentValidity.OverWithoutNew([old, expired, fresh], "Pokyn"));
+            Assert.Null(CustomDocumentValidity.OverWithoutNew([old, expired], "Smlouva"));
+        }
     }
 }

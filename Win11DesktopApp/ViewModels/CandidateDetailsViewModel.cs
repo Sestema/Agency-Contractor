@@ -240,6 +240,9 @@ namespace Win11DesktopApp.ViewModels
                     return;
                 }
                 PassportPreviewPath = Path.Combine(_folder, Data.Files.Passport);
+                // The new passport usually has the same file name: the picture must be read again.
+                Converters.ImagePathConverter.InvalidateCache(PassportPreviewPath);
+                OnPropertyChanged(nameof(PassportPreviewPath));
             }
             catch (Exception ex)
             {

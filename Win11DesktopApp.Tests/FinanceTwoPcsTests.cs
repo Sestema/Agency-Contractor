@@ -120,6 +120,82 @@ namespace Win11DesktopApp.Tests
             Assert.Single(a.Get<FinanceService>().GetAdvancesForEmployeeMonth(a.FolderOf("p2"), "2026-11"));
         });
 
+        [Fact]
+        public void ClosingTheProgram_AsksAboutTypedHours() => OnWindowThread(async () =>
+        {
+            var (a, b) = await OpenAsync();
+            var (answer, asked, closed, told) = (CloseAnswer.Stay, 0, 0, string.Empty);
+            var question = new CloseQuestion((_, canSave) => { Assert.True(canSave); asked++; return answer; }, reason => told = reason);
+            bool MayClose() => question.MayClose(a.Screen, () => closed++);
+            async Task SaveAsync()
+            {
+                answer = CloseAnswer.Save;
+                Assert.False(MayClose());
+                Assert.False(MayClose()); // the cross once more while it saves: no second question
+                for (var i = 0; i < 500 && closed == 0 && told.Length == 0; i++)
+                    await Task.Delay(10);
+            }
+
+            Assert.True(MayClose());
+            Assert.True(question.MayClose(null, () => { }));
+            b.AddAdvance("p3", 500);
+            await a.LoadAsync(); // the row is counted anew, but nobody typed anything
+            Assert.True(a.Screen.HasUnsavedSalaryChanges());
+            Assert.True(MayClose());
+            Assert.Equal(0, asked);
+
+            a.Row("p1").HoursWorked = 60;
+            Assert.False(MayClose());
+            answer = CloseAnswer.Discard;
+            Assert.True(MayClose());
+            Assert.Equal((2, 0), (asked, closed));
+            a.Row("p1").HoursWorked = 50; // as it was
+            Assert.True(MayClose());
+            Assert.Equal(2, asked);
+
+            a.Row("p1").HoursWorked = 61;
+            await SaveAsync();
+            Assert.Equal((3, 1, string.Empty), (asked, closed, told));
+            Assert.True(MayClose());
+            Assert.Equal(3, asked);
+            await b.LoadAsync();
+            Assert.Equal(61, b.Row("p1").HoursWorked);
+
+            // Somebody else was faster: the program stays open and says why.
+            b.Row("p1").HoursWorked = 70;
+            Assert.True(await (Task<bool>)b.Call("SaveReportAsync")!);
+            a.Row("p1").HoursWorked = 62;
+            closed = 0;
+            await SaveAsync();
+            Assert.Equal(0, closed);
+            Assert.NotEmpty(told);
+            await b.LoadAsync();
+            Assert.Equal(70, b.Row("p1").HoursWorked);
+        });
+
+        [Fact]
+        public void ClosingTheProgram_AsksAboutAnUnfinishedEmployee() => OnWindowThread(async () =>
+        {
+            var (a, _) = await OpenAsync();
+            var page = a.Get<MainModuleViewModelFactory>().CreateEmployees(a.Get<CompanyService>().Companies.Single());
+            var (answer, asked) = (CloseAnswer.Stay, 0);
+            var question = new CloseQuestion((_, canSave) => { Assert.False(canSave); asked++; return answer; }, _ => { });
+            bool MayClose() => question.MayClose(page, () => { });
+
+            Assert.True(MayClose());
+            page.AddEmployeeVm = a.Get<AddEmployeeWizardViewModelFactory>().Create(a.Get<CompanyService>().Companies.Single());
+            page.IsAddEmployeeDialogOpen = true;
+            Assert.True(MayClose());
+            page.AddEmployeeVm.Data.FirstName = "Ivan";
+            Assert.False(MayClose());
+            answer = CloseAnswer.Discard;
+            Assert.True(MayClose());
+            Assert.Equal(2, asked);
+            page.IsAddEmployeeDialogOpen = false;
+            Assert.True(MayClose());
+            Assert.Equal(2, asked);
+        });
+
         private async Task<(Pc A, Pc B)> OpenAsync()
         {
             var root = Path.Combine(_place, "data");

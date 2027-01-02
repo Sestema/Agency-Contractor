@@ -6,6 +6,7 @@
              xmlns:conv="clr-namespace:Win11DesktopApp.Converters"
              xmlns:vm="clr-namespace:Win11DesktopApp.ViewModels"
              xmlns:views="clr-namespace:Win11DesktopApp.Views"
+             xmlns:h="clr-namespace:Win11DesktopApp.Helpers"
              mc:Ignorable="d" 
              d:DesignHeight="600" d:DesignWidth="900"
              xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
@@ -20,22 +21,7 @@
              asked again, because the severity itself has not changed. DynamicResource re-resolves.
              Expired and Critical share one colour, so red is the default and only the remaining
              two states need a trigger. Ok cannot reach this list, but it is covered to keep the
-             behaviour identical to the converter that used to fall back to accent.
-
-             There are two families because the employee card binds WorstSeverity while each
-             document row binds Severity, and a trigger's binding is fixed inside the style. -->
-
-        <Style x:Key="WorstSeverityStrip" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource ErrorBrush}"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding WorstSeverity}" Value="Warning">
-                    <Setter Property="Background" Value="{DynamicResource WarningBrush}"/>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding WorstSeverity}" Value="Ok">
-                    <Setter Property="Background" Value="{DynamicResource AccentBrush}"/>
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
+             behaviour identical to the converter that used to fall back to accent. -->
 
         <Style x:Key="SeverityTile" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
@@ -142,8 +128,12 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Background="{DynamicResource PageBackgroundBrush}" Margin="24,10,24,16" ClipToBounds="False">
+    <!-- The background reaches the edges and only the content is inset: with the margin on the
+         background itself the colour of the window showed round the page as a frame. -->
+    <Grid Background="{DynamicResource PageBackgroundBrush}">
+    <Grid Margin="24,10,24,16" ClipToBounds="False">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -181,8 +171,72 @@
             </Button>
         </Grid>
 
+        <!-- TABS -->
+        <Border Grid.Row="1" Margin="0,0,0,10" BorderThickness="0,0,0,1" BorderBrush="{DynamicResource CardBorderBrush}">
+            <StackPanel Orientation="Horizontal">
+                <Button Command="{Binding ShowMainTabCommand}" Margin="0,0,4,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BtnTab}">
+                            <EventSetter Event="Click" Handler="Tab_Click"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSignedTab}" Value="False">
+                                    <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE779;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource ProbTabMain}" FontSize="{DynamicResource FS13}" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource ErrorLightBrush}" CornerRadius="9" MinWidth="20" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding MainTabCount}" Value="0">
+                                            <Setter Property="Opacity" Value="0.55"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding MainTabCount}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Button>
+                <Button Command="{Binding ShowSignedTabCommand}" Margin="0,0,4,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource BtnTab}">
+                            <EventSetter Event="Click" Handler="Tab_Click"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSignedTab}" Value="True">
+                                    <Setter Property="h:ButtonAssist.IsActive" Value="True"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{DynamicResource ProbTabSigned}" FontSize="{DynamicResource FS13}" VerticalAlignment="Center"/>
+                        <Border Background="{DynamicResource ErrorLightBrush}" CornerRadius="9" MinWidth="20" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding SignedTabCount}" Value="0">
+                                            <Setter Property="Opacity" Value="0.55"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding SignedTabCount}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ErrorTextBrush}" HorizontalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
         <!-- STATS + FILTERS -->
-        <Grid Grid.Row="1" Margin="0,0,0,8">
+        <Grid Grid.Row="2" Margin="0,0,0,8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -244,10 +298,17 @@
             </StackPanel>
 
             <!-- Filters: search + firm -->
-            <StackPanel Grid.Column="1" Orientation="Horizontal"
-                        HorizontalAlignment="Right" VerticalAlignment="Center">
+            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="12,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <!-- The search box gives way first when the window is narrow. -->
+                    <ColumnDefinition Width="1000*" MaxWidth="270"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
                 <!-- Search box -->
-                <Border CornerRadius="8" Height="32" MinWidth="240" MaxWidth="320"
+                <Border Grid.Column="1" CornerRadius="8" Height="32"
                         Background="{DynamicResource ContentBackgroundBrush}"
                         BorderBrush="{DynamicResource CardBorderBrush}"
                         BorderThickness="1"
@@ -322,19 +383,19 @@
                 </Border>
 
                 <!-- Firm filter -->
-                <ComboBox Height="32" MinWidth="170" MaxWidth="230"
+                <ComboBox Grid.Column="2" Height="32" MinWidth="120" MaxWidth="230"
                           Style="{StaticResource ThemedComboBox}"
                           VerticalContentAlignment="Center"
                           ItemsSource="{Binding FirmOptions}"
                           SelectedItem="{Binding SelectedFirm, Mode=TwoWay}"
                           ToolTip="{DynamicResource ProbAllFirms}"/>
 
-                <Border Width="1" Height="20" Margin="12,0" VerticalAlignment="Center"
+                <Border Grid.Column="3" Width="1" Height="20" Margin="12,0" VerticalAlignment="Center"
                         Background="{DynamicResource DividerBrush}"/>
 
                 <!-- Layout: one card per row or two. Icons are drawn rather than taken from an
                      icon font, so they cannot fall back to empty boxes. -->
-                <Border Height="34" CornerRadius="8" Padding="3"
+                <Border Grid.Column="4" Height="34" CornerRadius="8" Padding="3"
                         Background="{DynamicResource SurfaceBrush}">
                     <StackPanel Orientation="Horizontal">
                         <ToggleButton Style="{StaticResource LayoutToggle}"
@@ -357,12 +418,12 @@
                         </ToggleButton>
                     </StackPanel>
                 </Border>
-            </StackPanel>
+            </Grid>
         </Grid>
 
         <!-- PROBLEMS LIST (grouped by employee) -->
-        <Grid Grid.Row="2">
-            <ItemsControl ItemsSource="{Binding ProblemGroups}" Margin="10,2,10,4"
+        <Grid Grid.Row="3">
+            <ItemsControl x:Name="ProblemList" ItemsSource="{Binding ProblemGroups}" Margin="10,2,10,4"
                           Visibility="{Binding HasProblems, Converter={StaticResource BoolToVis}}"
                           VirtualizingPanel.IsVirtualizing="True"
                           VirtualizingPanel.VirtualizationMode="Recycling"
@@ -370,7 +431,7 @@
                           ScrollViewer.CanContentScroll="True">
                 <ItemsControl.Template>
                     <ControlTemplate TargetType="ItemsControl">
-                        <ScrollViewer Style="{StaticResource ThinScroll}" Padding="10" CanContentScroll="True" Focusable="False" ClipToBounds="False">
+                        <ScrollViewer x:Name="ListScroll" Style="{StaticResource ThinScroll}" Padding="10" CanContentScroll="True" Focusable="False" ClipToBounds="False">
                             <ItemsPresenter/>
                         </ScrollViewer>
                     </ControlTemplate>
@@ -425,101 +486,110 @@
                                     TextOptions.TextRenderingMode="ClearType"
                                     MouseLeftButtonDown="EmployeeCard_MouseLeftButtonDown"
                                     Effect="{x:Null}">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="5"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-
-                                    <!-- Severity color strip (worst severity). Inset top and bottom so the bar
-                                         never reaches the card's corner arcs, which curve inward for the first
-                                         11 device pixels and would otherwise clip its ends. The radius has to
-                                         stay at or below half the 5 width, or WPF trims it back to fit. -->
-                                    <Border Grid.Column="0" Margin="0,10" CornerRadius="2.5"
-                                            Style="{StaticResource WorstSeverityStrip}"/>
-
-                                    <Grid Grid.Column="1" Margin="12,10,12,8">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-
-                                        <!-- Employee header -->
-                                        <Grid Grid.Row="0" Margin="0,0,0,4">
+                                <StackPanel>
+                                    <!-- Who: the grey head of the frame -->
+                                    <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="11,11,0,0" Padding="12,7">
+                                        <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
 
-                                            <!-- Initials -->
-                                            <Border Grid.Column="0" Width="34" Height="34" CornerRadius="17"
+                                            <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15"
                                                     Margin="0,0,10,0" VerticalAlignment="Center"
-                                                    Background="{DynamicResource SurfaceBrush}"
+                                                    Background="{DynamicResource CardBackgroundBrush}"
                                                     BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
-                                                <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FS12}" FontWeight="SemiBold"
+                                                <TextBlock Text="{Binding Initials}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
                                                            Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
 
-                                            <!-- Name + firm -->
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <Grid Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
                                                 <TextBlock Text="{Binding EmployeeName}" FontSize="{DynamicResource FS13}" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource ForegroundBrush}"/>
-                                                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-                                                    <TextBlock Text="&#xE80F;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS9}"
-                                                               Foreground="{DynamicResource SecondaryForegroundBrush}" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{Binding FirmName}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                                                    <StackPanel Orientation="Horizontal" Margin="8,0,0,0">
-                                                        <TextBlock Text="{DynamicResource ProbIssueCount}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                                                        <TextBlock Text="{Binding IssueCount}" FontSize="{DynamicResource FS11}" Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                                                    </StackPanel>
-                                                </StackPanel>
+                                                           Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding FirmName}" ToolTip="{Binding FirmName}" FontSize="{DynamicResource FS12}"
+                                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                           Margin="10,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" TextTrimming="CharacterEllipsis"/>
+                                            </Grid>
+
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Border Background="{DynamicResource ErrorLightBrush}" CornerRadius="6" Padding="7,2" Margin="0,0,8,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding ExpiredCount}" Value="0">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="Medium" Foreground="{DynamicResource ErrorTextBrush}"><Run Text="{Binding ExpiredCount, Mode=OneWay}"/><Run Text="{DynamicResource ProbPersonExpired}"/></TextBlock>
+                                                </Border>
+                                                <Border Background="{DynamicResource WarningLightBrush}" CornerRadius="6" Padding="7,2" Margin="0,0,8,0">
+                                                    <Border.Style>
+                                                        <Style TargetType="Border">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding WarningCount}" Value="0">
+                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Border.Style>
+                                                    <TextBlock FontSize="{DynamicResource FS11}" FontWeight="Medium" Foreground="{DynamicResource WarningTextBrush}"><Run Text="{Binding WarningCount, Mode=OneWay}"/><Run Text="{DynamicResource ProbPersonWarning}"/></TextBlock>
+                                                </Border>
                                             </StackPanel>
 
-                                            <!-- Open employee button -->
-                                            <Button Grid.Column="2" VerticalAlignment="Center" Cursor="Hand"
-                                                    Command="{Binding DataContext.OpenEmployeeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    ToolTip="{DynamicResource ProbOpenTooltip}">
-                                                <Button.Template>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border x:Name="Bd" Background="{DynamicResource CardBackgroundBrush}"
-                                                                BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
-                                                                CornerRadius="6" Padding="8,4">
-                                                            <StackPanel Orientation="Horizontal">
-                                                                <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
-                                                                           Foreground="{DynamicResource AccentBrush}"
-                                                                           VerticalAlignment="Center" Margin="0,0,5,0"/>
-                                                                <TextBlock Text="{DynamicResource ProbOpen}" FontSize="{DynamicResource FS11}"
-                                                                           Foreground="{DynamicResource AccentBrush}"
-                                                                           VerticalAlignment="Center"/>
-                                                            </StackPanel>
-                                                        </Border>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBrush}"/>
-                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Button.Template>
-                                            </Button>
+                                        <Button Grid.Column="3" VerticalAlignment="Center" Cursor="Hand"
+                                                Command="{Binding DataContext.OpenEmployeeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="{DynamicResource ProbOpenTooltip}">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Bd" Background="{DynamicResource CardBackgroundBrush}"
+                                                            BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1"
+                                                            CornerRadius="6" Padding="8,4">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="&#xE8A7;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}"
+                                                                       Foreground="{DynamicResource AccentBrush}"
+                                                                       VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                                            <TextBlock Text="{DynamicResource ProbOpen}" FontSize="{DynamicResource FS11}" FontWeight="SemiBold"
+                                                                       Foreground="{DynamicResource AccentBrush}"
+                                                                       VerticalAlignment="Center"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}"/>
+                                                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                        </Button>
                                         </Grid>
+                                    </Border>
 
-                                        <!-- Issues list -->
-                                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Issues}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <!-- One line per document. Name and date columns have fixed widths so
-                                                         dates and badges line up across every card; a shared size scope would
-                                                         also work but re-measures as virtualized cards scroll in and out. -->
-                                                    <Border x:Name="Row" Margin="0,0,0,1" Padding="6,4" CornerRadius="6"
-                                                            Background="Transparent">
+                                    <!-- The documents, one line each -->
+                                    <ItemsControl ItemsSource="{Binding Issues}" Margin="0,0,0,4">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <!-- The name takes a part of the width with an upper limit and the badges have a
+                                                     least width, so dates and badges line up across every card and stay near the
+                                                     name on a wide screen. A shared size scope would also work but re-measures as
+                                                     virtualized cards scroll in and out. -->
+                                                <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource CardBorderBrush}" Padding="6,3">
+                                                    <Border x:Name="Row" Padding="6,4" CornerRadius="6" Background="Transparent"
+                                                            MouseLeftButtonDown="Document_MouseLeftButtonDown" ToolTip="{DynamicResource ProbOpenDocTooltip}">
                                                         <Grid>
                                                             <Grid.ColumnDefinitions>
                                                                 <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="170"/>
+                                                                <ColumnDefinition Width="1000*" MaxWidth="560"/>
                                                                 <ColumnDefinition Width="95"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                                 <ColumnDefinition Width="*"/>
@@ -538,7 +608,7 @@
                                                                       StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                                                             </Border>
 
-                                                            <TextBlock Grid.Column="1" Text="{Binding DocumentTypeDisplay}"
+                                                            <TextBlock x:Name="DocName" Grid.Column="1" Text="{Binding DocumentTypeDisplay}"
                                                                        FontSize="{DynamicResource FS13}" FontWeight="Medium"
                                                                        Foreground="{DynamicResource ForegroundBrush}"
                                                                        VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -549,7 +619,7 @@
                                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
                                                                        VerticalAlignment="Center"/>
 
-                                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                                            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" MinWidth="150">
                                                                 <Border CornerRadius="6" Padding="7,2"
                                                                         UseLayoutRounding="True" SnapsToDevicePixels="True"
                                                                         Style="{StaticResource SeverityTile}"
@@ -583,7 +653,7 @@
                                                                             <StackPanel Orientation="Horizontal">
                                                                                 <TextBlock Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS10}"
                                                                                            Foreground="{DynamicResource SuccessChipForegroundBrush}" VerticalAlignment="Center" Margin="0,0,3,0"/>
-                                                                                <TextBlock Text="{DynamicResource ProbCloseValidity}" FontSize="{DynamicResource FS11}"
+                                                                                <TextBlock Text="{DynamicResource DetBtnFinishDoc}" FontSize="{DynamicResource FS11}"
                                                                                            Foreground="{DynamicResource SuccessChipForegroundBrush}"
                                                                                            VerticalAlignment="Center"/>
                                                                             </StackPanel>
@@ -649,16 +719,17 @@
                                                             </StackPanel>
                                                         </Grid>
                                                     </Border>
-                                                    <DataTemplate.Triggers>
-                                                        <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
-                                                        </Trigger>
-                                                    </DataTemplate.Triggers>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Grid>
-                                </Grid>
+                                                </Border>
+                                                <DataTemplate.Triggers>
+                                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Row" Property="Background" Value="{DynamicResource SurfaceBrush}"/>
+                                                        <Setter TargetName="DocName" Property="Foreground" Value="{DynamicResource AccentBrush}"/>
+                                                    </Trigger>
+                                                </DataTemplate.Triggers>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
                             </Border>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
@@ -668,7 +739,7 @@
             <Border Style="{StaticResource CompactEmptyStateCard}"
                     Padding="28,24"
                     Visibility="{Binding IsAllClear, Converter={StaticResource BoolToVis}}">
-                <controls:EmptyState Glyph="&#xE73E;" Title="{DynamicResource ProbAllOk}" Description="{DynamicResource ProbAllOkDesc}" GlyphBrush="{DynamicResource SuccessBrush}"/>
+                <controls:EmptyState Glyph="&#xE73E;" Title="{Binding AllClearTitle}" Description="{DynamicResource ProbAllOkDesc}" GlyphBrush="{DynamicResource SuccessBrush}"/>
             </Border>
 
             <!-- Empty state: ignored view with nothing ignored -->
@@ -694,8 +765,9 @@
                     </Button></controls:EmptyState>
             </Border>
         </Grid>
+    </Grid>
         <!-- Employee Details Overlay -->
-        <Grid Grid.RowSpan="3" Visibility="{Binding IsEmployeeDetailsOpen, Converter={StaticResource BoolToVis}}">
+        <Grid Visibility="{Binding IsEmployeeDetailsOpen, Converter={StaticResource BoolToVis}}">
             <!-- Only the dim fades in. The same animation used to sit on this Grid, which meant
                  the whole employee card - a very large view full of text - was pushed through a
                  half-screen opacity buffer for the whole quarter second. The dim is a flat rect

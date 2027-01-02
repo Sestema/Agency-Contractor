@@ -1,4 +1,15 @@
 {
+  "0.2.36": [
+    "After a document or photo is replaced, the card shows the new picture at once.",
+    "Before closing, the program asks about unsaved changes in Finance and an unfinished new employee.",
+    "The program puts less load on the PC: loading indicators no longer run while they are not visible.",
+    "Employee tiles show the whole phone number, a document that expires soon is a clean yellow, and \"Active\" is no longer written on every tile.",
+    "The \"Document package\" window is easier to use: people on the left, documents of the chosen person on the right, and those who miss something come first.",
+    "In the employee card every company has its own frame of documents: valid ones on top, those no longer valid separately below. Old documents stay as history. The buttons “Finish” and “Restore” are now right in the card.",
+    "Employees → Select: a click anywhere on the card selects a person, the buttons are on a panel at the bottom, and the selection is kept while you search.",
+    "The employee card, New employee and Add company adapt to a small screen and are no longer cut off. The buttons at the top of Employees are framed, with coloured icons.",
+    "The Problems page has two tabs: “Main documents” (passport, visa, insurance, permit) and “Signed documents”. Every person has their own frame, with their documents in even rows under the name. Click a document to open it."
+  ],
   "0.2.35": [
     "The “Online now” list shows names, and the PC and the phone of a person are listed separately.",
     "The data of firms and employees is no longer sent to the cloud.",

@@ -91,6 +91,15 @@ namespace Win11DesktopApp.ViewModels
         }
 
         public string Name { get; }
+
+        private string _overText = string.Empty;
+        /// <summary>The signed document with this name is no longer valid and there is no new one.</summary>
+        public string OverText
+        {
+            get => _overText;
+            set => SetProperty(ref _overText, value);
+        }
+
         public bool ShowPresence { get; }
         public bool ShowScanned { get; }
         public bool IsReadOnly { get; }
@@ -408,25 +417,24 @@ namespace Win11DesktopApp.ViewModels
             string firmName,
             bool isCurrent,
             IEnumerable<CustomSignedDocument> documents,
-            bool showHeader,
-            CustomDocumentPeriodGroup? period = null,
+            string rangeText,
             bool isCollapsible = false,
             bool isExpanded = false,
             Action<bool>? onExpandedChanged = null)
         {
             FirmName = firmName;
             IsCurrent = isCurrent;
-            ShowHeader = showHeader;
-            Documents = new ObservableCollection<CustomSignedDocument>(documents);
+            RangeText = rangeText;
+            var newestFirst = documents
+                .OrderByDescending(doc => DateParsingHelper.TryParseDate(doc.SignDate) ?? DateTime.MinValue)
+                .ToList();
+            ValidDocuments = newestFirst.Where(doc => !doc.IsOver).ToList();
+            OverDocuments = newestFirst.Where(doc => doc.IsOver).ToList();
+            OverTitle = string.Format(Res("DetCustomDocOverFmt"), OverDocuments.Count);
+            CountText = string.Format(Res("DetCustomDocPeriodCount"), newestFirst.Count);
             _isCollapsible = isCollapsible;
             _isExpanded = isExpanded;
             _onExpandedChanged = onExpandedChanged;
-            HasPeriod = period != null;
-            PeriodTitle = period == null
-                ? string.Empty
-                : Res(period.IsOpen ? "DetCustomDocCurrentPeriod" : "DetDocumentPackagePreviousPeriod");
-            PeriodRangeText = period == null ? string.Empty : BuildRangeText(period);
-            PeriodCountText = string.Format(Res("DetCustomDocPeriodCount"), Documents.Count);
             ToggleExpandedCommand = new RelayCommand(_ =>
             {
                 IsExpanded = !IsExpanded;
@@ -434,32 +442,22 @@ namespace Win11DesktopApp.ViewModels
             });
         }
 
-        private static string BuildRangeText(CustomDocumentPeriodGroup period)
-        {
-            if (period.IsOpen)
-            {
-                return string.IsNullOrWhiteSpace(period.PeriodStart)
-                    ? string.Empty
-                    : string.Format(Res("DetCustomDocPeriodFrom"), period.PeriodStart);
-            }
-
-            return string.Join(" – ", new[] { period.PeriodStart, period.PeriodEnd }
-                .Where(date => !string.IsNullOrWhiteSpace(date)));
-        }
-
         public string FirmName { get; }
         public bool IsCurrent { get; }
-        public bool ShowHeader { get; }
-        public bool ShowHint => !IsCurrent;
-        public ObservableCollection<CustomSignedDocument> Documents { get; }
+        public IReadOnlyList<CustomSignedDocument> ValidDocuments { get; }
+        /// <summary>Finished or past their term. They stay as history until somebody deletes them.</summary>
+        public IReadOnlyList<CustomSignedDocument> OverDocuments { get; }
+        public string OverTitle { get; }
+        public bool HasOver => OverDocuments.Count > 0;
+        public bool IsEmpty => ValidDocuments.Count == 0 && OverDocuments.Count == 0;
 
-        public bool HasPeriod { get; }
-        public string PeriodTitle { get; }
-        public string PeriodRangeText { get; }
-        public string PeriodCountText { get; }
+        /// <summary>When the person worked there.</summary>
+        public string RangeText { get; }
+        public string CountText { get; }
         public ICommand ToggleExpandedCommand { get; }
-        public bool ShowPeriodHeader => HasPeriod && !_isCollapsible;
-        public bool ShowCollapsedHeader => HasPeriod && _isCollapsible;
+        public bool ShowHeader => !_isCollapsible;
+        public bool ShowHint => !IsCurrent && RangeText.Length == 0;
+        public bool ShowCollapsedHeader => _isCollapsible;
         public bool ShowDocuments => !_isCollapsible || IsExpanded;
 
         public bool IsExpanded
@@ -1390,6 +1388,7 @@ namespace Win11DesktopApp.ViewModels
         public ICommand HideCustomDocCommand { get; private set; } = null!;
         public ICommand UnhideCustomDocCommand { get; private set; } = null!;
         public ICommand RestoreCustomDocValidityCommand { get; private set; } = null!;
+        public ICommand FinishCustomDocCommand { get; private set; } = null!;
         public ICommand ToggleHiddenDocsSectionCommand { get; private set; } = null!;
 
         public string FullName => $"{Data.FirstName} {Data.LastName}";
@@ -2280,9 +2279,13 @@ namespace Win11DesktopApp.ViewModels
             {
                 if (o is CustomSignedDocument cd) ToggleHideDoc(cd, false);
             }, _ => !IsReadOnlyMode);
+            FinishCustomDocCommand = new RelayCommand(o =>
+            {
+                if (o is CustomSignedDocument cd) SetCustomDocClosed(cd, closed: true);
+            });
             RestoreCustomDocValidityCommand = new RelayCommand(o =>
             {
-                if (o is CustomSignedDocument cd) RestoreCustomDocValidity(cd);
+                if (o is CustomSignedDocument cd) SetCustomDocClosed(cd, closed: false);
             }, _ => !IsReadOnlyMode);
             ToggleHiddenDocsSectionCommand = new RelayCommand(o =>
                 IsHiddenSectionVisible = !IsHiddenSectionVisible);
@@ -3339,7 +3342,7 @@ namespace Win11DesktopApp.ViewModels
             }
         }
 
-        private void RefreshDocuments()
+        internal void RefreshDocuments()
         {
             if (!EnsureEmployeeFolderAvailable("EmployeeDetailsViewModel.RefreshDocuments"))
             {
@@ -3385,6 +3388,11 @@ namespace Win11DesktopApp.ViewModels
             InsurancePreviewState = !HasInsurance ? DocPreviewState.Empty : InsuranceIsPdf ? DocPreviewState.Loading : DocPreviewState.Ready;
             WorkPermitPreviewState = !HasWorkPermit ? DocPreviewState.Empty : WorkPermitIsPdf ? DocPreviewState.Loading : DocPreviewState.Ready;
 
+            // A replaced document usually keeps its file name: without this the screen would go on showing the old picture.
+            OnPropertyChanged(nameof(PassportPreviewPath));
+            OnPropertyChanged(nameof(InsurancePreviewPath));
+            OnPropertyChanged(nameof(WorkPermitPreviewPath));
+            OnPropertyChanged(nameof(PhotoFilePath));
             OnPropertyChanged(nameof(RequiresSecondaryDocument));
             OnPropertyChanged(nameof(UsesPassportPage2SecondaryDocument));
             OnPropertyChanged(nameof(IsEuIdCardEmployee));
@@ -3509,6 +3517,7 @@ namespace Win11DesktopApp.ViewModels
                 }
 
                 DocumentPackageSections = new ObservableCollection<DocumentPackageFirmSectionViewModel>(sections);
+                MarkPackageDocumentsOver();
             }
             catch (Exception ex)
             {
@@ -5615,7 +5624,9 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             foreach (var doc in all)
             {
                 doc.IsFinished = CustomDocumentValidity.IsFinished(doc, isArchived, Data.FirmHistory);
+                doc.IsExpired = !doc.IsFinished && CustomDocumentValidity.IsExpired(doc, DateTime.Today);
                 doc.CanReopen = doc.IsFinished && !isArchived;
+                doc.CanFinish = !doc.IsFinished && !isArchived;
             }
             var visible = all.Where(d => !d.IsHidden).ToList();
             CustomDocuments = new ObservableCollection<CustomSignedDocument>(visible);
@@ -5625,25 +5636,51 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                 BuildCustomDocumentSections(visible));
             OnPropertyChanged(nameof(HiddenCustomDocsCount));
             OnPropertyChanged(nameof(HasHiddenDocs));
+            MarkPackageDocumentsOver();
         }
+
+        /// <summary>
+        /// Shows in the package of the current firm that a signed document with the same name is over.
+        /// The ticks are never changed: the person sets them anew after the new document is signed.
+        /// </summary>
+        private void MarkPackageDocumentsOver()
+        {
+            if (DocumentPackageSections?.FirstOrDefault(section => section.IsCurrent) is not { } package)
+                return;
+
+            var firm = _firmName?.Trim() ?? string.Empty;
+            var ofThisWork = IsArchiveMode || Data.IsArchived
+                ? []
+                : SplitCustomDocuments(firm, isCurrent: true, (Data.CustomDocuments ?? [])
+                        .Where(doc => string.Equals(CustomDocumentFirm(doc), firm, StringComparison.OrdinalIgnoreCase)))
+                    .FirstOrDefault(period => period.IsOpen)?.Documents ?? [];
+            foreach (var item in package.Items)
+            {
+                item.OverText = CustomDocumentValidity.OverWithoutNew(ofThisWork, item.Name) is not { } document
+                    ? string.Empty
+                    : CustomDocumentValidity.IsExpired(document, DateTime.Today)
+                        ? string.Format(Res("DetCustomDocExpiredOnFmt"), document.ExpiryDate)
+                        : Res("DetCustomDocClosed");
+            }
+        }
+
+        private string CustomDocumentFirm(CustomSignedDocument doc) =>
+            string.IsNullOrWhiteSpace(doc.FirmName) ? _firmName?.Trim() ?? string.Empty : doc.FirmName.Trim();
 
         private List<CustomDocumentFirmSectionViewModel> BuildCustomDocumentSections(
             IReadOnlyList<CustomSignedDocument> visible)
         {
             var currentFirm = _firmName?.Trim() ?? string.Empty;
             var groups = visible
-                .GroupBy(doc =>
-                {
-                    var firm = doc.FirmName?.Trim() ?? string.Empty;
-                    return string.IsNullOrWhiteSpace(firm) ? currentFirm : firm;
-                }, StringComparer.OrdinalIgnoreCase)
+                .GroupBy(CustomDocumentFirm, StringComparer.OrdinalIgnoreCase)
                 .ToList();
 
             var sections = new List<CustomDocumentFirmSectionViewModel>();
             var currentGroup = groups.FirstOrDefault(g =>
                 string.Equals(g.Key, currentFirm, StringComparison.OrdinalIgnoreCase));
-            if (currentGroup != null)
-                AddCustomDocumentPeriodSections(sections, currentFirm, isCurrent: true, currentGroup);
+            // After a return or a move there is nothing new yet: the frame of the current firm still comes first.
+            if (currentGroup != null || (groups.Count > 0 && currentFirm.Length > 0))
+                AddCustomDocumentPeriodSections(sections, currentFirm, isCurrent: true, currentGroup ?? Enumerable.Empty<CustomSignedDocument>());
 
             var historyOrder = (Data.FirmHistory ?? new List<FirmHistoryEntry>())
                 .Select(entry => entry.FirmName?.Trim())
@@ -5672,25 +5709,17 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             return sections;
         }
 
-        // One period: same plain section as before. Several: newest open, older ones collapsed.
+        // Every work period has its own frame: the newest one is open, older ones of the same firm are folded.
         private void AddCustomDocumentPeriodSections(
             List<CustomDocumentFirmSectionViewModel> sections,
             string firmName,
             bool isCurrent,
             IEnumerable<CustomSignedDocument> documents)
         {
-            var periods = CustomDocumentPeriods.Split(
-                documents,
-                firmName,
-                Data.FirmHistory,
-                hasOpenPeriod: isCurrent && !IsArchiveMode,
-                Data.StartDate ?? string.Empty);
-
-            if (periods.Count <= 1)
-            {
-                sections.Add(new CustomDocumentFirmSectionViewModel(firmName, isCurrent, documents, showHeader: true));
-                return;
-            }
+            var worksHere = isCurrent && !IsArchiveMode && !Data.IsArchived;
+            var periods = SplitCustomDocuments(firmName, isCurrent, documents).ToList();
+            if (worksHere && !periods.Any(period => period.IsOpen))
+                periods.Insert(0, new CustomDocumentPeriodGroup(Data.StartDate ?? string.Empty, string.Empty, IsOpen: true, []));
 
             for (var index = 0; index < periods.Count; index++)
             {
@@ -5698,10 +5727,9 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                 var key = $"{firmName}|{period.PeriodStart}|{period.PeriodEnd}";
                 sections.Add(new CustomDocumentFirmSectionViewModel(
                     firmName,
-                    isCurrent,
+                    worksHere && period.IsOpen,
                     period.Documents,
-                    showHeader: index == 0,
-                    period,
+                    CustomDocumentRange(period, isCurrent),
                     isCollapsible: index > 0,
                     isExpanded: _expandedCustomDocPeriods.Contains(key),
                     onExpandedChanged: expanded =>
@@ -5712,6 +5740,27 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                             _expandedCustomDocPeriods.Remove(key);
                     }));
             }
+        }
+
+        private IReadOnlyList<CustomDocumentPeriodGroup> SplitCustomDocuments(
+            string firmName, bool isCurrent, IEnumerable<CustomSignedDocument> documents) =>
+            CustomDocumentPeriods.Split(
+                documents,
+                firmName,
+                Data.FirmHistory,
+                hasOpenPeriod: isCurrent && !IsArchiveMode && !Data.IsArchived,
+                Data.StartDate ?? string.Empty);
+
+        private static string CustomDocumentRange(CustomDocumentPeriodGroup period, bool isCurrent)
+        {
+            // Another firm without dates in the history: the start of the present work does not belong to it.
+            if (period.IsOpen)
+                return !isCurrent || string.IsNullOrWhiteSpace(period.PeriodStart)
+                    ? string.Empty
+                    : string.Format(Res("DetCustomDocPeriodFrom"), period.PeriodStart);
+
+            return string.Join(" – ", new[] { period.PeriodStart, period.PeriodEnd }
+                .Where(date => !string.IsNullOrWhiteSpace(date)));
         }
 
         private void CloseCustomDocDialog()
@@ -5739,14 +5788,16 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
                 IsHiddenSectionVisible = true;
         }
 
-        private void RestoreCustomDocValidity(CustomSignedDocument doc)
+        /// <summary>Finishes a document or makes it valid again. The file and the dates stay in both cases.</summary>
+        private void SetCustomDocClosed(CustomSignedDocument doc, bool closed)
         {
-            if (!PolicyService.EnsureWriteAllowed("Відновити дійсність документа"))
+            if (!PolicyService.EnsureWriteAllowed(closed ? "Завершити дійсність документа" : "Відновити дійсність документа"))
                 return;
 
             var (previousClosed, previousSince) = (doc.IsClosed, doc.WatchedSince);
-            doc.IsClosed = false;
-            doc.WatchedSince = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
+            doc.IsClosed = closed;
+            if (!closed)
+                doc.WatchedSince = DateTime.Today.ToString("dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture);
             if (!_employeeService.SaveEmployeeData(_employeeFolder, Data))
             {
                 (doc.IsClosed, doc.WatchedSince) = (previousClosed, previousSince);
@@ -5759,7 +5810,7 @@ Format: one line per check. Be concise. At the end, give a summary score like 'S
             RaiseDataChanged();
 
             var expiryPart = string.IsNullOrWhiteSpace(doc.ExpiryDate) ? "" : $" ({doc.ExpiryDate})";
-            _activityLogService.Log("CustomDocValidityRestored", "Document", _firmName, FullName,
+            _activityLogService.Log(closed ? "CustomDocValidityClosed" : "CustomDocValidityRestored", "Document", _firmName, FullName,
                 $"{doc.Name}{expiryPart}", employeeFolder: _employeeFolder);
         }
 

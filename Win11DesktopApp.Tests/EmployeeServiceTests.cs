@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Win11DesktopApp.EmployeeModels;
@@ -158,6 +159,62 @@ namespace Win11DesktopApp.Tests
 
             await WaitForAsync(() => !vm.IsLoading && vm.Employees.Count >= 1, timeoutMs: 10000);
             Assert.True(vm.Employees.Count >= 1);
+        });
+
+        [Fact]
+        public void EmployeesViewModel_ChosenPeople_StayThroughSearch() => RunOnWindowThread(async () =>
+        {
+            var firmName = "PickFirm_" + Guid.NewGuid().ToString("N");
+            foreach (var (id, first, last) in new[] { ("pick-ann", "Ann", "Smith"), ("pick-bob", "Bob", "Jones"), ("pick-eva", "Eva", "Stone") })
+            {
+                var folder = Path.Combine(_testRootPath, firmName, "Employees", first + "_" + last);
+                Directory.CreateDirectory(folder);
+                File.WriteAllText(Path.Combine(folder, "employee.json"),
+                    JsonSerializer.Serialize(new EmployeeData { UniqueId = id, FirstName = first, LastName = last }));
+                _employeeService.SyncEmployeeIndexForFolder(folder, firmName);
+            }
+
+            var vm = new EmployeesViewModel(new EmployerCompany { Name = firmName }, _employeeService, _addEmployeeWizardViewModelFactory,
+                _navigationService, _currentProfileService, _profileAuthService, _recentlyDeletedService, _appSettingsService,
+                _documentLocalizationService, _employeeDetailsViewModelFactory, _activityLogService, _templateService,
+                _documentGenerationService, _tagCatalogService, _geminiApiService);
+            await WaitForAsync(() => !vm.IsLoading && vm.Employees.Count == 3, timeoutMs: 10000);
+
+            vm.ToggleSelectionModeCommand.Execute(null);
+            vm.ToggleEmployeeSelection(vm.Employees.Single(e => e.UniqueId == "pick-ann"));
+
+            // Somebody found by a search is added to those chosen before it.
+            vm.SearchQuery = "Bob";
+            await WaitForAsync(() => vm.Employees.Count == 1, timeoutMs: 5000);
+            vm.ToggleEmployeeSelection(vm.Employees.Single());
+            Assert.Equal(2, vm.SelectedCount);
+
+            vm.BatchGenerateCommand.Execute(null);
+            Assert.True(vm.IsBatchGenerateOpen);
+            var documentsFor = (System.Collections.Generic.List<EmployeeSummary>)typeof(EmployeesViewModel)
+                .GetMethod("SelectedEmployees", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(vm, null)!;
+            Assert.Equal(new[] { "pick-ann", "pick-bob" }, documentsFor.Select(e => e.UniqueId).OrderBy(id => id));
+
+            vm.SearchQuery = string.Empty;
+            await WaitForAsync(() => vm.Employees.Count == 3, timeoutMs: 5000);
+            Assert.False(vm.AreAllSelected);
+
+            // The same button chooses everybody and then clears the choice, the mode stays.
+            vm.SelectAllCommand.Execute(null);
+            Assert.Equal(3, vm.SelectedCount);
+            Assert.True(vm.AreAllSelected);
+            vm.SelectAllCommand.Execute(null);
+            Assert.Equal(0, vm.SelectedCount);
+            Assert.True(vm.IsSelectionMode);
+
+            // Nobody hidden by a search stays chosen after the mode is closed.
+            vm.ToggleEmployeeSelection(vm.Employees.Single(e => e.UniqueId == "pick-eva"));
+            vm.SearchQuery = "Ann";
+            await WaitForAsync(() => vm.Employees.Count == 1, timeoutMs: 5000);
+            vm.DeselectAllCommand.Execute(null);
+            vm.SearchQuery = string.Empty;
+            await WaitForAsync(() => vm.Employees.Count == 3, timeoutMs: 5000);
+            Assert.DoesNotContain(vm.Employees, e => e.IsSelected);
         });
 
         [Fact]
@@ -440,6 +497,48 @@ namespace Win11DesktopApp.Tests
             Assert.ThrowsAny<Exception>(() => details.SaveReplacedPhoto(source));
             Assert.Equal((30, 20), SizeOf(main));
             Assert.Equal(2, Directory.GetFiles(Path.Combine(folder, "CustomDocs")).Length);
+        }
+
+        [Theory]
+        [InlineData("insurance", nameof(EmployeeDetailsViewModel.InsurancePreviewPath))]
+        [InlineData("passport", nameof(EmployeeDetailsViewModel.PassportPreviewPath))]
+        [InlineData("visa", nameof(EmployeeDetailsViewModel.SecondaryDocumentPreviewPath))]
+        [InlineData("work_permit", nameof(EmployeeDetailsViewModel.WorkPermitPreviewPath))]
+        [InlineData("photo", nameof(EmployeeDetailsViewModel.PhotoFilePath))]
+        public void ReplacedDocument_WithTheSameName_IsShownAtOnce(string type, string shown)
+        {
+            Exception? error = null;
+            var thread = new Thread(() =>
+            {
+                try
+                {
+                    var (details, folder) = OpenDetails("Ivan", "Test", data => { data.EmployeeType = "visa"; data.InsuranceCompanyShort = "VZP"; });
+                    var source = Path.Combine(_testRootPath, "new.png");
+                    WritePng(source, 30, 20);
+                    Assert.True(details.SaveReplacedDocumentFile(type, source));
+                    details.RefreshDocuments();
+                    var image = new System.Windows.Controls.Image();
+                    image.SetBinding(System.Windows.Controls.Image.SourceProperty, new System.Windows.Data.Binding(shown)
+                    {
+                        Source = details,
+                        Converter = new Win11DesktopApp.Converters.ImagePathConverter()
+                    });
+                    int Width() => ((System.Windows.Media.Imaging.BitmapSource)image.Source).PixelWidth;
+                    Assert.Equal(30, Width());
+                    var path = typeof(EmployeeDetailsViewModel).GetProperty(shown)!.GetValue(details);
+
+                    WritePng(source, 50, 20);
+                    Assert.True(details.SaveReplacedDocumentFile(type, source));
+                    details.RefreshDocuments();
+                    Assert.Equal(path, typeof(EmployeeDetailsViewModel).GetProperty(shown)!.GetValue(details)); // the same file name
+                    Assert.Equal(50, Width());
+                }
+                catch (Exception ex) { error = ex; }
+            });
+            thread.SetApartmentState(ApartmentState.STA);
+            thread.Start();
+            thread.Join();
+            Assert.Null(error);
         }
 
         [Fact]

@@ -404,6 +404,13 @@
     <sys:String x:Key="DlgYes">Yes</sys:String>
     <sys:String x:Key="DlgNo">No</sys:String>
     <sys:String x:Key="DlgOk">OK</sys:String>
+    <sys:String x:Key="CloseAskTitle">Unsaved changes</sys:String>
+    <sys:String x:Key="CloseAskSalaryFmt">Finance has unsaved changes for {0}.</sys:String>
+    <sys:String x:Key="CloseAskNewEmployee">The new employee is not saved yet. If you close the program, everything entered will be lost.</sys:String>
+    <sys:String x:Key="CloseSave">Save and close</sys:String>
+    <sys:String x:Key="CloseDiscard">Close without saving</sys:String>
+    <sys:String x:Key="CloseStay">Stay</sys:String>
+    <sys:String x:Key="CloseNotSaved">Saving failed, so the program was not closed.</sys:String>
     <sys:String x:Key="DlgCopy">Copy</sys:String>
     <sys:String x:Key="DlgCopied">Copied</sys:String>
     <sys:String x:Key="BtnSave">Save</sys:String>
@@ -583,13 +590,16 @@
     <sys:String x:Key="EmpStatDocumentPackageTooltip">Click to see document package completion per employee</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogTitle">Document package</sys:String>
     <sys:String x:Key="EmpDocumentPackageDialogSubtitle">Checkbox completion for this firm’s document package</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColName">Last name First name</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColStatus">Status</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColPresence">Present</sys:String>
-    <sys:String x:Key="EmpDocumentPackageColScanned">Scanned</sys:String>
-    <sys:String x:Key="EmpDocumentPackageStatusOk">All OK</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingPresence">present</sys:String>
-    <sys:String x:Key="EmpDocumentPackageMissingScanned">scanned</sys:String>
+    <sys:String x:Key="EmpPackageOriginal">Original</sys:String>
+    <sys:String x:Key="EmpPackageScan">Scan</sys:String>
+    <sys:String x:Key="EmpPackageNothingYet">Nothing yet</sys:String>
+    <sys:String x:Key="EmpPackageAllReady">All ready</sys:String>
+    <sys:String x:Key="EmpPackageMissingFmt">Missing: {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingOriginalsFmt">originals {0}</sys:String>
+    <sys:String x:Key="EmpPackageMissingScansFmt">scans {0}</sys:String>
+    <sys:String x:Key="EmpPackageOpenProfile">Open profile</sys:String>
+    <sys:String x:Key="EmpPackagePeopleDoneFmt">Fully ready: {0} of {1}</sys:String>
+    <sys:String x:Key="EmpPackageDoneFmt">Done {0} of {1}</sys:String>
     <sys:String x:Key="EmpSortLabel">Sort by:</sys:String>
     <sys:String x:Key="EmpSortName">Name</sys:String>
     <sys:String x:Key="EmpSortDate">Start date</sys:String>
@@ -601,6 +611,12 @@
     <sys:String x:Key="ViewTiles">Tiles</sys:String>
     <sys:String x:Key="ViewIcons">Icons</sys:String>
     <sys:String x:Key="EmpSelectAll">Select all</sys:String>
+    <sys:String x:Key="EmpPickChosen">selected</sys:String>
+    <sys:String x:Key="EmpPickHint">Click the people you need</sys:String>
+    <sys:String x:Key="EmpDeselectAll">Deselect all</sys:String>
+    <sys:String x:Key="EmpGenerateDocument">Generate document</sys:String>
+    <sys:String x:Key="EmpPickTooltip">One click selects or deselects. A double click opens the card.</sys:String>
+    <sys:String x:Key="EmpPickOneFirm">Documents are prepared for one company. Open the company you need.</sys:String>
     <sys:String x:Key="EmpGenerate">Generate</sys:String>
     <sys:String x:Key="EmpBadgePassport">Passport</sys:String>
     <sys:String x:Key="EmpBadgeVisa">Visa</sys:String>
@@ -662,7 +678,6 @@
     <sys:String x:Key="DetTooltipEditDoc">Edit the current document</sys:String>
     <sys:String x:Key="DetCustomDocPreviousFirmHint">Added while the employee worked at this company.</sys:String>
     <sys:String x:Key="DetCustomDocUnknownFirm">Previous companies</sys:String>
-    <sys:String x:Key="DetCustomDocCurrentPeriod">Current period</sys:String>
     <sys:String x:Key="DetCustomDocPeriodFrom">from {0}</sys:String>
     <sys:String x:Key="DetCustomDocPeriodCount">Documents: {0}</sys:String>
     <sys:String x:Key="DetCustomDocFieldName">Document name</sys:String>
@@ -724,7 +739,12 @@
     <sys:String x:Key="DetBtnHideDoc">Hide</sys:String>
     <sys:String x:Key="DetBtnShowDoc">Show</sys:String>
     <sys:String x:Key="DetCustomDocClosed">Completed</sys:String>
+    <sys:String x:Key="DetCustomDocOverFmt">No longer valid in this company: {0}</sys:String>
+    <sys:String x:Key="DetCustomDocExpired">Expired</sys:String>
+    <sys:String x:Key="DetCustomDocExpiredOnFmt">Expired {0}</sys:String>
     <sys:String x:Key="DetBtnRestoreValidity">Restore validity</sys:String>
+    <sys:String x:Key="DetBtnFinishDoc">Finish</sys:String>
+    <sys:String x:Key="DetBtnReopenDoc">Restore</sys:String>
     <sys:String x:Key="DetHiddenDocsSection">Hidden documents</sys:String>
     <sys:String x:Key="DetCustomDocEmpty">No custom documents added yet.</sys:String>
     <sys:String x:Key="MsgCustomDocNameRequired">Please enter the document name.</sys:String>
@@ -890,6 +910,7 @@
     <sys:String x:Key="ProbNoIgnored">No ignored problems</sys:String>
     <sys:String x:Key="ProbNoIgnoredDesc">Documents you hide with “Ignore” will appear here.</sys:String>
     <sys:String x:Key="ProbAllOk">All documents are in order!</sys:String>
+    <sys:String x:Key="ProbTabOk">Everything on this tab is in order</sys:String>
     <sys:String x:Key="ProbAllOkDesc">No expired or soon expiring documents.</sys:String>
     <sys:String x:Key="ProbTitle">Problems — all companies</sys:String>
     <sys:String x:Key="ProbExportPdf">Export PDF</sys:String>
@@ -897,7 +918,11 @@
     <sys:String x:Key="ProbUntil">until </sys:String>
     <sys:String x:Key="ProbRestoreTooltip">Restore problem</sys:String>
     <sys:String x:Key="ProbRestore">Restore</sys:String>
-    <sys:String x:Key="ProbIssueCount">Problems: </sys:String>
+    <sys:String x:Key="ProbTabMain">Main documents</sys:String>
+    <sys:String x:Key="ProbTabSigned">Signed documents</sys:String>
+    <sys:String x:Key="ProbPersonExpired" xml:space="preserve"> expired</sys:String>
+    <sys:String x:Key="ProbPersonWarning" xml:space="preserve"> expiring soon</sys:String>
+    <sys:String x:Key="ProbOpenDocTooltip">Open the document</sys:String>
     <sys:String x:Key="ProbOpenTooltip">Open employee</sys:String>
     <sys:String x:Key="ProbOpen">Open</sys:String>
     <sys:String x:Key="ProbIgnoreTooltip">Ignore for selected period</sys:String>

@@ -3,7 +3,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Shell;
 using System.Windows.Threading;
@@ -33,6 +35,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
+    private const int WmSysCommand = 0x0112, WmClose = 0x0010, ScClose = 0xF060;
+    private readonly CloseQuestion _closeQuestion;
+    private bool _isClosedByPerson;
+
     private double _scaleFactor = 1.0;
     public double ScaleFactor
     {
@@ -53,11 +59,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         _appSettingsService = appSettingsService ?? throw new ArgumentNullException(nameof(appSettingsService));
         InitializeComponent();
+        _closeQuestion = new CloseQuestion(AskBeforeClosing, reason => AppMessageBox.Show(this, reason, Title, MessageBoxButton.OK, MessageBoxImage.Warning));
         SizeChanged += OnWindowSizeChanged;
         StateChanged += OnWindowStateChanged;
 
         SourceInitialized += (_, _) =>
         {
+            (PresentationSource.FromVisual(this) as HwndSource)?.AddHook(SeeWhoCloses);
             var themeName = _appSettingsService.Settings.ThemeName;
             if (!string.IsNullOrWhiteSpace(themeName))
             {
@@ -91,6 +99,20 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 return;
             }
 
+            // A restart, an update or the end of Windows cannot be stopped here, so it asks nothing.
+            var isClosedByPerson = _isClosedByPerson;
+            _isClosedByPerson = false;
+            if (isClosedByPerson)
+            {
+                FindChild<SalaryView>(PageHost)?.CommitPendingGridEdits(); // the cross does not take the cursor out of the cell
+                (Keyboard.FocusedElement as TextBox)?.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+                if (!_closeQuestion.MayClose(PageHost.Content, () => SystemCommands.CloseWindow(this)))
+                {
+                    args.Cancel = true;
+                    return;
+                }
+            }
+
             SaveWindowBoundsAndFlushSettings();
         };
     }
@@ -117,6 +139,30 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (page is not MainViewModel)
             context.OpenMainPage();
         Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() => FindChild<MainPage>(PageHost)?.FocusGlobalSearch()));
+    }
+
+    /// <summary>The cross, Alt+F4 and the taskbar send a message to the window; Application.Shutdown closes it without one.</summary>
+    private IntPtr SeeWhoCloses(IntPtr window, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (message == WmClose || message == WmSysCommand && ((int)wParam & 0xFFF0) == ScClose)
+            _isClosedByPerson = true;
+        return IntPtr.Zero;
+    }
+
+    private CloseAnswer AskBeforeClosing(string text, bool canSave)
+    {
+        if (WindowState == WindowState.Minimized)
+            WindowState = WindowState.Normal;
+        Activate();
+        var dialog = AppDialogWindow.AskBeforeClosing(text, TryFindResource("CloseAskTitle") as string ?? string.Empty, canSave);
+        dialog.Owner = this;
+        dialog.ShowDialog();
+        return dialog.Result switch
+        {
+            MessageBoxResult.Yes => CloseAnswer.Save,
+            MessageBoxResult.No => CloseAnswer.Discard,
+            _ => CloseAnswer.Stay
+        };
     }
 
     private static T? FindChild<T>(DependencyObject parent) where T : DependencyObject

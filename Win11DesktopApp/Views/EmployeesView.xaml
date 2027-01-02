@@ -16,6 +16,7 @@
         <local:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
         <local:StatusColorConverter x:Key="StatusColor"/>
         <local:StatusBackgroundConverter x:Key="StatusBg"/>
+        <local:StatusNoticeVisibilityConverter x:Key="StatusNoticeVis"/>
         <local:StringNullOrEmptyToVisibilityConverter x:Key="StrToVis"/>
         <local:InverseStringNullOrEmptyToVisibilityConverter x:Key="InverseStrToVis"/>
         <local:NameToColorConverter x:Key="NameToColor"/>
@@ -378,6 +379,17 @@
             <Setter Property="HorizontalAlignment" Value="Center"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
         </Style>
+        <!-- Buttons on the right of the header look like the counters on the left. -->
+        <Style x:Key="EmpHeaderFramedButton" TargetType="Button" BasedOn="{StaticResource BtnSecondary}">
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="5,0,12,0"/>
+        </Style>
+        <Style x:Key="EmpHeaderIconBadge" TargetType="Border" BasedOn="{StaticResource EmpStatIconBadge}">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="CornerRadius" Value="12"/>
+        </Style>
 
         <!-- View-mode segment: transparent flat button, icon color reacts to the shared sliding pill behind it. -->
         <Style x:Key="ViewModeSegmentButton" TargetType="Button">
@@ -457,6 +469,49 @@
             <Setter Property="Padding" Value="14,0,16,0"/>
         </Style>
 
+        <!-- Round mark of a chosen person. The card itself takes the click, the mark only the keyboard. -->
+        <Style x:Key="EmpPickMark" TargetType="CheckBox">
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource Win11FocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid>
+                            <Ellipse x:Name="Ring" Fill="{DynamicResource DialogBackgroundBrush}"
+                                     Stroke="{DynamicResource SecondaryForegroundBrush}" StrokeThickness="1.5"/>
+                            <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
+                                       Foreground="{DynamicResource OnAccentBrush}" Visibility="Collapsed"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Ring" Property="Fill" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource AccentBrush}"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="EmpPickFrame" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="Visibility" Value="{Binding IsSelected, Converter={StaticResource BoolToVis}}"/>
+        </Style>
+        <!-- The last people must not hide under the floating panel. -->
+        <Style x:Key="EmpPickRoom" TargetType="ItemsControl">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                    <Setter Property="Margin" Value="0,0,0,76"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="EmpSortMenuItem" TargetType="MenuItem">
             <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -526,9 +581,9 @@
                             </Grid.RowDefinitions>
 
                             <!-- Top row: branding | company pill | search | action buttons -->
-                            <Grid Grid.Row="0" Grid.IsSharedSizeScope="True">
+                            <Grid x:Name="HeaderTopRow" Grid.Row="0" Grid.IsSharedSizeScope="True" SizeChanged="HeaderTopRow_SizeChanged">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" SharedSizeGroup="EmpHeaderSide"/>
+                        <ColumnDefinition x:Name="HeaderLeftColumn" Width="Auto" SharedSizeGroup="EmpHeaderSide"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto" SharedSizeGroup="EmpHeaderSide"/>
                     </Grid.ColumnDefinitions>
@@ -808,38 +863,55 @@
                     </Border>
                     </Grid>
 
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0">
+                    <StackPanel x:Name="HeaderActions" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,0,0"
+                                SizeChanged="HeaderTopRow_SizeChanged">
                         <Button Command="{Binding ExportToExcelCommand}"
-                                Style="{StaticResource EmpHeaderGhostButton}"
-                                Margin="0,0,6,0"
+                                Style="{StaticResource EmpHeaderFramedButton}"
+                                Margin="0,0,8,0"
                                 ToolTip="{DynamicResource EmpTooltipExport}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,1,7,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource EmpHeaderIconBadge}" Background="{DynamicResource SuccessChipBackgroundBrush}">
+                                    <TextBlock Text="&#xE80A;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource SuccessChipForegroundBrush}"/>
+                                </Border>
                                 <TextBlock Text="Excel" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding OpenBatchAIValidationCommand}"
-                                Style="{StaticResource EmpHeaderGhostButton}"
-                                Margin="0,0,6,0"
+                                Style="{StaticResource EmpHeaderFramedButton}"
+                                Margin="0,0,8,0"
                                 ToolTip="{DynamicResource EmpAiCheckTooltip}">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE945;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,1,7,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource EmpHeaderIconBadge}" Background="{DynamicResource TagPurpleBackgroundBrush}">
+                                    <TextBlock Text="&#xE945;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource TagPurpleForegroundBrush}"/>
+                                </Border>
                                 <TextBlock Text="{DynamicResource EmpAiCheck}" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Command="{Binding ToggleSelectionModeCommand}"
-                                Style="{StaticResource EmpHeaderGhostButton}"
-                                Margin="0,0,6,0"
+                                Margin="0,0,8,0"
                                 ToolTip="{DynamicResource EmpTooltipSelect}">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource EmpHeaderFramedButton}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE762;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,1,7,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource EmpHeaderIconBadge}" Background="{DynamicResource InfoChipBackgroundBrush}">
+                                    <TextBlock Text="&#xE762;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource InfoChipForegroundBrush}"/>
+                                </Border>
                                 <TextBlock Text="{DynamicResource EmpBtnSelect}" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <Button Command="{Binding AddEmployeeCommand}" Style="{StaticResource EmpHeaderPrimaryButton}">
+                        <Button Command="{Binding AddEmployeeCommand}" Style="{StaticResource EmpHeaderPrimaryButton}" Padding="5,0,14,0">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="&#xE710;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}"
-                                           Margin="0,1,8,0" VerticalAlignment="Center"/>
+                                <Border Style="{StaticResource EmpHeaderIconBadge}" Background="{DynamicResource OnAccentBrush}">
+                                    <TextBlock Text="&#xE710;" Style="{StaticResource EmpStatChipGlyph}" Foreground="{DynamicResource AccentBrush}"/>
+                                </Border>
                                 <TextBlock Text="{DynamicResource BtnAddEmployee}" FontSize="{DynamicResource FS13}"
                                            FontWeight="SemiBold" VerticalAlignment="Center"/>
                             </StackPanel>
@@ -1409,38 +1481,88 @@
                     </Border>
                 </Grid>
 
-                <!-- ===== SELECTION BAR ===== -->
-                <Border Grid.Row="2" CornerRadius="8" Padding="12,8" Margin="0,0,0,6"
-                        Background="{DynamicResource AccentBrush}"
-                        Visibility="{Binding IsSelectionMode, Converter={StaticResource BoolToVis}}">
-                    <Grid>
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Foreground="{DynamicResource OnAccentBrush}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}" 
-                                       VerticalAlignment="Center" Margin="0,0,16,0">
-                                <Run Text="{DynamicResource EmpSelectedPrefix}"/>
-                                <Run Text="{Binding SelectedCount}"/>
+                <!-- ===== SELECTION PANEL: floats over the list, nothing moves ===== -->
+                <Grid Grid.Row="3" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="12,0,12,16" Panel.ZIndex="5">
+                    <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+                    <Grid.Style>
+                        <Style TargetType="Grid">
+                            <Setter Property="Visibility" Value="Collapsed"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <DataTrigger.EnterActions>
+                                        <BeginStoryboard>
+                                            <Storyboard>
+                                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0" To="1" Duration="0:0:0.16"/>
+                                                <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(TranslateTransform.Y)" From="14" To="0" Duration="0:0:0.2">
+                                                    <DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut"/></DoubleAnimation.EasingFunction>
+                                                </DoubleAnimation>
+                                            </Storyboard>
+                                        </BeginStoryboard>
+                                    </DataTrigger.EnterActions>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Grid.Style>
+                    <!-- The shadow has its own plate, so the text on the panel stays sharp. -->
+                    <Border CornerRadius="14" Background="{DynamicResource DialogBackgroundBrush}" Effect="{DynamicResource CardShadowHover}"/>
+                    <Border CornerRadius="14" Padding="10,8" BorderThickness="1"
+                            Background="{DynamicResource DialogBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}">
+                        <StackPanel Orientation="Horizontal">
+                            <Border MinWidth="28" Height="28" CornerRadius="14" Padding="8,0" Margin="2,0,8,0" VerticalAlignment="Center"
+                                    Background="{DynamicResource AccentBrush}"
+                                    Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="{Binding SelectedCount}" FontWeight="SemiBold" FontSize="{DynamicResource FS13}"
+                                           Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock FontWeight="SemiBold" FontSize="{DynamicResource FS13}" Margin="0,0,10,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ForegroundBrush}" ToolTip="{DynamicResource EmpPickTooltip}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{DynamicResource EmpPickChosen}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasSelection}" Value="False">
+                                                <Setter Property="Text" Value="{DynamicResource EmpPickHint}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
                             </TextBlock>
-                            <Button Command="{Binding SelectAllCommand}" Padding="10,4" Margin="0,0,6,0"
-                                    Background="{DynamicResource CardBackgroundBrush}" Foreground="{DynamicResource AccentBrush}" 
-                                    BorderThickness="0" Cursor="Hand" FontSize="{DynamicResource FS12}">
-                                <TextBlock Text="{DynamicResource EmpSelectAll}"/>
+                            <Button Command="{Binding SelectAllCommand}" Style="{StaticResource EmpHeaderGhostButton}" Margin="0,0,6,0">
+                                <TextBlock FontSize="{DynamicResource FS12}" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="{DynamicResource EmpSelectAll}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding AreAllSelected}" Value="True">
+                                                    <Setter Property="Text" Value="{DynamicResource EmpDeselectAll}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                             </Button>
-                            <Button Command="{Binding BatchGenerateCommand}" Padding="10,4" Margin="0,0,6,0"
-                                    Background="{DynamicResource CardBackgroundBrush}" Foreground="{DynamicResource AccentBrush}" 
-                                    BorderThickness="0" Cursor="Hand" FontSize="{DynamicResource FS12}">
+                            <Button Command="{Binding OpenBatchAIValidationCommand}" IsEnabled="{Binding HasSelection}"
+                                    Style="{StaticResource BtnSecondary}" Height="34" MinHeight="34" Padding="12,0" Margin="0,0,6,0">
                                 <StackPanel Orientation="Horizontal">
-                                    <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS11}" Margin="0,0,4,0" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{DynamicResource EmpGenerate}"/>
+                                    <TextBlock Text="&#xE945;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,1,7,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource EmpAiCheck}" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </Button>
+                            <Button Command="{Binding BatchGenerateCommand}" Style="{StaticResource EmpHeaderPrimaryButton}" Margin="0,0,6,0"
+                                    ToolTip="{Binding GenerateHint}" ToolTipService.ShowOnDisabled="True">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" Margin="0,1,8,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{DynamicResource EmpGenerateDocument}" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding DeselectAllCommand}" Style="{StaticResource EmpHeaderGhostButton}" Width="34" Padding="0"
+                                    ToolTip="{DynamicResource BtnCancel}" AutomationProperties.Name="{DynamicResource BtnCancel}">
+                                <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS12}" VerticalAlignment="Center"/>
+                            </Button>
                         </StackPanel>
-                        <Button HorizontalAlignment="Right" Command="{Binding DeselectAllCommand}" 
-                                Padding="10,4" Background="Transparent" BorderThickness="0" 
-                                Foreground="{DynamicResource OnAccentBrush}" Cursor="Hand" FontSize="{DynamicResource FS12}">
-                            <TextBlock Text="{DynamicResource BtnCancel}"/>
-                        </Button>
-                    </Grid>
-                </Border>
+                    </Border>
+                </Grid>
 
                 <!-- ===== EMPLOYEE LIST ===== -->
                 <!-- Bounded * row (no outer ScrollViewer) so Table/List virtualization can work.
@@ -1482,6 +1604,15 @@
                                       VerticalAlignment="Stretch"
                                       Visibility="{Binding IsTableView, Converter={StaticResource BoolToVis}}"
                                       MouseDoubleClick="DataGrid_MouseDoubleClick">
+                                <DataGrid.Style>
+                                    <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelectionMode}" Value="True">
+                                                <Setter Property="Margin" Value="0,0,0,76"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.Style>
                                 <DataGrid.ColumnHeaderStyle>
                                     <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridColumnHeader}">
                                         <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -1490,11 +1621,18 @@
                                 <DataGrid.CellStyle>
                                     <Style TargetType="DataGridCell" BasedOn="{StaticResource ModernDataGridCell}">
                                         <Setter Property="Padding" Value="4,4"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                <Setter Property="Background" Value="{DynamicResource AccentLightBrush}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
                                     </Style>
                                 </DataGrid.CellStyle>
                                 <DataGrid.RowStyle>
                                     <Style TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRow}">
                                         <Setter Property="Cursor" Value="Hand"/>
+                                        <EventSetter Event="PreviewMouseLeftButtonDown" Handler="EmployeeTableRow_PreviewMouseLeftButtonDown"/>
+                                        <EventSetter Event="PreviewMouseLeftButtonUp" Handler="EmployeeTableRow_PreviewMouseLeftButtonUp"/>
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding EmployeeType}" Value="passport_only">
                                                 <Setter Property="Background" Value="{DynamicResource InfoLightBrush}"/>
@@ -1504,22 +1642,26 @@
                                 </DataGrid.RowStyle>
                                 <DataGrid.Columns>
                                 <!-- Every data column is a star: the numbers are proportions, so the table follows the window width. -->
-                                    <DataGridTextColumn Binding="{Binding FullName}" Width="180*" MinWidth="100" SortMemberPath="Name">
-                                        <DataGridTextColumn.Header>
+                                    <DataGridTemplateColumn ClipboardContentBinding="{Binding FullName}" Width="180*" MinWidth="100" SortMemberPath="Name">
+                                        <DataGridTemplateColumn.Header>
                                             <TextBlock Text="{DynamicResource EmpSortName}" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left"/>
-                                        </DataGridTextColumn.Header>
-                                        <DataGridTextColumn.HeaderStyle>
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.HeaderStyle>
                                             <Style TargetType="DataGridColumnHeader" BasedOn="{StaticResource ModernDataGridColumnHeader}">
                                                 <Setter Property="HorizontalContentAlignment" Value="Left"/>
                                             </Style>
-                                        </DataGridTextColumn.HeaderStyle>
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock" BasedOn="{StaticResource TableTrimText}">
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                                <Setter Property="ToolTip" Value="{Binding FullName}"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
+                                        </DataGridTemplateColumn.HeaderStyle>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <DockPanel>
+                                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsSelected}" Style="{StaticResource EmpPickMark}" Width="20" Height="20" Margin="2,0,8,0" VerticalAlignment="Center"
+                                                              Checked="EmployeeSelectionCheckBox_Changed" Unchecked="EmployeeSelectionCheckBox_Changed"
+                                                              Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Style="{StaticResource TableTrimText}" Text="{Binding FullName}" FontWeight="SemiBold" ToolTip="{Binding FullName}"/>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
                                     <DataGridTextColumn Binding="{Binding PositionTitle}" Width="150*" MinWidth="64" SortMemberPath="Position">
                                         <DataGridTextColumn.Header>
                                             <TextBlock Text="{DynamicResource LabelPosTitle}" TextTrimming="CharacterEllipsis"/>
@@ -1880,12 +2022,8 @@
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border CornerRadius="8" Padding="10" Margin="16,3,16,6" BorderThickness="1" RenderTransformOrigin="0.5,0.5" Cursor="Hand"
+                                                MouseLeftButtonUp="EmployeeTileCard_MouseLeftButtonUp"
                                                 h:StaggerAnimation.Enable="True">
-                                            <Border.InputBindings>
-                                                <MouseBinding MouseAction="LeftClick"
-                                                              Command="{Binding DataContext.OpenEmployeeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                              CommandParameter="{Binding}"/>
-                                            </Border.InputBindings>
                                             <Border.RenderTransform>
                                                 <TransformGroup>
                                                     <ScaleTransform ScaleX="1" ScaleY="1"/>
@@ -1901,6 +2039,9 @@
                                                             <Setter Property="Background" Value="{DynamicResource InfoChipBackgroundBrush}"/>
                                                             <Setter Property="BorderBrush" Value="{DynamicResource InfoChipBorderBrush}"/>
                                                         </DataTrigger>
+                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                                        </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
                                             </Border.Style>
@@ -1911,7 +2052,7 @@
                                                     <ColumnDefinition Width="*"/>
                                                     <ColumnDefinition Width="Auto"/>
                                                 </Grid.ColumnDefinitions>
-                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,8,0"
+                                                <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}" Style="{StaticResource EmpPickMark}" VerticalAlignment="Center" Margin="0,0,8,0"
                                                           Checked="EmployeeSelectionCheckBox_Changed"
                                                           Unchecked="EmployeeSelectionCheckBox_Changed"
                                                           Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
@@ -2092,7 +2233,7 @@
                                           HorizontalScrollBarVisibility="Disabled"
                                           ClipToBounds="False"
                                           Visibility="{Binding IsTilesView, Converter={StaticResource BoolToVis}}">
-                            <ItemsControl ItemsSource="{Binding EmployeesForTiles}"
+                            <ItemsControl ItemsSource="{Binding EmployeesForTiles}" Style="{StaticResource EmpPickRoom}"
                                           ClipToBounds="False"
                                           SizeChanged="TilesItemsControl_SizeChanged">
                                 <ItemsControl.ItemsPanel>
@@ -2144,13 +2285,6 @@
                                                         <ColumnDefinition Width="Auto"/>
                                                         <ColumnDefinition Width="1.05*"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0"
-                                                              IsChecked="{Binding IsSelected}"
-                                                              VerticalAlignment="Top"
-                                                              Margin="0,4,8,0"
-                                                              Checked="EmployeeSelectionCheckBox_Changed"
-                                                              Unchecked="EmployeeSelectionCheckBox_Changed"
-                                                              Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
                                                     <Grid Grid.Column="1"
                                                           Width="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=72}"
                                                           Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=94}"
@@ -2188,7 +2322,8 @@
                                                                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                                  Margin="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='0,0,1,1'}"
                                                                  Fill="{Binding Status, Converter={StaticResource StatusColor}}"
-                                                                 Stroke="{DynamicResource EmployeeTileStatusOutlineBrush}" StrokeThickness="3"/>
+                                                                 Stroke="{DynamicResource EmployeeTileStatusOutlineBrush}" StrokeThickness="3"
+                                                                 Visibility="{Binding Status, Converter={StaticResource StatusNoticeVis}}"/>
                                                     </Grid>
                                                     <Grid Grid.Column="2" VerticalAlignment="Center" MinWidth="0">
                                                         <Grid.RowDefinitions>
@@ -2224,7 +2359,8 @@
                                                                         Height="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=22}"
                                                                         CornerRadius="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomCornerRadius}, ConverterParameter=11}"
                                                                         Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter='10,0,10,0'}"
-                                                                        Background="{Binding Status, Converter={StaticResource StatusBg}}">
+                                                                        Background="{Binding Status, Converter={StaticResource StatusBg}}"
+                                                                        Visibility="{Binding Status, Converter={StaticResource StatusNoticeVis}}">
                                                                     <StackPanel Orientation="Horizontal">
                                                                         <Ellipse Width="6" Height="6" VerticalAlignment="Center" Margin="0,0,5,0"
                                                                                  Fill="{Binding Status, Converter={StaticResource StatusColor}}"/>
@@ -2234,7 +2370,19 @@
                                                                                    Foreground="{Binding Status, Converter={StaticResource StatusColor}}" VerticalAlignment="Center"/>
                                                                     </StackPanel>
                                                                 </Border>
+                                                                <CheckBox IsChecked="{Binding IsSelected}" Style="{StaticResource EmpPickMark}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"
+                                                                          Checked="EmployeeSelectionCheckBox_Changed" Unchecked="EmployeeSelectionCheckBox_Changed"
+                                                                          Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
                                                                 <Grid Margin="4,0,0,0" Tag="EmployeeCardMoreMenu">
+                                                                    <Grid.Style>
+                                                                        <Style TargetType="Grid">
+                                                                            <Style.Triggers>
+                                                                                <DataTrigger Binding="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
+                                                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                                                </DataTrigger>
+                                                                            </Style.Triggers>
+                                                                        </Style>
+                                                                    </Grid.Style>
                                                                     <Button x:Name="MoreBtn" Style="{StaticResource EmployeeCardMoreBtn}"
                                                                             Click="EmployeeCardMoreButton_Click">
                                                                         <TextBlock Text="&#xE712;" FontFamily="{DynamicResource IconFont}"
@@ -2305,16 +2453,16 @@
                                                         Padding="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomThickness}, ConverterParameter=6}"
                                                         Background="{DynamicResource EmployeeTileInfoPanelBrush}" BorderBrush="{DynamicResource EmployeeTileInfoPanelBorderBrush}" BorderThickness="1">
                                                     <Grid>
-                                                        <!-- 3 columns when phone present -->
+                                                        <!-- 3 columns when phone present: the phone gets all the room the other two leave -->
                                                         <Grid Visibility="{Binding HasContacts, Converter={StaticResource BoolToVis}}">
                                                             <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="Auto"/>
-                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <StackPanel Grid.Column="0" HorizontalAlignment="Stretch"
+                                                            <StackPanel Grid.Column="0" Margin="8,0"
                                                                         Visibility="{Binding StartDate, Converter={StaticResource StrToVis}}">
                                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,1">
                                                                     <TextBlock Text="&#xE787;" FontFamily="{DynamicResource IconFont}"
@@ -2351,7 +2499,7 @@
                                                                 </Border.Style>
                                                             </Border>
                                                             <StackPanel Grid.Column="2" HorizontalAlignment="Stretch">
-                                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,1"
+                                                                <DockPanel HorizontalAlignment="Center" Margin="0,0,0,1"
                                                                             Visibility="{Binding Phone, Converter={StaticResource StrToVis}}">
                                                                     <TextBlock Text="&#xE717;" FontFamily="{DynamicResource IconFont}"
                                                                                FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=11}"
@@ -2363,7 +2511,7 @@
                                                                                VerticalAlignment="Center"
                                                                                TextTrimming="CharacterEllipsis"
                                                                                ToolTip="{Binding Phone, Mode=OneWay}"/>
-                                                                </StackPanel>
+                                                                </DockPanel>
                                                                 <TextBlock Text="{DynamicResource EmpCardContacts}" Style="{StaticResource EmployeeTileStatLabel}"
                                                                            FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=10}"/>
                                                             </StackPanel>
@@ -2386,7 +2534,7 @@
                                                                     </Style>
                                                                 </Border.Style>
                                                             </Border>
-                                                            <StackPanel Grid.Column="4" HorizontalAlignment="Stretch"
+                                                            <StackPanel Grid.Column="4" Margin="8,0"
                                                                         Visibility="{Binding ContractType, Converter={StaticResource StrToVis}}">
                                                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,1">
                                                                     <TextBlock Text="&#xE821;" FontFamily="{DynamicResource IconFont}"
@@ -2396,7 +2544,10 @@
                                                                                Style="{StaticResource EmployeeTileClearText}"
                                                                                FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=12}"
                                                                                FontWeight="Medium" Foreground="{DynamicResource EmployeeTileTextPrimaryBrush}"
-                                                                               VerticalAlignment="Center"/>
+                                                                               VerticalAlignment="Center"
+                                                                               TextTrimming="CharacterEllipsis"
+                                                                               MaxWidth="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomDouble}, ConverterParameter=50}"
+                                                                               ToolTip="{Binding ContractType, Mode=OneWay}"/>
                                                                 </StackPanel>
                                                                 <TextBlock Text="{DynamicResource DetFieldContractType}" Style="{StaticResource EmployeeTileStatLabel}"
                                                                            FontSize="{Binding DataContext.ZoomLevel, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource ZoomFontSize}, ConverterParameter=10}"/>
@@ -2898,6 +3049,7 @@
                                             </StackPanel>
                                                 </Grid>
                                             </Border>
+                                            <Border Style="{StaticResource EmpPickFrame}"/>
                                             <Grid.Triggers>
                                                 <EventTrigger RoutedEvent="MouseEnter">
                                                     <BeginStoryboard>
@@ -2932,7 +3084,7 @@
                                           HorizontalScrollBarVisibility="Disabled"
                                           ClipToBounds="False"
                                           Visibility="{Binding IsIconsView, Converter={StaticResource BoolToVis}}">
-                            <ItemsControl ItemsSource="{Binding EmployeesForIcons}"
+                            <ItemsControl ItemsSource="{Binding EmployeesForIcons}" Style="{StaticResource EmpPickRoom}"
                                           ClipToBounds="False"
                                           SizeChanged="IconsItemsControl_SizeChanged">
                                 <ItemsControl.ItemsPanel>
@@ -2975,6 +3127,7 @@
                                                 </Style>
                                             </Border.Style>
                                             <Grid>
+                                                <Border Style="{StaticResource EmpPickFrame}" Margin="-1" Panel.ZIndex="1"/>
                                                 <!-- Subtle glass highlight, top only -->
                                                 <Border CornerRadius="12" IsHitTestVisible="False">
                                                     <Border.Background>
@@ -2992,11 +3145,6 @@
                                                         <ColumnDefinition Width="*"/>
                                                         <ColumnDefinition Width="Auto"/>
                                                     </Grid.ColumnDefinitions>
-                                                    <CheckBox Grid.Column="0" IsChecked="{Binding IsSelected}"
-                                                              VerticalAlignment="Center" Margin="0,0,6,0"
-                                                              Checked="EmployeeSelectionCheckBox_Changed"
-                                                              Unchecked="EmployeeSelectionCheckBox_Changed"
-                                                              Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
                                                     <Border Grid.Column="1" VerticalAlignment="Center" MinHeight="24" CornerRadius="12" Padding="10,0"
                                                             Background="{Binding Status, Converter={StaticResource StatusBg}}">
                                                         <StackPanel Orientation="Horizontal">
@@ -3005,7 +3153,19 @@
                                                                        FontSize="{DynamicResource FS11}" FontWeight="Medium" Foreground="{Binding Status, Converter={StaticResource StatusColor}}" VerticalAlignment="Center"/>
                                                         </StackPanel>
                                                     </Border>
+                                                    <CheckBox Grid.Column="3" IsChecked="{Binding IsSelected}" Style="{StaticResource EmpPickMark}" VerticalAlignment="Top" HorizontalAlignment="Right" Margin="4,0,0,0"
+                                                              Checked="EmployeeSelectionCheckBox_Changed" Unchecked="EmployeeSelectionCheckBox_Changed"
+                                                              Visibility="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={StaticResource BoolToVis}}"/>
                                                     <Grid Grid.Column="3" Tag="EmployeeCardMoreMenu">
+                                                        <Grid.Style>
+                                                            <Style TargetType="Grid">
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding DataContext.IsSelectionMode, RelativeSource={RelativeSource AncestorType=ItemsControl}}" Value="True">
+                                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Grid.Style>
                                                         <Button x:Name="MoreBtn" Style="{StaticResource EmployeeCardMoreBtn}"
                                                                 Width="28" Height="28"
                                                                 Click="EmployeeCardMoreButton_Click">
@@ -3418,6 +3578,10 @@
                                 </BeginStoryboard>
                             </DataTrigger.ExitActions>
                         </DataTrigger>
+                        <!-- Faded out: really hidden, so that the loading line stops. -->
+                        <Trigger Property="Opacity" Value="0">
+                            <Setter Property="Visibility" Value="Hidden"/>
+                        </Trigger>
                     </Style.Triggers>
                 </Style>
             </Grid.Style>
@@ -3490,340 +3654,7 @@
         </Grid>
 
         <!-- Document package completion dialog -->
-        <Grid Visibility="{Binding IsDocumentPackageDialogOpen, Converter={StaticResource BoolToVis}}">
-            <Border Background="{DynamicResource OverlayBrush}">
-                <Border.InputBindings>
-                    <MouseBinding MouseAction="LeftClick" Command="{Binding CloseDocumentPackageDialogCommand}"/>
-                </Border.InputBindings>
-            </Border>
-            <Border Background="{DynamicResource ContentBackgroundBrush}"
-                    CornerRadius="12"
-                    Width="900"
-                    MaxHeight="680"
-                    Padding="22,20"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    BorderBrush="{DynamicResource CardBorderBrush}"
-                    BorderThickness="1"
-                    Effect="{DynamicResource DialogShadow}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0" Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Orientation="Horizontal">
-                            <Border Style="{StaticResource PageHeaderIconBadge}" Width="38" Height="38" Margin="0,0,12,0"
-                                    Background="{DynamicResource AccentBrush}">
-                                <TextBlock Text="&#xE8A5;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS16}"
-                                           Foreground="{DynamicResource OnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{DynamicResource EmpDocumentPackageDialogTitle}"
-                                           FontSize="{DynamicResource FS18}"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource ForegroundBrush}"/>
-                                <TextBlock Text="{DynamicResource EmpDocumentPackageDialogSubtitle}"
-                                           FontSize="{DynamicResource FS12}"
-                                           Foreground="{DynamicResource SecondaryForegroundBrush}"
-                                           TextWrapping="Wrap"
-                                           MaxWidth="560"
-                                           Margin="0,3,0,0"/>
-                            </StackPanel>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="{DynamicResource AccentLightBrush}"
-                                    BorderBrush="{DynamicResource AccentBrush}"
-                                    BorderThickness="1"
-                                    CornerRadius="12"
-                                    Padding="12,5"
-                                    VerticalAlignment="Center"
-                                    Margin="0,0,8,0">
-                                <TextBlock Text="{Binding DocumentPackagePercentText}"
-                                           FontSize="{DynamicResource FS13}"
-                                           FontWeight="Bold"
-                                           Foreground="{DynamicResource AccentDarkBrush}"/>
-                            </Border>
-                            <Button Command="{Binding CloseDocumentPackageDialogCommand}"
-                                    Width="36" Height="36"
-                                    Padding="0"
-                                    Style="{StaticResource HeaderGhostButton}"
-                                    ToolTip="{DynamicResource DetBtnClose}">
-                                <TextBlock Text="&#xE711;" FontFamily="{DynamicResource IconFont}" FontSize="{DynamicResource FS14}"
-                                           Foreground="{DynamicResource ForegroundBrush}"/>
-                            </Button>
-                        </StackPanel>
-                    </Grid>
-
-                    <ItemsControl Grid.Row="1"
-                                  ItemsSource="{Binding DocumentPackageStatRows}"
-                                  VirtualizingPanel.IsVirtualizing="True"
-                                  VirtualizingPanel.VirtualizationMode="Recycling"
-                                  ScrollViewer.CanContentScroll="True"
-                                  ScrollViewer.VerticalScrollBarVisibility="Auto">
-                        <ItemsControl.Template>
-                            <ControlTemplate TargetType="ItemsControl">
-                                <ScrollViewer Style="{StaticResource ThinScroll}"
-                                              CanContentScroll="True"
-                                              Focusable="False"
-                                              VerticalScrollBarVisibility="Auto">
-                                    <ItemsPresenter/>
-                                </ScrollViewer>
-                            </ControlTemplate>
-                        </ItemsControl.Template>
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <VirtualizingStackPanel/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Border BorderThickness="1"
-                                            CornerRadius="12"
-                                            Padding="14,12"
-                                            Margin="0,0,0,8">
-                                        <Border.Style>
-                                            <Style TargetType="Border">
-                                                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
-                                                <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
-                                                <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding IsComplete}" Value="True">
-                                                        <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
-                                                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
-                                                    </DataTrigger>
-                                                </Style.Triggers>
-                                            </Style>
-                                        </Border.Style>
-                                        <StackPanel>
-                                            <Grid Margin="0,0,0,10">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="*"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <Button Grid.Column="0"
-                                                        Command="{Binding DataContext.OpenDocumentPackageEmployeeCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                        CommandParameter="{Binding}"
-                                                        Cursor="Hand"
-                                                        HorizontalAlignment="Left"
-                                                        Background="Transparent"
-                                                        BorderThickness="0"
-                                                        Padding="0"
-                                                        ToolTip="{DynamicResource EmpDocumentPackageOpenEmployeeTooltip}">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding DisplayName}"
-                                                                   FontSize="{DynamicResource FS13}"
-                                                                   FontWeight="SemiBold"
-                                                                   Foreground="{DynamicResource ForegroundBrush}"
-                                                                   TextTrimming="CharacterEllipsis"
-                                                                   VerticalAlignment="Center"/>
-                                                        <TextBlock Text="&#xE76C;"
-                                                                   FontFamily="{DynamicResource IconFont}"
-                                                                   FontSize="{DynamicResource FS11}"
-                                                                   Foreground="{DynamicResource MutedForegroundBrush}"
-                                                                   Margin="8,1,0,0"
-                                                                   VerticalAlignment="Center"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Border Grid.Column="1"
-                                                        CornerRadius="8"
-                                                        Padding="10,4"
-                                                        VerticalAlignment="Center"
-                                                        Margin="10,0,0,0"
-                                                        Visibility="{Binding IsComplete, Converter={StaticResource BoolToVis}}">
-                                                    <Border.Style>
-                                                        <Style TargetType="Border">
-                                                            <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
-                                                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
-                                                            <Setter Property="BorderThickness" Value="1"/>
-                                                        </Style>
-                                                    </Border.Style>
-                                                    <TextBlock Text="{Binding OkText}"
-                                                               FontSize="{DynamicResource FS11}"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource SuccessTextBrush}"/>
-                                                </Border>
-                                                <Border Grid.Column="1"
-                                                        Background="{DynamicResource CardHoverBrush}"
-                                                        BorderBrush="{DynamicResource CardBorderBrush}"
-                                                        BorderThickness="1"
-                                                        CornerRadius="8"
-                                                        Padding="10,4"
-                                                        VerticalAlignment="Center"
-                                                        Margin="10,0,0,0"
-                                                        Visibility="{Binding IsComplete, Converter={StaticResource InverseBoolToVis}}">
-                                                    <TextBlock Text="{Binding ProgressText}"
-                                                               FontSize="{DynamicResource FS11}"
-                                                               FontWeight="SemiBold"
-                                                               Foreground="{DynamicResource SecondaryForegroundBrush}"/>
-                                                </Border>
-                                            </Grid>
-
-                                            <ItemsControl ItemsSource="{Binding Documents}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Border Background="{DynamicResource ContentBackgroundBrush}"
-                                                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                                                BorderThickness="1"
-                                                                CornerRadius="8"
-                                                                Padding="10,7"
-                                                                Margin="0,0,0,5">
-                                                            <Grid>
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="*"/>
-                                                                    <ColumnDefinition Width="148"/>
-                                                                    <ColumnDefinition Width="148"/>
-                                                                </Grid.ColumnDefinitions>
-
-                                                                <TextBlock Text="{Binding DocumentName}"
-                                                                           FontSize="{DynamicResource FS12}"
-                                                                           FontWeight="SemiBold"
-                                                                           Foreground="{DynamicResource ForegroundBrush}"
-                                                                           TextWrapping="Wrap"
-                                                                           VerticalAlignment="Center"
-                                                                           Margin="0,0,12,0"/>
-
-                                                                <Border Grid.Column="1"
-                                                                        CornerRadius="8"
-                                                                        Padding="8,4"
-                                                                        Margin="0,0,8,0"
-                                                                        HorizontalAlignment="Stretch"
-                                                                        VerticalAlignment="Center"
-                                                                        Visibility="{Binding ShowPresence, Converter={StaticResource BoolToVis}}">
-                                                                    <Border.Style>
-                                                                        <Style TargetType="Border">
-                                                                            <Setter Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
-                                                                            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
-                                                                            <Setter Property="BorderThickness" Value="1"/>
-                                                                            <Style.Triggers>
-                                                                                <DataTrigger Binding="{Binding IsPresent}" Value="True">
-                                                                                    <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
-                                                                                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
-                                                                                </DataTrigger>
-                                                                            </Style.Triggers>
-                                                                        </Style>
-                                                                    </Border.Style>
-                                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                                        <TextBlock FontFamily="{DynamicResource IconFont}"
-                                                                                   FontSize="{DynamicResource FS12}"
-                                                                                   VerticalAlignment="Center"
-                                                                                   Margin="0,0,6,0">
-                                                                            <TextBlock.Style>
-                                                                                <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Text" Value="&#xE711;"/>
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding IsPresent}" Value="True">
-                                                                                            <Setter Property="Text" Value="&#xE73E;"/>
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </TextBlock.Style>
-                                                                        </TextBlock>
-                                                                        <TextBlock Text="{Binding PresenceLabel}"
-                                                                                   FontSize="{DynamicResource FS11}"
-                                                                                   FontWeight="SemiBold"
-                                                                                   VerticalAlignment="Center">
-                                                                            <TextBlock.Style>
-                                                                                <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding IsPresent}" Value="True">
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </TextBlock.Style>
-                                                                        </TextBlock>
-                                                                    </StackPanel>
-                                                                </Border>
-
-                                                                <Border Grid.Column="2"
-                                                                        CornerRadius="8"
-                                                                        Padding="8,4"
-                                                                        HorizontalAlignment="Stretch"
-                                                                        VerticalAlignment="Center"
-                                                                        Visibility="{Binding ShowScanned, Converter={StaticResource BoolToVis}}">
-                                                                    <Border.Style>
-                                                                        <Style TargetType="Border">
-                                                                            <Setter Property="Background" Value="{DynamicResource ErrorLightBrush}"/>
-                                                                            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}"/>
-                                                                            <Setter Property="BorderThickness" Value="1"/>
-                                                                            <Style.Triggers>
-                                                                                <DataTrigger Binding="{Binding IsScanned}" Value="True">
-                                                                                    <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
-                                                                                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
-                                                                                </DataTrigger>
-                                                                            </Style.Triggers>
-                                                                        </Style>
-                                                                    </Border.Style>
-                                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                                                        <TextBlock FontFamily="{DynamicResource IconFont}"
-                                                                                   FontSize="{DynamicResource FS12}"
-                                                                                   VerticalAlignment="Center"
-                                                                                   Margin="0,0,6,0">
-                                                                            <TextBlock.Style>
-                                                                                <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Text" Value="&#xE711;"/>
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding IsScanned}" Value="True">
-                                                                                            <Setter Property="Text" Value="&#xE73E;"/>
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </TextBlock.Style>
-                                                                        </TextBlock>
-                                                                        <TextBlock Text="{Binding ScannedLabel}"
-                                                                                   FontSize="{DynamicResource FS11}"
-                                                                                   FontWeight="SemiBold"
-                                                                                   VerticalAlignment="Center">
-                                                                            <TextBlock.Style>
-                                                                                <Style TargetType="TextBlock">
-                                                                                    <Setter Property="Foreground" Value="{DynamicResource ErrorTextBrush}"/>
-                                                                                    <Style.Triggers>
-                                                                                        <DataTrigger Binding="{Binding IsScanned}" Value="True">
-                                                                                            <Setter Property="Foreground" Value="{DynamicResource SuccessTextBrush}"/>
-                                                                                        </DataTrigger>
-                                                                                    </Style.Triggers>
-                                                                                </Style>
-                                                                            </TextBlock.Style>
-                                                                        </TextBlock>
-                                                                    </StackPanel>
-                                                                </Border>
-                                                            </Grid>
-                                                        </Border>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </Border>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-
-                    <Button Grid.Row="2"
-                            Command="{Binding CloseDocumentPackageDialogCommand}"
-                            HorizontalAlignment="Right"
-                            Margin="0,14,0,0"
-                            Padding="18,8"
-                            Cursor="Hand"
-                            Background="{DynamicResource ContentBackgroundBrush}"
-                            BorderBrush="{DynamicResource CardBorderBrush}"
-                            BorderThickness="1"
-                            Foreground="{DynamicResource ForegroundBrush}">
-                        <TextBlock Text="{DynamicResource DetBtnClose}" FontSize="{DynamicResource FS13}"/>
-                    </Button>
-                </Grid>
-            </Border>
-        </Grid>
+        <views:DocumentPackageDialog/>
 
         <!-- Delete Confirm Dialog -->
         <Grid Visibility="{Binding IsDeleteConfirmOpen, Converter={StaticResource BoolToVis}}">

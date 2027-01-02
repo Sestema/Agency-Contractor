@@ -41,6 +41,32 @@ namespace Win11DesktopApp.Views
             };
         }
 
+        /// <summary>Before the program closes: «Save and close», «Close without saving», «Stay». Without saving: only the last two.</summary>
+        public static AppDialogWindow AskBeforeClosing(string message, string caption, bool canSave)
+        {
+            var dialog = new AppDialogWindow(message, caption, MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.Yes);
+            dialog._result = MessageBoxResult.Cancel;
+            dialog._isCloseQuestion = true;
+            dialog.PrimaryButton.SetResourceReference(ContentProperty, canSave ? "CloseSave" : "CloseStay");
+            dialog._primaryResult = canSave ? MessageBoxResult.Yes : MessageBoxResult.Cancel;
+            dialog.ThirdButton.SetResourceReference(ContentProperty, "CloseDiscard");
+            dialog.ThirdButton.Visibility = Visibility.Visible;
+            dialog.SecondaryButton.SetResourceReference(ContentProperty, "CloseStay");
+            dialog.SecondaryButton.Visibility = canSave ? Visibility.Visible : Visibility.Collapsed;
+            return dialog;
+        }
+
+        private bool _isCloseQuestion;
+        private MessageBoxResult? _primaryResult;
+
+        private MessageBoxResult Cancelled => _isCloseQuestion ? MessageBoxResult.Cancel : CancelResult(_buttons);
+
+        private void Third_Click(object sender, RoutedEventArgs e)
+        {
+            _result = MessageBoxResult.No;
+            Close();
+        }
+
         private void ApplyIcon(MessageBoxImage image)
         {
             string glyph, bgKey, fgKey;
@@ -107,13 +133,13 @@ namespace Win11DesktopApp.Views
 
         private void Primary_Click(object sender, RoutedEventArgs e)
         {
-            _result = _buttons == MessageBoxButton.YesNo ? MessageBoxResult.Yes : MessageBoxResult.OK;
+            _result = _primaryResult ?? (_buttons == MessageBoxButton.YesNo ? MessageBoxResult.Yes : MessageBoxResult.OK);
             Close();
         }
 
         private void Secondary_Click(object sender, RoutedEventArgs e)
         {
-            _result = CancelResult(_buttons);
+            _result = Cancelled;
             Close();
         }
 
@@ -121,7 +147,7 @@ namespace Win11DesktopApp.Views
         {
             if (e.Key == Key.Escape)
             {
-                _result = CancelResult(_buttons);
+                _result = Cancelled;
                 e.Handled = true;
                 Close();
             }

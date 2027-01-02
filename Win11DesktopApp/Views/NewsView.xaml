@@ -7,7 +7,9 @@
              mc:Ignorable="d"
              d:DesignHeight="600" d:DesignWidth="900"
              xmlns:controls="clr-namespace:Win11DesktopApp.Controls">
-    <Grid Background="{DynamicResource PageBackgroundBrush}" Margin="24,14,24,24">
+    <!-- The background reaches the edges, only the content is inset. -->
+    <Border Background="{DynamicResource PageBackgroundBrush}">
+    <Grid Margin="24,14,24,24">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -722,4 +724,5 @@
             </Border>
         </Grid>
     </Grid>
+    </Border>
 </UserControl>
